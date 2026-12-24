@@ -15,7 +15,6 @@ import {
   eventValueMapper,
 } from '../../utils/messageEventOwnership';
 
-import actions from '../../store/actions';
 import {
   chunkHasDisplayableContent,
   FinalResponseChunk,
@@ -262,7 +261,7 @@ class ChunkWorkflow {
       requestErrors,
       isCurrent: isWriteCurrent,
     } = this.chunkQueue[0];
-    const { store, restartCount: initialRestartCount } = this.serviceManager;
+    const { restartCount: initialRestartCount } = this.serviceManager;
     const isCurrent = () =>
       isWriteCurrent() &&
       restartGeneration === this.restartGeneration &&
@@ -338,7 +337,10 @@ class ChunkWorkflow {
       }
       if (messageID) {
         runCoreOperation(() =>
-          store.dispatch(actions.setActiveResponseId(messageID))
+          this.serviceManager.messageCoordinator.nameActiveResponse(
+            messageID,
+            requestID
+          )
         );
       }
 
@@ -388,7 +390,7 @@ class ChunkWorkflow {
 
       if (isCurrent()) {
         runCoreOperation(() =>
-          this.resetStopStreamingIfNeeded(isCompleteItem, chunk, messageID)
+          this.resetStopStreamingAtFinalResponse(chunk, messageID)
         );
       }
 
@@ -684,12 +686,16 @@ class ChunkWorkflow {
     };
   }
 
-  private resetStopStreamingIfNeeded(
-    isCompleteItem: boolean,
+  /**
+   * Ends the stop button's run for a chunk reply at its `final_response`. A
+   * `complete_item` ends one item while later items can still stream, so it
+   * leaves the button, and the reply's `cancellable: false` mark, as they are.
+   */
+  private resetStopStreamingAtFinalResponse(
     chunk: StreamChunk,
     messageID?: string
   ) {
-    if (isCompleteItem || isStreamFinalResponse(chunk)) {
+    if (isStreamFinalResponse(chunk)) {
       this.serviceManager.messageCoordinator.clearStreamingCancellation(
         messageID ??
           this.serviceManager.messageCoordinator.inboundStreaming

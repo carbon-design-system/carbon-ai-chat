@@ -299,10 +299,12 @@ export interface ChatState {
   readonly humanAgent: PublicChatHumanAgentState;
 
   /**
-   * The message id of the currently active response. The "active response" is the latest response that has been
-   * received or is expected. For instance, if you send another message the current activeResponseId will be set to
-   * null until you get a new response back. This is meant to be used to disable any user inputs in a user_defined
-   * response that you don't want active if its not a message you should be receiving inputs from.
+   * The ID of the response the turn in flight is filling, or `null` between turns. A turn starts when a send leaves
+   * the queue and ends when its `customSendMessage` promise settles and none of its responses is still streaming.
+   * A response that streams in with no send also counts as a turn while it streams. Stop, a failed turn, a restart,
+   * and a clear end a turn too. A later response of the same turn takes over the ID. Once the next send starts, a
+   * response of an earlier turn never takes the ID back, even while it still streams. History never sets it. To
+   * keep the newest response after its turn ends, read it from {@link ChatState.messages | messages}.
    */
   readonly activeResponseId: string | null;
 }

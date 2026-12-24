@@ -11,8 +11,8 @@
  * User-defined response renderer for the user-defined-responses example.
  *
  * Demonstrates: dispatching on `messageItem.user_defined.user_defined_type`
- * to pick a React component, and threading the conversation's
- * `activeResponseId` through so each card knows if it is the latest message.
+ * to pick a React component, and threading the ID of the newest response
+ * through so each card knows if it is the latest message.
  *
  * APIs exercised:
  *   - `RenderUserDefinedState`
@@ -26,9 +26,9 @@ import React from 'react';
 
 import { CustomResponseExample } from './CustomResponseExample';
 
-// Factory pattern: closes over activeResponseId so every render call sees the
+// Factory pattern: closes over latestResponseID so every render call sees the
 // current "latest message" id without prop-drilling through the chat surface.
-function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
+function renderUserDefinedResponseFactory(latestResponseID?: string | null) {
   return function renderUserDefinedResponse(
     state: RenderUserDefinedState,
     _instance: ChatInstance
@@ -36,9 +36,9 @@ function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
     const { messageItem } = state;
 
     if (messageItem) {
-      // Card is "active" only when this message's id matches the conversation's activeResponseId.
+      // Card is "active" only when this message's id matches the newest response's id.
       const isActive =
-        Boolean(activeResponseId) && state.fullMessage?.id === activeResponseId;
+        Boolean(latestResponseID) && state.fullMessage?.id === latestResponseID;
 
       switch (messageItem.user_defined?.user_defined_type) {
         case 'my_unique_identifier':
@@ -46,7 +46,7 @@ function renderUserDefinedResponseFactory(activeResponseId?: string | null) {
             <CustomResponseExample
               data={messageItem.user_defined as { type: string; text: string }}
               isLatestMessage={isActive}
-              latestResponseId={activeResponseId ?? undefined}
+              latestResponseId={latestResponseID ?? undefined}
             />
           );
         default:

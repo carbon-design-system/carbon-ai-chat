@@ -24,9 +24,12 @@ import type {
   SendOptions,
   IncreaseOrDecrease,
 } from '../../../types/instance/ChatInstance';
+import type { ConversationStatus } from '../../../types/instance/ChatSDKState';
 import actions from '../../store/actions';
+import { selectActiveResponseID } from '../../store/selectors';
 import type { ServiceManager } from '../ServiceManager';
 import { RequestQueue } from './state/RequestQueue';
+import type { RequestEdit } from './outbound/OutgoingMessageService';
 import type { PendingMessageRequest } from './pendingRequestTypes';
 import { IncomingWriteLifetime } from './IncomingWriteLifetime';
 import { ConversationState } from './state/ConversationState';
@@ -829,6 +832,15 @@ class MessageCoordinator {
     return ids;
   }
 
+  getWaitingRequestAt(index: number) {
+    return this.requestQueue.getWaitingAt(index);
+  }
+
+  /** @see SendWorkflow.updateRequest */
+  updateRequest(requestID: string, edit: RequestEdit) {
+    this.getSendWorkflow().updateRequest(requestID, edit);
+  }
+
   getFirstWaitingRequest() {
     return this.requestQueue.getWaitingAt(0);
   }
@@ -887,7 +899,8 @@ class MessageCoordinator {
     request: { id?: string } = { id: messageID }
   ) {
     if (this.state.requestStarted(messageID, generation, request)) {
-      this.publish();
+      // A new turn starts with no reply, even if the last one's reply has no owner.
+      this.publish(true);
     }
   }
 
@@ -1079,16 +1092,55 @@ class MessageCoordinator {
     }
   }
 
-  private publish() {
+  /**
+   * Names `messageID` as the active response, if it belongs to the turn in flight. Writers call
+   * it before the response's slots fire. The chunk path calls it before the chunk is stored, so
+   * on a stream's first chunk the ID can name a message that `messages` doesn't hold yet.
+   * `requestID` is the request the write names, if any.
+   */
+  nameActiveResponse(messageID: string, requestID?: string) {
+    const { store } = this.serviceManager;
+    if (
+      this.isActiveResponse(this.state.getStatus(), messageID, requestID) &&
+      selectActiveResponseID(store.getState()) !== messageID
+    ) {
+      store.dispatch(actions.setActiveResponseId(messageID));
+    }
+  }
+
+  /** A failed turn has ended, even while one of its responses still streams. */
+  private isActiveResponse(
+    status: ConversationStatus,
+    messageID: string,
+    requestID?: string
+  ) {
+    return (
+      status !== 'error' &&
+      this.state.belongsToTurnInFlight(messageID, requestID)
+    );
+  }
+
+  /**
+   * Mirrors status, error, and the active response into the store, in one update. The active
+   * response stays only while it belongs to the turn in flight, so it clears where `status`
+   * leaves `submitted` or `streaming`.
+   */
+  private publish(startsTurn = false) {
     const status = this.state.getStatus();
     const error = this.currentError();
     const state = this.serviceManager.store.getState();
+    const named = selectActiveResponseID(state);
+    const activeResponseID =
+      !startsTurn && named && this.isActiveResponse(status, named)
+        ? named
+        : null;
     if (
       state.conversationStatus !== status ||
-      state.conversationError !== error
+      state.conversationError !== error ||
+      named !== activeResponseID
     ) {
       this.serviceManager.store.dispatch(
-        actions.setConversationLifecycle(status, error)
+        actions.setConversationLifecycle(status, error, activeResponseID)
       );
     }
   }

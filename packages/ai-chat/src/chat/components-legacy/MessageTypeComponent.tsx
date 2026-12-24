@@ -22,7 +22,6 @@ import { PreviewCardComponent } from './responseTypes/previewCard/PreviewCardCom
 import { CarouselItemComponent } from '../components/responseTypes/card/CarouselItemComponent';
 import { ConversationalSearch } from '../components/responseTypes/conversationalSearch/ConversationalSearch';
 import UserDefinedResponse from '../components/responseTypes/userDefined/UserDefinedResponse';
-import { DatePickerComponent } from '../components/responseTypes/datePicker/DatePickerComponent';
 import InlineError from '@carbon/ai-chat-components/es/react/inline-error.js';
 import { GridItemComponent } from './responseTypes/grid/GridItemComponent';
 import { IFrameMessage } from './responseTypes/iframe/IFrameMessage';
@@ -30,7 +29,7 @@ import { Image } from './responseTypes/image/Image';
 import { OptionItemComponent } from '../components/responseTypes/options/OptionComponent';
 import { MarkdownWithErrorHandling } from '../components/helpers/MarkdownWithErrorHandling/MarkdownWithErrorHandling';
 import { VideoComponent } from '../components/responseTypes/media/VideoComponent';
-import { useSelector } from '../hooks/useSelector';
+import { useSharedSelector } from '../hooks/useSharedSelector';
 import { shallowEqual } from '../../sdk/store/appStore';
 import { AppState } from '../../types/state/AppState';
 import { useUUID } from '../hooks/useUUID';
@@ -60,7 +59,6 @@ import {
   ConnectToHumanAgentItem,
   ChainOfThoughtStepStatus,
   ConversationalSearchItem,
-  DateItem,
   GridItem,
   IFrameItem,
   IFrameItemDisplayOption,
@@ -115,7 +113,10 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
   const { message } = props;
 
   const { formatMessage } = useIntl();
-  const languagePack = useSelector(selectMessageTypeStrings, shallowEqual);
+  const languagePack = useSharedSelector(
+    selectMessageTypeStrings,
+    shallowEqual
+  );
   const chainOfThoughtRef = useRef<CDSAIChatChainOfThought>(null);
   const chainOfThoughtPanelId = useUUID();
 
@@ -267,10 +268,6 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
       case MessageResponseTypes.AUDIO:
         return renderAudioMessage(
           localMessageItem as LocalMessageItem<AudioItem>
-        );
-      case MessageResponseTypes.DATE:
-        return renderDateMessage(
-          localMessageItem as LocalMessageItem<DateItem>
         );
       case MessageResponseTypes.CONVERSATIONAL_SEARCH:
         return renderConversationalSearchMessage(
@@ -441,16 +438,6 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
         description={description}
         ariaLabel={alt_text}
         transcript={file_accessibility?.transcript}
-      />
-    );
-  }
-
-  function renderDateMessage(message: LocalMessageItem<DateItem>) {
-    return (
-      <DatePickerComponent
-        localMessage={message}
-        disabled={!props.isMessageForInput}
-        scrollElementIntoView={props.scrollElementIntoView}
       />
     );
   }

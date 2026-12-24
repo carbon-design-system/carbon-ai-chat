@@ -56,7 +56,7 @@ Example render for the `promo-card` response:
 
 The chat registers `cds-aichat-card` and `cds-aichat-card-footer`, so you don't import them. The card has `header`, `media`, `body`, `footer`, and `decorator` slots. The footer slots itself into `footer` and draws a button for each entry in `actions`. In markup, pass `actions` as JSON. From script, set the `actions` property to an array. To handle a click, listen for `cds-aichat-card-footer-action`. Its `event.detail` holds the clicked action.
 
-For each `user_defined` response, your framework renderer receives the accumulated {@link RenderUserDefinedState | render state}. `messageItem` holds the complete {@link UserDefinedItem | item}, and `partialItems` holds streaming chunks. See [React](./React.md#user-defined-responses) and [web components](./WebComponent.md#user-defined-responses) for the wiring.
+For each `user_defined` response, your framework renderer receives the accumulated {@link RenderUserDefinedState | render state}. `messageItem` holds the complete {@link UserDefinedItem | item}, `partialItems` holds streaming chunks, and `isActiveResponse` says whether the turn in flight is still filling this response. See [React](./React.md#user-defined-responses) and [web components](./WebComponent.md#user-defined-responses) for the wiring.
 
 ### Streaming and updates
 

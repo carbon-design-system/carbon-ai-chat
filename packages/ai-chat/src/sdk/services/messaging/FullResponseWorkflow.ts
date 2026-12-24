@@ -417,6 +417,9 @@ class FullResponseWorkflow {
       }
     };
     write({ nestedLocalItems: [] });
+    if (isCurrent()) {
+      messageCoordinator.nameActiveResponse(message.id, message.request_id);
+    }
 
     // `showStopButtonImmediately` put the button up for the request; the response takes
     // it down unless something is still streaming.
