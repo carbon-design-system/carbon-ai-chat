@@ -449,24 +449,37 @@ describeShared('addMessage and 1.x shapes', (makeDriver) => {
     expect(warningsWith('migrateHistoryFrom1x')).toHaveLength(1);
   });
 
-  it('warns once about a 1.x pause item a live write carries', async () => {
+  it('warns once about a 1.x date item a live write carries', async () => {
     const chat = await makeDriver();
     vi.mocked(console.warn).mockClear();
-    const paused = (id: string): MessageResponse => ({
+    const dated = (id: string): MessageResponse => ({
       id,
       output: {
         generic: [
-          textItem('before'),
           {
-            response_type: 'pause',
-            time: 100,
+            response_type: 'date',
           } as unknown as MessageResponse['output']['generic'][number],
         ],
       },
     });
-    await add(chat, paused('p1'));
-    await add(chat, paused('p2'));
-    expect(warningsWith('"pause"')).toHaveLength(1);
+    await add(chat, dated('d1'));
+    await add(chat, dated('d2'));
+    expect(warningsWith('"date"')).toHaveLength(1);
+  });
+
+  it('prints no warning about a pause item a live write carries', async () => {
+    const chat = await makeDriver();
+    vi.mocked(console.warn).mockClear();
+    await add(chat, {
+      id: 'p1',
+      output: {
+        generic: [
+          textItem('before'),
+          { response_type: MessageResponseTypes.PAUSE, time: 100 },
+        ],
+      },
+    });
+    expect(warningsWith('"pause"')).toHaveLength(0);
   });
 
   it('warns once per chat about a message with no id, and never about its own', async () => {

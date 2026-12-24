@@ -36,7 +36,7 @@ Everything else loads as it is. This is what happens to each 1.x shape that chan
 | --- | --- | --- |
 | A top-level `date` item | Hands it to your `renderUserDefinedResponse`, with its saved data | Render it yourself, or drop it before you load |
 | A `date` item inside a card, carousel, grid, or button panel | Drops it, as 1.x did | Nothing, or move the content into the parent |
-| A `pause` item | Skips it, as 1.x did | Nothing, or drop it before you load |
+| A `pause` item | Skips it in history, as 1.x did. A live message still pauses | Nothing, or drop it before you load |
 | `message_options.chain_of_thought` | Keeps it on the message, but doesn't show it | Convert it to `reasoning` if your users need to see it |
 | `thread_id` and `parent_thread_id` | Keeps them as fields of your own | Nothing, or drop them |
 | `ai_enabled` on a button's `panel` | Ignores it | Nothing, or drop it |
@@ -51,7 +51,7 @@ Malformed items, such as `null` or a response with `output: null`, aren't 1.x sh
 In a development build, each chat prints each of these warnings once:
 
 - The chat converted messages in a 1.x shape. It names {@link migrateHistoryFrom1x}.
-- A lossy shape was in the data: a top-level or nested `date` item, a `pause` item, `chain_of_thought`, or a panel's `ai_enabled`.
+- A lossy shape was in the data: a top-level or nested `date` item, a `pause` item in history, `chain_of_thought`, or a panel's `ai_enabled`.
 - A message you added live had no `id`, so the chat gave it a random one.
 
 A production build prints nothing, so don't rely on the warnings to find old data.

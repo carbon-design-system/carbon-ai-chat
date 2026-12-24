@@ -68,16 +68,19 @@ const MISSING_ID =
 
 /**
  * Warns that the chat converted a 1.x shape, and names each lossy 1.x shape in
- * `messages`. Pass no messages to skip the walk.
+ * `messages`. Pass no messages to skip the walk. A live write leaves out the pause warning:
+ * only loading history skips a pause.
  *
  * @param owner The chat, which each warning prints once for.
  * @param converted Whether the chat's own conversion changed anything.
  * @param messages The messages to check for lossy shapes.
+ * @param options.live Whether a host wrote the messages live, not from history.
  */
 function warn1xHistory(
   owner: object,
   converted: boolean,
-  messages?: readonly unknown[]
+  messages?: readonly unknown[],
+  { live = false }: { live?: boolean } = {}
 ) {
   if (!isDevelopmentBuild()) {
     return;
@@ -87,7 +90,9 @@ function warn1xHistory(
   }
   if (messages) {
     find1xLossyShapes(messages).forEach((kind) => {
-      warnOnce(owner, `history-1x:lossy:${kind}`, LOSSY[kind]);
+      if (!(live && kind === 'pause')) {
+        warnOnce(owner, `history-1x:lossy:${kind}`, LOSSY[kind]);
+      }
     });
   }
 }
@@ -118,7 +123,7 @@ function adoptHostMessage<T extends { id?: string }>(
   { checkID = true }: { checkID?: boolean } = {}
 ): T {
   const migrated = migrateMessageFrom1x(message);
-  warn1xHistory(owner, migrated !== message, [message]);
+  warn1xHistory(owner, migrated !== message, [message], { live: true });
   if (checkID && !message.id) {
     warnMissingMessageID(owner);
   }
