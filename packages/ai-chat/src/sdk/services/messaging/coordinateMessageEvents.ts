@@ -13,7 +13,6 @@ import {
   hasRequestFooter,
   isResponse,
   streamItemID,
-  isLiveHumanAgentMessage,
   isResponseWithNestedItems,
   renderAsUserDefinedMessage,
 } from '../../utils/messageUtils';
@@ -45,20 +44,17 @@ import type { MessagePresentationPort } from './presentationPort';
 
 /**
  * Fires a slot event for one item and warns once per type if a handler edits its payload.
- * A frozen message can't take edits. An agent's item is on the human-agent path, whose
- * edits stay, so it isn't watched.
+ * A frozen message can't take edits, so it isn't watched.
  */
 async function fireWatchingEdits(
   serviceManager: ServiceManager,
   event: BusEventUserDefinedResponse | BusEventCustomFooterSlot,
-  localMessage: LocalMessageItem,
   originalMessage: Message,
   isCurrent: () => boolean
 ) {
-  const checkEdits =
-    Object.isFrozen(originalMessage) || isLiveHumanAgentMessage(localMessage)
-      ? undefined
-      : watchPayloadEdits(serviceManager, event.type, event.data);
+  const checkEdits = Object.isFrozen(originalMessage)
+    ? undefined
+    : watchPayloadEdits(serviceManager, event.type, event.data);
   try {
     await serviceManager.fire(event, isCurrent);
   } finally {
@@ -153,7 +149,6 @@ export async function coordinateUserDefinedResponseItems(
     await fireWatchingEdits(
       serviceManager,
       userDefinedResponseEvent,
-      localMessage,
       originalMessage,
       isCurrent
     );
@@ -319,7 +314,6 @@ export async function handleCustomFooterSlot(
     await fireWatchingEdits(
       serviceManager,
       customFooterSlotEvent,
-      localMessage,
       originalMessage,
       isCurrent
     );

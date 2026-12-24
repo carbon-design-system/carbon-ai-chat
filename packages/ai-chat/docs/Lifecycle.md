@@ -6,6 +6,8 @@ title: Keeping a chat through a remount
 
 By default, removing the chat from the page shuts it down, and mounting it again starts a new chat. Turn on {@link LifecycleConfig.reuseInstance | lifecycle.reuseInstance} to keep the conversation running through a remount, such as a route change, a React `key` change, or a move to another part of the page. Set {@link LifecycleConfig.onUnmount | lifecycle.onUnmount} to `'destroy'` where a remount must start fresh, such as on logout.
 
+> **Deprecated:** {@link LifecycleConfig.reuseInstance | lifecycle.reuseInstance} is deprecated, and 2.0.0 removes it because every chat reuses. Keep setting it to `true` on 1.x to get the 2.0.0 behavior now.
+
 ## Keep the conversation through a remount
 
 Give the chat a namespace and turn reuse on:

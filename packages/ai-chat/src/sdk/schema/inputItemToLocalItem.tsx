@@ -20,9 +20,8 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
  *
  * @param  message Takes a {@link MessageRequest} object. With an additional `ui_state`
  * object for local state.
- * @param originalUserText The original text provided by the user before it was potentially modified on the
- * underlying {@link MessageRequest}. This value may be null if there is no text from the user to display.
- * instance.
+ * @param originalUserText The text the bubble shows, after any `pre:send` edits. This value may be null if there is
+ * no text from the user to display.
  * @param id If you have already generated an id, it's ok to pass it in. If not, one will be generated.
  */
 function inputItemToLocalItem(
