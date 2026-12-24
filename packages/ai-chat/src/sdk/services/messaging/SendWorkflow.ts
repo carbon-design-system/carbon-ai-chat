@@ -18,9 +18,15 @@ import actions from '../../store/actions';
 import { deepFreeze } from '../../utils/lang/objectUtils';
 import {
   getLastAssistantResponseWithContext,
+  isFileUploadRequest,
+  isRequest,
   THREAD_ID_MAIN,
 } from '../../utils/messageUtils';
-import { outgoingMessageService } from './outbound/OutgoingMessageService';
+import { messageLocalItemIDs } from '../../utils/messageScans';
+import {
+  outgoingMessageService,
+  type RequestEdit,
+} from './outbound/OutgoingMessageService';
 import { OutboundMessageCoordinator } from './OutboundMessageCoordinator';
 import type { ServiceManager } from '../ServiceManager';
 import type { PendingMessageRequest } from './pendingRequestTypes';
@@ -217,8 +223,7 @@ class SendWorkflow {
       return;
     }
 
-    const { startLoading, originalUserText } =
-      this.prepareCurrentRequest(current);
+    const { startLoading } = this.prepareCurrentRequest(current);
 
     if (current.isProcessed) {
       // This message was canceled.
@@ -233,7 +238,7 @@ class SendWorkflow {
         return;
       }
 
-      this.commitOutgoingMessage(current, originalUserText);
+      this.commitOutgoingMessage(current);
 
       await this.fireSendEvent(current);
     } catch (error) {
@@ -265,9 +270,9 @@ class SendWorkflow {
       message,
       loadingIndicatorTimeout
     );
-    const originalUserText = this.outgoing.originalText(message);
+    current.originalUserText = this.outgoing.originalText(message);
 
-    return { startLoading, originalUserText };
+    return { startLoading };
   }
 
   private async firePreSendEvent(current: PendingMessageRequest) {
@@ -282,14 +287,11 @@ class SendWorkflow {
     );
   }
 
-  private commitOutgoingMessage(
-    current: PendingMessageRequest,
-    originalUserText: string
-  ) {
+  private commitOutgoingMessage(current: PendingMessageRequest) {
     const { message } = current;
     const { localMessage } = this.outgoing.prepareLocalItem(
       message,
-      originalUserText,
+      current.originalUserText,
       current.localMessageID === undefined ? uuid() : current.localMessageID,
       MessageResponseTypes.TEXT
     );
@@ -397,6 +399,79 @@ class SendWorkflow {
         ] as MessageRequest<any>;
       }
     }
+  }
+
+  /**
+   * `messaging.maskRequest`: changes a sent request's text or display content in place:
+   * in the store, in its bubble's local item, and in its queue entry while it's still pending, so
+   * what goes to `customSendMessage` later carries the change. Fires no event, announces nothing,
+   * and leaves every other message alone.
+   *
+   * While the request waits in the queue or its `pre:send` handlers run, the queue's copy is still
+   * writable, so the change lands on that copy, which `pre:send` handlers see. Once committed, the
+   * queue entry takes the store's new copy.
+   *
+   * A message to a human agent is kept by the agent service while the service desk handles it, so the
+   * change goes onto that copy too.
+   *
+   * @throws TypeError when `requestID` names no request, names a file upload, or `edit` holds a field
+   *   it can't change. Nothing changes then.
+   */
+  maskRequest(requestID: string, edit: RequestEdit) {
+    const { store, messageCoordinator, humanAgentService } =
+      this.serviceManager;
+    const stored = store.getState().allMessagesByID[requestID];
+    if (!stored || !isRequest(stored) || isFileUploadRequest(stored)) {
+      throw new TypeError(
+        `maskRequest: "${requestID}" isn't the ID of a text message the user sent in this conversation. Nothing changed.`
+      );
+    }
+    const editError = this.outgoing.requestEditError(edit);
+    if (editError) {
+      throw new TypeError(`maskRequest: ${editError} Nothing changed.`);
+    }
+
+    const refreshText = this.outgoing.editsOriginalText(edit);
+    const message = this.outgoing.copyRequest(stored);
+    this.outgoing.applyRequestEdit(message, edit);
+    deepFreeze(message);
+
+    const pending = [
+      messageCoordinator.getCurrentRequest(),
+      ...Array.from(
+        { length: messageCoordinator.getWaitingRequestCount() },
+        (_, index) => messageCoordinator.getWaitingRequestAt(index)
+      ),
+    ].find((request) => request?.message.id === requestID);
+    if (pending) {
+      if (Object.isFrozen(pending.message)) {
+        pending.message = message;
+      } else {
+        this.outgoing.applyRequestEdit(pending.message, edit);
+        if (refreshText && pending.originalUserText !== undefined) {
+          pending.originalUserText = this.outgoing.originalText(
+            pending.message
+          );
+        }
+      }
+    }
+
+    humanAgentService?.editOutgoingMessage(requestID, edit);
+
+    store.dispatch(actions.updateMessage(message));
+    const { allMessageItemsByID } = store.getState();
+    messageLocalItemIDs(store.getState(), requestID, 'mask request').forEach(
+      (localID) => {
+        const local = allMessageItemsByID[localID];
+        if (local?.fullMessageID === requestID) {
+          store.dispatch(
+            actions.updateLocalMessageItem(
+              this.outgoing.prepareEditedLocalItem(local, message, refreshText)
+            )
+          );
+        }
+      }
+    );
   }
 
   /**
