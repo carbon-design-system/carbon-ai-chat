@@ -21,7 +21,7 @@ In 1.x the flag was also true for any `initialState` you passed, so it couldn't 
 
 ### What to do
 
-- The chat restores a session only from the {@link PersistedStateConfig.initialState} you pass, so you already know whether you passed a saved value. Keep that answer yourself.
+- The chat restores a session only from the {@link PersistedStateConfig.initialState} you pass. Save the chat's state from {@link PersistedStateConfig.onStateChange} and pass it back as `initialState`. You already know whether you passed a saved value, so keep that answer yourself.
 - To learn why the main window opened at load, read `mainWindowOpenReason` on the {@link BusEventType.VIEW_CHANGE} event. See [Chat instance and state](../../../Migration-2.0.0-session.md).
 
 ### Before (1.x)
@@ -33,11 +33,8 @@ const restored = instance.state.get().wasLoadedFromBrowser;
 ### After (2.0)
 
 ```ts
-import type { PersistableState } from '@carbon/ai-chat';
-
-// Your own copy of the value onStateChange gave you, read before the chat boots.
-const saved: PersistableState | undefined =
-  JSON.parse(sessionStorage.getItem('my-app-chat-state') ?? 'null')?.state ??
-  undefined;
+// `loadSavedState` is your own code: it returns what onStateChange gave you.
+const saved = loadSavedState();
 const restored = saved !== undefined;
+// Pass `saved` as persistedState.initialState.
 ```

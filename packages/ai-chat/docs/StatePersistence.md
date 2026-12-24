@@ -99,7 +99,7 @@ const config: PublicConfig = {
 };
 ```
 
-Give an object field, such as `homeScreenState`, whole. The chat uses each field you give as it is.
+Object fields such as `homeScreenState` aren't partial: give each one whole.
 
 When the main window opens at load, the {@link BusEventType.VIEW_PRE_CHANGE | view:pre:change} and {@link BusEventType.VIEW_CHANGE | view:change} events say why in `mainWindowOpenReason`: {@link MainWindowOpenReason.INITIAL_STATE} for your `viewState`, or {@link MainWindowOpenReason.OPEN_BY_DEFAULT} for `openChatByDefault`.
 

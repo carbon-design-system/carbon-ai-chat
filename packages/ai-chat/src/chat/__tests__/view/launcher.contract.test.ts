@@ -15,6 +15,7 @@ import {
   BusEventViewChange,
   BusEventViewPreChange,
   ChatInstance,
+  MainWindowOpenReason,
   PageObjectId,
   PersistableState,
   PublicConfig,
@@ -69,6 +70,9 @@ describe('launcher', () => {
     ]);
     for (const event of events.events as BusEventViewPreChange[]) {
       expect(event.reason).toBe(ViewChangeReason.LAUNCHER_CLICKED);
+      expect(event.mainWindowOpenReason).toBe(
+        MainWindowOpenReason.DEFAULT_LAUNCHER
+      );
       expect(event.oldViewState).toEqual({ launcher: true, mainWindow: false });
       expect(event.newViewState).toEqual({ launcher: false, mainWindow: true });
     }

@@ -51,7 +51,7 @@ export interface PersistedStateConfig extends ChatSDKPersistedStateConfig<Persis
    * backend) before constructing the chat and pass the resolved value here. When omitted, the chat starts a
    * fresh session but still reports changes to {@link PersistedStateConfig.onStateChange}.
    *
-   * Give an object field such as `homeScreenState` whole: the chat uses each field you give as it is.
+   * Object fields such as `homeScreenState` aren't partial: give each one whole.
    *
    * A boot never restores an expanded launcher or a pending call to action:
    * `launcherIsExpanded` and `launcherShouldStartCallToActionCounterIfEnabled` always start false.

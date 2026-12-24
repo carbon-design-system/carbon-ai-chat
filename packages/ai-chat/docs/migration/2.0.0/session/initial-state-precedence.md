@@ -27,7 +27,7 @@ Today `openChatByDefault` is the only config setting that fills a saved field. I
 
 - Leave out `viewState`, and `openChatByDefault` opens the main window. Without it, the launcher shows.
 - Give `viewState`, and the chat opens to your view, whatever `openChatByDefault` says.
-- Give an object field, such as `homeScreenState`, whole. The chat uses each field you give as it is.
+- Object fields such as `homeScreenState` aren't partial: give each one whole.
 
 The same rule holds for a value you saved and a value you build. A value saved from `onStateChange` always has `viewState`, so it opens as it did in 1.x.
 
