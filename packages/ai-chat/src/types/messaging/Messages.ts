@@ -1797,7 +1797,15 @@ interface MessageItemPanelInfo extends WithBodyAndFooter {
   title?: string;
 
   /**
-   * Determines if the panel header should not be visible or not.
+   * Whether to show the panel's header, which holds its {@link title} and back button, and the chat's header above it.
+   * Set it to false to let the panel fill the chat.
+   *
+   * Without a header:
+   *
+   * - The title isn't shown, but screen readers announce it as the panel's name.
+   * - There is no back button. The panel closes when a user presses Escape in it, or when a message is sent.
+   * - If your user-defined content uses Escape itself, such as to close a menu, call `preventDefault()` on that
+   *   `keydown` to keep the panel open.
    *
    * Defaults to true.
    */
