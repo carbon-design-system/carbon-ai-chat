@@ -320,6 +320,11 @@ describe('a send from the input whose pre:send handler throws', () => {
 describe('structured data while pre:send handlers run', () => {
   contractSetup();
 
+  /** The data `upload.onFileUpload` gives for a file. */
+  const dataOf = (name: string): StructuredData => ({
+    fields: [{ id: 'file', value: name }],
+  });
+
   async function heldChat() {
     const backend = fakeBackend({ autoResolve: true });
     const { instance } = await contractChat({
@@ -328,6 +333,7 @@ describe('structured data while pre:send handlers run', () => {
         skipWelcome: true,
         customSendMessage: backend.customSendMessage,
       },
+      upload: { onFileUpload: async ({ name }) => dataOf(name) },
     });
     await waitFor(() => expect(instance.state.get().status).toBe('ready'));
     const release = deferred();
@@ -376,6 +382,40 @@ describe('structured data while pre:send handlers run', () => {
     });
     expect(backend.requests[0].request.input.structured_data).toEqual(RATING);
     expect(instance.state.get().input.structuredData).toEqual(later);
+  });
+
+  it('clears only the data and file the send took when another file is added meanwhile', async () => {
+    const { instance, backend, release } = await heldChat();
+    const addFile = (name: string) =>
+      act(async () => {
+        await instance.messaging.addFile(new File(['owned'], name));
+      });
+    const uploadsDone = () =>
+      waitFor(() =>
+        expect(instance.state.get().hasInFlightUploads).toBe(false)
+      );
+    await addFile('taken.txt');
+    await uploadsDone();
+    let first: Promise<void>;
+    await act(async () => {
+      first = instance.messaging.send('first');
+    });
+    await addFile('later.txt');
+    await uploadsDone();
+    await act(async () => {
+      release.resolve();
+      await first;
+    });
+    expect(backend.requests[0].request.input.structured_data).toEqual({
+      fields: [...RATING.fields, ...dataOf('taken.txt').fields],
+    });
+    // Only the later file is left, for the next message.
+    expect(
+      instance.state.get().pendingUploads.map(({ file }) => file.name)
+    ).toEqual(['later.txt']);
+    expect(instance.state.get().input.structuredData).toEqual(
+      dataOf('later.txt')
+    );
   });
 });
 
