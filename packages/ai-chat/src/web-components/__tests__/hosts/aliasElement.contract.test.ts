@@ -32,7 +32,7 @@ import {
   isShownWithin,
   responseOf,
 } from '../../../chat/__tests__/helpers/contract/index.js';
-import ChatCustomElement from '../../cds-aichat-custom-element/cds-aichat-custom-element.js';
+import ChatCustomElement from '../../cds-aichat-custom-element/index.js';
 
 const HIDDEN = 'cds-aichat--hidden';
 

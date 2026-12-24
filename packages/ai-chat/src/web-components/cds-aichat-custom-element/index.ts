@@ -16,13 +16,7 @@
  * @module
  */
 
-import { installReactDomRenderer } from '../shared/react-dom-renderer.js';
 import '../cds-aichat/index.js';
-
-// Rollup can resolve the re-exports below to their source modules and drop
-// the `cds-aichat` entry's own renderer install, which leaves the chat blank.
-// Installing here too keeps this entry whole; a second install does nothing.
-installReactDomRenderer();
 
 export * from '../cds-aichat/index.js';
 // The 1.x class, which the entry registers under this folder's tag.

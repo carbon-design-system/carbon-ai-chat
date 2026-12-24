@@ -70,7 +70,7 @@ describe('registration side effects', () => {
     // Bundlers drop modules that sideEffects doesn't name when nothing uses
     // their exports, and a registration call is not a use.
     const unlisted = registering.filter((file) => {
-      const built = `dist/es/${file
+      const built = `es/${file
         .replace(/^src\//, '')
         .replace(/\.tsx?$/, '.js')}`;
       return !globs.some((glob) => glob.test(built));
@@ -81,12 +81,12 @@ describe('registration side effects', () => {
   it('matches globs the way bundlers do', () => {
     expect(
       globToRegExp('**/chat/components/register.js').test(
-        'dist/es/chat/components/register.js'
+        'es/chat/components/register.js'
       )
     ).toBe(true);
     expect(
       globToRegExp('**/chat/components/register.js').test(
-        'dist/es/chat/components/shell/ChatShell.js'
+        'es/chat/components/shell/ChatShell.js'
       )
     ).toBe(false);
   });
