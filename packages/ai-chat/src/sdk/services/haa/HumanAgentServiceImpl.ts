@@ -21,6 +21,7 @@ import {
 import actions from '../../store/actions';
 import {
   agentUpdateIsTyping,
+  beginHumanAgentTransfer,
   endChat,
   setAgentAvailability,
   setHumanAgentJoined,
@@ -193,6 +194,13 @@ class HumanAgentServiceImpl implements HumanAgentService {
   chatStarted = false;
 
   /**
+   * True from a chat's start until its first agent joins. A transfer that names an agent sets `isConnected` before
+   * anyone joins, so the state alone can't tell the two apart. A chat restored after a reload leaves it `false`: the
+   * saved state doesn't say whether an agent had joined.
+   */
+  awaitingFirstAgent = false;
+
+  /**
    * True while {@link startChat} awaits its checks, before it sets {@link chatStarted}. A second
    * start in that window would pass the `chatStarted` guard.
    */
@@ -349,6 +357,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     try {
       this.chatStarted = true;
+      this.awaitingFirstAgent = true;
       this.isHumanAgentTyping = false;
       this.uploadingFiles.clear();
       this.serviceManager.store.dispatch(
@@ -1140,16 +1149,18 @@ class HumanAgentServiceImpl implements HumanAgentService {
    */
   private async handleHumanAgentJoinedTimeout() {
     // Display an error to the user.
-    const message =
-      this.serviceManager.store.getState().languagePack
-        .errors_noHumanAgentsJoined;
-    const { originalMessage, localMessage } =
-      createLocalMessageForInlineError(message);
-    await addMessages(
-      [toPair([localMessage], originalMessage)],
-      !this.isSuspended(),
-      this.serviceManager
-    );
+    if (this.serviceManager.writesNotes) {
+      const message =
+        this.serviceManager.store.getState().languagePack
+          .errors_noHumanAgentsJoined;
+      const { originalMessage, localMessage } =
+        createLocalMessageForInlineError(message);
+      await addMessages(
+        [toPair([localMessage], originalMessage)],
+        !this.isSuspended(),
+        this.serviceManager
+      );
+    }
 
     // End the chat.
     this.endChat(false);
@@ -1505,6 +1516,7 @@ class ServiceDeskCallbackImpl<
     }
 
     this.service.cancelHumanAgentJoinedTimer();
+    this.service.awaitingFirstAgent = false;
 
     // Update the store with the current agent's profile information.
     this.serviceManager.store.dispatch(setHumanAgentJoined(cloneDeep(profile)));
@@ -1667,6 +1679,9 @@ class ServiceDeskCallbackImpl<
    * optional if the service desk doesn't have the information available. This message simply tells the chat widget
    * that the transfer has started. The service desk should inform the widget when the transfer is complete by
    * sending a {@link agentJoined} message later.
+   *
+   * Sets `isTransferring` until the next agent joins or the agent conversation
+   * ends. A named agent becomes `responseUserProfile` in the same update.
    */
   async beginTransferToAnotherAgent(profile?: ResponseUserProfile) {
     if (this.isDisconnected) {
@@ -1677,12 +1692,10 @@ class ServiceDeskCallbackImpl<
       return;
     }
 
-    if (profile) {
-      // Update the store with the current agent's profile information.
-      this.serviceManager.store.dispatch(
-        setHumanAgentJoined(cloneDeep(profile))
-      );
-    }
+    // One dispatch, so no update shows the named agent joined without the transfer.
+    this.serviceManager.store.dispatch(
+      beginHumanAgentTransfer(profile ? cloneDeep(profile) : undefined)
+    );
 
     await this.service.addHumanAgentLocalMessage(
       TRANSFER_TO_HUMAN_AGENT,
@@ -1759,10 +1772,15 @@ class ServiceDeskCallbackImpl<
       );
     }
 
+    // A transfer can name an agent before anyone joins. The state then reads connected, not connecting.
+    const isNamedOnly =
+      this.service.awaitingFirstAgent &&
+      this.persistedHumanAgentState().isConnected;
+
     // If the service desk reports a disconnected error while we're in the middle of connecting, then handle it as a
     // connecting error instead. This avoids us sending the user a message when we never actually connected.
     if (
-      isConnecting &&
+      (isConnecting || isNamedOnly) &&
       errorInfo.type === ErrorType.DISCONNECTED &&
       errorInfo.isDisconnected
     ) {
@@ -1791,21 +1809,30 @@ class ServiceDeskCallbackImpl<
       }
       case ErrorType.CONNECTING: {
         // If we can't connect, display an inline error message on the bot view.
-        const { languagePack } = this.serviceManager.store.getState();
-        const message =
-          errorInfo.messageToUser || languagePack.errors_connectingToHumanAgent;
-        const { originalMessage, localMessage } =
-          createLocalMessageForInlineError(message);
-        await addMessages(
-          [toPair([localMessage], originalMessage)],
-          !this.service.isSuspended(),
-          this.serviceManager
-        );
+        if (this.serviceManager.writesNotes) {
+          const { languagePack } = this.serviceManager.store.getState();
+          const message =
+            errorInfo.messageToUser ||
+            languagePack.errors_connectingToHumanAgent;
+          const { originalMessage, localMessage } =
+            createLocalMessageForInlineError(message);
+          await addMessages(
+            [toPair([localMessage], originalMessage)],
+            !this.service.isSuspended(),
+            this.serviceManager
+          );
+        }
 
-        // Cancel the connecting status.
-        this.serviceManager.store.dispatch(setIsConnecting(false, null));
         this.service.chatStarted = false;
         this.service.cancelHumanAgentJoinedTimer();
+        if (this.persistedHumanAgentState().isConnected) {
+          // A failed transfer: an agent had joined, or the desk named the next
+          // one. The error ends the chat, so no agent stays in the state.
+          this.service.closeScreenShareRequestPanel(ScreenShareState.CANCELLED);
+          store.dispatch(endChat());
+        } else {
+          store.dispatch(setIsConnecting(false, null));
+        }
         await this.service.fireEndChat(false, isConnecting);
         break;
       }
@@ -1885,7 +1912,7 @@ class ServiceDeskCallbackImpl<
         // double-reading), mirroring the success announcement above.
         this.announceInView('fileSharing_uploadFailed');
 
-        if (errorMessage) {
+        if (errorMessage && this.serviceManager.writesNotes) {
           // Generate an inline error message to show the error to the user.
           const { originalMessage, localMessage } =
             createLocalMessageForInlineError(errorMessage);
