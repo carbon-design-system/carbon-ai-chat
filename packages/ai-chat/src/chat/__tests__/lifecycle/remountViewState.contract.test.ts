@@ -115,7 +115,11 @@ describe('a reuse remount', () => {
     await pause();
     const second = await reusedChat('contract-remount-input');
     try {
-      await pause();
+      // The main panel renders with the input, so its arrival shows the input
+      // is hidden rather than not drawn yet.
+      await waitFor(() =>
+        expect(byTestId(PageObjectId.MAIN_PANEL)).not.toBeNull()
+      );
       expect(byTestId(PageObjectId.INPUT)).toBeNull();
       await act(async () => second.instance.updateInputFieldVisibility(true));
       await waitFor(() => expect(byTestId(PageObjectId.INPUT)).not.toBeNull());

@@ -33,16 +33,12 @@
  *   write the host's edits back onto them. Boot builds the panel manager
  *   through `createPrebuiltInstance`, and the manager builds the panels.
  *   Once those payloads are read-only, these reads can use the SDK's entries.
- * - #2824: everything else the prebuilt chat reads from the conversation
+ * - #2824: what the prebuilt chat still reads from the conversation
  *   partition in 1.x:
- *   - view state the partition still holds: which connect card is
- *     connecting, and the screen-share request the modal shows;
- *   - read-only state, the history load trigger, and attaching the view;
+ *   - read-only state and the history load trigger;
  *   - the shell's home screen and loading decisions;
- *   - the shell's check that the response panel's message still exists;
- *   - the input slice, its routing to the agent, and its flags, including
- *     when the Stop button shows. Hosts tell whether a turn can be stopped
- *     from `status` (#2693 O8, amended November 10);
+ *   - when the input's Stop button shows. Hosts tell whether a turn can be
+ *     stopped from `status` (#2693 O8, amended November 10);
  *   - the service desk's upload limits and the files staged for it. Hosts
  *     read pending uploads from `state.pendingUploads` and
  *     `hasInFlightUploads` (#2693 O7, amended November 10).
