@@ -65,6 +65,36 @@ const noop = () => {
   /* intentionally empty */
 };
 
+/**
+ * The `REQUIRED_CLEANUP_TIMEOUT_MS` one cleanup gives handlers. A cleanup that waits on other handlers before it
+ * fires its own passes the same one to {@link EventBus.gateForCleanup}, so the two waits share it.
+ */
+interface CleanupBudget {
+  /** Resolves when the time is up. */
+  readonly spent: Promise<void>;
+  /** True once the time is up. */
+  isSpent(): boolean;
+  /** Stops the timer. */
+  stop(): void;
+}
+
+/** Starts a {@link CleanupBudget}. */
+function startCleanupBudget(): CleanupBudget {
+  let timer: ReturnType<typeof setTimeout>;
+  let spentNow = false;
+  const spent = new Promise<void>((resolve) => {
+    timer = setTimeout(() => {
+      spentNow = true;
+      resolve();
+    }, REQUIRED_CLEANUP_TIMEOUT_MS);
+  });
+  return {
+    spent,
+    isSpent: () => spentNow,
+    stop: () => clearTimeout(timer),
+  };
+}
+
 interface QueuedFire {
   /** Settles, never rejecting, once this fire is over. */
   done: Promise<void>;
@@ -267,29 +297,36 @@ class EventBus {
    *
    * @param busEvent The pre event.
    * @param instance The instance passed to the handlers.
+   * @param budget The time left, when the cleanup already spent some waiting on other handlers. The caller stops it.
    */
   async gateForCleanup<T extends BusEvent>(
     busEvent: T,
-    instance: ChatInstance
+    instance: ChatInstance,
+    budget?: CleanupBudget
   ): Promise<CleanupOutcome> {
     const { type } = busEvent;
-    let timer: ReturnType<typeof setTimeout>;
-    let expired = false;
-    const timedOut = new Promise<typeof CLEANUP_TIMED_OUT>((resolve) => {
-      timer = setTimeout(() => {
-        expired = true;
-        resolve(CLEANUP_TIMED_OUT);
-      }, REQUIRED_CLEANUP_TIMEOUT_MS);
-    });
-    const fired = this.fire(busEvent, instance, () => !expired, timedOut);
+    const logTimeout = (): CleanupOutcome => {
+      consoleError(
+        `The handlers for "${type}" didn't settle within ${REQUIRED_CLEANUP_TIMEOUT_MS / 1000} seconds, so the chat went on with its cleanup without them.`
+      );
+      return 'timedOut';
+    };
+    if (budget?.isSpent()) {
+      return logTimeout();
+    }
+    const time = budget ?? startCleanupBudget();
+    const timedOut = time.spent.then(() => CLEANUP_TIMED_OUT);
+    const fired = this.fire(
+      busEvent,
+      instance,
+      () => !time.isSpent(),
+      timedOut
+    );
     // A failure after the timeout has nobody left to tell; the timeout was already logged.
     fired.catch(noop);
     try {
       if ((await Promise.race([fired, timedOut])) === CLEANUP_TIMED_OUT) {
-        consoleError(
-          `The handlers for "${type}" didn't settle within ${REQUIRED_CLEANUP_TIMEOUT_MS / 1000} seconds, so the chat went on with its cleanup without them.`
-        );
-        return 'timedOut';
+        return logTimeout();
       }
       return 'settled';
     } catch (error) {
@@ -299,7 +336,9 @@ class EventBus {
       );
       return 'failed';
     } finally {
-      clearTimeout(timer);
+      if (!budget) {
+        time.stop();
+      }
     }
   }
 
@@ -557,4 +596,5 @@ function logEvent(message: string, busEvent: BusEvent) {
   }
 }
 
-export { EventBus };
+export { EventBus, startCleanupBudget };
+export type { CleanupBudget };

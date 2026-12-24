@@ -196,7 +196,7 @@ describe('SDK human_agent:pre:startChat gate', () => {
           lastTypes(sdk)?.includes(MessageResponseTypes.INLINE_ERROR)
         ) {
           second = sdk.serviceDesk.startConversation();
-          second.catch(() => undefined);
+          second.catch((): undefined => undefined);
         }
       });
       const logged = vi
@@ -542,6 +542,7 @@ describe('SDK overlapping agent ends', () => {
           expect(recorded.ends).toHaveLength(1);
 
           // The user end's handler settling later doesn't end the chat again.
+          // (Its accept arrives after the cleanup's 5 seconds.)
           vi.useRealTimers();
           never.resolve();
           await bounded(userEnd, 'User end');
@@ -558,6 +559,148 @@ describe('SDK overlapping agent ends', () => {
       });
     }
   );
+
+  it.each([
+    ['the agent ends the chat', 'agent'],
+    ['a restart ends the chat', 'restart'],
+  ] as const)(
+    'fires no second pre:endChat when %s while a user end waits on a handler that then accepts',
+    async (_case, how) => {
+      const desk = recordingDesk();
+      const entered = gate();
+      const release = gate();
+      await withDesk(desk, async (sdk) => {
+        await desk.join(sdk);
+        const seen: BusEventHumanAgentPreEndChat[] = [];
+        const preEnd: ChatSDKHandlers = {
+          type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
+          handler: async (event: BusEventHumanAgentPreEndChat) => {
+            seen.push(event);
+            entered.resolve();
+            await release.promise;
+            event.preEndChatPayload = 'user';
+          },
+        };
+        sdk.on(preEnd);
+        const recorded = recordEndChat(sdk);
+        let userEnd: Promise<void>;
+        let forced: Promise<void>;
+        try {
+          userEnd = sdk.serviceDesk.endConversation();
+          await bounded(entered.promise, 'Held pre:endChat');
+          forced =
+            how === 'agent'
+              ? desk.callback.agentEndedChat()
+              : sdk.messaging.restartConversation();
+          release.resolve();
+          await bounded(Promise.all([userEnd, forced]), 'Both ends');
+          expect(seen).toHaveLength(1);
+          expect(desk.endCalls).toEqual([
+            { endedByHumanAgent: false, preEndChatPayload: 'user' },
+          ]);
+          expect(recorded.ends).toHaveLength(1);
+        } finally {
+          release.resolve();
+          await Promise.allSettled([userEnd, forced]);
+          sdk.off(preEnd);
+          recorded.stop();
+        }
+      });
+    }
+  );
+
+  it.each([
+    ['the agent ends the chat', 'agent'],
+    ['a restart ends the chat', 'restart'],
+  ] as const)(
+    'fires pre:endChat for the forced end when %s while a user end waits on a handler that then cancels',
+    async (_case, how) => {
+      const desk = recordingDesk();
+      const entered = gate();
+      const release = gate();
+      await withDesk(desk, async (sdk) => {
+        await desk.join(sdk);
+        const seen: BusEventHumanAgentPreEndChat[] = [];
+        const preEnd: ChatSDKHandlers = {
+          type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
+          handler: async (event: BusEventHumanAgentPreEndChat) => {
+            seen.push(event);
+            if (seen.length === 1) {
+              entered.resolve();
+              await release.promise;
+              event.cancel = true;
+            } else {
+              event.preEndChatPayload = 'forced';
+            }
+          },
+        };
+        sdk.on(preEnd);
+        const recorded = recordEndChat(sdk);
+        const logged = vi
+          .spyOn(console, 'error')
+          .mockImplementation(() => undefined);
+        let userEnd: Promise<void>;
+        let forced: Promise<void>;
+        try {
+          userEnd = sdk.serviceDesk.endConversation();
+          await bounded(entered.promise, 'Held pre:endChat');
+          forced =
+            how === 'agent'
+              ? desk.callback.agentEndedChat()
+              : sdk.messaging.restartConversation();
+          release.resolve();
+          await bounded(Promise.all([userEnd, forced]), 'Both ends');
+          expect(seen).toHaveLength(2);
+          expect(desk.endCalls).toEqual([
+            {
+              endedByHumanAgent: how === 'agent',
+              preEndChatPayload: 'forced',
+            },
+          ]);
+          expect(recorded.ends).toHaveLength(1);
+        } finally {
+          release.resolve();
+          await Promise.allSettled([userEnd, forced]);
+          logged.mockRestore();
+          sdk.off(preEnd);
+          recorded.stop();
+        }
+      });
+    }
+  );
+
+  it('ends the chat 5 seconds into a destroy while a user end waits on a handler that never settles', async () => {
+    const desk = recordingDesk();
+    const never = gate();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const preEnd: ChatSDKHandlers = {
+        type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
+        handler: () => never.promise,
+      };
+      sdk.on(preEnd);
+      const logged = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      let userEnd: Promise<void>;
+      try {
+        controlTimeouts();
+        userEnd = sdk.serviceDesk.endConversation();
+        sdk.destroy();
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(desk.endCalls).toEqual([]);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(desk.endCalls).toEqual([
+          { endedByHumanAgent: false, preEndChatPayload: undefined },
+        ]);
+      } finally {
+        vi.useRealTimers();
+        never.resolve();
+        await Promise.allSettled([userEnd]);
+        logged.mockRestore();
+      }
+    });
+  });
 });
 
 describe('SDK human-agent notices', () => {

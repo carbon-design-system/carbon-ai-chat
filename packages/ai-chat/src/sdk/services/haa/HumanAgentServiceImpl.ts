@@ -39,6 +39,7 @@ import {
 import { FileStatusValue } from '../../utils/constants';
 import { deepFreeze } from '../../utils/lang/objectUtils';
 import { resolveOrTimeout } from '../../utils/lang/promiseUtils';
+import { startCleanupBudget } from '../../events/EventBus';
 import {
   addDefaultsToMessage,
   createMessageRequestForFileUpload,
@@ -191,8 +192,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
   chatStarted = false;
 
   /**
-   * True while {@link startChat} awaits its checks, before it sets {@link chatStarted}. A second
-   * start in that window would pass the `chatStarted` guard.
+   * True while {@link startChat} awaits its checks, before it sets {@link chatStarted}, and while a
+   * start a `pre:startChat` handler failed backs out. A second start in either window would pass the
+   * `chatStarted` guard.
    */
   private isPreparingStart = false;
 
@@ -353,7 +355,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
       // A stopped start, canceled or failed, still ends the request it began.
       this.chatStarted = false;
       if (outcome.kind === 'failed') {
-        // A second start waits until this one has backed out, so this one's end doesn't end it.
+        // A second start is rejected until this one has backed out, so this one's end doesn't end it.
         this.isPreparingStart = true;
         try {
           await this.addConnectingError();
@@ -483,6 +485,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
   /** The last end asked for. An end from {@link endChat} waits for it, so the desk hears one end. */
   private endingNow: Promise<void> | null = null;
 
+  /** An end from {@link endChat}, running now. Its `pre:endChat` handlers may still cancel it. */
+  private userEnding: Promise<void> | null = null;
+
   /** An end no handler can stop, running now: the agent's or a restart's. */
   private forcedEnding: Promise<void> | null = null;
 
@@ -563,13 +568,21 @@ class HumanAgentServiceImpl implements HumanAgentService {
     showHumanAgentLeftMessage = true,
     showAssistantReturnMessage = true
   ): Promise<void> {
-    return this.trackEnd(() =>
-      this.runEndChat(
+    return this.trackEnd(() => {
+      const ending = this.runEndChat(
         endedByUser,
         showHumanAgentLeftMessage,
         showAssistantReturnMessage
-      )
-    );
+      );
+      this.userEnding = ending;
+      const done = () => {
+        if (this.userEnding === ending) {
+          this.userEnding = null;
+        }
+      };
+      ending.then(done, done);
+      return ending;
+    });
   }
 
   /** @see HumanAgentService.endChatForRestart */
@@ -583,11 +596,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
   }
 
   /**
-   * Runs an end no handler can stop. It doesn't wait for an end from {@link endChat} whose `pre:endChat` handlers
-   * are still running, as those have no time limit. Its own handlers queue behind theirs within the 5 seconds
-   * cleanup allows, and whichever end gets past its handlers first is the one the desk hears. When a destroy's end,
-   * another forced end, or an end telling the desk is running, it waits for that one instead; none of those waits
-   * more than 5 seconds for a handler.
+   * Runs an end no handler can stop. When a destroy's end, another forced end, or an end telling the desk is running,
+   * it waits for that one instead. None of those waits more than 5 seconds for a `pre:endChat` handler, but telling
+   * the desk can wait on `human_agent:pre:receive` handlers for the "agent left" message.
    */
   private forceEnd(endedByHumanAgent: boolean): Promise<void> {
     if (this.endingOnDestroy) {
@@ -681,6 +692,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
    * `pre:endChat` still fires so handlers can set the payload, but `cancel` is ignored and the chat waits at most
    * 5 seconds for them. A payload set after that isn't used. An end by the agent shows the "agent ended" and
    * "assistant returned" messages; the chat's own ends show neither.
+   *
+   * An end from {@link endChat} running meanwhile goes first, within the same 5 seconds. If it ends the chat, this
+   * end fires nothing; if its handlers cancel it, this one fires `pre:endChat` with the time left.
    */
   private async endChatForCleanup(endedByHumanAgent: boolean): Promise<void> {
     if (!this.chatStarted || !this.serviceDesk) {
@@ -689,16 +703,30 @@ class HumanAgentServiceImpl implements HumanAgentService {
     const endCount = this.endCount;
     let preEndChatPayload: unknown;
     if (endedByHumanAgent || this.persistedHumanAgentState().isConnected) {
-      const event = this.createPreEndChatEvent(endedByHumanAgent);
-      const outcome = await this.serviceManager.eventBus.gateForCleanup(
-        event,
-        this.serviceManager.instance
-      );
-      if (outcome !== 'timedOut') {
-        ({ preEndChatPayload } = event);
+      const budget = startCleanupBudget();
+      try {
+        if (this.userEnding) {
+          await Promise.race([
+            this.userEnding.catch(ignoreError),
+            budget.spent,
+          ]);
+        }
+        if (this.endCount === endCount && this.chatStarted) {
+          const event = this.createPreEndChatEvent(endedByHumanAgent);
+          const outcome = await this.serviceManager.eventBus.gateForCleanup(
+            event,
+            this.serviceManager.instance,
+            budget
+          );
+          if (outcome !== 'timedOut') {
+            ({ preEndChatPayload } = event);
+          }
+        }
+      } finally {
+        budget.stop();
       }
-      if (this.endCount !== endCount) {
-        // An end from endChat got past its handlers first, so the desk hears that one.
+      if (this.endCount !== endCount || !this.chatStarted) {
+        // Another end got past its handlers first, so the desk hears that one.
         await this.deskEnding?.catch(ignoreError);
         return;
       }
@@ -732,9 +760,8 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
   private async endStartedChatOnDestroy() {
     // A forced end or an end telling the desk goes first, so the desk hears
-    // one end. An end from endChat still in its pre:endChat handlers isn't
-    // waited for, as they have no time limit; the first end past its handlers
-    // is the one the desk hears.
+    // one end. An end from endChat still in its pre:endChat handlers gets
+    // only the cleanup's 5 seconds; endChatForCleanup waits for it.
     await (this.forcedEnding ?? this.deskEnding)?.catch(ignoreError);
     await this.endChatForCleanup(false);
   }
