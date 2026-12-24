@@ -24,7 +24,7 @@ Syntax tokens you set now apply in Chromium too. In 1.x, the code block replaced
 
 ### What to do
 
-Set a full Carbon theme on your page, as the [Theming](../../../Theming.md) guide shows. If you set Carbon tokens by hand on a dark page, add `--cds-color-scheme: dark` beside them, or set the `--cds-syntax-*` tokens you want.
+Set a full Carbon theme on your page, as the [Theming](../../../Theming.md) guide shows. If you set Carbon tokens by hand on a dark page, add `--cds-color-scheme: dark` beside them, or set the `--cds-syntax-*` tokens you want. Set `--cds-chat-shell-background` too: the code block paints its surface with it, and it falls back to white.
 
 ### Before (1.x)
 
@@ -42,6 +42,8 @@ Set a full Carbon theme on your page, as the [Theming](../../../Theming.md) guid
 :root {
   --cds-background: #161616;
   --cds-text-primary: #f4f4f4;
+  /* The code block's surface. Without it, the surface stays white. */
+  --cds-chat-shell-background: #262626;
   --cds-color-scheme: dark;
 }
 ```

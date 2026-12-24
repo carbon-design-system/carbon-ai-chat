@@ -34,6 +34,7 @@ import {
   setupAfterEach,
   setupBeforeEach,
 } from '../helpers/chat';
+import { deepAll } from '../helpers/browserPanels';
 import { untilCalled } from '../helpers/waits';
 import enLanguagePack from '../../../languages/en.json';
 
@@ -168,20 +169,6 @@ async function themeAction(instance: ChatInstance): Promise<Locator> {
     .poll(() => paintedBackground(action))
     .not.toBe('rgba(0, 0, 0, 0)');
   return action;
-}
-
-/** Every element with `tagName` under `root`, through open shadow roots. */
-function deepQueryAll(root: ParentNode, tagName: string): Element[] {
-  const found: Element[] = [];
-  root.querySelectorAll('*').forEach((element) => {
-    if (element.localName === tagName) {
-      found.push(element);
-    }
-    if (element.shadowRoot) {
-      found.push(...deepQueryAll(element.shadowRoot, tagName));
-    }
-  });
-  return found;
 }
 
 /** Loads Carbon's page CSS, which themes `:root` and each zone class. */
@@ -390,7 +377,7 @@ describe('host layout and theme', () => {
       })
     );
     const keywordColor = () => {
-      const keyword = deepQueryAll(document.body, 'cds-aichat-code-snippet')
+      const keyword = deepAll('cds-aichat-code-snippet')
         .flatMap((snippet) =>
           Array.from(
             snippet.shadowRoot?.querySelectorAll('.cm-line span') ?? []
@@ -483,7 +470,7 @@ describe('layers', () => {
   it('the chat sets no layer of its own', async () => {
     await loadCarbonStyles();
     const host = await mount({ openChatByDefault: true });
-    expect(deepQueryAll(document.body, 'cds-layer')).toEqual([]);
+    expect(deepAll('cds-layer')).toEqual([]);
 
     const shell = deep('cds-aichat-shell');
     for (const zone of ['cds--white', 'cds--g90']) {
