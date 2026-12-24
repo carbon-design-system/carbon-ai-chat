@@ -31,9 +31,10 @@ import type {
 
 /**
  * cds-aichat renders a cds-aichat-container in its shadow root and hands it this element to fill, so
- * no default "floating" element is created. Everything the chat shows for the host sits in this element's light DOM,
+ * no default "floating" element is created. Most of what the chat shows for the host sits in this element's light DOM,
  * where page CSS reaches it: content you slot by hand, what the render callbacks return, the instance's writeable
- * elements, markdown renderer output, and custom input content. Slots show it in the chat.
+ * elements, markdown renderer output, and custom input content. Slots show it in the chat. Inline input nodes, and a
+ * suggestion list that `renderCustomList` returns as an element, stay inside the chat.
  *
  * Without an onViewChange property, it hides and shows itself as the chat closes and opens.
  *
