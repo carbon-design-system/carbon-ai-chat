@@ -306,7 +306,7 @@ describe('locale updates', () => {
   const EN_TIME = /^From \S+ at \d{1,2}:\d{2} [AP]M\|$/;
   const DE_TIME = /^From \S+ at \d{2}:\d{2}\|$/;
 
-  it('formats shown and later times with the new locale once it loads', async () => {
+  it('formats shown and later times with the new locale on the update that sets it', async () => {
     const props = (locale: string) =>
       openProps({ locale, strings: LABEL_STRINGS });
     const chat = await contractChat(props('en'));
