@@ -14,7 +14,7 @@ import type { ChatProps } from '../types/component/ChatContainer.js';
  * The 1.x name of {@link Chat}. It renders the same `cds-aichat` element, with
  * no wrapper `div`.
  *
- * @deprecated Use {@link Chat}. 2.x keeps this name working.
+ * @deprecated Use {@link Chat}.
  * @category React
  */
 const ChatCustomElement = Chat;
@@ -22,7 +22,7 @@ const ChatCustomElement = Chat;
 /**
  * The 1.x name of {@link ChatProps}.
  *
- * @deprecated Use {@link ChatProps}. 2.x keeps this name working.
+ * @deprecated Use {@link ChatProps}.
  * @category React
  */
 type ChatCustomElementProps = ChatProps;

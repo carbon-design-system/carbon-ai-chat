@@ -143,7 +143,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 ### [Custom element / As float](./custom-element-as-float/README.md)
 
-Replicates the built-in float view by combining `<cds-aichat>` with the shipped float/launcher CSS classes and a `<cds-aichat-button>` custom launcher.
+The floating layout pattern: `<cds-aichat>` with the shipped float and launcher CSS classes, opened from a host-owned `<cds-aichat-launcher>`.
 
 **Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-custom-element-as-float`
 
@@ -153,16 +153,17 @@ Replicates the built-in float view by combining `<cds-aichat>` with the shipped 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat>` | custom element | Hosts the chat; animated through float-layout CSS classes. |
-| `<cds-aichat-button>` | custom element | Custom launcher button. |
+| `<cds-aichat-launcher>` | custom element | The host's launcher. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies `cds-aichat-float--{open,opening,close,closing}` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
-| `launcher.isOn` | property | Disabled (`false`) so the custom button is the only launcher. |
+| `launcher.isOn` | property | Disabled (`false`) so the host's launcher is the only launcher. |
 | `onAfterRender` | property | Captures `ChatInstance` and marks the chat ready. |
 | `onViewChange` | property | Suppresses default hide behavior and drives phase transitions. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Opens the chat on launcher click. |
 | `animationend` | DOM event | Advances the phase machine from opening→open / closing→closed. |
-| `has-icon-only`, `icon-description`, `kind`, `size` | attributes | Configure the `<cds-aichat-button>`. |
+| `ai-enabled`, `closed-label` | attributes | Configure the `<cds-aichat-launcher>`. |
+| `cds-aichat-launcher-toggle` | DOM event | Fired by the launcher; the handler calls `changeView(ViewType.MAIN_WINDOW)`. |
 
 </details>
 
@@ -178,18 +179,19 @@ Floating-widget replica of `<cds-aichat>` whose bundle is dynamically imported o
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat>` | custom element | Lazy-loaded chat host, animated via float-layout classes. |
-| `<cds-aichat-button>` | custom element | Custom launcher button. |
+| `<cds-aichat-launcher>` | custom element | The host's launcher. |
 | `<cds-aichat-shell>` | custom element | Placeholder skeleton shown during bundle load. |
 | `readCarbonChatSession()` | function | Reads prior session state to decide whether to auto-open. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies float-layout classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies launcher classes. |
 | `messaging.customSendMessage` | property | Mock backend. |
-| `launcher.isOn` | property | Disabled so the custom button is the only launcher. |
+| `launcher.isOn` | property | Disabled so the host's launcher is the only launcher. |
 | `onAfterRender` | property | Fires when chat is fully initialized; drops the shell overlay. |
 | `onViewChange` | property | Drives phase transitions on open/close. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Forces the chat into the main window after mount. |
 | `animationend` | DOM event | Advances the phase machine. |
-| `has-icon-only`, `icon-description`, `kind`, `size` | attributes | Configure `<cds-aichat-button>`. |
+| `ai-enabled`, `closed-label` | attributes | Configure `<cds-aichat-launcher>`. |
+| `cds-aichat-launcher-toggle` | DOM event | Fired by the launcher; the handler loads and opens the chat. |
 | `show-frame`, `ai-enabled`, `corner-all` | attributes | Configure `<cds-aichat-shell>`. |
 
 </details>

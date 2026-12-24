@@ -8,7 +8,7 @@ Code-split `Chat` rendered as a floating widget with a custom launcher, a `ChatS
 - Driving a float-phase state machine (`idle`, `opening`, `open`, `closing`, `closed`) via `onViewChange` and `onAnimationEnd`.
 - Reading the prior session with `readCarbonChatSession()` to auto-mount when the user had the chat open before.
 - Covering both loading phases with a `ChatShell` fixed overlay (Suspense fallback is `null`).
-- Using `@carbon/ai-chat-components`' React `ChatButton` and `ChatShell` wrappers.
+- Using `@carbon/ai-chat-components`' React `Launcher` and `ChatShell` wrappers.
 - Honoring `prefers-reduced-motion` by skipping intermediate animation phases.
 
 ## When to use this pattern
@@ -28,13 +28,12 @@ Code-split `Chat` rendered as a floating widget with a custom launcher, a `ChatS
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
 | `ViewType` | `@carbon/ai-chat` enum | `MAIN_WINDOW` passed to `changeView`. |
 | `ChatShell` | `@carbon/ai-chat-components` React wrapper | Fixed overlay covering load + init phases. |
-| `ChatButton` | `@carbon/ai-chat-components` React wrapper | Custom launcher button. |
-| `AiLaunch` | `@carbon/icons-react` | Launcher icon. |
+| `Launcher` | `@carbon/ai-chat-components` React wrapper | The host's launcher; `onToggle` loads and opens the chat. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` classes. |
 | `React.lazy` / `Suspense` | React | Code-splits `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
-| `launcher.isOn` | config prop | Disabled so the custom button drives opening. |
+| `launcher.isOn` | config prop | Disabled so the host's launcher drives opening. |
 | `className` | component prop | Applies float phase classes. |
 | `onAfterRender` | component prop | Captures the instance; calls `changeView(MAIN_WINDOW)`. |
 | `onAnimationEnd` | component prop | Advances the phase. |

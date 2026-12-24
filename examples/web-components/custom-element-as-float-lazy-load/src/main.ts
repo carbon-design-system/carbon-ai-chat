@@ -63,7 +63,7 @@ const config: PublicConfig = {
 @customElement('my-app')
 export class Demo extends LitElement {
   // Disable shadow DOM so float layout CSS from the imported stylesheets applies
-  // to the cds-aichat, cds-aichat-shell, and cds-aichat-button host elements.
+  // to the cds-aichat, cds-aichat-shell, and cds-aichat-launcher host elements.
   createRenderRoot() {
     return this;
   }
