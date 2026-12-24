@@ -58,7 +58,7 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 ### After (2.0)
 
 ```ts
-import '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 ```
 
 ```html

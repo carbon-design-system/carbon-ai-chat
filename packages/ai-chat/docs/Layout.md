@@ -58,11 +58,10 @@ Import the CSS file once in your page:
 @import '@carbon/ai-chat/css/chat-float-layout.css';
 ```
 
-Or, with Sass, include the mixin in your own stylesheet:
+Or, with Sass, load the partial, which emits the same rules:
 
 ```scss
 @use '@carbon/ai-chat/scss/chat-float-layout';
-@include chat-float-layout.float-positioning;
 ```
 
 ### The float classes
@@ -212,6 +211,8 @@ const FLOAT_CLASSES: Record<FloatPhase, string> = {
   closing: 'cds-aichat-float--open cds-aichat-float--closing',
 };
 
+const launcher = { isOn: false };
+
 function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -272,7 +273,7 @@ export class FloatingChat extends LitElement {
     return html`
       <cds-aichat
         class=${FLOAT_CLASSES[this.phase]}
-        .launcher=${{ isOn: false }}
+        .launcher=${launcher}
         .onAfterRender=${this.onAfterRender}
         .onViewPreChange=${this.onViewPreChange}
         .onViewChange=${this.onViewChange}
@@ -325,7 +326,7 @@ The window is 380px wide by default. To keep a narrow screen from scrolling side
 
 ### Add a launcher
 
-Your page renders the button that opens the window. The snippets above use the `cds-aichat-launcher` component and its stylesheet. [Launcher](./Launcher.md) covers its tokens and how to use your own button instead.
+Your page renders the button that opens the window. The snippets above use the `cds-aichat-launcher` component and its stylesheet. [Launcher](./Launcher.md) covers its tokens. To use your own button instead, open the chat from it with `instance.changeView(ViewType.MAIN_WINDOW)` and hide it while the window is open, as the snippets do with `cds-aichat-launcher--hidden`.
 
 ## Rounded corners
 
