@@ -366,7 +366,8 @@ export class ShellLifecycle {
         manager.store.dispatch(viewActions.setViewSourcePanelIsOpen(false));
       },
       closeHistoryPanel: () => {
-        manager.store.dispatch(viewActions.setHistoryPanelOpen(false));
+        // The same close a host calls, so an open still waiting on its pre event stays closed.
+        void manager.instance.customPanels.getPanel(PanelType.HISTORY).close();
       },
       updateScreenShareRequest: (state) => {
         manager.humanAgentService?.screenShareUpdateRequestState(state);

@@ -252,6 +252,54 @@ describe('history panel through customPanels', () => {
     expect(instance.state.get().customPanels.history.isOpen).toBe(false);
   });
 
+  it('keeps the panel closed when close runs while a historyPanel:pre:open handler waits', async () => {
+    const { instance } = await mountWithHistory();
+    let release: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: () => held,
+    });
+    await act(async () => {
+      const opening = historyPanel(instance).open();
+      await historyPanel(instance).close();
+      release();
+      await expect(opening).resolves.toBeUndefined();
+    });
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+  });
+
+  it('keeps the panel closed when history turns off while a historyPanel:pre:open handler waits', async () => {
+    const chat = await mountWithHistory();
+    const { instance } = chat;
+    let release: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: () => held,
+    });
+    let opening: Promise<void>;
+    await act(async () => {
+      opening = historyPanel(instance).open();
+      await laterTurn();
+    });
+    await chat.rerender({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      history: { isOn: false },
+      strings: STRINGS,
+    });
+    release();
+    await act(async () => {
+      await expect(opening).resolves.toBeUndefined();
+    });
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+  });
+
   it('rejects open with the value a historyPanel:pre:open handler rejects with, and keeps the panel closed', async () => {
     const { instance } = await mountWithHistory();
     const consoleError = vi

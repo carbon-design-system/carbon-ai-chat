@@ -95,6 +95,8 @@ function createCustomPanelInstance(
 ): CustomPanelInstance {
   let hostElement;
   let workspaceValues: { stored: unknown; working: unknown };
+  // Counts history opens and closes, so an open still waiting on its pre event can tell a later close or open came.
+  let historyMoves = 0;
   let workspaceMessages: {
     message: Message;
     localItem: LocalMessageItem;
@@ -325,12 +327,18 @@ function createCustomPanelInstance(
       // here, so its pre event gates them all.
       if (panelType === PanelType.HISTORY) {
         const historyStore = chatStore(serviceManager);
-        if (!historyStore.getState().config.public.history?.isOn) {
+        const isOn = () =>
+          Boolean(historyStore.getState().config.public.history?.isOn);
+        if (!isOn()) {
           return;
         }
+        // A close, a newer open, or history turning off while the handlers run makes this open stale, so it opens
+        // nothing.
+        const move = ++historyMoves;
         const outcome = await serviceManager.eventBus.gate(
           { type: BusEventType.HISTORY_PANEL_PRE_OPEN },
-          serviceManager.instance
+          serviceManager.instance,
+          () => move === historyMoves && isOn()
         );
         if (outcome.kind === 'failed') {
           throw outcome.error;
@@ -397,6 +405,9 @@ function createCustomPanelInstance(
       const { store } = serviceManager;
 
       if (panelType !== PanelType.WORKSPACE) {
+        if (panelType === PanelType.HISTORY) {
+          historyMoves += 1;
+        }
         store.dispatch(setOpen(false));
         return;
       }
