@@ -63,7 +63,8 @@ export class DemoHeader extends LitElement {
       const state = this.chatInstance?.getState();
       if (state.viewState.mainWindow) {
         // The built-in launcher is off, so the deprecated LAUNCHER view only
-        // closes the main window; the demo's own launcher then shows.
+        // closes the main window. The float and fullscreen layouts then show
+        // the demo's own launcher.
         await this.chatInstance.changeView(ViewType.LAUNCHER);
       } else {
         await this.chatInstance.changeView(ViewType.MAIN_WINDOW);

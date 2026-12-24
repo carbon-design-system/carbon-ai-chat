@@ -28,7 +28,7 @@ Code-split `Chat` rendered as a floating widget with a custom launcher, a `ChatS
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
 | `ViewType` | `@carbon/ai-chat` enum | `MAIN_WINDOW` passed to `changeView`. |
 | `ChatShell` | `@carbon/ai-chat-components` React wrapper | Fixed overlay covering load + init phases. |
-| `Launcher` | `@carbon/ai-chat-components` React wrapper | The host's launcher. |
+| `Launcher` | `@carbon/ai-chat-components` React wrapper | The host's launcher; `onToggle` loads and opens the chat. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` classes. |
 | `React.lazy` / `Suspense` | React | Code-splits `Chat`. |

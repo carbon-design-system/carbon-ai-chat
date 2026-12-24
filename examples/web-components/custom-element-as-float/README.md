@@ -31,6 +31,7 @@ The floating layout pattern: `<cds-aichat>` with the shipped float and launcher 
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Opens the chat on launcher click. |
 | `animationend` | DOM event | Advances the phase machine from opening→open / closing→closed. |
 | `ai-enabled`, `closed-label` | attributes | Configure the `<cds-aichat-launcher>`. |
+| `cds-aichat-launcher-toggle` | DOM event | Fired by the launcher; the handler calls `changeView(ViewType.MAIN_WINDOW)`. |
 
 ## Run it
 

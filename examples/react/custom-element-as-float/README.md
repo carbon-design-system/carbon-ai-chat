@@ -24,11 +24,11 @@
 | `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender` and used to change views. |
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
 | `ViewType` | `@carbon/ai-chat` enum | `MAIN_WINDOW` passed to `changeView`. |
-| `Launcher` | `@carbon/ai-chat-components` React wrapper | The host's launcher. |
+| `Launcher` | `@carbon/ai-chat-components` React wrapper | The host's launcher; `onToggle` opens the chat. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
-| `launcher.isOn` | config prop | Disabled so the custom launcher drives opening. |
+| `launcher.isOn` | config prop | Disabled so the host's launcher drives opening. |
 | `className` | component prop | Applies float phase classes to the host. |
 | `onAfterRender` | component prop | Captures the chat instance; gates launcher rendering. |
 | `onAnimationEnd` | component prop | Advances the phase when open/close animations finish. |

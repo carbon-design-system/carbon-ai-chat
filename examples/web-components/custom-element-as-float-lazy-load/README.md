@@ -35,6 +35,7 @@ Floating-widget replica of `<cds-aichat>` whose bundle is dynamically imported o
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Forces the chat into the main window after mount. |
 | `animationend` | DOM event | Advances the phase machine. |
 | `ai-enabled`, `closed-label` | attributes | Configure `<cds-aichat-launcher>`. |
+| `cds-aichat-launcher-toggle` | DOM event | Fired by the launcher; the handler loads and opens the chat. |
 | `show-frame`, `ai-enabled`, `corner-all` | attributes | Configure `<cds-aichat-shell>`. |
 
 ## Run it
