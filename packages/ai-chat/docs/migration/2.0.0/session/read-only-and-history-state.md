@@ -1,7 +1,7 @@
 ---
-title: State and messaging gain required read-only, history, and stop members
+title: State and messaging gain required read-only, history, stop, and transfer members
 summary: Add the new required fields to any object you type as chat state, and a loadHistory function to any messaging object you build.
-issues: [2824]
+issues: [2824, 3295]
 items:
   - key: ChatState
     kind: symbol
@@ -25,12 +25,13 @@ items:
 
 TypeScript hosts that build their own objects with these types, such as a mock of the chat's state or of `instance.messaging` in a test. The chat fills in every new member itself, so code that only reads state or calls the chat compiles and runs as before.
 
-State gains four required fields:
+State gains five required fields:
 
 - {@link ChatState.isReadonly} is `true` while a send is blocked.
 - {@link ChatState.isHistoryLoaded} is `true` once history and the welcome message have loaded.
 - {@link ChatState.canStop} is `true` while the current reply can be stopped.
 - `humanAgent.capabilities` holds the service desk's file upload limits. See {@link PublicChatHumanAgentState}.
+- `humanAgent.isTransferring` is `true` while the service desk moves the user to another agent. State you saved without it still loads.
 
 Messaging gains {@link ChatInstanceMessaging.loadHistory}, which loads history before the main window first opens.
 
@@ -71,6 +72,7 @@ const mockState: ChatState = {
     isConnected: false,
     isConnecting: false,
     isSuspended: false,
+    isTransferring: false,
     responseUserProfiles: {},
     capabilities: {
       allowFileUploads: false,

@@ -165,6 +165,13 @@ export type PublicChatHumanAgentState = Readonly<
     isConnecting: boolean;
 
     /**
+     * `true` while the service desk moves the conversation to another agent: from
+     * {@link ServiceDeskCallback.beginTransferToAnotherAgent} until the next agent joins or the
+     * conversation with the agent ends. See {@link PersistedHumanAgentState.isTransferring}.
+     */
+    isTransferring: boolean;
+
+    /**
      * `true` from the moment the user accepts a service desk's request to share their screen until
      * the share ends: the service desk ends it, the user clicks the prebuilt chat's "stop sharing"
      * button, you call {@link ChatInstanceServiceDeskActions.stopScreenShare}, or the conversation

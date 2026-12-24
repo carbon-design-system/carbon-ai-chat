@@ -38,8 +38,8 @@ interface PersistedHumanAgentState {
    * transfer, the service desk calls {@link ServiceDeskCallback.agentJoined} with the current agent, and the prebuilt
    * chat shows that agent's join note again.
    *
-   * The chat always sets it in the state it returns. It's optional so that a connection saved without it can still be
-   * restored.
+   * The chat always saves it. It's optional here so that a connection saved without it can still be restored, which
+   * reads as no transfer. In live state, {@link PublicChatHumanAgentState} requires it.
    */
   isTransferring?: boolean;
 

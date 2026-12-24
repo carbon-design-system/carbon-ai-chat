@@ -313,7 +313,7 @@ interface ChatState (src/types/instance/ChatSDKState.ts)
   canStop: boolean
   error?: Readonly<ErrorData>
   hasInFlightUploads?: boolean
-  humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; capabilities: Readonly<ServiceDeskCapabilities>; }>
+  humanAgent: Readonly<PersistedHumanAgentState & { isConnecting: boolean; isTransferring: boolean; isScreenSharing?: boolean; isReconnecting?: boolean; isTyping?: boolean; availability?: AgentAvailability | null; isUploadingFile?: boolean; capabilities: Readonly<ServiceDeskCapabilities>; }>
   isHistoryLoaded: boolean
   isReadonly: boolean
   isRestarting?: boolean

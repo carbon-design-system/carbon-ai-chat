@@ -20,6 +20,8 @@ import {
   type ChatState,
   type ErrorData,
   type OnErrorData,
+  type PersistedHumanAgentState,
+  type PublicChatHumanAgentState,
   type PublicChatState,
 } from '../../../src/aiChatEntry';
 
@@ -34,6 +36,7 @@ export const olderSdkState: ChatState = {
     isConnected: false,
     isConnecting: false,
     isSuspended: false,
+    isTransferring: false,
     responseUserProfiles: {},
     capabilities: {
       allowFileUploads: false,
@@ -66,6 +69,19 @@ export const messageItemsOptionalOnSdk: IsOptional<ChatState, 'messageItems'> =
 export const messageItemsOptionalOnPublic: IsOptional<
   PublicChatState,
   'messageItems'
+> = true;
+
+/**
+ * Live state always has `isTransferring`. A saved connection may not, so one saved by an older
+ * version still restores.
+ */
+export const isTransferringRequiredLive: IsOptional<
+  PublicChatHumanAgentState,
+  'isTransferring'
+> = false;
+export const isTransferringOptionalSaved: IsOptional<
+  PersistedHumanAgentState,
+  'isTransferring'
 > = true;
 
 export const sdkMessageItem: MessageItem = {
