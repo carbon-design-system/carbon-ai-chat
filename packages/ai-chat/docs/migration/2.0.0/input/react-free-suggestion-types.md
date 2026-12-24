@@ -27,7 +27,7 @@ TypeScript hosts only. These types no longer import from React, so the chat's in
 
 ### What to do
 
-Pass a function component or a `@carbon/icons-react` icon as an avatar. Where you read a result or a `content` field, narrow it first: check for an `HTMLElement`, then use React's `isValidElement`.
+Pass a function component or a `@carbon/icons-react` icon as an avatar. Where you read a result or a `content` field, narrow it first: check for an `HTMLElement`, then treat the rest as a `ReactNode`, as in 1.x.
 
 ### Before (1.x)
 
@@ -47,7 +47,7 @@ function chipPreview(
 ### After (2.0)
 
 ```tsx
-import { isValidElement, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { SuggestionItem, TriggerSuggestionConfig } from '@carbon/ai-chat';
 
 function chipPreview(
@@ -55,9 +55,8 @@ function chipPreview(
   item: SuggestionItem
 ): ReactNode {
   const result = config.renderCustomToken?.(item);
-  if (result instanceof HTMLElement) {
-    return result.textContent;
-  }
-  return isValidElement(result) ? result : null;
+  return result instanceof HTMLElement
+    ? result.textContent
+    : (result as ReactNode);
 }
 ```
