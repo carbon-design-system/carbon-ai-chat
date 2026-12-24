@@ -317,9 +317,7 @@ function createCustomPanelInstance(
       : panelActions[PanelType.DEFAULT];
 
   const customPanelInstance: CustomPanelInstance = {
-    async open(
-      options?: CustomPanelOpenOptions | WorkspaceOptions
-    ) {
+    async open(options?: CustomPanelOpenOptions | WorkspaceOptions) {
       // The history panel has no options to show, so it ignores them. It only draws with history on, so opening it
       // otherwise would report a panel nobody sees.
       if (panelType === PanelType.HISTORY) {

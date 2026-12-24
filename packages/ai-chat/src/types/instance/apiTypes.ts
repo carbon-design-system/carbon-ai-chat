@@ -320,6 +320,4 @@ export interface WorkspaceOptions {
  * @category Instance
  */
 export type CustomPanelOpenOptions =
-  | CustomPanelConfigOptions
-  | DefaultCustomPanelOpenOptions
-  | WorkspaceOptions;
+  CustomPanelConfigOptions | DefaultCustomPanelOpenOptions | WorkspaceOptions;
