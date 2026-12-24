@@ -52,8 +52,8 @@ const humanAgentReducers: { [key: string]: ReducerType } = {
         humanAgentState: {
           ...persisted,
           isSuspended: isConnecting ? persisted.isSuspended : false,
-          // Connecting stops without a join only when the connect fails or is
-          // cancelled, so a transfer reported while connecting ends with it.
+          // Any stop to connecting ends a transfer. Every such stop is a failed
+          // or cancelled connect; a join clears the flag in its own reducer.
           isTransferring: isConnecting ? persisted.isTransferring : false,
         },
       },
