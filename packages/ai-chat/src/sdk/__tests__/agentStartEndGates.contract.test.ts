@@ -35,6 +35,7 @@ import {
   controlTimeouts,
   deferred,
   gate,
+  nextTurn,
 } from './helpers/lifecycleControl';
 import { texts, withSDK } from './helpers/publicContract';
 
@@ -1829,6 +1830,241 @@ describe('SDK agent messages still waiting when their chat ends', () => {
         expect(shown(sdk)).toBe(true);
         expect(held.received).toContain(LATE);
       } finally {
+        held.stop();
+      }
+    });
+  });
+});
+
+describe('SDK agent status notes still waiting when their chat ends', () => {
+  const {
+    HUMAN_AGENT_JOINED,
+    RELOAD_WARNING,
+    TRANSFER_TO_HUMAN_AGENT,
+    HUMAN_AGENT_LEFT_CHAT,
+    DISCONNECTED,
+    SHARING_REQUESTED,
+    CHAT_WAS_ENDED,
+    HUMAN_AGENT_ENDED_CHAT,
+  } = HumanAgentMessageType;
+  const next = {
+    id: 'next-agent',
+    nickname: 'Next agent',
+    user_type: UserType.HUMAN,
+  };
+
+  /** The agent message type of every item shown, in order. */
+  const shownTypes = (sdk: ChatSDKHandle) =>
+    sdk.state
+      .get()
+      .messages.flatMap((message) =>
+        ((message as MessageResponse).output?.generic ?? []).map(
+          (item) => item.agent_message_type
+        )
+      );
+
+  /** Holds the `pre:receive` handler of the first note of this type. */
+  function holdNote(sdk: ChatSDKHandle, type: HumanAgentMessageType) {
+    const entered = gate();
+    const release = gate();
+    let held = false;
+    const preReceive: ChatSDKHandlers = {
+      type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
+      handler: async (event: BusEventHumanAgentPreReceive) => {
+        const [item] = event.data.output.generic;
+        if (!held && item.agent_message_type === type) {
+          held = true;
+          entered.resolve();
+          await release.promise;
+        }
+      },
+    };
+    sdk.on(preReceive);
+    return {
+      entered: bounded(entered.promise, 'Held note'),
+      release: release.resolve,
+      stop: () => {
+        release.resolve();
+        sdk.off(preReceive);
+      },
+    };
+  }
+
+  it.each<
+    [
+      string,
+      HumanAgentMessageType,
+      (desk: ReturnType<typeof recordingDesk>) => Promise<unknown>,
+    ]
+  >([
+    [
+      'transfers',
+      TRANSFER_TO_HUMAN_AGENT,
+      (desk) => desk.callback.beginTransferToAnotherAgent(),
+    ],
+    ['leaves', HUMAN_AGENT_LEFT_CHAT, (desk) => desk.callback.agentLeftChat()],
+    [
+      'loses the connection',
+      DISCONNECTED,
+      (desk) =>
+        desk.callback.setErrorStatus({
+          type: ErrorType.DISCONNECTED,
+          isDisconnected: true,
+        }),
+    ],
+    [
+      'asks to share the screen',
+      SHARING_REQUESTED,
+      (desk) => desk.callback.screenShareRequest(),
+    ],
+  ])(
+    'keeps the note and its state out of the next chat when the agent %s and the conversation restarts meanwhile',
+    async (_case, type, act) => {
+      const desk = recordingDesk();
+      await withDesk(desk, async (sdk) => {
+        await desk.join(sdk);
+        const held = holdNote(sdk, type);
+        try {
+          const acted = act(desk);
+          await held.entered;
+          await bounded(sdk.messaging.restartConversation(), 'Restart');
+          await bounded(sdk.serviceDesk.startConversation(), 'Next start');
+          const joined = desk.callback.agentJoined(next);
+          held.release();
+          await bounded(Promise.all([acted, joined]), 'Both notes');
+
+          expect(shownTypes(sdk)).toEqual([HUMAN_AGENT_JOINED]);
+          expect(sdk.state.get().humanAgent).toMatchObject({
+            isConnected: true,
+            responseUserProfile: next,
+          });
+          // The input of the next chat still sends.
+          await expect(sdk.messaging.send('hello')).resolves.toBeUndefined();
+        } finally {
+          held.stop();
+          await sdk.serviceDesk.endConversation();
+        }
+      });
+    }
+  );
+
+  it('keeps the joined note and its reload warning out when the conversation restarts meanwhile, and still warns in the next chat', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      const held = holdNote(sdk, HUMAN_AGENT_JOINED);
+      try {
+        const joined = desk.join(sdk);
+        await held.entered;
+        await bounded(sdk.messaging.restartConversation(), 'Restart');
+        held.release();
+        await bounded(joined, 'Joined');
+        expect(shownTypes(sdk)).toEqual([]);
+        expect(sdk.state.get().humanAgent.isConnected).toBe(false);
+
+        await bounded(desk.join(sdk), 'Next join');
+        expect(shownTypes(sdk)).toEqual([HUMAN_AGENT_JOINED, RELOAD_WARNING]);
+      } finally {
+        held.stop();
+        await sdk.serviceDesk.endConversation();
+      }
+    });
+  });
+
+  it.each<
+    [
+      string,
+      HumanAgentMessageType,
+      (
+        sdk: ChatSDKHandle,
+        desk: ReturnType<typeof recordingDesk>
+      ) => Promise<void>,
+    ]
+  >([
+    [
+      'the agent',
+      HUMAN_AGENT_ENDED_CHAT,
+      (_sdk, desk) => desk.callback.agentEndedChat(),
+    ],
+    ['the host', CHAT_WAS_ENDED, (sdk) => sdk.serviceDesk.endConversation()],
+  ])(
+    'still shows the left and ended notes when %s ends the chat while the left note waits',
+    async (_case, endedType, end) => {
+      const desk = recordingDesk();
+      await withDesk(desk, async (sdk) => {
+        await desk.join(sdk);
+        const held = holdNote(sdk, HUMAN_AGENT_LEFT_CHAT);
+        try {
+          const left = desk.callback.agentLeftChat();
+          await held.entered;
+          const ending = end(sdk, desk);
+          await vi.waitFor(() => expect(desk.endCalls).toHaveLength(1));
+          held.release();
+          await bounded(Promise.all([left, ending]), 'Both notes');
+          expect(shownTypes(sdk).slice(-2)).toEqual([
+            HUMAN_AGENT_LEFT_CHAT,
+            endedType,
+          ]);
+        } finally {
+          held.stop();
+        }
+      });
+    }
+  );
+
+  it('keeps the left note out of the new conversation when a restart ends the chat and no other starts', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const held = holdNote(sdk, HUMAN_AGENT_LEFT_CHAT);
+      try {
+        const left = desk.callback.agentLeftChat();
+        await held.entered;
+        await bounded(sdk.messaging.restartConversation(), 'Restart');
+        held.release();
+        await bounded(left, 'Left note');
+        expect(shownTypes(sdk)).toEqual([]);
+      } finally {
+        held.stop();
+      }
+    });
+  });
+
+  it("shows the desk's last message and the left note when it ends the chat without waiting for them", async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const calls = [
+        desk.callback.sendMessageToUser('Goodbye'),
+        desk.callback.agentLeftChat(),
+        desk.callback.agentEndedChat(),
+      ];
+      await bounded(Promise.all(calls), 'Last calls');
+      expect(shownTypes(sdk).slice(-3)).toEqual([
+        HumanAgentMessageType.FROM_HUMAN_AGENT,
+        HUMAN_AGENT_LEFT_CHAT,
+        HUMAN_AGENT_ENDED_CHAT,
+      ]);
+    });
+  });
+
+  it('shows no end notes in the new conversation when a restart comes while the ended note waits', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      const held = holdNote(sdk, CHAT_WAS_ENDED);
+      controlTimeouts();
+      try {
+        const ending = sdk.serviceDesk.endConversation();
+        await held.entered;
+        const restart = sdk.messaging.restartConversation();
+        await nextTurn();
+        held.release();
+        await bounded(Promise.all([ending, restart]), 'End and restart');
+        // The "assistant returned" note comes after a delay.
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(sdk.state.get().messages).toEqual([]);
+      } finally {
+        vi.useRealTimers();
         held.stop();
       }
     });

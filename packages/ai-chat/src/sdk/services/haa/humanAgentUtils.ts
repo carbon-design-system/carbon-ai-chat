@@ -88,7 +88,8 @@ async function createHumanAgentLocalMessage(
   serviceManager: ServiceManager,
   responseUserProfile?: ResponseUserProfile,
   fireEvents = true,
-  budget?: CleanupBudget
+  budget?: CleanupBudget,
+  canShow?: () => boolean
 ) {
   const text = getHumanAgentStatusMessageText(
     agentMessageType,
@@ -134,7 +135,8 @@ async function createHumanAgentLocalMessage(
     } else {
       const outcome = await serviceManager.eventBus.gate(
         { type: BusEventType.HUMAN_AGENT_PRE_RECEIVE, data: originalMessage },
-        serviceManager.instance
+        serviceManager.instance,
+        canShow
       );
       if (outcome.kind !== 'accepted') {
         return null;
@@ -322,6 +324,7 @@ async function addAssistantReturnMessage(
  * @param wasSuspended Indicates if the conversation is or was suspended, which keeps the message out of the list.
  * @param serviceManager The service manager to use.
  * @param budget The time a cleanup has left for its handlers, when the message is part of one.
+ * @param canShow Read after the handlers run, when there's no `budget`. False keeps the message out.
  */
 async function addHumanAgentStatusMessage(
   agentMessageType: HumanAgentMessageType,
@@ -329,14 +332,16 @@ async function addHumanAgentStatusMessage(
   fireEvents: boolean,
   wasSuspended: boolean,
   serviceManager: ServiceManager,
-  budget?: CleanupBudget
+  budget?: CleanupBudget,
+  canShow?: () => boolean
 ) {
   const statusMessage = await createHumanAgentLocalMessage(
     agentMessageType,
     serviceManager,
     responseUserProfile,
     fireEvents,
-    budget
+    budget,
+    canShow
   );
   if (!statusMessage) {
     return;

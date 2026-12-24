@@ -935,7 +935,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     this.fireEndChat(endedByHumanAgent, !isConnected);
 
-    if (isConnected && showAssistantReturnMessage) {
+    // A restart that waits for this end clears the conversation next.
+    const { isRestarting } = this.serviceManager.store.getState();
+    if (isConnected && showAssistantReturnMessage && !isRestarting) {
       await addAssistantReturnMessage(
         BOT_RETURN_DELAY,
         wasSuspended,
@@ -1630,13 +1632,25 @@ class HumanAgentServiceImpl implements HumanAgentService {
   }
 
   /**
-   * Adds a local agent message.
+   * Adds a local agent message, unless its chat ends while its `pre:receive` handlers run. With `showAfterEnd`, it then
+   * still shows until the conversation restarts or another chat starts.
+   *
+   * @returns False when the chat ended meanwhile, so the caller leaves the state of a chat started since alone.
    */
   async addHumanAgentLocalMessage(
     agentMessageType: HumanAgentMessageType,
     responseUserProfile?: ResponseUserProfile,
-    fireEvents = true
-  ) {
+    fireEvents = true,
+    showAfterEnd = false
+  ): Promise<boolean> {
+    const { endCount } = this;
+    const { restartCount } = this.serviceManager;
+    const isCurrent = () => this.endCount === endCount;
+    const canShow = () =>
+      isCurrent() ||
+      (showAfterEnd &&
+        (this.isTellingDesk || !this.chatStarted) &&
+        this.serviceManager.restartCount === restartCount);
     if (!responseUserProfile) {
       responseUserProfile = this.persistedHumanAgentState().responseUserProfile;
     }
@@ -1645,8 +1659,11 @@ class HumanAgentServiceImpl implements HumanAgentService {
       responseUserProfile,
       fireEvents,
       this.isSuspended(),
-      this.serviceManager
+      this.serviceManager,
+      undefined,
+      canShow
     );
+    return isCurrent();
   }
 
   /**
@@ -1747,9 +1764,12 @@ class ServiceDeskCallbackImpl<
     this.serviceManager.store.dispatch(setHumanAgentJoined(cloneDeep(profile)));
 
     // Then generate a message we can display in the UI to indicate that the agent has joined.
-    await this.service.addHumanAgentLocalMessage(HUMAN_AGENT_JOINED, profile);
+    const isCurrent = await this.service.addHumanAgentLocalMessage(
+      HUMAN_AGENT_JOINED,
+      profile
+    );
 
-    if (this.service.showLeaveWarning) {
+    if (isCurrent && this.service.showLeaveWarning) {
       await this.service.addHumanAgentLocalMessage(RELOAD_WARNING, null, false);
       this.service.showLeaveWarning = false;
     }
@@ -1933,7 +1953,16 @@ class ServiceDeskCallbackImpl<
       return;
     }
 
-    await this.service.addHumanAgentLocalMessage(HUMAN_AGENT_LEFT_CHAT);
+    // The desk often ends the chat right after this, and the note still belongs before the "ended" one.
+    const isCurrent = await this.service.addHumanAgentLocalMessage(
+      HUMAN_AGENT_LEFT_CHAT,
+      undefined,
+      true,
+      true
+    );
+    if (!isCurrent) {
+      return;
+    }
 
     this.service.isHumanAgentTyping = false;
     this.serviceManager.store.dispatch(setHumanAgentLeftChat());
@@ -1994,18 +2023,30 @@ class ServiceDeskCallbackImpl<
         if (errorInfo.isDisconnected) {
           // The service desk has become disconnected so show an error and don't allow the user to send messages.
           this.service.showingDisconnectedError = true;
-          await this.service.addHumanAgentLocalMessage(
+          const isCurrent = await this.service.addHumanAgentLocalMessage(
             DISCONNECTED,
             null,
             true
           );
-          store.dispatch(actions.updateInputState({ isReadonly: true }, true));
+          if (isCurrent) {
+            store.dispatch(
+              actions.updateInputState({ isReadonly: true }, true)
+            );
+          }
         } else if (this.service.showingDisconnectedError) {
           // The service desk says it's no longer disconnected but double check that we previously thought we were
           // disconnected.
           this.service.showingDisconnectedError = false;
-          await this.service.addHumanAgentLocalMessage(RECONNECTED, null, true);
-          store.dispatch(actions.updateInputState({ isReadonly: false }, true));
+          const isCurrent = await this.service.addHumanAgentLocalMessage(
+            RECONNECTED,
+            null,
+            true
+          );
+          if (isCurrent) {
+            store.dispatch(
+              actions.updateInputState({ isReadonly: false }, true)
+            );
+          }
         }
         break;
       }
