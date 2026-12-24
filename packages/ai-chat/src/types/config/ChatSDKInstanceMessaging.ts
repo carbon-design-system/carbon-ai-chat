@@ -205,7 +205,7 @@ export interface ChatSDKInstanceMessaging {
    * {@link ChatInstanceMessaging.removeFile} while it runs. Progress and failure show in
    * `state.get().pendingUploads`. Rejects when a file breaks a limit, when there's no
    * `onFileUpload` (or, during a human agent conversation, when the desk doesn't take files), or
-   * after the chat was removed.
+   * once the chat has shut down, after its grace window runs out or a destroy starts.
    *
    * @param file The file to attach.
    *
@@ -275,8 +275,9 @@ export interface ChatSDKInstanceMessaging {
    *   and the message isn't stored.
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
-   *   `false` indefinitely. The host is responsible for sending a terminal write, or for
-   *   calling `cancelCurrentMessageRequest` (or restarting the conversation) to settle it.
+   *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
+   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts

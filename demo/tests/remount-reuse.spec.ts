@@ -24,12 +24,11 @@ test.afterEach(async ({ page }) => {
 });
 
 for (const framework of ['react', 'web-component']) {
-  test(`${framework} remount with reuse on keeps the transcript and the agent chat`, async ({
+  test(`${framework} remount keeps the transcript and the agent chat`, async ({
     page,
   }) => {
     await prepareDemoPage(page, {
       settings: { framework, layout: 'float' },
-      config: { lifecycle: { reuseInstance: true } },
     });
     await openChatWindow(page);
     await waitForChatReady(page);

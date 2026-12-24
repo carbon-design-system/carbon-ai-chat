@@ -346,7 +346,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     };
   }, [allWriteableElements, showSlots, config.homescreen]);
 
-  // The handlers the last mount added. A chat with reuse on keeps them
+  // The handlers the last mount added. A running chat keeps them
   // through a remount, so onBeforeRender removes them before it adds them again.
   const addedHandlers = useRef<TypeAndHandler[]>([]);
 

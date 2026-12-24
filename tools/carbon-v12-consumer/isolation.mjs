@@ -444,10 +444,12 @@ export async function assertIsolationProofs({
                 (message) => message.history?.is_welcome_request === true
               ).length
           );
+          // The remount lands inside the release window, so it adopts the
+          // running chat, which already sent its welcome request.
           assert.equal(
             welcomeCount,
-            phase === 'initial' ? 1 : 2,
-            `${phase}: exactly one welcome request occurs per mounted host.`
+            1,
+            `${phase}: only the first mount sends a welcome request; the remount adopts the running chat.`
           );
         }
       }
@@ -469,23 +471,20 @@ export async function assertIsolationProofs({
         );
         assert.equal(
           state.sent.length,
-          4,
-          'Two mounts each send one welcome request and one user message.'
+          3,
+          'The first mount sends one welcome request, and each mount sends one user message.'
         );
         assert.equal(
           welcomes.length,
-          2,
-          'Each React host mount sends its default welcome request.'
+          1,
+          'A remount inside the release window keeps the chat and sends no second welcome request.'
         );
         assert.deepEqual(
           welcomes.map((message) => ({
             text: message.input?.text,
             silent: message.history?.silent,
           })),
-          [
-            { text: '', silent: true },
-            { text: '', silent: true },
-          ],
+          [{ text: '', silent: true }],
           'Welcome requests keep their public empty, silent request contract.'
         );
         assert.deepEqual(

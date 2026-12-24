@@ -32,6 +32,7 @@ import {
 } from '../../sdk/utils/miscUtils';
 import { createConversationInstance } from '../../sdk/services/conversationInstance';
 import { createWriteableElements } from './writeableElements';
+import { guardRetiredInstance } from './retiredInstance';
 import { applyConfigChangesDynamically } from './dynamicConfigUpdates';
 import { renderAsUserDefinedMessage } from '../../sdk/utils/messageUtils';
 
@@ -101,11 +102,11 @@ export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
  * chat has: the view partition, session storage, the formatter's locale, and
  * the full {@link ChatInstance}. History waits for the main window to open.
  *
- * With `lifecycle.reuseInstance` on, it takes a claim on the namespace: a chat
- * released there less than a grace window ago is adopted instead of booted
- * (ADR-0003), and aborting `signal` releases the claim, or destroys the chat
- * with `lifecycle.onUnmount: 'destroy'`. A namespace another mount holds
- * rejects with a `ChatNamespaceError`.
+ * It takes a claim on the namespace: a chat released there less than a grace
+ * window ago is adopted instead of booted (ADR-0003), and aborting `signal`
+ * releases the claim, or destroys the chat with `lifecycle.onUnmount:
+ * 'destroy'`. A namespace another mount holds rejects with a
+ * `ChatNamespaceError`.
  *
  * This function does not render. Its caller, `cds-aichat-container`, attaches
  * the view and renders the app after the host's `onBeforeRender`.
@@ -123,11 +124,11 @@ export async function bootPrebuiltChat(options: {
   handle: ChatSDKHandle;
   serviceManager: ServiceManager;
   instance: ChatInstance;
-  /** The chat's claim on its namespace, with reuse on. */
-  claim?: ChatClaim<ServiceManager>;
+  /** The chat's claim on its namespace. */
+  claim: ChatClaim<ServiceManager>;
   /**
-   * Whether removing the mount destroys the chat, with reuse on. Read it at
-   * removal: it reads the chat's config, so an update counts.
+   * Whether removing the mount destroys the chat. Read it at removal: it
+   * reads the chat's config, so an update counts.
    */
   destroysOnUnmount: () => boolean;
 }> {
@@ -154,10 +155,9 @@ export async function bootPrebuiltChat(options: {
     loadHistory: false,
     onServicesCreated: (serviceManager) => {
       chat = serviceManager;
+      serviceManager.waitsForView = true;
       attachChatView(serviceManager, publicConfig, derivedConfig);
-      if (publicConfig.lifecycle?.reuseInstance === true) {
-        collectSlotlessResponses(serviceManager);
-      }
+      collectSlotlessResponses(serviceManager);
       // Update Redux with new values for language, locale, and messages
       setIntl(
         serviceManager,
@@ -168,7 +168,6 @@ export async function bootPrebuiltChat(options: {
       dayjs.locale(localePack);
     },
     createInstance: createPrebuiltInstance,
-    reuse: publicConfig.lifecycle?.reuseInstance === true,
     signal,
     destroyOnAbort: destroysOnUnmount,
     adopt: (serviceManager) => adoptPrebuiltChat(serviceManager, publicConfig),
@@ -274,10 +273,12 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
   warnAboutUploadConfig(serviceManager);
 
   // Create the chat instance. Its conversation members are the ones a chat
-  // `createChatSDK` starts has; the rest drive the view.
+  // `createChatSDK` starts has; the rest drive the view. Members that hand
+  // back the instance hand back the guarded one, so chaining can't skip the
+  // guard.
   const conversation = createConversationInstance(
     serviceManager,
-    () => instance
+    () => guarded
   );
   const instance: ChatInstance = {
     ...conversation,
@@ -312,7 +313,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {
       consoleWarn(
-        'instance.updateAssistantUnreadIndicatorVisibility is deprecated. Use launcher.showUnreadIndicator to configure this behavior.'
+        'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
       );
       debugLog(
         'Called instance.updateAssistantUnreadIndicatorVisibility',
@@ -479,6 +480,11 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         }
       },
 
+      updateRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.updateRequest', requestID, edit);
+        serviceManager.messageCoordinator.updateRequest(requestID, edit);
+      },
+
       ...conversation.messaging,
     },
 
@@ -508,7 +514,12 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     consoleDebug('[chatBoot] Created chat instance', instance);
   }
 
-  return instance;
+  // Once the chat shuts down, its calls say so rather than doing nothing.
+  const guarded = guardRetiredInstance(
+    instance,
+    () => serviceManager.isShutdown
+  );
+  return guarded;
 }
 
 /**
@@ -549,7 +560,7 @@ export async function performInitialViewChange(serviceManager: ServiceManager) {
 }
 
 /**
- * Per reusable chat, each message whose user-defined response last fired with
+ * Per chat, each message whose user-defined response last fired with
  * no slot, and the state that event carried.
  */
 const slotlessMessages = new WeakMap<

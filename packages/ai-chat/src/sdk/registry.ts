@@ -193,6 +193,20 @@ function endedMessage(namespace: string) {
   return `A chat ${which} was destroyed while this one waited to reuse it, so no chat started. Start a new one.`;
 }
 
+/** Every registry made, so tests can free every namespace between cases. */
+const drains = new Set<() => Promise<void>>();
+
+/**
+ * Shuts down every chat in every registry and frees every namespace at once,
+ * so a test starts with none. Each chat shuts down once its boot settles,
+ * without waiting for an adoption still running. Resolves once those
+ * shutdowns and any already running finish. Internal: for test setup only,
+ * and never exported from an entry.
+ */
+function shutDownEveryChat(): Promise<void> {
+  return Promise.all([...drains].map((drain) => drain())).then(ignore);
+}
+
 function graceMsOf(entry: Entry<unknown>) {
   let ms: number | undefined;
   try {
@@ -353,6 +367,17 @@ function createChatRegistry<Chat extends RegisteredChat>(): ChatRegistry<Chat> {
     return handOut(entry, claim, chat);
   }
 
+  drains.add(() => {
+    const shutdowns = [...entries.values()].map((entry) => {
+      clearTimeout(entry.graceTimer);
+      return entry.booted.then((chat) => chat.shutdown()).catch(ignore);
+    });
+    entries.clear();
+    const running = [...closing.values()];
+    closing.clear();
+    return Promise.all([...shutdowns, ...running]).then(ignore);
+  });
+
   return {
     claim(namespace, options) {
       const key = namespace ?? '';
@@ -371,5 +396,10 @@ function createChatRegistry<Chat extends RegisteredChat>(): ChatRegistry<Chat> {
   };
 }
 
-export { ChatNamespaceError, createChatRegistry, DEFAULT_RELEASE_GRACE_MS };
+export {
+  ChatNamespaceError,
+  createChatRegistry,
+  DEFAULT_RELEASE_GRACE_MS,
+  shutDownEveryChat,
+};
 export type { ChatClaim };

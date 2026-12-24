@@ -258,6 +258,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * respond before continuing the conversation. This method returns a Promise that resolves when the user has
    * responded to the request or the request times out.
    *
+   * A request that arrives while a removed chat waits for its next mount stays open. The next mount shows the panel.
+   * If the chat shuts down first, the Promise resolves with {@link ScreenShareState.CANCELLED}.
+   *
    * @returns Returns a Promise that will resolve with the state the of the request. This Promise will reject if no
    * chat with an agent is currently running.
    */
@@ -283,6 +286,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * When Carbon AI Chat is reloaded, the data provided here will be returned to the service desk via the
    * ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
    * {@link persistedState} method.
+   *
+   * In 2.0.0 this state survives a reload only when the host saves `humanAgentState` through
+   * {@link PublicConfig.persistedState}.
    *
    * @param state The state to update.
    * @param mergeWithCurrent Indicates if the new state should be merged into the existing state. If false, then the

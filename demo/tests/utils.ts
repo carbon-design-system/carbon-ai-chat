@@ -284,11 +284,13 @@ export const prepareDemoPage = async (
 
 /**
  * Clears the chat session if one exists to ensure no state leaks between tests.
+ * The instance may belong to a chat that already shut down, which rejects the
+ * call; there's nothing left to clear then.
  */
 export const destroyChatSession = async (page: Page) => {
   await page.evaluate(() => {
     if (window.chatInstance) {
-      window.chatInstance.destroySession();
+      window.chatInstance.destroySession().catch(() => {});
     }
   });
 };

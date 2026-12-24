@@ -7,6 +7,7 @@
  *  @license
  */
 
+import type { JSONContent } from '@tiptap/core';
 import type { MessageResponse, StreamChunk } from '../messaging/Messages';
 import type { HistoryItem } from '../messaging/History';
 import { BusEventSend } from '../events/eventBusTypes';
@@ -86,12 +87,17 @@ export enum CancellationReason {
 
   /**
    * Message request exceeded the configured timeout duration.
+   *
+   * @deprecated Unchanged on 1.x. Removed in 2.0.0, where the chat no longer times out a request. Time the request in
+   * your {@link PublicConfigMessaging.customSendMessage} instead.
    */
   TIMEOUT = 'Request timeout',
 
   /**
-   * The chat was removed from the page. Its saved session stays, so the next chat on the page can pick the
-   * conversation up again. Don't treat this reason as the end of the conversation on your server.
+   * The chat shut down: its grace window ran out after it was removed from the page, or
+   * `lifecycle.onUnmount: 'destroy'` ended it. After the window runs out, its saved session stays, so the next chat
+   * on the page can pick the conversation up again; don't treat this reason as the end of the conversation on your
+   * server. A removal alone doesn't abort anything: a mount inside the window picks up the running request.
    */
   CHAT_REMOVED = 'Chat removed',
 
@@ -136,11 +142,12 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * shapes. Nothing stops you from mixing the two flows, but it isn't recommended or fully tested.
    *
    * A chunk stream whose `customSendMessage` throws, or that is canceled before a
-   * `final_response` chunk arrives, will have its `streamingState.isDone` settled to
-   * `true` on the items streamed so far. The host is responsible for calling
-   * `cancelCurrentMessageRequest` (or letting the chat cancel on restart) to settle
-   * the stream; simply stopping calls to `addMessageChunk` without canceling leaves
-   * `streamingState.isDone` as `false` indefinitely.
+   * `final_response` chunk arrives, has `streamingState.isDone` settled to `true` on the
+   * items streamed so far. If you just stop calling `addMessageChunk`, `streamingState.isDone`
+   * stays `false`. To settle a stream, send its `final_response` chunk. To end it early, call
+   * {@link ChatInstanceMessaging.stop}. If the stream breaks, reject the `customSendMessage`
+   * promise, or call {@link ChatInstanceMessaging.failTurn} once that promise has resolved.
+   * A restart of the conversation also settles it.
    */
   addMessageChunk: (chunk: StreamChunk) => Promise<void>;
 
@@ -148,6 +155,76 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * Removes the messages with the given IDs from the chat view.
    */
   removeMessages: (messageIDs: string[]) => Promise<void>;
+
+  /**
+   * Changes a message the user already sent, in place. Use it when your server flags something in the
+   * message after it was sent, such as a card number, and you want the conversation to show and keep
+   * a cleaned copy instead.
+   *
+   * It changes the stored {@link MessageRequest} with that ID and the bubble that shows it. Only
+   * `input.text` and `input.display_content` can change. Set `display_content` to `null` to remove it.
+   *
+   * The bubble shows `history.label` when the message has one, as a button click does, else
+   * `display_content` when the message has it, else `text`. A message typed in the chat's input
+   * carries `display_content`, so an edit that changes only `text` changes what is stored and sent but
+   * not what the bubble shows. To change what a typed message shows, include `display_content`, or set
+   * it to `null` so the bubble shows `text`. This call can't change a label, so a button click's bubble
+   * keeps showing its label.
+   *
+   * Nothing else changes. It doesn't call {@link PublicConfigMessaging.customSendMessage}, fires no
+   * `pre:send`, `send`, or other message event, and announces nothing to screen readers. Code that
+   * watches {@link ChatInstance.state} sees the changed message, as it does any change to the
+   * conversation. The responses that follow the message stay as they are, so their buttons and other
+   * controls still work.
+   *
+   * A message still waiting to go out, or one whose turn is running, can be changed too. If
+   * `customSendMessage` hasn't received the message yet, it receives the changed one. A `pre:send`
+   * handler that runs after the change sees it.
+   *
+   * It changes the chat's own copy only. If you store the conversation for
+   * {@link PublicConfigMessaging.customLoadHistory}, update your copy too.
+   *
+   * @experimental
+   *
+   * @param requestID The ID of the message the user sent.
+   * @param edit The fields to change. A field you leave out keeps its value.
+   * @param edit.input The changes to the message's input.
+   * @param edit.input.text The text that is stored and sent, and that the bubble shows when the
+   *   message has no `display_content` or label.
+   * @param edit.input.display_content The formatted copy the bubble shows. Set it to `null` to remove
+   *   it, so the bubble shows `text`.
+   * @returns Resolves once the change is made. Rejects with a `TypeError`, changing nothing, when
+   *   `requestID` isn't the ID of a message the user sent to the assistant in this conversation, or
+   *   when `edit` holds any other field.
+   *
+   * @example Redact a card number after your server flags it
+   * ```ts
+   * import type { ChatInstance, CustomSendMessageOptions, MessageRequest } from "@carbon/ai-chat";
+   *
+   * async function customSendMessage(
+   *   request: MessageRequest,
+   *   options: CustomSendMessageOptions,
+   *   instance: ChatInstance,
+   * ) {
+   *   // checkForSecrets and askAssistant stand in for your own server calls.
+   *   const check = await checkForSecrets(request.input.text, options.signal);
+   *   if (check.redactedText) {
+   *     // check.redactedText => "My card is [REDACTED_CREDIT_CARD]"
+   *     await instance.messaging.updateRequest(request.id, {
+   *       input: { text: check.redactedText, display_content: null },
+   *     });
+   *   }
+   *   const response = await askAssistant(request.id, options.signal);
+   *   await instance.messaging.addMessage(response);
+   * }
+   * ```
+   */
+  updateRequest: (
+    requestID: string,
+    edit: {
+      input?: { text?: string; display_content?: JSONContent | null };
+    }
+  ) => Promise<void>;
 
   /**
    * Clears the current conversation: removes every message and cancels any outstanding messages. Unlike
@@ -230,7 +307,8 @@ export interface CustomSendMessageOptions {
    *   — an option-response control.
    * - {@link MessageSendSource.POST_BACK_BUTTON} — a post-back button in a
    *   response.
-   * - {@link MessageSendSource.DATE_PICKER} — a date-picker response.
+   * - {@link MessageSendSource.DATE_PICKER} — a date-picker response. Deprecated, and removed in
+   *   2.0.0 with the date response type.
    * - {@link MessageSendSource.INSTANCE_SEND} — a programmatic call to
    *   {@link ChatInstanceMessaging.send}, or to the deprecated {@link ChatInstance.send}.
    * - {@link MessageSendSource.WELCOME_REQUEST} — the internally generated

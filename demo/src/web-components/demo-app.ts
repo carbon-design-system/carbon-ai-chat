@@ -161,7 +161,7 @@ export class DemoApp extends LitElement {
   };
 
   /**
-   * The handlers the last mount added. A chat with reuse on keeps them through
+   * The handlers the last mount added. A running chat keeps them through
    * a remount, so onBeforeRender removes them before it adds them again.
    */
   private addedHandlers: TypeAndHandler[] = [];
