@@ -9,7 +9,13 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { allByRole, byRole, click, contractSetup } from '../helpers/contract';
+import {
+  allByRole,
+  byRole,
+  click,
+  contractSetup,
+  pause,
+} from '../helpers/contract';
 import { STREAM_ROUTES, startCancellableStream } from '../helpers/stopStream';
 
 const STOP = 'Stop response';
@@ -44,10 +50,14 @@ describe.each(STREAM_ROUTES)('cancellable stop through %s', (route) => {
     }
   });
 
-  it.each([
-    ['COMPLETE or complete_item', 'complete'],
-    ['ERROR or final_response', 'error'],
-  ] as const)('hides disabled stop at %s', async (_title, terminal) => {
+  // A complete_item ends one item, not the reply, so the chunk route has its
+  // own case below.
+  const terminals = [
+    ...(route === 'upsertMessage' ? [['COMPLETE', 'complete'] as const] : []),
+    ['ERROR or final_response', 'error'] as const,
+  ];
+
+  it.each(terminals)('hides disabled stop at %s', async (_title, terminal) => {
     const stream = await startCancellableStream(route);
     try {
       await stream.write(true);
@@ -55,6 +65,27 @@ describe.each(STREAM_ROUTES)('cancellable stop through %s', (route) => {
       await stream.write(false);
       await waitFor(() => expect(byRole('button', STOP)).toBeDisabled());
       await stream.write(false, terminal);
+      await waitFor(() => expect(stopButtons()).toHaveLength(0));
+    } finally {
+      await act(async () => stream.mount.unmount());
+    }
+  });
+});
+
+describe('cancellable stop through a complete_item', () => {
+  contractSetup();
+
+  it('keeps disabled stop through a complete_item until final_response', async () => {
+    const stream = await startCancellableStream('addMessageChunk');
+    try {
+      await stream.write(true);
+      await waitFor(() => expect(byRole('button', STOP)).toBeEnabled());
+      await stream.write(false);
+      await waitFor(() => expect(byRole('button', STOP)).toBeDisabled());
+      await stream.write(false, 'complete');
+      await pause();
+      expect(byRole('button', STOP)).toBeDisabled();
+      await stream.write(false, 'error');
       await waitFor(() => expect(stopButtons()).toHaveLength(0));
     } finally {
       await act(async () => stream.mount.unmount());
