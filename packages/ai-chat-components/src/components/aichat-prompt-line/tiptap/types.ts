@@ -220,7 +220,7 @@ export interface TriggerSuggestionConfig extends Omit<
 /*
  * The empty extends is deliberate. `type AutocompleteConfig =
  * BaseSuggestionConfig` is transparent to the checker, so TypeDoc resolves
- * `InputConfig.autocomplete` past it and links the docs site to the
+ * `PromptLineConfig.autocomplete` past it and links the docs site to the
  * BaseSuggestionConfig page instead. An interface gives this type its own
  * symbol, which survives the lookup.
  */

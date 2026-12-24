@@ -41,7 +41,7 @@ Load only what you need:
 
 ## `@example` on public methods
 
-Every public **instance method** ships at least one titled `@example`. Scope: [`ChatInstance`](instance/ChatInstance.ts) (and the `ChatActions` it extends), [`ChatInstanceInput`](instance/ChatInstanceInput.ts), [`EventHandlers`](instance/EventHandlers.ts) (`on` / `off` / `once`), and [`ChatInstanceServiceDeskActions`](instance/ChatInstanceServiceDeskActions.ts).
+Every public **instance method** ships at least one titled `@example`. Scope: [`ChatUIInstance`](instance/ChatInstance.ts) (and the `ChatActions` it extends), [`ChatUIInstanceInput`](instance/ChatInstanceInput.ts), [`EventBus`](instance/EventHandlers.ts) (`on` / `off` / `once`), and [`ChatInstanceServiceDesk`](instance/ChatInstanceServiceDeskActions.ts).
 
 This is a **review gate**, not a build gate — TypeDoc validates `invalidLink` / `notExported`, not a missing `@example`, so a method with no example still compiles. Catch it in review and against the Definition of done below.
 

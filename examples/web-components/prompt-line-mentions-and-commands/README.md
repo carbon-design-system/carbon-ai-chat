@@ -1,10 +1,10 @@
 # Prompt line / Mentions & commands
 
-`<cds-aichat-custom-element>` configured with `input.mention` for `@`-picking team members anywhere in the message and `input.command` for `/`-commands constrained to the start of the line.
+`<cds-aichat-custom-element>` configured with `promptLine.mention` for `@`-picking team members anywhere in the message and `promptLine.command` for `/`-commands constrained to the start of the line.
 
 ## What this example shows
 
-- Configuring two discrete suggestion slots on `InputConfig`: `input.mention` triggered by `@` and `input.command` triggered by `/`.
+- Configuring two discrete suggestion slots on `PromptLineConfig`: `promptLine.mention` triggered by `@` and `promptLine.command` triggered by `/`.
 - Restricting commands to the beginning of the line via `command.triggerPosition: "start"`.
 - Showing all candidates immediately on trigger and narrowing them as the user types via the async `items` filter (returning the full list when the query is empty).
 - Persisting selected mentions and commands as `StructuredData` fields by calling `instance.input.updateStructuredData` inside `onSelect`.
@@ -22,17 +22,17 @@
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
-| `ChatInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry returned from `items`. |
-| `.input` (`input.mention`) | property | Registers the `@`-mention trigger config on the input. |
-| `.input` (`input.command`) | property | Registers the `/`-command trigger config on the input. |
+| `.promptLine` (`promptLine.mention`) | property | Registers the `@`-mention trigger config on the input. |
+| `.promptLine` (`promptLine.command`) | property | Registers the `/`-command trigger config on the input. |
 | `mention.trigger` / `command.trigger` | property | Character (`@` or `/`) that opens the suggestion list. |
 | `command.triggerPosition` | property | `"start"` constrains commands to the beginning of the line. |
 | `mention.items` / `command.items` | property | Async filter (or static list) narrowing items as the user types. |
 | `mention.onSelect` / `command.onSelect` | property | Hook that runs when the user picks a suggestion. |
 | `mention.onRemove` / `command.onRemove` | property | Mirror of `onSelect`, fired when a user deletes a chip from the input. |
-| `.onBeforeRender` | property | Captures the `ChatInstance` ref used in `onSelect` / `onRemove`. |
+| `.onBeforeRender` | property | Captures the `ChatUIInstance` ref used in `onSelect` / `onRemove`. |
 | `instance.input.updateStructuredData` | method | Adds and removes mention/command picks on the message's structured data. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the host. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |

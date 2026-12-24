@@ -10,7 +10,7 @@
  * host page.
  *
  * Runs against both the React and Web Components examples. Each host captures
- * the `ChatInstance` in `onBeforeRender` and, from its own "Insert a different
+ * the `ChatUIInstance` in `onBeforeRender` and, from its own "Insert a different
  * conversation" button, calls `clearConversation()` and `insertHistory()`.
  *
  * Checks only the mount: the chat input and the host's insert button. The
@@ -18,16 +18,16 @@
  * every request and reply text, so no inserted content is fixed.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Insert a different conversation' })
   ).toBeEnabled();

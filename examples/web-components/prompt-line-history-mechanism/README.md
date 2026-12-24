@@ -4,13 +4,13 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 ## What this example shows
 
-- Registering a keyboard-only Tiptap extension on the chat input via `PublicConfig.input.tiptap.extensions` — no custom node, no node view, no `renderInLightDom`.
+- Registering a keyboard-only Tiptap extension on the chat input via `ChatUIConfig.promptLine.tiptap.extensions` — no custom node, no node view, no `renderInLightDom`.
 - Using `Extension.create` + `addKeyboardShortcuts` to intercept `ArrowUp` / `ArrowDown` with ProseMirror position checks: only fire when the cursor is at position 1 (start of the single paragraph) or at the last position of the doc, and only when the doc has a single block so normal cursor movement in multi-paragraph text is never interrupted.
 - Writing recalled text into the editor via `instance.input.updateContent((prev) => textToDoc(text))`.
 - Saving the in-progress draft with `getRawText(editor.getJSON())` on the first `ArrowUp` and restoring it when `ArrowDown` moves past entry 0.
 - Capturing history inside `customSendMessage` (via `state.entries.push(text)`) — simpler and more direct than subscribing to a bus event, because `customSendMessage` already has the text in hand.
 - Sharing state between the keyboard extension and the send handler through a plain mutable `HistoryState` object created once at module scope — no framework state, no event bus.
-- Capturing `ChatInstance` via `.onBeforeRender` and storing it on `historyState.instance` so the keyboard extension can call `instance.input.updateContent` without an event bus subscription.
+- Capturing `ChatUIInstance` via `.onBeforeRender` and storing it on `historyState.instance` so the keyboard extension can call `instance.input.updateContent` without an event bus subscription.
 
 ## When to use this pattern
 
@@ -23,15 +23,15 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI as a fullscreen surface. |
-| `PublicConfig` | type | Types the config object bound to the element's properties. |
-| `ChatInstance` | type | Provides `instance.input.updateContent` to write text into the editor. |
+| `ChatUIConfig` | type | Types the config object bound to the element's properties. |
+| `ChatUIInstance` | type | Provides `instance.input.updateContent` to write text into the editor. |
 | `Extension.create` | `@tiptap/core` API | Authors the keyboard-only history extension registered on the chat input. |
 | `addKeyboardShortcuts` | `@tiptap/core` API | Hook where `ArrowUp` / `ArrowDown` handlers are declared. |
 | `instance.input.updateContent` | API | Writes recalled history entries (or the saved draft) back into the editor. |
 | `textToDoc` | utility | Converts a plain-text string into a `JSONContent` doc suitable for `updateContent`. |
 | `getRawText` | utility | Extracts the plain-text string from the editor's `JSONContent` to save the draft. |
-| `.onBeforeRender` | property | Callback that fires once with the `ChatInstance` so `historyState.instance` can be populated. |
-| `.input` (`tiptap.extensions`) | property | Registers the host-authored history `Extension` on the chat input. |
+| `.onBeforeRender` | property | Callback that fires once with the `ChatUIInstance` so `historyState.instance` can be populated. |
+| `.promptLine` (`tiptap.extensions`) | property | Registers the host-authored history `Extension` on the chat input. |
 | `.layout` (`showFrame`) | property | Hides the default frame so the chat fills the viewport. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |
 | `.messaging.customSendMessage` | property | Captures sent text into `state.entries` and provides the mock response. |

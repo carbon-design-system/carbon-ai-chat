@@ -15,7 +15,7 @@
  * affordance. Real apps would call their LLM/service here.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *   - `message_item_options.feedback`
  *
@@ -23,7 +23,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -42,7 +42,7 @@ Use the thumbs up / thumbs down buttons below to submit feedback for this messag
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // The chat fires an empty-string send on first open to fetch a greeting.
   if (request.input.text === '') {
