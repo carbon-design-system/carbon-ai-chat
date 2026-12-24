@@ -129,7 +129,7 @@ class WorkspaceWriteableElementExample extends LitElement {
   }
 
   render() {
-    const workspaceId =
+    const workspaceID =
       this.instance?.getState()?.workspace?.workspaceID || 'unknown';
 
     return html` <cds-aichat-workspace-shell auto-collapsible-header>
@@ -154,7 +154,7 @@ class WorkspaceWriteableElementExample extends LitElement {
         hide-close-button>
       </cds-inline-notification>
       <cds-aichat-workspace-shell-header
-        title-text=${`Optimizing excess inventory plan (ID: ${workspaceId.substring(0, 8)}...)`}
+        title-text=${`Optimizing excess inventory plan (ID: ${workspaceID.substring(0, 8)}...)`}
         subtitle-text=${`Created on: ${new Date().toLocaleDateString()}`}>
         <div slot="header-description">
           Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do

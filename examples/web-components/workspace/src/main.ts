@@ -34,8 +34,8 @@ import {
   type BusEventWorkspaceClose,
   type BusEventWorkspaceOpen,
   type BusEventWorkspacePreOpen,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -50,7 +50,7 @@ import './outstanding-orders-example';
 import './outstanding-orders-card';
 import './sql-editor-example';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Route every outgoing message through the local mock so the example runs without a backend.
     customSendMessage,
@@ -77,18 +77,18 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor workspaceType: string | null = null;
 
   @state()
-  accessor workspaceId: string | undefined = undefined;
+  accessor workspaceID: string | undefined = undefined;
 
   @state()
   accessor workspaceAdditionalData: any = null;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Capture the instance so panel actions (open/close) can call back into customPanels.
     this.instance = instance;
 
@@ -98,7 +98,7 @@ export class Demo extends LitElement {
       handler: this.workspacePanelPreOpenHandler,
     });
 
-    // Use WORKSPACE_OPEN to copy workspaceId/additionalData into local state and pick the slot child.
+    // Use WORKSPACE_OPEN to copy workspaceID/additionalData into local state and pick the slot child.
     instance.on({
       type: BusEventType.WORKSPACE_OPEN,
       handler: this.workspacePanelOpenHandler,
@@ -123,8 +123,8 @@ export class Demo extends LitElement {
     console.log(open, 'Workspace panel opened');
 
     // Pull payload from the bus event so the slot can branch on additionalData.type without polling.
-    const { workspaceId, additionalData } = open.data;
-    this.workspaceId = workspaceId;
+    const { workspaceID, additionalData } = open.data;
+    this.workspaceID = workspaceID;
     this.workspaceAdditionalData = additionalData;
     // additionalData.type drives which child element renderWorkspaceElement returns.
     this.workspaceType = (additionalData as { type?: string })?.type || null;
@@ -137,7 +137,7 @@ export class Demo extends LitElement {
 
     // Reset state so renderWorkspaceElement returns an empty template and the slot tears down.
     this.workspaceType = null;
-    this.workspaceId = undefined;
+    this.workspaceID = undefined;
     this.workspaceAdditionalData = null;
   };
 
@@ -154,15 +154,15 @@ export class Demo extends LitElement {
       messageItem?.user_defined?.user_defined_type === 'outstanding_orders_card'
     ) {
       const el = document.createElement('outstanding-orders-card') as any;
-      el.workspaceId = messageItem.user_defined?.workspace_id;
+      el.workspaceID = messageItem.user_defined?.workspace_id;
       el.additionalData = messageItem.user_defined?.additional_data;
       el.onMaximize = () => {
-        const workspaceId = messageItem.user_defined?.workspace_id as string;
+        const workspaceID = messageItem.user_defined?.workspace_id as string;
         const additionalData = messageItem.user_defined?.additional_data as {
           type?: string;
         };
         // Seed local state synchronously so the slot has content the moment WORKSPACE_OPEN fires.
-        this.workspaceId = workspaceId;
+        this.workspaceID = workspaceID;
         this.workspaceAdditionalData = additionalData;
         this.workspaceType = additionalData?.type || null;
 
@@ -170,7 +170,7 @@ export class Demo extends LitElement {
         const panel = this.instance.customPanels?.getPanel(PanelType.WORKSPACE);
         if (panel) {
           panel.open({
-            workspaceId,
+            workspaceID,
             additionalData,
           });
         }
@@ -190,26 +190,26 @@ export class Demo extends LitElement {
       case 'inventory_report':
         return html`<inventory-report-example
           .instance=${this.instance}
-          .workspaceId=${this.workspaceId}
+          .workspaceID=${this.workspaceID}
           .additionalData=${this.workspaceAdditionalData}
           location="workspace"
           valueFromParent="Hello from parent!"></inventory-report-example>`;
       case 'inventory_status':
         return html`<inventory-status-example
           .instance=${this.instance}
-          .workspaceId=${this.workspaceId}
+          .workspaceID=${this.workspaceID}
           .additionalData=${this.workspaceAdditionalData}
           location="workspace"></inventory-status-example>`;
       case 'outstanding_orders':
         return html`<outstanding-orders-example
           .instance=${this.instance}
-          .workspaceId=${this.workspaceId}
+          .workspaceID=${this.workspaceID}
           .additionalData=${this.workspaceAdditionalData}
           location="workspace"></outstanding-orders-example>`;
       case 'sql_editor':
         return html`<sql-editor-example
           .instance=${this.instance}
-          .workspaceId=${this.workspaceId}
+          .workspaceID=${this.workspaceID}
           .additionalData=${this.workspaceAdditionalData}></sql-editor-example>`;
       default:
         return html``;

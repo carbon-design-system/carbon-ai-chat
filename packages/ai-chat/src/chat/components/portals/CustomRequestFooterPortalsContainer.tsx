@@ -15,11 +15,11 @@ import type {
   ExtensionHosts,
   ExtensionHostsSnapshot,
 } from '../../services/extensionHosts';
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { RenderCustomRequestFooter } from '../../../types/component/ChatContainer';
 
 interface CustomRequestFooterPortalsContainerProps {
-  chatInstance: ChatInstance;
+  chatInstance: ChatUIInstance;
   /** Requests the React content to display below each user message. */
   renderCustomRequestFooter?: RenderCustomRequestFooter;
   /** Owns the records and the light-DOM host for each slot. */

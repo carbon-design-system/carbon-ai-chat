@@ -19,14 +19,14 @@
  *
  * APIs exercised:
  *   - `MessageRequest.input.structured_data`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: `customSendMessage`.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -47,7 +47,7 @@ Files whose name contains "fail" are rejected by the mock server — attach one 
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Files attached via `onFileUpload` arrive on the next turn as
   // `structured_data.fields` entries with `type === "file"`, not as

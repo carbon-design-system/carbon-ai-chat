@@ -7,22 +7,22 @@
  *  @license
  */
 
-import type { ChatSDKInstance } from '../instance/ChatSDKInstance';
+import type { ChatInstance } from '../instance/ChatSDKInstance';
 import type { CustomSendMessageOptions } from './MessagingConfig';
 import type { MessageRequest } from '../messaging/Messages';
 import type { HistoryItem } from '../messaging/History';
 
 /**
- * Messaging settings for a conversation with no interface. {@link PublicConfigMessaging} extends it
- * with the settings for the prebuilt chat's loading indicator and stop button.
+ * The messaging settings the prebuilt chat and a conversation with no interface share.
+ * {@link ChatUIMessagingConfig} extends it with the settings for the prebuilt chat's loading
+ * indicator and stop button.
  *
  * @typeParam I The instance each callback receives. Defaults to the instance of a conversation with
- * no interface; the prebuilt chat passes {@link ChatInstance}.
+ * no interface; the prebuilt chat passes {@link ChatUIInstance}.
+ * @category Config
  * @category SDK
  */
-export interface ChatSDKConfigMessaging<
-  I extends ChatSDKInstance = ChatSDKInstance,
-> {
+export interface MessagingConfig<I extends ChatInstance = ChatInstance> {
   /**
    * Starts a new conversation empty, instead of requesting a welcome message. A change after the
    * conversation has started takes effect at the next restart.
@@ -31,9 +31,13 @@ export interface ChatSDKConfigMessaging<
 
   /**
    * How long a send may go unanswered, in seconds, before it fails and the abort signal passed to
-   * {@link PublicConfigMessaging.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
+   * {@link MessagingConfig.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
    * turn the timeout off. A call to {@link ChatInstanceMessaging.upsertMessage} for the turn ends
    * the wait.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this
+   * setting is removed. Time the request in your {@link MessagingConfig.customSendMessage}
+   * and reject its promise. To switch now, set this to `0`.
    */
   messageTimeoutSecs?: number;
 
@@ -42,11 +46,13 @@ export interface ChatSDKConfigMessaging<
    * previous call settles. If the promise rejects, the turn fails.
    *
    * The abort signal in `options` fires when the send times out, is stopped, or the conversation
-   * restarts, and when you fail the running turn with {@link ChatInstanceMessaging.failTurn}.
+   * restarts, and when you fail the running turn with {@link ChatUIInstanceMessaging.failTurn}.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
-   * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send}
+   * {@link ChatConfig.onError} reports a message communication error, and {@link ChatUIInstanceMessaging.send}
    * rejects with an error that names this field.
+   *
+   * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
    */
   customSendMessage?: (
     request: MessageRequest,

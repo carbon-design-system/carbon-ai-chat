@@ -24,19 +24,19 @@ Demonstrates the workspace panel feature: chat messages can open rich side-by-si
 | `layout.showFrame` | property | Disables the frame chrome. |
 | `layout.customProperties` | property | Passes `messages-max-width`. |
 | `openChatByDefault` | property | Opens the chat on load. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to events. |
 | `renderUserDefinedResponse` | property | Renders the `outstanding_orders_card`. |
 | `instance.on` | method | Subscribes to workspace events. |
 | `instance.customPanels.getPanel` | method | Retrieves the workspace panel handle. |
-| `panel.open` | method | Opens the workspace with `workspaceId`/`additionalData`. |
+| `panel.open` | method | Opens the workspace with `workspaceID`/`additionalData`. |
 | `BusEventType.WORKSPACE_PRE_OPEN` | enum | Pre-open lifecycle hook. |
-| `BusEventType.WORKSPACE_OPEN` | enum | Workspace opened; extracts `workspaceId`/`additionalData`. |
+| `BusEventType.WORKSPACE_OPEN` | enum | Workspace opened; extracts `workspaceID`/`additionalData`. |
 | `BusEventType.WORKSPACE_CLOSE` | enum | Workspace closed; clears state. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `RenderUserDefinedState` | type | Argument to the render callback. |
 | `UserDefinedItem` | type | Shape of user-defined message items. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
+| `ChatUIInstance` | type | Type of the instance handle. |
+| `ChatUIConfig` | type | Types the chat configuration object. |
 
 ## Run it
 

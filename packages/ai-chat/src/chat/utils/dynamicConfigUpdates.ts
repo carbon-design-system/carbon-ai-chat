@@ -8,7 +8,7 @@
  */
 
 import isEqual from 'lodash-es/isEqual.js';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 import { ServiceManager } from '../../sdk/services/ServiceManager';
 import { createDerivedConfig } from './appConfig';
 import { applyConversationConfig } from '../../sdk/services/applyConfig';
@@ -52,8 +52,8 @@ import type { AppState } from '../../types/state/AppState';
  * `prev vs next` comparison inline at the block.
  */
 export async function applyConfigChangesDynamically(
-  prevConfig: PublicConfig | null,
-  newConfig: PublicConfig,
+  prevConfig: ChatUIConfig | null,
+  newConfig: ChatUIConfig,
   serviceManager: ServiceManager
 ): Promise<void> {
   const store = chatStore(serviceManager);
@@ -150,8 +150,8 @@ interface HomeScreenBefore {
  * becomes; a reactive read can't. `before` is from before the replace.
  */
 function applyHomeScreenToggle(
-  prevConfig: PublicConfig | null,
-  newConfig: PublicConfig,
+  prevConfig: ChatUIConfig | null,
+  newConfig: ChatUIConfig,
   before: HomeScreenBefore,
   store: AppStore<AppState>
 ) {
@@ -171,7 +171,7 @@ function applyHomeScreenToggle(
  * empty, so the user isn't pulled out of one in progress.
  */
 function shouldOpenHomeScreen(
-  newConfig: PublicConfig,
+  newConfig: ChatUIConfig,
   before: HomeScreenBefore
 ) {
   return (
@@ -184,7 +184,7 @@ function shouldOpenHomeScreen(
  * isn't left open.
  */
 function shouldCloseHomeScreen(
-  newConfig: PublicConfig,
+  newConfig: ChatUIConfig,
   before: HomeScreenBefore
 ) {
   return (

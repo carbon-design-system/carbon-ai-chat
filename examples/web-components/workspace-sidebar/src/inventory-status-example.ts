@@ -12,7 +12,7 @@
  *
  * Demonstrates: the `workspacePanelElement` slot rendered when
  * `additionalData.type === "inventory_status"`. Surfaces the
- * `workspaceId` and `additionalData` payload received from
+ * `workspaceID` and `additionalData` payload received from
  * WORKSPACE_OPEN and uses `instance.customPanels.getPanel(PanelType.WORKSPACE)`
  * to close the workspace from a toolbar action.
  *
@@ -53,7 +53,7 @@ class InventoryStatusExample extends LitElement {
   accessor instance: any = null;
 
   @property({ type: String })
-  accessor workspaceId: string = '';
+  accessor workspaceID: string = '';
 
   @property({ type: Object })
   accessor additionalData: any = null;
@@ -160,7 +160,7 @@ class InventoryStatusExample extends LitElement {
         <p>Location: <strong>${this.location}</strong></p>
         <p>
           Workspace ID:
-          <strong>${this.workspaceId || 'Not provided'}</strong>
+          <strong>${this.workspaceID || 'Not provided'}</strong>
         </p>
         <br />
         <h4>Additional Data from Preview Card:</h4>

@@ -14,7 +14,7 @@
  * transcript that previews outstanding orders and exposes a Maximize
  * action. Maximize invokes the `onMaximize` callback wired by main.ts,
  * which calls `instance.customPanels.getPanel(PanelType.WORKSPACE).open()`
- * with the card's `workspaceId` and `additionalData`.
+ * with the card's `workspaceID` and `additionalData`.
  *
  * APIs exercised:
  *   - `<cds-aichat-card>` and `<cds-aichat-toolbar>`
@@ -81,7 +81,7 @@ export class OutstandingOrdersCard extends LitElement {
   `;
 
   @property({ type: String })
-  accessor workspaceId = '';
+  accessor workspaceID = '';
 
   @property({ type: Object })
   accessor additionalData: any;
@@ -100,10 +100,10 @@ export class OutstandingOrdersCard extends LitElement {
   ];
 
   private handleMaximize() {
-    // Debug log so integrators can confirm the workspaceId being forwarded to customPanels.getPanel().open().
+    // Debug log so integrators can confirm the workspaceID being forwarded to customPanels.getPanel().open().
     console.log(
       'Maximize clicked, opening workspace with ID:',
-      this.workspaceId
+      this.workspaceID
     );
     // Defer to the parent-supplied onMaximize so the host owns the customPanels.getPanel(PanelType.WORKSPACE).open() call.
     if (this.onMaximize) {

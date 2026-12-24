@@ -15,7 +15,7 @@ import { createFlattenedConfigPlugin } from './tasks/cem-flattened-config.js';
 const tablePath = 'src/web-components/shared/flattenedPublicConfig.ts';
 const publicConfigPath = 'src/types/config/PublicConfig.ts';
 const configBases = [
-  { name: 'ChatSDKConfig', source: 'src/types/config/ChatSDKConfig.ts' },
+  { name: 'ChatConfig', source: 'src/types/config/ChatSDKConfig.ts' },
 ];
 const basePath = 'src/web-components/shared/FlattenedConfigElement.ts';
 const hosts = [

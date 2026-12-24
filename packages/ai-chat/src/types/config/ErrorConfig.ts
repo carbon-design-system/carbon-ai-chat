@@ -15,7 +15,7 @@ import type { ErrorData } from './ChatSDKErrorData';
  * @category Config
  * @category SDK
  */
-export enum OnErrorType {
+export enum ErrorType {
   /**
    * Indicates an error sending a message to the assistant. This error is only generated after all retries have
    * failed and the system has given up.
@@ -24,7 +24,7 @@ export enum OnErrorType {
 
   /**
    * This indicates an error in one of the components that occurs as part of rendering the UI. It also reports an
-   * item from {@link ChatInstanceMessaging.upsertMessage} that is missing fields the chat needs to draw it after a
+   * item from {@link ChatUIInstanceMessaging.upsertMessage} that is missing fields the chat needs to draw it after a
    * {@link MessageState.COMPLETE} or {@link MessageState.ERROR} write. User cancellation does not report unfinished items.
    * For that report, `otherData` holds `messageID`, `responseType`, `missing` (the path of
    * each field to fix, such as `rows[0].cells`), and `item` (the item as sent).
@@ -33,7 +33,7 @@ export enum OnErrorType {
 
   /**
    * This indicates a known error in the chat's configuration. Fired when a connect_to_agent response type is
-   * received but no service desk is configured, and when a chat with {@link LifecycleConfig.reuseInstance} on
+   * received but no service desk is configured, and when a chat with {@link ChatUILifecycleConfig.reuseInstance} on
    * doesn't start because another chat on the page holds its namespace.
    */
   INTEGRATION_ERROR = 'INTEGRATION_ERROR',
@@ -51,10 +51,10 @@ export enum OnErrorType {
  *
  * @category Config
  */
-export interface OnErrorData extends ErrorData {
+export interface ChatUIErrorData extends ErrorData {
   /**
    * An extra blob of data associated with the error. This may be a stack trace for thrown errors. For a
-   * {@link OnErrorType.RENDER} report about an upserted item the chat can't draw, it names the item and the fields
+   * {@link ErrorType.RENDER} report about an upserted item the chat can't draw, it names the item and the fields
    * it's missing.
    */
   otherData?: unknown;

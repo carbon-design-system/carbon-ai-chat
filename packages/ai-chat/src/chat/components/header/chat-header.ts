@@ -38,7 +38,7 @@ import {
   deriveHeaderActions,
   deriveHeaderNavigation,
   type HeaderProps,
-} from '../../utils/headerView';
+} from './headerView';
 import { writeableElementsOf } from '../../utils/writeableElements';
 
 type HeaderLanguage = Pick<
@@ -173,7 +173,7 @@ class HeaderView extends NativeChatView implements HeaderProps {
       }
     );
     this.selectChat(
-      (state) => Boolean(state.isRestarting),
+      (state) => state.isRestarting,
       (isRestarting) => {
         this.isRestarting = isRestarting;
       }

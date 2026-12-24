@@ -9,7 +9,7 @@
 
 import {
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   GenericItem,
   MessageRequest,
@@ -139,7 +139,7 @@ function buildSnapshot(
 }
 
 async function pushMessageOptions(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   messageOptions: MessageResponseOptions,
   signal?: AbortSignal
@@ -157,7 +157,7 @@ async function pushMessageOptions(
 }
 
 async function streamFinalText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   text: string,
   signal?: AbortSignal,
@@ -190,7 +190,7 @@ async function streamFinalText(
   );
 }
 
-async function runScenario(instance: ChatInstance, signal?: AbortSignal) {
+async function runScenario(instance: ChatUIInstance, signal?: AbortSignal) {
   if (signal?.aborted) {
     return;
   }
@@ -266,7 +266,7 @@ async function runScenario(instance: ChatInstance, signal?: AbortSignal) {
   });
 }
 
-function sendWelcome(instance: ChatInstance) {
+function sendWelcome(instance: ChatUIInstance) {
   // Deliver the static welcome through upsertMessage too: a brand-new COMPLETE
   // insert under a fresh messageID fires `receive` once.
   // The post-back button kicks off the scenario when clicked.
@@ -296,7 +296,7 @@ function sendWelcome(instance: ChatInstance) {
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const trimmed = request.input.text?.trim() ?? '';
   if (!trimmed) {

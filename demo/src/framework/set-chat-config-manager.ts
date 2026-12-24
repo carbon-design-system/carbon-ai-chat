@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIConfig } from '@carbon/ai-chat';
 import { updateQueryParamsWithoutRefresh } from './utils';
 import { customSendMessage } from '../customSendMessage/customSendMessage';
 
@@ -64,9 +64,9 @@ export class SetChatConfigManager {
    * and triggers the necessary side effects.
    */
   async setChatConfig(
-    newConfig: Partial<PublicConfig>,
-    previousConfig: PublicConfig,
-    onConfigChange: (mergedConfig: PublicConfig) => Promise<void>
+    newConfig: Partial<ChatUIConfig>,
+    previousConfig: ChatUIConfig,
+    onConfigChange: (mergedConfig: ChatUIConfig) => Promise<void>
   ): Promise<void> {
     // Set setChatConfig mode to true and mark that we've received config
     this.isSetChatConfigMode = true;
@@ -81,7 +81,7 @@ export class SetChatConfigManager {
     this.notifyModeChange();
 
     // Simple merge - test if the issue is with safe merge logic
-    const mergedConfig: PublicConfig = {
+    const mergedConfig: ChatUIConfig = {
       ...previousConfig,
       ...newConfig,
       messaging: {

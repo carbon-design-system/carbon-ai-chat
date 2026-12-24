@@ -54,7 +54,7 @@ class InventoryStatusExample extends LitElement {
   accessor instance: any = null;
 
   @property({ type: String })
-  accessor workspaceId: string = '';
+  accessor workspaceID: string = '';
 
   @property({ type: Object })
   accessor additionalData: any = null;
@@ -159,7 +159,7 @@ class InventoryStatusExample extends LitElement {
         <p>Location: <strong>${this.location}</strong></p>
         <p>
           Workspace ID:
-          <strong>${this.workspaceId || 'Not provided'}</strong>
+          <strong>${this.workspaceID || 'Not provided'}</strong>
         </p>
         <br />
         <h4>Additional Data from Preview Card:</h4>

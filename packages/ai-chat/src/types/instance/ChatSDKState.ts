@@ -20,10 +20,10 @@ import type {
 } from '../config/ServiceDeskConfig';
 
 /**
- * The current phase of conversation work, exposed as `status` on {@link PublicChatState}.
+ * The current phase of conversation work, exposed as `status` on {@link ChatUIState}.
  *
  * - `loading`: the chat itself is loading history and the welcome. Calls to
- *   {@link ChatInstance.updateIsChatLoadingCounter} don't set it.
+ *   {@link ChatUIInstance.updateIsChatLoadingCounter} don't set it.
  * - `submitted`: a send is waiting for its first associated response.
  * - `streaming`: a response is active, or its sender is still pending after a response arrives.
  *   This includes the gap after the response completes and before the sender settles.
@@ -32,7 +32,7 @@ import type {
  *
  * Failure takes precedence over loading, and loading takes precedence over turn activity.
  * The failure behind `error` is in {@link ChatState.error}. An error status does not
- * guarantee a {@link PublicConfig.onError} call.
+ * guarantee a {@link ChatConfig.onError} call.
  *
  * @category Instance
  * @category SDK
@@ -157,7 +157,7 @@ export interface MessageItem {
  * @category Instance
  * @category SDK
  */
-export type PublicChatHumanAgentState = Readonly<
+export type HumanAgentState = Readonly<
   PersistedHumanAgentState & {
     /** Indicates if Carbon AI Chat is attempting to connect to an agent. */
     isConnecting: boolean;
@@ -165,55 +165,49 @@ export type PublicChatHumanAgentState = Readonly<
     /**
      * `true` from the moment the user accepts a service desk's request to share their screen until
      * the share ends: the service desk ends it, the user clicks the prebuilt chat's "stop sharing"
-     * button, you call {@link ChatInstanceServiceDeskActions.stopScreenShare}, or the conversation
+     * button, you call {@link ChatInstanceServiceDesk.stopScreenShare}, or the conversation
      * with the agent ends. It's never saved, so a reload starts it as `false`. A chat that was
      * removed keeps its last state, so it can still read `true`.
-     *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
-    isScreenSharing?: boolean;
+    isScreenSharing: boolean;
 
     /**
      * `true` while the chat reconnects to an agent conversation saved from an earlier session, when
      * the service desk supports reconnecting. It ends once the desk reconnects, or the reconnect
      * fails.
-     *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
-    isReconnecting?: boolean;
+    isReconnecting: boolean;
 
     /**
      * `true` while the service desk reports that the agent is typing.
-     *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
-    isTyping?: boolean;
+    isTyping: boolean;
 
     /**
      * While the chat connects to an agent, what the service desk last reported about the wait, such
      * as a position in the queue. It's `null` before the desk reports any, and whenever the chat
      * isn't connecting.
      *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
+     * The chat always sets it in the state it returns. It's optional so that an object you build
+     * can leave it out.
      */
     availability?: AgentAvailability | null;
 
     /**
      * `true` while files sent to the agent are still uploading to the service desk.
-     *
-     * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
-    isUploadingFile?: boolean;
+    isUploadingFile: boolean;
   }
 >;
 
 /**
- * The state a conversation has with no interface: its messages, how the current turn is going,
- * and the human agent connection. {@link PublicChatState} extends it with the state the prebuilt
- * chat keeps for its views, input, and panels.
+ * The state the prebuilt chat and a conversation with no interface share: the messages, how the
+ * current turn is going, and the human agent connection. {@link ChatUIState} extends it with the
+ * state the prebuilt chat keeps for its views, input, and panels.
  *
- * In the prebuilt chat, read it through {@link ChatInstance.state}.
+ * In the prebuilt chat, read it through {@link ChatUIInstance.state}.
  *
+ * @category Instance
  * @category SDK
  */
 export interface ChatState {
@@ -234,10 +228,8 @@ export interface ChatState {
    * items marked `user_defined.silent` aren't listed, whether they arrive live or through history.
    * It changes in the same update as `messages`. The array and its entries
    * are frozen, and the array keeps its object until an entry changes. See {@link MessageItem}.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly messageItems?: readonly Readonly<MessageItem>[];
+  readonly messageItems: readonly Readonly<MessageItem>[];
 
   /** The current conversation phase. See {@link ConversationStatus} for each value and its precedence. */
   readonly status: ConversationStatus;
@@ -249,15 +241,13 @@ export interface ChatState {
    * send, a restart, a history load, or {@link ChatInstanceMessaging.clearError} clears it, and
    * so does a human agent's send that the service desk confirms late.
    *
-   * It has the same fields as the object {@link PublicConfig.onError} gets for that failure,
+   * It has the same fields as the object {@link ChatConfig.onError} gets for that failure,
    * with `messageID` naming the failed request when the error belongs to a turn. A failure the
    * chat doesn't report to `onError`, such as a human agent's send timing out or a turn you fail
    * with `failTurn`, still sets it.
    * The object is frozen, but `otherData` keeps its reference, so it can be a live `Error`.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly error?: Readonly<ErrorData> | null;
+  readonly error: Readonly<ErrorData> | null;
 
   /**
    * Files attached to the next message, in the order they were added. Each entry shows its upload
@@ -268,51 +258,46 @@ export interface ChatState {
    * upload still running when an agent connects isn't listed during that conversation. It finishes
    * in the assistant input, and shows again once the agent conversation ends. A restart keeps
    * them, as it keeps the prebuilt input's attachments.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly pendingUploads?: readonly PendingUpload[];
+  readonly pendingUploads: readonly PendingUpload[];
 
   /**
    * `true` while any file in `pendingUploads` is still uploading. Like `pendingUploads`, it
    * reads the input the next message goes from, so an assistant upload doesn't count while an
    * agent is connected.
    * {@link ChatInstanceMessaging.send} rejects while it's `true`.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly hasInFlightUploads?: boolean;
+  readonly hasInFlightUploads: boolean;
 
   /**
    * `true` while {@link ChatInstanceMessaging.restartConversation} or
    * {@link ChatInstanceMessaging.clearConversation} clears the conversation, from when it begins
    * until it's done. It stays `false` when a {@link BusEventType.PRE_RESTART_CONVERSATION} handler
    * cancels a restart.
-   *
-   * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
-  readonly isRestarting?: boolean;
+  readonly isRestarting: boolean;
 
   /**
    * Current human agent state.
    */
-  readonly humanAgent: PublicChatHumanAgentState;
+  readonly humanAgent: HumanAgentState;
 
   /**
    * The message id of the currently active response. The "active response" is the latest response that has been
-   * received or is expected. For instance, if you send another message the current activeResponseId will be set to
+   * received or is expected. For instance, if you send another message the current activeResponseID will be set to
    * null until you get a new response back. This is meant to be used to disable any user inputs in a user_defined
    * response that you don't want active if its not a message you should be receiving inputs from.
    */
-  readonly activeResponseId: string | null;
+  readonly activeResponseID: string | null;
 }
 
 /**
- * Reads and observes immutable state snapshots of a conversation. `S` is the state there is to read:
- * a conversation with no interface reads {@link ChatState}, and {@link ChatInstance} reads the wider
- * {@link PublicChatState}.
+ * Reads and observes immutable state snapshots of a chat, in the prebuilt chat and in a
+ * conversation with no interface. `S` is the state there is to read: {@link ChatInstance} reads
+ * {@link ChatState}, and {@link ChatUIInstance} reads the wider {@link ChatUIState}.
  *
  * @typeParam S The state snapshot this reads.
+ * @category Instance
  * @category SDK
  */
 export interface ChatStateAccess<S extends ChatState = ChatState> {

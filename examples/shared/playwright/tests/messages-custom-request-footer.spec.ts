@@ -16,17 +16,17 @@
  * second copy button.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('copies the request through its custom footer', async ({
@@ -34,7 +34,7 @@ test('copies the request through its custom footer', async ({
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByTestId(PageObjectId.INPUT).fill('request alpha');
+  await page.getByTestId(PageObjectID.INPUT).fill('request alpha');
   await page.getByRole('button', { name: /send/i }).click();
   const copy = page.getByRole('button', {
     name: 'Copy your message',
@@ -48,7 +48,7 @@ test('copies the request through its custom footer', async ({
   // Wait for the reply before ruling out a footer on it.
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText(
         'Thanks. Your message above has a copy button under it; this reply does not.',
         { exact: true }

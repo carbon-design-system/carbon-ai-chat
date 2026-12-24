@@ -274,7 +274,7 @@ Use this checklist before composing the final response:
 ### AI Chat
 
 - [ ] AI Chat doc query validated against intended API symbol/topic
-      (e.g., `PublicChatState`, `ChatInstance`, `migration-1.0.0`)
+      (e.g., `ChatUIState`, `ChatUIInstance`, `migration-1.0.0`)
 - [ ] AI Chat code validated against intended `example_root` and framework
 - [ ] All required files confirmed present (check for `is_complete_file: true`)
 - [ ] Complete file content available when needed

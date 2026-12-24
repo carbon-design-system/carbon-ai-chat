@@ -9,7 +9,7 @@
 
 import { ConversationState } from '../../types/state/ConversationState';
 import { HumanAgentDisplayState } from '../../types/state/HumanAgentState';
-import { InputState, PendingUploadStatus } from '../../types/state/InputState';
+import { InputSlice, PendingUploadStatus } from '../../types/state/InputState';
 import { LanguagePack } from '../../types/config/LanguagePack';
 
 const getAssistantInputState = (
@@ -43,8 +43,8 @@ interface HumanAgentDisplayInput {
   isConnected: boolean;
   isSuspended: boolean;
   isConnecting: boolean;
-  isReconnecting?: boolean;
-  isTyping?: boolean;
+  isReconnecting: boolean;
+  isTyping: boolean;
 }
 
 /**
@@ -65,8 +65,7 @@ function selectHumanAgentDisplayState(
 }
 
 /**
- * Compute the display state for the agent from its connection fields. A missing optional field
- * reads as `false`; the chat always sets them.
+ * Compute the display state for the agent from its connection fields.
  */
 function humanAgentDisplayStateOf(
   agent: HumanAgentDisplayInput
@@ -80,9 +79,12 @@ function humanAgentDisplayStateOf(
     };
   }
 
-  const { isConnecting, isConnected } = agent;
-  const isReconnecting = Boolean(agent.isReconnecting);
-  const isHumanAgentTyping = Boolean(agent.isTyping);
+  const {
+    isConnecting,
+    isConnected,
+    isReconnecting,
+    isTyping: isHumanAgentTyping,
+  } = agent;
 
   let inputPlaceholderKey: keyof LanguagePack;
   if (isConnecting) {
@@ -132,7 +134,7 @@ function selectHasInFlightUpload(state: ConversationState): boolean {
  * Effective read-only state of the active input. The input slices hold a
  * runtime override (`boolean | null`); when it is `null` the value is derived
  * from config. For the assistant input the baseline is
- * {@link PublicConfig.isReadonly}; the human-agent input has no config baseline
+ * {@link ChatUIConfig.isReadonly}; the human-agent input has no config baseline
  * (it is driven entirely by the service-desk flow).
  */
 function selectInputIsReadonly(state: ConversationState): boolean {
@@ -193,7 +195,7 @@ function selectStopStreamingButtonVisible(state: ConversationState): boolean {
 }
 
 type InputUploadAndStreamingFields = Pick<
-  InputState,
+  InputSlice,
   | 'allowFileUploads'
   | 'allowedFileUploadTypes'
   | 'allowMultipleFileUploads'

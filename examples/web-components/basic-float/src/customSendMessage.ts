@@ -15,8 +15,8 @@
  * streaming, abort-signal handling, and a final response payload.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
- *   - `ChatInstance.messaging.addMessageChunk`
+ *   - `ChatUIInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessageChunk`
  *   - `StreamChunk` (`partial_item`, `complete_item`, `final_response`)
  *   - `MessageResponseTypes.TEXT`
  *   - `CustomSendMessageOptions.signal` (AbortSignal cancellation)
@@ -26,7 +26,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -51,7 +51,7 @@ Quam scelerisque platea ridiculus sem placerat pharetra sed. Porttitor per massa
 const WORD_DELAY = 40;
 
 async function doFakeTextStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   // mock scaffolding that fakes a streaming LLM by emitting one word per
@@ -174,7 +174,7 @@ async function doFakeTextStreaming(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // the chat dispatches an empty-text request on first open to seed the
   // welcome turn; respond with a non-streamed message and short-circuit before

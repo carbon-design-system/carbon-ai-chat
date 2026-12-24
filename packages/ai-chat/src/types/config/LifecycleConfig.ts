@@ -7,19 +7,20 @@
  *  @license
  */
 
-import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
+import type { LifecycleConfig } from './ChatSDKLifecycleConfig';
 
 /**
- * How long the chat's conversation outlives the element that shows it. Besides
- * {@link LifecycleConfig.releaseGraceMs}, it has `reuseInstance`, which turns reuse on, and
+ * How long the chat's conversation outlives the element that shows it. It extends
+ * {@link LifecycleConfig}, whose `releaseGraceMs` it shares with a conversation with no interface,
+ * with `reuseInstance`, which turns reuse on, and
  * `onUnmount`, which chooses whether removing the chat keeps its conversation or ends it.
  *
  * With reuse on, removing the chat from the page releases it rather than shutting it down. It keeps
- * running for {@link LifecycleConfig.releaseGraceMs}, and a chat mounted on the same
+ * running for {@link ChatUILifecycleConfig.releaseGraceMs}, and a chat mounted on the same
  * namespace inside that window picks up the running conversation, with its transcript and any live
  * human agent conversation.
  *
- * Every mount of a running chat gets the same {@link ChatInstance}. Don't use that to tell a new
+ * Every mount of a running chat gets the same {@link ChatUIInstance}. Don't use that to tell a new
  * chat from a running one: nothing tells your code which one it got. To seed a welcome message
  * once, check `instance.state.get().messages.length` rather than counting mounts.
  *
@@ -40,7 +41,7 @@ import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
  *
  * @category Config
  */
-export interface LifecycleConfig extends ChatSDKLifecycleConfig {
+export interface ChatUILifecycleConfig extends LifecycleConfig {
   /**
    * Keeps the conversation alive across a remount. Defaults to `false`, so each mount starts a new
    * chat and removing it shuts its chat down at once.
@@ -51,15 +52,18 @@ export interface LifecycleConfig extends ChatSDKLifecycleConfig {
    *
    * It's read when the chat starts, so changing it takes effect at the next mount. In 2.0.0
    * every chat reuses, and this setting is removed.
+   *
+   * @deprecated Removed in 2.0.0, where every chat keeps its conversation across a remount. Set it
+   * to `true` now to get that behavior on 1.x.
    */
   reuseInstance?: boolean;
 
   /**
-   * What removing the chat from the page does when {@link LifecycleConfig.reuseInstance} is on.
+   * What removing the chat from the page does when {@link ChatUILifecycleConfig.reuseInstance} is on.
    * `'release'`, the default, keeps the conversation alive for the grace window, so a remount picks
    * it up. `'destroy'` ends it for good: a live human agent conversation ends, saved session state
    * is cleared, and the next mount starts a new chat once that end finishes. When your app owns
-   * that storage through {@link PublicConfig.persistedState}, its `onStateChange` gets the cleared
+   * that storage through {@link ChatUIConfig.persistedState}, its `onStateChange` gets the cleared
    * value instead. Use `'destroy'` where a remount must start fresh, such as on logout.
    *
    * It's read when the chat is removed, so a config change before then counts. With

@@ -70,7 +70,7 @@ class InventoryReportExample extends LitElement {
   accessor valueFromParent: string = '';
 
   @property({ type: String })
-  accessor workspaceId: string = '';
+  accessor workspaceID: string = '';
 
   @property({ type: Object })
   accessor additionalData: any = null;
@@ -275,7 +275,7 @@ class InventoryReportExample extends LitElement {
         <br />
         <h4>Data Flow Demonstration:</h4>
         <p>
-          Workspace ID: <strong>${this.workspaceId || 'Not provided'}</strong>
+          Workspace ID: <strong>${this.workspaceID || 'Not provided'}</strong>
         </p>
         <br />
         <h4>Additional Data from Preview Card:</h4>
