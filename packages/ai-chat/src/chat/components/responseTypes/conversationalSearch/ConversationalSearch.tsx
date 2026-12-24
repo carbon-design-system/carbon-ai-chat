@@ -157,6 +157,9 @@ function ConversationalSearch({
               }>
               <Citations
                 citations={sortedCitations}
+                sourceItemID={localMessageItem.ui_state.id}
+                sourceMessageID={localMessageItem.fullMessageID}
+                sourceCitations={messageItem.citations}
                 searchResults={messageItem.search_results}
                 selectedCitationIndex={selectedCitationIndex}
                 onSelectCitation={onSelectCitation}

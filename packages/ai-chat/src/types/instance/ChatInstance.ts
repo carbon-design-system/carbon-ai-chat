@@ -10,7 +10,6 @@
 import { CustomPanels, ViewState, ViewType } from './apiTypes';
 import { ChatInstanceMessaging } from '../config/MessagingConfig';
 import type { CatastrophicErrorPanelState } from '../state/panels/CatastrophicErrorPanelState';
-import { MessageRequest } from '../messaging/Messages';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { AutoScrollOptions } from '../utilities/HasDoAutoScroll';
 import type { EventHandlers, TypeAndHandler } from './EventHandlers';
@@ -65,19 +64,6 @@ export interface ChatInstance
   once: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
 
   /**
-   * Returns state information of the Carbon AI Chat that could be useful.
-   *
-   * @example Read the current state snapshot
-   * ```ts
-   * const state = instance.getState();
-   * console.log(state); // => the current PublicChatState
-   * ```
-   *
-   * @deprecated Use {@link ChatInstance.state} and call `state.get()` — removed in 2.0.0.
-   */
-  getState: () => PublicChatState;
-
-  /**
    * Manager for accessing and controlling custom panels.
    */
   customPanels?: CustomPanels;
@@ -118,41 +104,15 @@ interface ChatActions {
   requestFocus: () => boolean | void;
 
   /**
-   * Sends the given message to the assistant. It does the same thing as
-   * {@link ChatInstanceMessaging.send}, with the same events, queue, and promise: it resolves after
-   * `customSendMessage` resolves, without waiting for a reply, and rejects when the send fails, times
-   * out, or can't start.
-   *
-   * A send made while the chat loads waits until every `chat:ready` handler
-   * settles. A handler that never settles holds those sends, so they never
-   * reach `customSendMessage`. Sends made after `chat:ready` fires don't wait.
-   *
-   * @param message The message to send.
-   * @param options Options for the message sent.
-   *
-   * @example Move a call to messaging.send
-   * ```ts
-   * // Before
-   * await instance.send("What is the weather today?");
-   * // After
-   * await instance.messaging.send("What is the weather today?");
-   * ```
-   *
-   * @deprecated Use {@link ChatInstanceMessaging.send} instead — removed in 2.0.0.
-   */
-  send: (
-    message: MessageRequest | string,
-    options?: SendOptions
-  ) => Promise<void>;
-
-  /**
    * Fire the view:pre:change and view:change events and change the view of the Carbon AI Chat. If a {@link ViewType} is
    * provided then that view will become visible and the rest will be hidden. If a {@link ViewState} is provided that
    * includes all of the views then all of the views will be changed accordingly. If a partial {@link ViewState} is
    * provided then only the views provided will be changed.
    *
-   * The promise rejects if another view change is still running, for example when a view event handler calls
-   * `changeView`. It also rejects with the error a view event handler throws.
+   * The chat waits for {@link BusEventType.VIEW_PRE_CHANGE} handlers, but not for {@link BusEventType.VIEW_CHANGE}
+   * handlers. The promise resolves once the view has changed, or once a `view:pre:change` handler cancels the change.
+   * It rejects with the value a `view:pre:change` handler throws, and the view stays as it was. It also rejects if
+   * another view change is still running, for example when a `view:pre:change` handler calls `changeView`.
    *
    * @example Open the main window
    * ```ts
@@ -161,9 +121,9 @@ interface ChatActions {
    * await instance.changeView(ViewType.MAIN_WINDOW);
    * ```
    *
-   * @example Set both views explicitly with a ViewState
+   * @example Close the main window with a partial ViewState
    * ```ts
-   * await instance.changeView({ launcher: false, mainWindow: true });
+   * await instance.changeView({ mainWindow: false });
    * ```
    */
   changeView: (newView: ViewType | Partial<ViewState>) => Promise<void>;
@@ -185,7 +145,8 @@ interface ChatActions {
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link LauncherConfig.showUnreadIndicator}.
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
+   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
   updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
 
@@ -233,16 +194,6 @@ interface ChatActions {
   ) => void;
 
   /**
-   * Restarts the conversation with the assistant. This does not make any changes to a conversation with a human agent.
-   * This will clear all the current assistant messages from the main assistant view and cancel any outstanding
-   * messages. This will also clear the current assistant session which will force a new session to start on the
-   * next message.
-   *
-   * @deprecated Use {@link ChatInstanceMessaging.restartConversation} instead — removed in 2.0.0.
-   */
-  restartConversation: () => Promise<void>;
-
-  /**
    * Re-pins the last qualifying message to the top of the viewport and recalculates the
    * scroll spacer.
    *
@@ -281,7 +232,7 @@ interface ChatActions {
    * increase or decrease the value. "reset" will set the value back to 0. You may pass undefined as the first value
    * if you just wish to update the message.
    *
-   * You can access the current value via {@link ChatInstance.getState}.
+   * Read the current value with `state.get()` on {@link ChatInstance.state}.
    *
    * @param message You can also, optionally, pass a plain text string as the second argument. It will display next to the loading indicator for
    * you to give meaningful feedback while the message is loading (or simple strings like "Thinking...", etc). The most
@@ -306,7 +257,8 @@ interface ChatActions {
    * increase or decrease the value. "reset" will set the value back to 0. It leaves the message-loading counter from
    * {@link ChatInstance.updateIsMessageLoadingCounter} alone.
    *
-   * You can access the current value via {@link ChatInstance.getState}.
+   * The public `status` reads `loading` only for the chat's own loading, not for this counter. If you call this, keep
+   * your own count.
    *
    * @example Show, then clear, the fullscreen hydration loading state
    * ```ts
@@ -333,8 +285,8 @@ interface ChatActions {
    * the reset goes to {@link PersistedStateConfig.onStateChange} like any other change.
    *
    * It also does the following:
-   * - Closes the main window to the launcher, unless `keepOpenState` is true. This fires
-   *   {@link BusEventType.STATE_CHANGE}, but not {@link BusEventType.VIEW_PRE_CHANGE} or
+   * - Closes the main window to the launcher, unless `keepOpenState` is true. This notifies state listeners
+   *   (`state.subscribe`, `state.select`), but fires no {@link BusEventType.VIEW_PRE_CHANGE} or
    *   {@link BusEventType.VIEW_CHANGE}.
    * - Cancels any in-flight send with {@link CancellationReason.CONVERSATION_RESTARTED} and adds a message that says
    *   the request was canceled.
@@ -342,6 +294,12 @@ interface ChatActions {
    *
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
    * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
+   *
+   * @deprecated Removed in 2.0.0. To start over with the same user, call
+   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
+   * state. For a new user, such as on logout, remount the chat with {@link LifecycleConfig.reuseInstance} on and
+   * {@link LifecycleConfig.onUnmount} set to `'destroy'`. That ends a live human agent chat, clears saved session
+   * state, and starts a new chat.
    *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *

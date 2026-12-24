@@ -23,7 +23,7 @@ import type { AnnounceMessage } from '../../types/state/AnnounceMessage';
 import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState';
 import type { PersistedState } from '../../types/state/PersistedState';
 import type {
-  CustomPanelConfigOptions,
+  DefaultCustomPanelConfigOptions,
   ViewState,
   WorkspaceCustomPanelConfigOptions,
 } from '../../types/instance/apiTypes';
@@ -79,6 +79,7 @@ import {
 } from './defaults';
 import type { MountViewState } from './initialState';
 import { reactToItemWrites } from './messageItemFlags';
+import { followMessagePanelSources } from './messagePanelSources';
 import { createDefaultViewPersistedState } from './persisted';
 
 /** Agent messages that never count as unread. */
@@ -364,13 +365,23 @@ const viewReducers: Record<string, ViewReducer> = {
 
   [OPEN_IFRAME_CONTENT]: (
     state: ViewPartitionState,
-    { messageItem }: { messageItem: IFrameItem }
+    {
+      messageItem,
+      sourceItemID,
+      sourceMessageID,
+    }: {
+      messageItem: IFrameItem;
+      sourceItemID?: string;
+      sourceMessageID?: string;
+    }
   ) => {
     return {
       ...state,
       iFramePanelState: {
         ...state.iFramePanelState,
         messageItem,
+        sourceItemID,
+        sourceMessageID,
         isOpen: true,
       },
       announceMessage: {
@@ -398,6 +409,9 @@ const viewReducers: Record<string, ViewReducer> = {
       isOpen: boolean;
       citationItem: ConversationalSearchItemCitation;
       relatedSearchResult: SearchResult;
+      sourceItemID?: string;
+      sourceMessageID?: string;
+      citationIndex?: number;
     }
   ) => {
     return {
@@ -406,6 +420,9 @@ const viewReducers: Record<string, ViewReducer> = {
         ...state.viewSourcePanelState,
         citationItem: action.citationItem,
         relatedSearchResult: action.relatedSearchResult,
+        sourceItemID: action.sourceItemID,
+        sourceMessageID: action.sourceMessageID,
+        citationIndex: action.citationIndex,
         isOpen: action.isOpen,
       },
     };
@@ -426,7 +443,7 @@ const viewReducers: Record<string, ViewReducer> = {
 
   [SET_CUSTOM_PANEL_OPTIONS]: (
     state: ViewPartitionState,
-    action: { options: CustomPanelConfigOptions }
+    action: { options: DefaultCustomPanelConfigOptions }
   ) => {
     return {
       ...state,
@@ -735,8 +752,9 @@ function reactToConversation(
 
 /**
  * The view partition's reducer: its own actions, then its reactions to the
- * conversation action, with the conversation state after that action and,
- * for the per-item flags, the state before it.
+ * conversation action, with the conversation state after that action and the
+ * state before it. The state before it feeds the per-item flags and the
+ * panels that follow their source message.
  */
 const viewReducer: PartitionReducer<ViewPartitionState, ConversationState> = (
   state,
@@ -745,10 +763,10 @@ const viewReducer: PartitionReducer<ViewPartitionState, ConversationState> = (
   before
 ) => {
   const own = viewReducers[action.type];
-  const next = reactToConversation(
-    own ? own(state, action) : state,
-    action,
-    after
+  const next = followMessagePanelSources(
+    reactToConversation(own ? own(state, action) : state, action, after),
+    after,
+    before
   );
   const messageItemFlags = reactToItemWrites(
     next.messageItemFlags,

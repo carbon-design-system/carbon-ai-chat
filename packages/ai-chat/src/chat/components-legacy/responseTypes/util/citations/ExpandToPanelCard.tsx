@@ -29,13 +29,23 @@ import { viewActions } from '../../../../state';
  */
 
 interface ExpandToPanelCardProps
-  extends HasClassName, Omit<CitationCardProps, 'type'> {}
+  extends HasClassName, Omit<CitationCardProps, 'type'> {
+  /** The local ID of the item the citation belongs to. */
+  sourceItemID?: string;
+  /** The ID of that item's message. */
+  sourceMessageID?: string;
+  /** The citation's index in that item's `citations`. */
+  citationIndex?: number;
+}
 
 function ExpandToPanelCard({
   className,
   citation,
   onSelectCitation,
   relatedSearchResult,
+  sourceItemID,
+  sourceMessageID,
+  citationIndex,
 }: ExpandToPanelCardProps) {
   const serviceManager = useServiceManager();
   const { title } = citation;
@@ -52,7 +62,16 @@ function ExpandToPanelCard({
     // If a search result is provided we want to show that in the panel with the citation text highlighted, otherwise
     // just show the citation.
     serviceManager.store.dispatch(
-      viewActions.setViewSourcePanelIsOpen(true, citation, relatedSearchResult)
+      viewActions.setViewSourcePanelIsOpen(
+        true,
+        citation,
+        relatedSearchResult,
+        sourceItemID !== undefined &&
+          sourceMessageID !== undefined &&
+          citationIndex >= 0
+          ? { itemID: sourceItemID, messageID: sourceMessageID, citationIndex }
+          : undefined
+      )
     );
   }
 

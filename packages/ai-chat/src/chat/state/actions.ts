@@ -25,7 +25,7 @@ import type { MountViewState } from './initialState';
 import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState';
 import type { PersistedState } from '../../types/state/PersistedState';
 import type {
-  CustomPanelConfigOptions,
+  DefaultCustomPanelConfigOptions,
   ViewState,
   WorkspaceCustomPanelConfigOptions,
 } from '../../types/instance/apiTypes';
@@ -71,6 +71,16 @@ const SET_IS_BROWSER_PAGE_VISIBLE = 'SET_IS_PAGE_VISIBLE';
 const SET_RESPONSE_PANEL_IS_OPEN = 'SET_RESPONSE_PANEL_IS_OPEN';
 const SET_RESPONSE_PANEL_CONTENT = 'SET_PANEL_RESPONSE_CONTENT';
 const SET_MESSAGE_ITEM_ANNOUNCED = 'SET_MESSAGE_ITEM_ANNOUNCED';
+
+/** Where a citation panel's citation lives, so the panel can follow it. */
+interface CitationSource {
+  /** The local ID of the conversational search item. */
+  itemID: string;
+  /** The ID of the message the item belongs to. */
+  messageID: string;
+  /** The citation's index in the item's `citations`. */
+  citationIndex: number;
+}
 
 interface SetWorkspacePanelOptionsAction {
   type: typeof SET_WORKSPACE_PANEL_OPTIONS;
@@ -193,22 +203,45 @@ const viewActions = {
   closeIFramePanel() {
     return { type: CLOSE_IFRAME_PANEL };
   },
-  setIFrameContent(messageItem: IFrameItem) {
-    return { type: OPEN_IFRAME_CONTENT, messageItem };
+  /**
+   * Opens the iframe panel on `messageItem`. With `sourceItemID`, the local
+   * ID of the item it came from, the panel follows that item's later writes.
+   * With `sourceMessageID`, the panel closes when that message is removed.
+   */
+  setIFrameContent(
+    messageItem: IFrameItem,
+    sourceItemID?: string,
+    sourceMessageID?: string
+  ) {
+    return {
+      type: OPEN_IFRAME_CONTENT,
+      messageItem,
+      sourceItemID,
+      sourceMessageID,
+    };
   },
+  /**
+   * Opens or closes the citation panel. With `source`, the panel follows the
+   * citation at `citationIndex` in the item with local ID `itemID`, and
+   * closes when the message `messageID` is removed.
+   */
   setViewSourcePanelIsOpen(
     isOpen: boolean,
     citationItem?: ConversationalSearchItemCitation,
-    relatedSearchResult?: SearchResult
+    relatedSearchResult?: SearchResult,
+    source?: CitationSource
   ) {
     return {
       type: SET_CONVERSATIONAL_SEARCH_CITATION_PANEL_IS_OPEN,
       isOpen,
       citationItem,
       relatedSearchResult,
+      sourceItemID: source?.itemID,
+      sourceMessageID: source?.messageID,
+      citationIndex: source?.citationIndex,
     };
   },
-  setCustomPanelConfigOptions(options: CustomPanelConfigOptions) {
+  setCustomPanelConfigOptions(options: DefaultCustomPanelConfigOptions) {
     return { type: SET_CUSTOM_PANEL_OPTIONS, options };
   },
   setCustomPanelOpen(isOpen: boolean) {

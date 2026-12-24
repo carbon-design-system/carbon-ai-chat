@@ -22,6 +22,18 @@ interface IFramePanelState {
    * The iframe message item with the content to load.
    */
   messageItem: IFrameItem;
+
+  /**
+   * The local ID of the item the panel opened from, so the panel can follow
+   * that item when a later write replaces it.
+   */
+  sourceItemID?: string;
+
+  /**
+   * The ID of the message the panel opened from, so the panel closes when
+   * that message is removed.
+   */
+  sourceMessageID?: string;
 }
 
 export type { IFramePanelState };

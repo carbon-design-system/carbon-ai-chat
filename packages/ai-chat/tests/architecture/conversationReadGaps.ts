@@ -10,7 +10,7 @@
 /**
  * Every read of conversation data by the prebuilt interface that doesn't go
  * through `instance.state` yet, with the issue whose work moves it (#2693 O3).
- * `conversationReadGaps_spec.ts` fails on a read that isn't listed, and on an
+ * `conversationReadGaps.test.ts` fails on a read that isn't listed, and on an
  * entry that no longer matches a read, so the list only shrinks.
  *
  * A read is a conversation-partition field read from the store state, written
@@ -21,18 +21,13 @@
  * Owners:
  * - #2707: the list and nested renderers join public entries to local items
  *   and messages. Renderers still need local IDs and internal flags for
- *   events and panels. Writable workspace, slot, and human-agent receive
- *   paths use working values, then commit permitted edits to conversation
- *   state. Frozen payloads stay read-only. The list can pass public entries
+ *   events and panels. Writable slot and human-agent receive paths use
+ *   working values, then commit permitted edits to conversation state. Frozen payloads stay read-only. The list can pass public entries
  *   after the read-only event and rendering contracts settle.
- * - #2825: the response panel's message, which the app shell's panel hook
- *   looks up in the chat's own messages and hands to the panel.
- * - #2969: the custom panels' workspace events, and, for a reused chat, the
- *   slot events fired again for responses that came while the chat had no
- *   view. Both hand a host copies of the chat's own message and items, then
- *   write the host's edits back onto them. Boot builds the panel manager
- *   through `createPrebuiltInstance`, and the manager builds the panels.
- *   Once those payloads are read-only, these reads can use the SDK's entries.
+ * - #2969: for a reused chat, the slot events fired again for responses that
+ *   came while the chat had no view. They hand a host copies of the chat's
+ *   own message and items, then write the host's edits back onto them. Once
+ *   those payloads are read-only, these reads can use the SDK's entries.
  * - #2824: everything else the prebuilt chat reads from the conversation
  *   partition in 1.x:
  *   - view state the partition still holds: which connect card is
@@ -41,6 +36,8 @@
  *   - the shell's home screen and loading decisions, including the message
  *     count a config update checks before it shows the home screen;
  *   - the shell's check that the response panel's message still exists;
+ *   - the response panel's message, which the app shell's panel hook looks
+ *     up in the chat's own messages and hands to the panel;
  *   - the input slice, its routing to the agent, and its flags, including
  *     when the Stop button shows. Hosts tell whether a turn can be stopped
  *     from `status` (#2693 O8, amended November 10);
@@ -67,7 +64,7 @@ const conversationReadGaps: ConversationReadGap[] = [
     file: 'src/chat/AppShell.tsx',
     read: 'useAppShellPanels()',
     count: 1,
-    owner: '#2825',
+    owner: '#2824',
   },
   {
     file: 'src/chat/AppShell.tsx',
@@ -109,7 +106,7 @@ const conversationReadGaps: ConversationReadGap[] = [
     file: 'src/chat/AppShellPanels.tsx',
     read: 'allMessagesByID',
     count: 1,
-    owner: '#2825',
+    owner: '#2824',
   },
   {
     file: 'src/chat/components-legacy/MessagesComponent.tsx',
@@ -196,30 +193,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2707',
   },
   {
-    file: 'src/chat/hooks/useInputCallbacks.tsx',
-    read: 'requestComposerFocus()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/hooks/useInputCallbacks.tsx',
-    read: 'selectInputIsDisabled()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/hooks/useInputCallbacks.tsx',
-    read: 'selectInputIsReadonly()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/hooks/useInputCallbacks.tsx',
-    read: 'selectInputUploads()',
-    count: 1,
-    owner: '#2824',
-  },
-  {
     file: 'src/chat/services/attachChatView.ts',
     read: 'attachViewState()',
     count: 1,
@@ -244,30 +217,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     owner: '#2824',
   },
   {
-    file: 'src/chat/services/CustomPanelInstance.ts',
-    read: 'allMessageItemsByID',
-    count: 2,
-    owner: '#2969',
-  },
-  {
-    file: 'src/chat/services/CustomPanelInstance.ts',
-    read: 'allMessagesByID',
-    count: 3,
-    owner: '#2969',
-  },
-  {
-    file: 'src/chat/services/CustomPanelInstance.ts',
-    read: 'captureMessageEvent()',
-    count: 2,
-    owner: '#2969',
-  },
-  {
-    file: 'src/chat/services/CustomPanelManager.ts',
-    read: 'createCustomPanelInstance()',
-    count: 3,
-    owner: '#2969',
-  },
-  {
     file: 'src/chat/services/extensionHosts.ts',
     read: 'allMessagesByID',
     count: 1,
@@ -276,7 +225,7 @@ const conversationReadGaps: ConversationReadGap[] = [
   {
     file: 'src/chat/services/inputCallbacks.ts',
     read: 'selectInputState()',
-    count: 2,
+    count: 1,
     owner: '#2824',
   },
   {
@@ -316,21 +265,6 @@ const conversationReadGaps: ConversationReadGap[] = [
     read: 'attachChatView()',
     count: 1,
     owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/chatBoot.ts',
-    read: 'createCustomPanelManager()',
-    count: 1,
-    owner: '#2969',
-  },
-  {
-    // Boot passes this builder to createChatSDK. Its only read listed here
-    // comes from createCustomPanelManager(), so both entries leave this list
-    // together.
-    file: 'src/chat/utils/chatBoot.ts',
-    read: 'createPrebuiltInstance()',
-    count: 1,
-    owner: '#2969',
   },
   {
     // An adopting mount fires again the user-defined responses, and the
@@ -412,19 +346,13 @@ const conversationReadGaps: ConversationReadGap[] = [
   {
     file: 'src/chat/utils/shellLifecycle.ts',
     read: 'isHydrated',
-    count: 5,
+    count: 4,
     owner: '#2824',
   },
   {
     file: 'src/chat/utils/shellLifecycle.ts',
     read: 'persistedToBrowserStorage',
     count: 1,
-    owner: '#2824',
-  },
-  {
-    file: 'src/chat/utils/shellLifecycle.ts',
-    read: 'persistedToBrowserStorage.hasSentNonWelcomeMessage',
-    count: 3,
     owner: '#2824',
   },
   {

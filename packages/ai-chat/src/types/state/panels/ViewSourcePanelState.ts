@@ -31,6 +31,21 @@ interface ViewSourcePanelState {
    * the panel because it has extra text and detail that could be valuable to the user.
    */
   relatedSearchResult?: SearchResult;
+
+  /**
+   * The local ID of the conversational search item the citation came from, so
+   * the panel can follow that item when a later write replaces it.
+   */
+  sourceItemID?: string;
+
+  /**
+   * The ID of the message the citation came from, so the panel closes when
+   * that message is removed.
+   */
+  sourceMessageID?: string;
+
+  /** The citation's index in its item's `citations`. */
+  citationIndex?: number;
 }
 
 export type { ViewSourcePanelState };
