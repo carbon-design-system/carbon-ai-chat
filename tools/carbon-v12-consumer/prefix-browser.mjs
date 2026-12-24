@@ -306,7 +306,7 @@ function assertMenuRuntime(state, label) {
   assert.equal(
     state.headerActions,
     1,
-    'The generated header action must work.'
+    'The slotted header navigation action must work.'
   );
   assert.equal(
     state.historyActions,
@@ -364,7 +364,7 @@ function assertStyledTags(state, prefix) {
     state.tags.some(
       (tag) => tag.tag === `${prefix}-aichat-markdown` && tag.shadow
     ),
-    'Expanded transcript must render its generated child.'
+    'The slotted transcript markdown must upgrade under the selected prefix.'
   );
 }
 

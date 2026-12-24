@@ -1024,7 +1024,6 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |
@@ -1062,6 +1061,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | `@carbon/ai-chat` event | Fires when the panel closes — used to clear workspace state. |
 | `<cds-aichat-card>` (`is-flush`) | custom element | Wraps the inline table; `is-flush` removes default padding. |
 | `<cds-aichat-toolbar>` | custom element | Renders the card header with title + right-aligned actions. |
+| `<cds-truncated-text>` | `@carbon/web-components` custom element | Keeps a long card title to one line, with the whole title in a tooltip. |
 | `<cds-aichat-workspace-shell>` family | custom elements | Standard workspace-panel chrome around the full-size table. |
 | `Maximize16` | `@carbon/icons` | Icon for the toolbar's "Open in workspace" action. |
 | `<cds-aichat-table>` | `@carbon/ai-chat-components` | Renders the full-size table inside the workspace. |

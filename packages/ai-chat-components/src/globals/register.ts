@@ -6,8 +6,12 @@
  */
 
 /**
- * Explicit registration for custom element classes. Existing components still
- * register through their decorators when imported.
+ * Explicit registration for custom element classes. Each class names its
+ * default tag in a static `is` and doesn't register itself. Each component
+ * family's `index.js` passes its classes to {@link defineCustomElement}, so
+ * importing that entry point registers them. Importing a class file alone
+ * doesn't register its class, but the Carbon components it imports still
+ * register their own `cds-*` tags.
  */
 
 /** A custom element constructor whose static `is` supplies its default tag. */

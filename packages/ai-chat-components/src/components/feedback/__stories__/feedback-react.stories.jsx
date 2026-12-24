@@ -12,6 +12,7 @@ import { manifestEventArgTypes } from '../../../../.storybook-react/manifest-eve
 import React from 'react';
 
 import Feedback from '../../../react/feedback';
+import Markdown from '../../../react/markdown';
 
 const negativeCategories = [
   'Inaccurate',
@@ -51,8 +52,9 @@ export default {
     },
     disclaimer: {
       control: 'text',
-      description: 'Legal disclaimer text',
-      table: { type: { summary: 'string' } },
+      description:
+        "Legal disclaimer markdown. This Storybook-only control passes a `Markdown` child with `slot='disclaimer'`.",
+      table: { category: 'slot', type: { summary: 'string' } },
     },
     disclaimerCheckbox: {
       control: 'text',
@@ -106,7 +108,6 @@ const renderFeedback = (args, options) => {
         showTextArea={args.showTextArea}
         showBody={args.showBody}
         categories={options?.categories}
-        disclaimer={args.disclaimer}
         disclaimerCheckbox={args.disclaimerCheckbox}
         initialValues={options?.initialValues}
         onSubmit={(event) => {
@@ -116,8 +117,11 @@ const renderFeedback = (args, options) => {
         onClose={() => {
           handleClose?.();
         }}
-        maxLength={args.maxLength}
-      />
+        maxLength={args.maxLength}>
+        {args.disclaimer ? (
+          <Markdown slot="disclaimer" markdown={args.disclaimer} />
+        ) : null}
+      </Feedback>
     </div>
   );
 };

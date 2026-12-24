@@ -65,19 +65,25 @@ Here's a quick example to get you started.
 
 ### Legal Disclaimer
 
-Add a legal notice at the bottom of the panel using the `disclaimer` attribute. The text supports markdown.
+Add a legal notice at the bottom of the panel by slotting it into the `disclaimer` slot. Slot a `cds-aichat-markdown` for markdown. Nothing shows there while the slot is empty.
 
 ```html
-<cds-aichat-feedback
-  disclaimer="By submitting feedback, you agree to our Privacy Policy."></cds-aichat-feedback>
+<cds-aichat-feedback>
+  <cds-aichat-markdown
+    slot="disclaimer"
+    markdown="By submitting feedback, you agree to our Privacy Policy."></cds-aichat-markdown>
+</cds-aichat-feedback>
 ```
 
 To require the user to explicitly acknowledge the disclaimer before submitting, add a `disclaimer-checkbox` attribute with the checkbox label. The submit button remains **disabled** until the checkbox is checked.
 
 ```html
 <cds-aichat-feedback
-  disclaimer="By submitting feedback, you agree to our Privacy Policy"
-  disclaimer-checkbox="I have read and agree to the Privacy Policy."></cds-aichat-feedback>
+  disclaimer-checkbox="I have read and agree to the Privacy Policy.">
+  <cds-aichat-markdown
+    slot="disclaimer"
+    markdown="By submitting feedback, you agree to our Privacy Policy."></cds-aichat-markdown>
+</cds-aichat-feedback>
 ```
 
 ## JS (via import)

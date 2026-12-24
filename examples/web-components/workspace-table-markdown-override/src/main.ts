@@ -37,6 +37,7 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 import '@carbon/ai-chat-components/es/components/card/index.js';
 import '@carbon/ai-chat-components/es/components/toolbar/index.js';
 import '@carbon/ai-chat-components/es/components/table/index.js';
+import '@carbon/web-components/es/components/truncated-text/index.js';
 
 import {
   BusEventType,
@@ -88,6 +89,14 @@ const MARKDOWN_CONFIG: WCMarkdown = {
         card.setAttribute('is-flush', '');
         toolbar = document.createElement('cds-aichat-toolbar');
         toolbar.setAttribute('slot', 'header');
+        // Carbon's cds-truncated-text keeps a long title to one line, with
+        // the whole title in a tooltip.
+        const toolbarTitle = document.createElement('cds-truncated-text');
+        toolbarTitle.setAttribute('slot', 'title');
+        toolbarTitle.setAttribute('lines', '1');
+        toolbarTitle.setAttribute('type', 'tooltip');
+        toolbarTitle.setAttribute('align', 'bottom-start');
+        toolbar.appendChild(toolbarTitle);
         body = document.createElement('div');
         body.setAttribute('slot', 'body');
         // The inline preview shares the same `cds-aichat-table` component
@@ -104,10 +113,11 @@ const MARKDOWN_CONFIG: WCMarkdown = {
         table = card.querySelector('cds-aichat-table');
       }
 
-      // Toolbar properties (set imperatively because `actions` is an
-      // object array and `titleText` is a complex property).
+      // Toolbar content. `actions` is set imperatively because it is an
+      // object array; the title goes in the toolbar's title slot.
       if (toolbar) {
-        (toolbar as unknown as { titleText: string }).titleText = title;
+        const toolbarTitle = toolbar.querySelector('[slot="title"]');
+        toolbarTitle?.setAttribute('value', title);
         const actions: Action[] = [
           {
             text: 'Open in workspace',

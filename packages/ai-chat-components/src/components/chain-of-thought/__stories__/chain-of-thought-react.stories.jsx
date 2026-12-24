@@ -227,7 +227,6 @@ const renderChainOfThought = (args, steps) => {
   return (
     <>
       <ChainOfThoughtToggle
-        panelId={panelId}
         open={open}
         openLabelText={args.openLabelText}
         closedLabelText={args.closedLabelText}

@@ -17,6 +17,7 @@ import '@carbon/web-components/es/components/tag/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 import '@carbon/web-components/es/components/ai-label/index.js';
 import '@carbon/web-components/es/components/notification/index.js';
+import '@carbon/web-components/es/components/truncated-text/index.js';
 import './explainability-popover-example';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 //icons
@@ -136,8 +137,14 @@ class WorkspaceWriteableElementExample extends LitElement {
       <cds-aichat-toolbar
         slot="toolbar"
         overflow
-        .actions=${this.toolbarActions}
-        titleText="Optimizing excess inventory">
+        .actions=${this.toolbarActions}>
+        <!-- Carbon's cds-truncated-text keeps a long title to one line, with the whole title in a tooltip. -->
+        <cds-truncated-text
+          slot="title"
+          lines="1"
+          type="tooltip"
+          align="bottom-start"
+          value="Optimizing excess inventory"></cds-truncated-text>
         <cds-ai-label slot="decorator" alignment="bottom" size="2xs">
           <explainability-popover-content
             slot="body-text"></explainability-popover-content>

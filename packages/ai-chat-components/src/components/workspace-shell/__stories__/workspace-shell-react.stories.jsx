@@ -135,8 +135,8 @@ export const Default = {
         <Toolbar
           slot="toolbar"
           actions={toolbarAction}
-          overflow={toolbarOverflow}
-          titleText={toolbarTitle}>
+          overflow={toolbarOverflow}>
+          <div slot="title">{toolbarTitle}</div>
           <AILabel
             size="2xs"
             autoalign
