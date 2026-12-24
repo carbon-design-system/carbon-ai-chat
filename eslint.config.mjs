@@ -38,7 +38,7 @@ const explicitRelativeImports = [
 ].map((selector) => ({
   selector,
   message:
-    "Name the file: './x.js' for x.ts or x.tsx, './dir/index.js' for a folder. `npm run repair:import-extensions` rewrites these.",
+    "Name the file: './x.js' for x.ts or x.tsx, './dir/index.js' for a folder. `npm run repair:import-extensions` rewrites these in @carbon/ai-chat; elsewhere, add `-- <path>`.",
 }));
 
 /** @type {import('eslint').Linter.Config[]} */

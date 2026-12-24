@@ -127,15 +127,17 @@ const typescriptWithSafeWatchClose = {
 };
 
 async function runRollup() {
-  // Modules removed since the last build would otherwise stay in es, ship in
-  // a pack, and break the prefixed-build copier. Watch mode keeps the old tree
-  // so the demo can load it until the first rebuild lands. Output folders from
-  // older layouts go too, so tools never read a stale copy.
+  // Files removed since the last build would otherwise stay in es, scss, or
+  // css, ship in a pack, and break the prefixed-build copier. Watch mode keeps
+  // the old tree so the demo can load it until the first rebuild lands. Output
+  // folders from older layouts go too, so tools never read a stale copy.
   for (const legacy of ['es-custom', 'es', 'types', 'scss', 'css']) {
     await fs.remove(path.join(paths.dist, legacy));
   }
   if (process.env.ROLLUP_WATCH !== 'true') {
     await fs.remove(paths.es);
+    await fs.remove(paths.scss);
+    await fs.remove(paths.css);
   }
   const extraWatch = path.resolve(__dirname, '../../ai-chat-components/es/**/*');
 

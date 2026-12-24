@@ -396,11 +396,12 @@ async function assertPublishedDeclarations(consumer) {
     internal.diagnostics.length <= INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE,
     `Published declarations gained diagnostics: ${internal.diagnostics.length}, baseline ${INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE}. Fix the new ones:\n${internal.formatted}`
   );
-  if (internal.diagnostics.length < INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE) {
-    console.log(
-      `node16: lower INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE to ${internal.diagnostics.length}.`
-    );
-  }
+  // A baseline left above the count would let later changes add holes back.
+  assert.equal(
+    internal.diagnostics.length,
+    INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE,
+    `Published declarations have fewer diagnostics than the baseline. Lower INTERNAL_DECLARATION_DIAGNOSTICS_BASELINE to ${internal.diagnostics.length}.`
+  );
 }
 
 export async function assertPackedResolution(consumer) {

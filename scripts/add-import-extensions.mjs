@@ -219,7 +219,7 @@ const count = pending.reduce((sum, plan) => sum + plan.edits.length, 0);
 if (values.check) {
   if (count) {
     console.error(
-      `add-import-extensions: ${count} specifiers in ${pending.length} files don't name a file. Run \`npm run repair:import-extensions\`.`
+      `add-import-extensions: ${count} specifiers in ${pending.length} files don't name a file. Run \`npm run repair:import-extensions${positionals.length ? ` -- ${positionals.join(' ')}` : ''}\`.`
     );
     pending.forEach((plan) =>
       console.error(`  ${display(plan.file)}: ${plan.edits.length}`)
