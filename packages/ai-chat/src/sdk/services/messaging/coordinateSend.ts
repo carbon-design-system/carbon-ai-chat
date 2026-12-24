@@ -21,6 +21,7 @@ import {
 } from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
 import { deepFreezeCopy } from '../../utils/lang/objectUtils';
+import { rebuildPendingStructuredData } from '../../store/reducers';
 import { assertNoInFlightUpload } from './assertNoInFlightUpload';
 import type { MessagePresentationPort } from './presentationPort';
 import {
@@ -49,17 +50,21 @@ interface SendOrder {
     queued: Promise<void>;
   } | null;
   /**
-   * The input's pending structured data a send merged and holds while its `pre:send` handlers run, so a send made
-   * meanwhile doesn't merge it too.
+   * The input's manual structured data objects that sends took and hold until their message queues or the send ends,
+   * so a send made meanwhile leaves them out.
    */
-  claimedPendingData?: StructuredData;
+  claimedManualData: Set<StructuredData>;
+  /** The input's uploads, by ID, that sends took and hold the same way. */
+  claimedUploadIDs: Set<string>;
   /** The last error a `pre:send` gate failed with. The gate logged it, so a caller that logs failures skips it. */
   reportedGateFailure?: { error: unknown };
 }
 
-/** What a send took from the input: the parts it clears once its `pre:send` handlers accept. */
+/**
+ * What a send took from the input. It clears these parts once its message queues. A send that ends without queuing
+ * its message releases them, and the input keeps them for the next message.
+ */
 interface InputDataClaim {
-  pending: StructuredData | undefined;
   manual: StructuredData | undefined;
   uploadIDs: string[];
 }
@@ -88,24 +93,17 @@ async function coordinateSend(
   let releaseLaterSends = () => {};
   let sending: Promise<void>;
   try {
-    let accepted: MessageRequest | undefined;
-    try {
-      accepted = await gatePreSend(serviceManager, order, submitted, source);
-    } finally {
-      if (claim?.pending && order.claimedPendingData === claim.pending) {
-        order.claimedPendingData = undefined;
-      }
-    }
+    const accepted = await gatePreSend(
+      serviceManager,
+      order,
+      submitted,
+      source
+    );
     if (!accepted) {
       return;
     }
-    // An upload can begin while the handlers run. Reject before any effect, so the input keeps what it holds.
+    // An upload can begin while the handlers run. Reject before any effect.
     assertNoInFlightUpload(store.getState());
-
-    // Cleared before hydration, so a send made while it runs can't take the same data.
-    if (claim) {
-      clearClaimedInputData(serviceManager, claim);
-    }
 
     presentation?.announceSending();
     presentation?.requestComposerFocus();
@@ -153,6 +151,11 @@ async function coordinateSend(
     // message would otherwise go out without that file's contributed data.
     assertNoInFlightUpload(store.getState());
 
+    // Every check passed, so the input gives up what this send took. Data and files it gained meanwhile stay.
+    if (claim) {
+      clearClaimedInputData(serviceManager, claim);
+    }
+
     // `doSend` queues the message before its first await.
     sending = doSend(
       serviceManager,
@@ -163,15 +166,18 @@ async function coordinateSend(
       options
     );
   } finally {
+    if (claim) {
+      releaseClaim(order, claim);
+    }
     releaseLaterSends();
   }
   await sending;
 }
 
 /**
- * Builds the request the chat would send, on its own copy, with no effect on the chat: defaults, the pending
- * structured data the input holds, and the silent flag. Returns what it took from the input, so the send clears
- * only that. Pending data another send holds while its `pre:send` handlers run is left for that send.
+ * Builds the request the chat would send, on its own copy, with no effect on the chat: defaults, the structured data
+ * the input holds, and the silent flag. Claims what it took from the input and returns that claim, so the send clears
+ * only that. Manual data and uploads another send holds are left for that send.
  */
 function prepareRequest(
   serviceManager: ServiceManager,
@@ -200,30 +206,32 @@ function prepareRequest(
   }
 
   let claim: InputDataClaim | undefined;
-  const input = selectInputState(state);
-  const { pendingStructuredData } = input;
-  if (
-    useBuiltInData &&
-    !(
-      pendingStructuredData &&
-      order.claimedPendingData === pendingStructuredData
-    )
-  ) {
-    claim = {
-      pending: pendingStructuredData,
-      manual: input.manualStructuredData,
-      uploadIDs: input.pendingUploads.map(({ id }) => id),
-    };
-    if (pendingStructuredData) {
-      order.claimedPendingData = pendingStructuredData;
-    }
+  if (useBuiltInData) {
+    const input = selectInputState(state);
+    const manual =
+      input.manualStructuredData &&
+      !order.claimedManualData.has(input.manualStructuredData)
+        ? input.manualStructuredData
+        : undefined;
+    const uploads = input.pendingUploads.filter(
+      ({ id }) => !order.claimedUploadIDs.has(id)
+    );
+    const taken = rebuildPendingStructuredData({
+      manualStructuredData: manual,
+      pendingUploads: uploads,
+    });
     const prepared = outgoing.prepareStructuredData(
-      pendingStructuredData ? submitted.input.structured_data : undefined,
-      pendingStructuredData
+      taken ? submitted.input.structured_data : undefined,
+      taken
     );
     if (prepared.usedPendingData) {
       submitted.input.structured_data = prepared.structuredData;
     }
+    claim = { manual, uploadIDs: uploads.map(({ id }) => id) };
+    if (manual) {
+      order.claimedManualData.add(manual);
+    }
+    claim.uploadIDs.forEach((id) => order.claimedUploadIDs.add(id));
   }
 
   // If the options object instructs us to create a silent message, update the history object to respect the silent
@@ -236,8 +244,8 @@ function prepareRequest(
 }
 
 /**
- * Clears the input data a send took, once its `pre:send` handlers accept. Data the input gained while they ran stays
- * for the next message.
+ * Clears the input data a send took, once its message is about to queue. Data the input gained since stays for the
+ * next message.
  */
 function clearClaimedInputData(
   serviceManager: ServiceManager,
@@ -247,7 +255,6 @@ function clearClaimedInputData(
   const isInputToHumanAgent = selectIsInputToHumanAgent(store.getState());
   const input = selectInputState(store.getState());
   const unchanged =
-    input.pendingStructuredData === claim.pending &&
     input.manualStructuredData === claim.manual &&
     input.pendingUploads.length === claim.uploadIDs.length &&
     input.pendingUploads.every(
@@ -265,6 +272,14 @@ function clearClaimedInputData(
   claim.uploadIDs.forEach((id) => {
     store.dispatch(actions.removePendingUpload(id, isInputToHumanAgent));
   });
+}
+
+/** Gives up a send's hold on what it took, so a later send can take whatever of it the input still has. */
+function releaseClaim(order: SendOrder, claim: InputDataClaim) {
+  if (claim.manual) {
+    order.claimedManualData.delete(claim.manual);
+  }
+  claim.uploadIDs.forEach((id) => order.claimedUploadIDs.delete(id));
 }
 
 /**

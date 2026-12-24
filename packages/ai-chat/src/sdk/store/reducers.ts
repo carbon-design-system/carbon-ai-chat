@@ -125,7 +125,7 @@ type ReducerType = (
  * Returns `undefined` when there is nothing to combine.
  */
 function rebuildPendingStructuredData(
-  inputState: InputState
+  inputState: Pick<InputState, 'manualStructuredData' | 'pendingUploads'>
 ): import('../../types/messaging/Messages').StructuredData | undefined {
   type SD = import('../../types/messaging/Messages').StructuredData;
   type SF = import('../../types/messaging/Messages').StructuredField;
@@ -1333,4 +1333,8 @@ function reduceWithMessageOwnership(
     : { state };
 }
 
-export { ReducerType, reduceWithMessageOwnership };
+export {
+  ReducerType,
+  rebuildPendingStructuredData,
+  reduceWithMessageOwnership,
+};
