@@ -692,6 +692,9 @@ class MessageCoordinator {
       cancellable
     );
   }
+  showStopStreamingButton() {
+    return this.terminationWorkflow.showStopStreamingButton();
+  }
   clearStreamingCancellation(messageID: string) {
     return this.terminationWorkflow.clearStreamingCancellation(messageID);
   }

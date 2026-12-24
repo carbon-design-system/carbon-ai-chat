@@ -38,6 +38,7 @@ import {
   anchorMismatches,
   buildModel,
   renderMap,
+  splitEntry,
   topicParts,
   validateEntries,
 } from './migrationGuideCore.js';
@@ -46,9 +47,6 @@ const HUB = 'Migration-2.0.0.md';
 const TOPIC_FILE = /^Migration-2\.0\.0-([a-z0-9-]+)\.md$/;
 const ENTRY_DIR = join('migration', '2.0.0');
 const PREFIX = 'migrationGuidePlugin:';
-
-/** Everything after a leading front matter block. */
-const bodyOf = (text) => text.replace(/^---\n[\s\S]*?\n---\n?/, '');
 
 /** A directory's entries, minus dotfiles such as `.DS_Store`. */
 const visible = (dir) =>
@@ -137,8 +135,10 @@ function readGuide(app, refl, hubPath) {
   const entries = files.map((entry) => {
     app.watchFile(entry.file);
     const text = readFileSync(entry.file, 'utf8').replaceAll('\r\n', '\n');
-    const { content, frontmatter } = parse(app, text, entry.file, refl);
-    return { ...entry, frontmatter, body: bodyOf(text), content };
+    const parts = splitEntry(text);
+    const { frontmatter } = parse(app, parts.frontmatter, entry.file, refl);
+    const { content } = parse(app, parts.content, entry.file, refl);
+    return { ...entry, frontmatter, body: parts.body, content };
   });
   for (const error of validateEntries(entries, topics).errors) {
     problems.push(`${error.file}: ${error.field} ${error.message}`);
