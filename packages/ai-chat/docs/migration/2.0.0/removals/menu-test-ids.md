@@ -30,11 +30,12 @@ The IDs in {@link PageObjectId} still work, including `PageObjectId.CLOSE_CHAT`.
 Delete `testId`. Nothing replaces it, and the chat offers no other way to put a test ID on these controls. In your tests, find the control by its role and name instead. Its name is its `text`, even when a button shows only an icon.
 
 - A header menu option has the `menuitem` role.
-- An action has the `button` role in the header or the input row, and the `menuitem` role inside a menu. A header action with an `href` has the `link` role. One that sets `isSelected` is a `menuitemcheckbox` inside the header's menu.
+- An action has the `button` role in the header or the input row, and the `menuitem` role inside a menu. A header action that sets `isSelected` is a `menuitemcheckbox` inside the header's menu.
+- A name lookup can't find a header action that sets `href`. Find its Carbon element by text: `page.locator('cds-icon-button', { hasText: 'Docs' })`.
 
 If two controls share a name, give one of them different text, or search inside the header or the input. If you translate the text, read the name from the same strings your app uses.
 
-Tests that run in jsdom or happy-dom can't always look up a role inside the chat's shadow DOM. There, search the shadow roots for the Carbon element and compare its text: `label` on a `cds-menu-item`, `textContent` on a `cds-icon-button`.
+Tests that run in jsdom or happy-dom can't always look up a role inside the chat's shadow DOM. There, search the shadow roots for the Carbon element and compare its text. Use `label` on a `cds-menu-item`. Use the trimmed `textContent` on a `cds-icon-button`, `cds-button`, or `cds-copy-button`.
 
 ### Before (1.x)
 

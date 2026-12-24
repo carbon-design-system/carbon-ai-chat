@@ -4,7 +4,7 @@ This guide is for apps that import `@carbon/ai-chat-components` directly. If you
 
 2.0 moves to the registration model of Carbon Web Components v3. Importing a class file no longer registers its tag. Registration is explicit: you import a barrel, or you call `defineCustomElement`.
 
-Little of this is available in 1.x. Family barrels, such as `components/card/index.js`, already register their elements in 1.x, so you can switch your imports to them today. `defineCustomElement`, the prefixed build command, and the `aichat-*` folders are new in 2.0. 1.x deprecates only the `testId` field.
+Little of this is available in 1.x. Family barrels, such as `components/card/index.js`, already register their elements in 1.x, so you can switch your imports to them today. `defineCustomElement`, the prefixed build command, and the `aichat-*` folders are new in 2.0. Of the changes below, 1.x deprecates only the `testId` field.
 
 For the registration API with running examples, see the Component registration page in this package's Storybook, under Introduction.
 
@@ -309,7 +309,8 @@ Some undocumented implementation fields are now `private`, such as the history t
 
 - `NavigationOverflowItem`, used by the chat header's `navigationOverflowItems`.
 - `Action`, used by the `actions` of the toolbar, the chat header, and the code snippet.
-- `ToolbarAction`, used by the React `Toolbar`, `ChatHeader`, and `CodeSnippet`.
+- `ToolbarAction`, used by the React `Toolbar` and `ChatHeader`.
+- `ReactAction`, used by the React `CodeSnippet`.
 
 Nothing replaces the attribute, and the package offers no other way to put a test ID on these elements. Find them by role and name instead. An item's name is its `text`, even when a button shows only an icon:
 
@@ -324,7 +325,9 @@ Nothing replaces the attribute, and the package offers no other way to put a tes
 + await page.getByRole('button', { name: 'Download' }).click();
 ```
 
-An action with an `href` is a `link` instead of a button. In the overflow menu, an action is a `menuitem`, or a `menuitemcheckbox` if it sets `isSelected`. If two items share a name, give one of them different text, or look inside the toolbar that holds it. If you translate the text, read the name from the same strings your app uses.
+In the overflow menu, an action is a `menuitem`, or a `menuitemcheckbox` if it sets `isSelected`. A name lookup can't find an action button that sets `href`. Find its Carbon element by text: `page.locator('cds-icon-button', { hasText: 'Docs' })`.
+
+If two items share a name, give one of them different text, or look inside the toolbar that holds it. If you translate the text, read the name from the same strings your app uses.
 
 TypeScript flags `testId` only in an object literal that you write straight into a typed list. Other code gets no signal: the page works, but the test no longer finds the element. Search your code and tests for `testId`.
 
@@ -352,4 +355,4 @@ These are removed or moved in 2.0. The last column says which ones 1.x deprecate
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
-| `testId` on `BaseOverflowMenuItem`, `NavigationOverflowItem`, `Action`, and `ToolbarAction` | Removed. Find the element by its role and `text` | Yes |
+| `testId` on `BaseOverflowMenuItem`, `NavigationOverflowItem`, `Action`, `ToolbarAction`, and `ReactAction` | Removed. Find the element by its role and `text` | Yes |
