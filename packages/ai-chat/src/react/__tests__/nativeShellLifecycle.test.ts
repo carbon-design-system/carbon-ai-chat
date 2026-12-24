@@ -12,6 +12,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import ChatShell from '../../chat/components/shell/ChatShell.js';
 import type ChatInput from '../../chat/components/input/ChatInput.js';
 import type { ChatMountState } from '../../chat/services/chatMountState.js';
+import { Chat } from '../Chat.js';
 import { ChatContainer } from '../ChatContainer.js';
 import * as resizeLifecycle from '../../chat/utils/resizeObserver.js';
 import * as mobileLifecycle from '../../chat/utils/mobileViewportLayout.js';
@@ -632,209 +633,230 @@ async function expectLiveInputRegistration(f: {
   );
 }
 
-// ChatCustomElement does not rebuild its chat after an Activity show, on
-// main as well, so this case runs through ChatContainer only.
-it('restores the input registration when an Activity boundary hides and shows the ChatContainer chat', async () => {
-  let setMode: (mode: 'visible' | 'hidden') => void;
-  const after = vi.fn();
-  function Host() {
-    const [mode, update] = React.useState<'visible' | 'hidden'>('visible');
-    setMode = update;
-    return React.createElement(
-      React.Activity,
-      { mode } as React.ActivityProps,
-      React.createElement(ChatContainer, {
-        ...createBaseConfig(),
-        openChatByDefault: true,
-        shouldTakeFocusIfOpensAutomatically: true,
-        homescreen: { isOn: false },
-        onAfterRender: after,
-      })
+/**
+ * The React hosts the Activity cases run through. Both build their element on
+ * the same hook; `Chat` needs a `className`.
+ */
+const ACTIVITY_HOSTS: Array<[string, React.ComponentType<ChatContainerProps>]> =
+  [
+    ['ChatContainer', ChatContainer],
+    [
+      'Chat',
+      (props: ChatContainerProps) =>
+        React.createElement(Chat, { className: '', ...props }),
+    ],
+  ];
+
+it.each(ACTIVITY_HOSTS)(
+  'restores the input registration when an Activity boundary hides and shows the %s chat',
+  async (_name, ActivityHost) => {
+    let setMode: (mode: 'visible' | 'hidden') => void;
+    const after = vi.fn();
+    function Host() {
+      const [mode, update] = React.useState<'visible' | 'hidden'>('visible');
+      setMode = update;
+      return React.createElement(
+        React.Activity,
+        { mode } as React.ActivityProps,
+        React.createElement(ActivityHost, {
+          ...createBaseConfig(),
+          openChatByDefault: true,
+          shouldTakeFocusIfOpensAutomatically: true,
+          homescreen: { isOn: false },
+          onAfterRender: after,
+        })
+      );
+    }
+    render(React.createElement(Host));
+    await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
+      timeout: 5000,
+    });
+    const currentShell = () => {
+      const view = getChatHost().shadowRoot.querySelector<ChatShell>(
+        'cds-aichat-chat-shell'
+      );
+      const { viewState } = view as unknown as { viewState: ChatMountState };
+      return { view, viewState, manager: viewState?.serviceManager };
+    };
+    const before = currentShell();
+    await before.view.whenReady();
+    expect(before.viewState.inputComponent).toBeTruthy();
+
+    const handle = before.viewState.inputComponent;
+    act(() => {
+      setMode('hidden');
+    });
+    // Hidden content keeps the input rendered, so its one handle stays
+    // published and the public input API still reaches it.
+    expect(before.viewState.inputComponent).toBe(handle);
+    expect(before.manager.view.current.instance.input()).toBe(handle);
+    expect(before.viewState.mainWindow).toBeUndefined();
+    // The shell updates while hidden, as when a stream ends there.
+    await act(async () => {
+      before.view.requestUpdate();
+      await before.view.updateComplete;
+    });
+    const dispatch = vi.spyOn(before.manager.store, 'dispatch');
+    act(() => {
+      setMode('visible');
+    });
+    await waitFor(() => expect(currentShell().manager).toBeTruthy(), {
+      timeout: SHELL_RENDER_TIMEOUT,
+    });
+    const shown = currentShell();
+    await shown.view.updateComplete;
+    const widget = shown.view.querySelector<HTMLElement>('cds-aichat-shell');
+    expect(dispatch).toHaveBeenCalledWith(
+      viewActions.setViewValue('chatWidth', widget.offsetWidth)
     );
+    await expectLiveInputRegistration(shown);
   }
-  render(React.createElement(Host));
-  await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 5000,
-  });
-  const currentShell = () => {
+);
+
+it.each(ACTIVITY_HOSTS)(
+  'delivers content created while an Activity boundary hides the %s chat',
+  async (_name, ActivityHost) => {
+    let setMode: (mode: 'visible' | 'hidden') => void;
+    let instance: ChatInstance;
+    const after = vi.fn((chat: ChatInstance) => {
+      instance = chat;
+    });
+    function Host() {
+      const [mode, update] = React.useState<'visible' | 'hidden'>('visible');
+      setMode = update;
+      return React.createElement(
+        React.Activity,
+        { mode } as React.ActivityProps,
+        React.createElement(ActivityHost, {
+          ...createBaseConfig(),
+          openChatByDefault: true,
+          shouldTakeFocusIfOpensAutomatically: false,
+          homescreen: { isOn: true, greeting: 'Welcome' },
+          onAfterRender: after,
+        })
+      );
+    }
+    render(React.createElement(Host));
+    await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
+      timeout: 5000,
+    });
     const view = getChatHost().shadowRoot.querySelector<ChatShell>(
       'cds-aichat-chat-shell'
     );
-    const { viewState } = view as unknown as { viewState: ChatMountState };
-    return { view, viewState, manager: viewState?.serviceManager };
-  };
-  const before = currentShell();
-  await before.view.whenReady();
-  expect(before.viewState.inputComponent).toBeTruthy();
+    await view.whenReady();
+    expect(view.querySelector('cds-aichat-home-screen')).not.toBeNull();
 
-  const handle = before.viewState.inputComponent;
-  act(() => {
-    setMode('hidden');
-  });
-  // Hidden content keeps the input rendered, so its one handle stays
-  // published and the public input API still reaches it.
-  expect(before.viewState.inputComponent).toBe(handle);
-  expect(before.manager.view.current.instance.input()).toBe(handle);
-  expect(before.viewState.mainWindow).toBeUndefined();
-  // The shell updates while hidden, as when a stream ends there.
-  await act(async () => {
-    before.view.requestUpdate();
-    await before.view.updateComplete;
-  });
-  const dispatch = vi.spyOn(before.manager.store, 'dispatch');
-  act(() => {
-    setMode('visible');
-  });
-  await waitFor(() => expect(currentShell().manager).toBeTruthy(), {
-    timeout: SHELL_RENDER_TIMEOUT,
-  });
-  const shown = currentShell();
-  await shown.view.updateComplete;
-  const widget = shown.view.querySelector<HTMLElement>('cds-aichat-shell');
-  expect(dispatch).toHaveBeenCalledWith(
-    viewActions.setViewValue('chatWidth', widget.offsetWidth)
-  );
-  await expectLiveInputRegistration(shown);
-});
-
-it('delivers content created while an Activity boundary hides the ChatContainer chat', async () => {
-  let setMode: (mode: 'visible' | 'hidden') => void;
-  let instance: ChatInstance;
-  const after = vi.fn((chat: ChatInstance) => {
-    instance = chat;
-  });
-  function Host() {
-    const [mode, update] = React.useState<'visible' | 'hidden'>('visible');
-    setMode = update;
-    return React.createElement(
-      React.Activity,
-      { mode } as React.ActivityProps,
-      React.createElement(ChatContainer, {
-        ...createBaseConfig(),
-        openChatByDefault: true,
-        shouldTakeFocusIfOpensAutomatically: false,
-        homescreen: { isOn: true, greeting: 'Welcome' },
-        onAfterRender: after,
-      })
-    );
-  }
-  render(React.createElement(Host));
-  await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 5000,
-  });
-  const view = getChatHost().shadowRoot.querySelector<ChatShell>(
-    'cds-aichat-chat-shell'
-  );
-  await view.whenReady();
-  expect(view.querySelector('cds-aichat-home-screen')).not.toBeNull();
-
-  act(() => {
-    setMode('hidden');
-  });
-  // Sending closes the home screen, so the shell makes a new message target
-  // and new panel inputs while React content is detached.
-  await act(async () => {
-    await instance.send('Sent while hidden');
-    await view.updateComplete;
-  });
-  act(() => {
-    setMode('visible');
-  });
-
-  const ready = vi.fn();
-  void view.whenReady().then(ready);
-  await waitFor(() => expect(ready).toHaveBeenCalledWith(true));
-  // Message text renders inside nested shadow roots, so read it composed.
-  const composedText = (node: Node): string =>
-    Array.from(node.childNodes, (child) => composedText(child)).join('') +
-    (node instanceof Element && node.shadowRoot
-      ? composedText(node.shadowRoot)
-      : '') +
-    (node.nodeType === Node.TEXT_NODE ? node.textContent : '');
-  await waitFor(() =>
-    expect(
-      composedText(view.querySelector('.cds-aichat--shell-messages-target'))
-    ).toContain('Sent while hidden')
-  );
-});
-
-it('shows error panel content configured while an Activity boundary hides a failed ChatContainer chat', async () => {
-  let setMode: (mode: 'visible' | 'hidden') => void;
-  let instance: ChatInstance;
-  const after = vi.fn((chat: ChatInstance) => {
-    instance = chat;
-  });
-  const onError = vi.fn();
-  function Host() {
-    const [mode, update] = React.useState<'visible' | 'hidden'>('visible');
-    setMode = update;
-    return React.createElement(
-      React.Activity,
-      { mode } as React.ActivityProps,
-      React.createElement(ChatContainer, {
-        ...createBaseConfig(),
-        openChatByDefault: true,
-        shouldTakeFocusIfOpensAutomatically: false,
-        homescreen: { isOn: false },
-        onError,
-        onAfterRender: after,
-      })
-    );
-  }
-  render(React.createElement(Host));
-  await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 5000,
-  });
-  const root = getChatHost().shadowRoot;
-  const view = root.querySelector<ChatShell>('cds-aichat-chat-shell');
-  await view.whenReady();
-  // React has a live messages list in the shell's target before the hide.
-  expect(view.getMessages?.()).not.toBeNull();
-
-  act(() => {
-    setMode('hidden');
-  });
-  // The shell fails and the host configures the error panel while hidden.
-  vi.spyOn(view as any, 'renderView').mockImplementationOnce(() => {
-    throw new Error('Native shell failed while hidden');
-  });
-  await act(async () => {
-    view.requestUpdate();
-    await view.updateComplete;
-  });
-  await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
-  await act(async () => {
-    instance.updateCatastrophicErrorPanel({
-      isOpen: true,
-      title: 'Configured while hidden',
-      bodyText: 'The host set this panel while the chat was hidden.',
+    act(() => {
+      setMode('hidden');
     });
-    await view.updateComplete;
-  });
-  const inject = vi.spyOn(styleInjection, 'injectStyles');
-  act(() => {
-    setMode('visible');
-  });
+    // Sending closes the home screen, so the shell makes a new message target
+    // and new panel inputs while React content is detached.
+    await act(async () => {
+      await instance.send('Sent while hidden');
+      await view.updateComplete;
+    });
+    act(() => {
+      setMode('visible');
+    });
 
-  await waitFor(() =>
-    expect(
-      root.querySelector('.cds-aichat--catastrophic-error__error-heading')
-        ?.textContent
-    ).toBe('Configured while hidden')
-  );
-  // The failed view has no messages target, so React must drop its list too.
-  await waitFor(() => expect(view.getMessages?.()).toBeNull());
-  // The shown error view is styled again but publishes no handles.
-  const container = view.querySelector('.cds-aichat--container--render');
-  await waitFor(() =>
-    expect(
-      inject.mock.calls.some(([options]) => options.container === container)
-    ).toBe(true)
-  );
-  expectNoRegistrations(
-    (view as unknown as { viewState: ChatMountState }).viewState
-  );
-});
+    const ready = vi.fn();
+    void view.whenReady().then(ready);
+    await waitFor(() => expect(ready).toHaveBeenCalledWith(true));
+    // Message text renders inside nested shadow roots, so read it composed.
+    const composedText = (node: Node): string =>
+      Array.from(node.childNodes, (child) => composedText(child)).join('') +
+      (node instanceof Element && node.shadowRoot
+        ? composedText(node.shadowRoot)
+        : '') +
+      (node.nodeType === Node.TEXT_NODE ? node.textContent : '');
+    await waitFor(() =>
+      expect(
+        composedText(view.querySelector('.cds-aichat--shell-messages-target'))
+      ).toContain('Sent while hidden')
+    );
+  }
+);
+
+it.each(ACTIVITY_HOSTS)(
+  'shows error panel content configured while an Activity boundary hides a failed %s chat',
+  async (_name, ActivityHost) => {
+    let setMode: (mode: 'visible' | 'hidden') => void;
+    let instance: ChatInstance;
+    const after = vi.fn((chat: ChatInstance) => {
+      instance = chat;
+    });
+    const onError = vi.fn();
+    function Host() {
+      const [mode, update] = React.useState<'visible' | 'hidden'>('visible');
+      setMode = update;
+      return React.createElement(
+        React.Activity,
+        { mode } as React.ActivityProps,
+        React.createElement(ActivityHost, {
+          ...createBaseConfig(),
+          openChatByDefault: true,
+          shouldTakeFocusIfOpensAutomatically: false,
+          homescreen: { isOn: false },
+          onError,
+          onAfterRender: after,
+        })
+      );
+    }
+    render(React.createElement(Host));
+    await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
+      timeout: 5000,
+    });
+    const root = getChatHost().shadowRoot;
+    const view = root.querySelector<ChatShell>('cds-aichat-chat-shell');
+    await view.whenReady();
+    // React has a live messages list in the shell's target before the hide.
+    expect(view.getMessages?.()).not.toBeNull();
+
+    act(() => {
+      setMode('hidden');
+    });
+    // The shell fails and the host configures the error panel while hidden.
+    vi.spyOn(view as any, 'renderView').mockImplementationOnce(() => {
+      throw new Error('Native shell failed while hidden');
+    });
+    await act(async () => {
+      view.requestUpdate();
+      await view.updateComplete;
+    });
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      instance.updateCatastrophicErrorPanel({
+        isOpen: true,
+        title: 'Configured while hidden',
+        bodyText: 'The host set this panel while the chat was hidden.',
+      });
+      await view.updateComplete;
+    });
+    const inject = vi.spyOn(styleInjection, 'injectStyles');
+    act(() => {
+      setMode('visible');
+    });
+
+    await waitFor(() =>
+      expect(
+        root.querySelector('.cds-aichat--catastrophic-error__error-heading')
+          ?.textContent
+      ).toBe('Configured while hidden')
+    );
+    // The failed view has no messages target, so React must drop its list too.
+    await waitFor(() => expect(view.getMessages?.()).toBeNull());
+    // The shown error view is styled again but publishes no handles.
+    const container = view.querySelector('.cds-aichat--container--render');
+    await waitFor(() =>
+      expect(
+        inject.mock.calls.some(([options]) => options.container === container)
+      ).toBe(true)
+    );
+    expectNoRegistrations(
+      (view as unknown as { viewState: ChatMountState }).viewState
+    );
+  }
+);
 
 it('keeps close and reopen focus working after window state stops and starts again', async () => {
   const f = await boot(ChatContainer, {
@@ -867,50 +889,53 @@ it('keeps close and reopen focus working after window state stops and starts aga
   await waitFor(() => expect(f.viewState.inputComponent.hasFocus()).toBe(true));
 });
 
-it('stops window state while an Activity boundary hides the ChatContainer chat and starts it on show', async () => {
-  let setMode: (mode: 'visible' | 'hidden') => void;
-  const after = vi.fn();
-  function Host() {
-    const [mode, update] = React.useState<'visible' | 'hidden'>('visible');
-    setMode = update;
-    return React.createElement(
-      React.Activity,
-      { mode } as React.ActivityProps,
-      React.createElement(ChatContainer, {
-        ...createBaseConfig(),
-        openChatByDefault: true,
-        shouldTakeFocusIfOpensAutomatically: false,
-        homescreen: { isOn: false },
-        onAfterRender: after,
-      })
+it.each(ACTIVITY_HOSTS)(
+  'stops window state while an Activity boundary hides the %s chat and starts it on show',
+  async (_name, ActivityHost) => {
+    let setMode: (mode: 'visible' | 'hidden') => void;
+    const after = vi.fn();
+    function Host() {
+      const [mode, update] = React.useState<'visible' | 'hidden'>('visible');
+      setMode = update;
+      return React.createElement(
+        React.Activity,
+        { mode } as React.ActivityProps,
+        React.createElement(ActivityHost, {
+          ...createBaseConfig(),
+          openChatByDefault: true,
+          shouldTakeFocusIfOpensAutomatically: false,
+          homescreen: { isOn: false },
+          onAfterRender: after,
+        })
+      );
+    }
+    render(React.createElement(Host));
+    await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
+      timeout: 5000,
+    });
+    const view = getChatHost().shadowRoot.querySelector<ChatShell>(
+      'cds-aichat-chat-shell'
     );
-  }
-  render(React.createElement(Host));
-  await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 5000,
-  });
-  const view = getChatHost().shadowRoot.querySelector<ChatShell>(
-    'cds-aichat-chat-shell'
-  );
-  await view.whenReady();
-  const windowConnected = () =>
-    (
-      view as unknown as {
-        lifecycle?: { window: { connected: boolean } };
-      }
-    ).lifecycle?.window.connected;
-  expect(windowConnected()).toBe(true);
-  const connect = vi.spyOn(view, 'connectWindowState');
+    await view.whenReady();
+    const windowConnected = () =>
+      (
+        view as unknown as {
+          lifecycle?: { window: { connected: boolean } };
+        }
+      ).lifecycle?.window.connected;
+    expect(windowConnected()).toBe(true);
+    const connect = vi.spyOn(view, 'connectWindowState');
 
-  act(() => {
-    setMode('hidden');
-  });
-  // The hide drops AppShell's passive effects; window state stops with them.
-  expect(windowConnected()).toBe(false);
-  act(() => {
-    setMode('visible');
-  });
-  // The show runs them again; the shell's next update connects the window.
-  expect(connect).toHaveBeenCalledTimes(1);
-  await waitFor(() => expect(windowConnected()).toBe(true));
-});
+    act(() => {
+      setMode('hidden');
+    });
+    // The hide drops AppShell's passive effects; window state stops with them.
+    expect(windowConnected()).toBe(false);
+    act(() => {
+      setMode('visible');
+    });
+    // The show runs them again; the shell's next update connects the window.
+    expect(connect).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(windowConnected()).toBe(true));
+  }
+);

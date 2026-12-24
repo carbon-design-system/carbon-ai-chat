@@ -788,9 +788,9 @@ interface ChatContainerProps extends Omit<
    * Called before a view change (the chat opening or closing). Async — return a
    * Promise to defer the view change until it resolves.
    *
-   * This is an opt-in observation hook. Unlike {@link ChatProps},
-   * the container has no wrapping element to size, so no default visibility
-   * behavior runs when this prop is omitted.
+   * This is an opt-in observation hook. Unlike {@link Chat}, which sizes its
+   * own `cds-aichat` element, the container has no element to size, so no
+   * default visibility behavior runs when this prop is omitted.
    *
    * The chat reads this prop once, at mount, so a later change to it is
    * ignored. It also runs at mount, for the chat's move to its first view.
@@ -803,9 +803,9 @@ interface ChatContainerProps extends Omit<
   /**
    * Called when a view change (the chat opening or closing) is complete.
    *
-   * This is an opt-in observation hook. Unlike {@link ChatProps},
-   * the container has no wrapping element to size, so no default visibility
-   * behavior runs when this prop is omitted.
+   * This is an opt-in observation hook. Unlike {@link Chat}, which sizes its
+   * own `cds-aichat` element, the container has no element to size, so no
+   * default visibility behavior runs when this prop is omitted.
    *
    * The chat reads this prop once, at mount, so a later change to it is
    * ignored. It also runs at mount, for the chat's move to its first view.
