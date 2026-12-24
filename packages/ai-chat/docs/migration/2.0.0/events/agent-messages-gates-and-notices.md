@@ -64,7 +64,7 @@ In 1.x, edits made in these notices were stored. A `human_agent:send` handler th
 - To keep a message out, set `cancel`. Throw only for a real error.
 - Don't change `data.id`. If you need your own ID, keep it in your own state.
 - Read `human_agent:send` and `human_agent:receive` data, but don't change it.
-- To change an agent message after it shows, call `messaging.upsertMessage`.
+- Change an agent message in `human_agent:pre:receive`, before it shows. You can't change it afterward: `messaging.upsertMessage` rejects agent messages with a `TypeError`.
 - Catch your own errors in `human_agent:send` and `human_agent:receive` handlers if you need them. The chat only logs them.
 
 ### Before (1.x)
