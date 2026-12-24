@@ -21,7 +21,7 @@ import {
 } from '../../utils/messageUtils';
 import { consoleError } from '../../utils/miscUtils';
 import { deepFreezeCopy } from '../../utils/lang/objectUtils';
-import { rebuildPendingStructuredData } from '../../store/reducers';
+import { rebuildPendingStructuredData } from '../../store/pendingStructuredData';
 import { assertNoInFlightUpload } from './assertNoInFlightUpload';
 import type { MessagePresentationPort } from './presentationPort';
 import {
