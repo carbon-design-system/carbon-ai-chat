@@ -159,6 +159,9 @@ class FileUploadsElement extends LitElement {
    */
   private _focusedBeforeUpdate: HTMLElement | null = null;
 
+  /** Where the focused chip sat in the list before a re-render. */
+  private _focusedChipIndex = -1;
+
   private _resizeObserver = new ResizeObserver(() => {
     this._checkOverflow();
   });
@@ -202,10 +205,34 @@ class FileUploadsElement extends LitElement {
     return active as HTMLElement | null;
   }
 
+  private _chips(): HTMLElement[] {
+    return [
+      ...this.renderRoot.querySelectorAll<HTMLElement>(
+        'cds-aichat-file-upload-item'
+      ),
+    ];
+  }
+
+  /**
+   * Moves focus to the remove button of the chip now at `index`, else of the
+   * last chip. Does nothing when the list is empty.
+   */
+  private _focusChipAt(index: number) {
+    const chips = this._chips();
+    const chip = chips[index] ?? chips[chips.length - 1];
+    const removeButton = chip?.shadowRoot
+      ?.querySelector('cds-file-uploader-item')
+      ?.shadowRoot?.querySelector<HTMLElement>('.cds--file-close');
+    (removeButton ?? chip)?.focus();
+  }
+
   protected willUpdate(changedProperties: PropertyValues) {
     this._focusedBeforeUpdate = changedProperties.has('uploads')
       ? this._deepActiveElement()
       : null;
+    this._focusedChipIndex = this._focusedBeforeUpdate
+      ? this._chips().indexOf(this.shadowRoot?.activeElement as HTMLElement)
+      : -1;
   }
 
   disconnectedCallback() {
@@ -219,6 +246,8 @@ class FileUploadsElement extends LitElement {
     this._focusedBeforeUpdate = null;
     if (focused?.isConnected && this._deepActiveElement() !== focused) {
       focused.focus();
+    } else if (focused && !focused.isConnected) {
+      this._focusChipAt(this._focusedChipIndex);
     }
 
     if (changedProperties.has('uploads')) {
