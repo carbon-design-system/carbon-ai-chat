@@ -37,8 +37,9 @@ test('forwards positive feedback to the host', async ({ page }) => {
     await dialog.accept();
     return data;
   });
-  // The cds-icon-button host also reports role=button, so target its labelled control.
-  await page.getByLabel('I like this response', { exact: true }).click();
+  await page
+    .getByRole('button', { name: 'I like this response', exact: true })
+    .click();
   const data = await report;
   expect(data.isPositive).toBe(true);
   expect(data.messageItem.message_item_options.feedback.id).toBe('1');
@@ -54,7 +55,10 @@ test('forwards negative feedback details submitted by keyboard', async ({
     await dialog.accept();
     return data;
   });
-  const dislike = page.getByLabel('I dislike this response', { exact: true });
+  const dislike = page.getByRole('button', {
+    name: 'I dislike this response',
+    exact: true,
+  });
   await dislike.focus();
   await dislike.press('Enter');
   // show_negative_details opens the details form instead of submitting. Its

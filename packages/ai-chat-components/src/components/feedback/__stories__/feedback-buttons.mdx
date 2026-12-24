@@ -46,12 +46,15 @@ Here's a quick example to get you started.
     }
   });
 
+  // The closed panel hides, so return focus to the thumb that opened it.
   panel.addEventListener('feedback-submit', (event) => {
     console.log('Detailed feedback:', event.detail);
     panel.isOpen = false;
+    buttons.focusButton(false);
   });
   panel.addEventListener('feedback-close', () => {
     panel.isOpen = false;
+    buttons.focusButton(false);
   });
 </script>
 
