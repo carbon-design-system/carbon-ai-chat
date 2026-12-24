@@ -175,43 +175,4 @@ describe('canStop', () => {
       expect(values).toEqual([true, false]);
     }, send);
   });
-
-  it('stays false when a send shows Stop while another stream can’t be interrupted', async () => {
-    const requestIDs: string[] = [];
-    const secondSent = gate();
-    const finish = gate();
-    const send: Send = async (request) => {
-      requestIDs.push(request.id);
-      if (requestIDs.length === 2) {
-        secondSent.resolve();
-        await finish.promise;
-      }
-    };
-    const handle = await scope.create({
-      namespace: 'stop-immediately-non-cancellable',
-      messaging: {
-        skipWelcome: true,
-        showStopButtonImmediately: true,
-        customSendMessage: send,
-      },
-    });
-    await bounded(handle.messaging.send('First'), 'First send');
-    await handle.messaging.upsertMessage('reply', MessageState.STREAMING, () =>
-      streamingReply(requestIDs[0], false)
-    );
-    expect(handle.state.get().canStop).toBe(false);
-
-    const values: boolean[] = [];
-    handle.state.select(
-      (state) => state.canStop,
-      (value) => values.push(value)
-    );
-    const sending = handle.messaging.send('Second');
-    await bounded(secondSent.promise, 'Second transport entry');
-    expect(handle.state.get().canStop).toBe(false);
-    expect(values).toEqual([]);
-
-    finish.resolve();
-    await bounded(sending, 'Second send');
-  });
 });

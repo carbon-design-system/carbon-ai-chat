@@ -439,6 +439,44 @@ describe('showStopButtonImmediately', () => {
     );
     await waitFor(() => expect(sendControlShown()).toBe(true));
   });
+
+  // @covers state.canStop instance.state.select instance.messaging.upsertMessage
+  it('keeps canStop false when it shows the stop control while another reply is in a part it can’t interrupt', async () => {
+    const chat = await openChat({
+      messaging: { showStopButtonImmediately: true },
+    });
+    await waitFor(() => expect(sendControlShown()).toBe(true));
+    const first = await startSend(chat.sender, 'first');
+    await finishSend(first);
+    await act(() =>
+      chat.instance.messaging.upsertMessage('r1', MessageState.STREAMING, () =>
+        textResponse('Partial', 'r1', {
+          request_id: first.sent.request.id,
+          output: {
+            generic: [
+              {
+                response_type: MessageResponseTypes.TEXT,
+                text: 'Partial',
+                streaming_metadata: { id: 'a', cancellable: false },
+              },
+            ],
+          },
+        })
+      )
+    );
+    expect(chat.instance.getState().canStop).toBe(false);
+
+    const values: boolean[] = [];
+    chat.instance.state.select(
+      (state) => state.canStop,
+      (value) => values.push(value)
+    );
+    const second = await startSend(chat.sender, 'second');
+    await waitFor(() => expect(stopControlShown()).toBe(true));
+    expect(chat.instance.getState().canStop).toBe(false);
+    expect(values).toEqual([]);
+    await finishSend(second);
+  });
 });
 
 // @covers config.input.showStopStreamingButton
