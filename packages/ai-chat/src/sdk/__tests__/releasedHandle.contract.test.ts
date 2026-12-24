@@ -24,6 +24,8 @@ import {
   bounded,
   controlTimeouts,
   deskIntegration,
+  gate,
+  nextTurn,
   sdkScope,
 } from './helpers/lifecycleControl';
 
@@ -31,7 +33,7 @@ type Transport = NonNullable<
   NonNullable<ChatSDKConfig['messaging']>['customSendMessage']
 >;
 
-type Call = (handle: ChatSDKHandle) => Promise<unknown>;
+type Call = (chat: ChatInstance) => Promise<unknown>;
 
 /** One call for each member that returns a promise. A missing one fails to compile. */
 type Calls<T> = {
@@ -64,14 +66,22 @@ const SERVICE_DESK_CALLS: Calls<ChatInstance['serviceDesk']> = {
   updateIsSuspended: ({ serviceDesk }) => serviceDesk.updateIsSuspended(true),
 };
 
-/** Every call on a handle that returns a promise, by the name errors use. */
-const PROMISE_CALLS: [name: string, call: Call][] = [
+/** Every call on an instance that returns a promise, by the name errors use. */
+const INSTANCE_CALLS: [name: string, call: Call][] = [
   ...Object.entries<Call>(MESSAGING_CALLS).map(
     ([name, call]): [string, Call] => [`messaging.${name}`, call]
   ),
   ...Object.entries<Call>(SERVICE_DESK_CALLS).map(
     ([name, call]): [string, Call] => [`serviceDesk.${name}`, call]
   ),
+];
+
+/** Those, plus the one only a handle has. */
+const HANDLE_CALLS: [
+  name: string,
+  call: (handle: ChatSDKHandle) => Promise<unknown>,
+][] = [
+  ...INSTANCE_CALLS,
   ['updateConfig', (handle) => handle.updateConfig({ namespace: 'late' })],
 ];
 
@@ -97,6 +107,24 @@ function requestTexts(messages: readonly unknown[]): string[] {
   return messages
     .map((message) => (message as MessageRequest).input?.text)
     .filter((text): text is string => typeof text === 'string');
+}
+
+/**
+ * Creates a chat, sends one message, and returns the handle with the
+ * instance its transport got. That instance's handlers last as long as the
+ * chat, so a release leaves them on.
+ */
+async function createWithInstance(namespace: string) {
+  let instance: ChatInstance;
+  const transport: Transport = (_request, _options, received) => {
+    instance = received;
+  };
+  const handle = await scope.create({
+    namespace,
+    messaging: { skipWelcome: true, customSendMessage: transport },
+  });
+  await handle.messaging.send('before');
+  return { handle, instance };
 }
 
 describe('SDK released handle', () => {
@@ -187,24 +215,6 @@ describe('SDK released handle', () => {
     await current.messaging.send('after release');
     expect(seen).toEqual([]);
   });
-
-  /**
-   * Creates a chat, sends one message, and returns the handle with the
-   * instance its transport got. That instance's handlers last as long as the
-   * chat, so a release leaves them on.
-   */
-  async function createWithInstance(namespace: string) {
-    let instance: ChatInstance;
-    const transport: Transport = (_request, _options, received) => {
-      instance = received;
-    };
-    const handle = await scope.create({
-      namespace,
-      messaging: { skipWelcome: true, customSendMessage: transport },
-    });
-    await handle.messaging.send('before');
-    return { handle, instance };
-  }
 
   it('leaves a handler alone at release once its own once of it has fired', async () => {
     const namespace = 'released-once-fired';
@@ -382,7 +392,7 @@ describe('SDK released handle', () => {
       return handle;
     }
 
-    it.each(PROMISE_CALLS)('rejects %s', async (name, call) => {
+    it.each(HANDLE_CALLS)('rejects %s', async (name, call) => {
       const handle = await expired();
       await expect(call(handle)).rejects.toMatchObject({
         name: 'Error',
@@ -413,7 +423,7 @@ describe('SDK released handle', () => {
     });
   });
 
-  it.each(PROMISE_CALLS)(
+  it.each(HANDLE_CALLS)(
     'rejects %s once another handle destroys the chat',
     async (name, call) => {
       const namespace = 'released-destroyed-elsewhere';
@@ -427,7 +437,7 @@ describe('SDK released handle', () => {
     }
   );
 
-  it.each(PROMISE_CALLS)(
+  it.each(HANDLE_CALLS)(
     'rejects %s after its own destroy, without naming another handle',
     async (name, call) => {
       const handle = await scope.create({ namespace: 'released-own-destroy' });
@@ -438,4 +448,114 @@ describe('SDK released handle', () => {
       );
     }
   );
+});
+
+describe('SDK callback instance', () => {
+  it.each(INSTANCE_CALLS)(
+    'rejects %s once its chat has shut down',
+    async (name, call) => {
+      const { handle, instance } = await createWithInstance('callback-expired');
+      controlTimeouts();
+      handle.release();
+      await expect(instance.messaging.stop()).resolves.toBeUndefined();
+      await vi.advanceTimersByTimeAsync(3000);
+      await expect(call(instance)).rejects.toThrow(
+        `This chat has shut down, so ${name} did nothing. Call it on the handle from the latest createChatSDK call on its namespace.`
+      );
+      expect(instance.messaging.clearError()).toBeUndefined();
+      expect(instance.messaging.removeFile('absent')).toBeUndefined();
+    }
+  );
+
+  it.each(INSTANCE_CALLS)(
+    'rejects %s once its chat is destroyed',
+    async (name, call) => {
+      const { handle, instance } =
+        await createWithInstance('callback-destroyed');
+      handle.destroy();
+      await expect(call(instance)).rejects.toThrow(
+        `This chat was destroyed, so ${name} did nothing. Start a new chat.`
+      );
+    }
+  );
+
+  it.each(['release', 'destroy'] as const)(
+    'leaves no unhandled rejection when a transport calls it after %s',
+    async (end) => {
+      const unhandled: unknown[] = [];
+      const onUnhandled = (reason: unknown) => {
+        unhandled.push(reason);
+      };
+      process.on('unhandledRejection', onUnhandled);
+      const work = gate();
+      let transportWork: Promise<void>;
+      const reply = async (instance: ChatInstance) => {
+        await work.promise;
+        await instance.messaging.upsertMessage(
+          'late',
+          MessageState.COMPLETE,
+          () => textResponse('late', 'Late')
+        );
+      };
+      const transport: Transport = (_request, _options, instance) => {
+        transportWork = reply(instance);
+        return transportWork;
+      };
+      try {
+        const handle = await scope.create({
+          namespace: `callback-late-${end}`,
+          lifecycle: { releaseGraceMs: 0 },
+          messaging: { skipWelcome: true, customSendMessage: transport },
+        });
+        const sending = handle.messaging.send('slow');
+        await nextTurn();
+        handle[end]();
+        // The send was under way, so it settles as it would have.
+        await expect(
+          bounded(sending, 'Send cut short')
+        ).resolves.toBeUndefined();
+        work.resolve();
+        await expect(transportWork).rejects.toThrow(
+          'so messaging.upsertMessage did nothing'
+        );
+        await nextTurn();
+        expect(unhandled).toEqual([]);
+      } finally {
+        process.off('unhandledRejection', onUnhandled);
+      }
+    }
+  );
+
+  it('ends a destroyed agent chat whose end handler awaits a rejected call', async () => {
+    const namespace = 'callback-end-handler';
+    const desk = deskIntegration();
+    const handle = await scope.create({
+      namespace,
+      serviceDeskFactory: desk.factory,
+    });
+    await desk.connect(handle);
+    const rejected: unknown[] = [];
+    const preEnd: EventBusSubscriptions = {
+      type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
+      handler: async (_event, instance) => {
+        try {
+          await instance.messaging.send('goodbye');
+        } catch (error) {
+          rejected.push(error);
+          throw error;
+        }
+      },
+    };
+    handle.on(preEnd);
+    const logged = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    handle.destroy();
+    await bounded(desk.returned, 'Desk end');
+    const next = await bounded(scope.create({ namespace }), 'Next create');
+    logged.mockRestore();
+    expect(rejected).toHaveLength(1);
+    expect(desk.endCalls).toHaveLength(1);
+    expect(next.state.get().messages).toEqual([]);
+  });
 });

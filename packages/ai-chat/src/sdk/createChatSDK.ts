@@ -10,13 +10,15 @@
 import createHumanAgentService from './services/haa/HumanAgentServiceImpl';
 import { createServiceManager } from './services/loadServices';
 import { attachSlotTracking } from './services/slotTracking';
-import { createConversationInstance } from './services/conversationInstance';
 import type { ServiceManager } from './services/ServiceManager';
 import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
 import type { ChatUIInstance } from '../types/instance/ChatInstance';
-import type { ChatInstance } from '../types/instance/ChatSDKInstance';
 import type { ConversationAppConfig } from '../types/state/ConversationState';
-import { createHandle, type ChatSDKHandle } from './handle';
+import {
+  createCallbackInstance,
+  createHandle,
+  type ChatSDKHandle,
+} from './handle';
 import { createChatRegistry } from './registry';
 import { createSDKAppConfig } from './sdkAppConfig';
 import { applyConversationConfig } from './services/applyConfig';
@@ -180,13 +182,9 @@ async function bootChat(
     options.onServicesCreated?.(serviceManager);
     serviceManager.humanAgentService = createHumanAgentService(serviceManager);
 
-    const conversation: ChatInstance = createConversationInstance(
-      serviceManager,
-      () => conversation
-    );
     serviceManager.instance =
       options.createInstance?.(serviceManager) ??
-      (conversation as ChatUIInstance);
+      (createCallbackInstance(serviceManager) as ChatUIInstance);
     serviceManager.messageCoordinator.onInstanceReady();
 
     if (options.loadHistory ?? true) {

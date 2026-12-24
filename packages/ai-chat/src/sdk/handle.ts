@@ -29,6 +29,7 @@ import { asArray } from './utils/lang/arrayUtils';
  * rejects with an `Error` that names the member and says what to do next. One
  * that returns nothing does nothing, and `state` keeps its last value and
  * notifies nobody. A call that started before then settles as it would have.
+ * The instance that callbacks receive rejects the same way.
  *
  * @experimental
  */
@@ -114,16 +115,25 @@ const SERVICE_DESK_RULES: StoppedRules<ChatInstance['serviceDesk']> = {
 };
 
 /**
- * Why a handle's calls no longer reach its chat: the chat shut down after a
- * release, or this handle or another one destroyed it.
+ * Why calls no longer reach a chat. For a handle: the chat shut down after a
+ * release, or this handle or another one destroyed it. `'shutDown'` is for the
+ * instance callbacks get: a boot that fails shuts down a chat that never had a
+ * handle to release.
  */
-type Stopped = 'released' | 'destroyed' | 'destroyedElsewhere';
+type Stopped = 'released' | 'shutDown' | 'destroyed' | 'destroyedElsewhere';
+
+const USE_LATEST_HANDLE =
+  'Call it on the handle from the latest createChatSDK call on its namespace.';
 
 /** What happened to the chat, and what the caller does next. */
 const STOPPED_TEXT: Record<Stopped, { cause: string; next: string }> = {
   released: {
     cause: 'This chat shut down after its handle was released',
-    next: 'Call it on the handle from the latest createChatSDK call on its namespace.',
+    next: USE_LATEST_HANDLE,
+  },
+  shutDown: {
+    cause: 'This chat has shut down',
+    next: USE_LATEST_HANDLE,
   },
   destroyed: {
     cause: 'This chat was destroyed',
@@ -135,14 +145,14 @@ const STOPPED_TEXT: Record<Stopped, { cause: string; next: string }> = {
   },
 };
 
-/** What a call on a stopped handle rejects with, naming its member. */
+/** What a call on a stopped chat rejects with, naming its member. */
 function stoppedError(why: Stopped, member: string) {
   const { cause, next } = STOPPED_TEXT[why];
   return new Error(`${cause}, so ${member} did nothing. ${next}`);
 }
 
 /** Copies `members` with each one checking `stopped` first. */
-function guard<T extends object>(
+function guardMembers<T extends object>(
   name: string,
   members: T,
   rules: StoppedRules<T>,
@@ -162,6 +172,44 @@ function guard<T extends object>(
     };
   });
   return guarded as T;
+}
+
+/** The members of a conversation that act on it, each checking `stopped` first. */
+function guardCalls(
+  { messaging, serviceDesk }: Pick<ChatInstance, 'messaging' | 'serviceDesk'>,
+  stopped: () => Stopped | undefined
+) {
+  return {
+    messaging: guardMembers('messaging', messaging, MESSAGING_RULES, stopped),
+    serviceDesk: guardMembers(
+      'serviceDesk',
+      serviceDesk,
+      SERVICE_DESK_RULES,
+      stopped
+    ),
+  };
+}
+
+/**
+ * Builds the instance that a chat with no view passes to callbacks and event
+ * handlers. A backend callback can call it long after the chat is gone, so its
+ * calls reject then, as a handle's do.
+ */
+function createCallbackInstance(serviceManager: ServiceManager): ChatInstance {
+  const conversation = createConversationInstance(
+    serviceManager,
+    () => instance
+  );
+  const instance: ChatInstance = {
+    ...conversation,
+    ...guardCalls(conversation, () => {
+      if (serviceManager.isDestroyed) {
+        return 'destroyed';
+      }
+      return serviceManager.isShutdown ? 'shutDown' : undefined;
+    }),
+  };
+  return instance;
 }
 
 /** The chat behind each handle, for the prebuilt chat and tests. */
@@ -258,18 +306,7 @@ function createHandle(
 
   const conversation = createConversationInstance(serviceManager, () => handle);
   const handle: ChatSDKHandle = {
-    messaging: guard(
-      'messaging',
-      conversation.messaging,
-      MESSAGING_RULES,
-      stopped
-    ),
-    serviceDesk: guard(
-      'serviceDesk',
-      conversation.serviceDesk,
-      SERVICE_DESK_RULES,
-      stopped
-    ),
+    ...guardCalls(conversation, stopped),
     state: {
       // A chat's store keeps its last value once it shuts down.
       get: () => publicStateService.get(),
@@ -363,5 +400,5 @@ function claimOf(handle: ChatSDKHandle): ChatClaim<ServiceManager> | undefined {
   return claims.get(handle);
 }
 
-export { createHandle, chatOf, claimOf };
+export { createCallbackInstance, createHandle, chatOf, claimOf };
 export type { ChatSDKHandle };

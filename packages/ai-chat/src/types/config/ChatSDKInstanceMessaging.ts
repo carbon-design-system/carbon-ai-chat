@@ -167,10 +167,14 @@ export interface ChatInstanceMessaging {
    *   const stream = openStream(request, signal);
    *   stream.on("error", (error) => {
    *     // Name the turn: a later message may have started by the time the stream breaks.
-   *     instance.messaging.failTurn({
-   *       messageID: request.id,
-   *       error: { message: "The response stream closed early.", otherData: error },
-   *     });
+   *     instance.messaging
+   *       .failTurn({
+   *         messageID: request.id,
+   *         error: { message: "The response stream closed early.", otherData: error },
+   *       })
+   *       .catch(() => {
+   *         // The chat is gone, or the turn is no longer the last one.
+   *       });
    *   });
    * }
    * ```
