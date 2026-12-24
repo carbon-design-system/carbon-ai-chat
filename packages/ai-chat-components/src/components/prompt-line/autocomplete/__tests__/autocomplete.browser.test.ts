@@ -9,18 +9,27 @@
 
 import { html } from 'lit';
 import { fixture, expect } from '@open-wc/testing';
+import { vi } from 'vitest';
 import '../src/autocomplete.js';
 import type AutocompleteElement from '../src/autocomplete.js';
 import type {
   SuggestionItem,
   SuggestionItemGroup,
-  FlatEntry,
 } from '../src/autocomplete.js';
 import { defaultAutocompleteI18n } from '../src/autocomplete.js';
 import prefix from '../../../../globals/settings.js';
 import { resetMouse, sendMouse } from '../../../../__tests__/browser/input.js';
 
+// The element waits this long after a move, so a held arrow key speaks once.
+const MOVE_ANNOUNCE_MS = 50;
+// It waits this long after the item count changes, so typing speaks once.
+const COUNT_DEBOUNCE_MS = 250;
+// The announcer then waits this long before it writes to a live region.
+const ANNOUNCER_DELAY_MS = 250;
+
 describe('cds-aichat-autocomplete', () => {
+  afterEach(() => vi.useRealTimers());
+
   const mockItems: SuggestionItem[] = [
     {
       id: '1',
@@ -81,6 +90,25 @@ describe('cds-aichat-autocomplete', () => {
         .headerConfig="${headerConfig}"
         .i18n="${i18n ?? defaultAutocompleteI18n}"></cds-aichat-autocomplete>
     `);
+  }
+
+  /**
+   * Presses a key. Focus stays in the editor, and its controller forwards each
+   * key to this element as a synthetic event, so this is the real path.
+   */
+  async function press(el: AutocompleteElement, key: string) {
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, composed: true })
+    );
+    await el.updateComplete;
+  }
+
+  /** What the live regions hold. The announcer fills one and clears the rest. */
+  function announced(el: AutocompleteElement) {
+    return Array.from(
+      el.shadowRoot!.querySelectorAll('[aria-live="polite"]'),
+      (region) => region.textContent
+    ).join('');
   }
 
   describe('flat items', () => {
@@ -508,8 +536,7 @@ describe('cds-aichat-autocomplete', () => {
     it('should not emit dismiss event when anchor element inside a shadow root is clicked', async () => {
       const el = await defaultFixture();
 
-      const host = document.createElement('div');
-      document.body.appendChild(host);
+      const host = await fixture<HTMLDivElement>(html`<div></div>`);
       const root = host.attachShadow({ mode: 'open' });
       const anchor = document.createElement('div');
       anchor.innerHTML = '<span id="deep">editor text</span>';
@@ -1185,17 +1212,22 @@ describe('cds-aichat-autocomplete', () => {
       expect(typedSpan?.textContent).to.equal('Hello');
     });
 
-    it('attached=false removes border-radius on the bottom corners', async () => {
-      // :host([attached]) sets CSS custom properties that zero the bottom radii;
-      // :host([attached=false]) (the default true / reflected attribute absent)
-      // should leave them at whatever the theme supplies.
-      const el = await defaultFixture({ attached: false });
+    it.each([
+      { attached: true, corners: 'squares', radius: '0px' },
+      { attached: false, corners: 'rounds', radius: '8px' },
+    ])(
+      '$corners the bottom corners when attached is $attached',
+      async ({ attached, radius }) => {
+        const el = await defaultFixture({ attached });
 
-      // When attached=false the reflected attribute is absent, so the
-      // CSS custom properties are not overridden.
-      expect(el.attached).to.be.false;
-      expect(el.hasAttribute('attached')).to.be.false;
-    });
+        // The rounded box is internal, and no CSS part exposes it.
+        const style = getComputedStyle(
+          el.shadowRoot!.querySelector(`.${prefix}-autocomplete`)!
+        );
+        expect(style.borderEndStartRadius).to.equal(radius);
+        expect(style.borderEndEndRadius).to.equal(radius);
+      }
+    );
 
     it('disableDirectSend defaults to false', async () => {
       const el = await defaultFixture();
@@ -1528,36 +1560,36 @@ describe('cds-aichat-autocomplete', () => {
       expect(listbox?.getAttribute('aria-activedescendant') ?? '').to.equal('');
     });
 
-    it('arrow keys and Tab leave nothing active when all items are disabled', async () => {
-      const el = await defaultFixture({
-        items: [{ id: 'dis-a', label: 'Disabled A', disabled: true }],
-        groups: [
-          {
-            id: 'grp',
-            title: 'Group',
-            items: [{ id: 'dis-b', label: 'Disabled B', disabled: true }],
-          },
-        ],
-      });
-      const listbox = el.shadowRoot?.querySelector('[role="listbox"]');
+    it.each(['ArrowDown', 'ArrowUp', 'Tab', 'Home', 'End'])(
+      '%s leaves nothing active and announces no move when all items are disabled',
+      async (key) => {
+        vi.useFakeTimers();
+        const el = await defaultFixture({
+          items: [{ id: 'dis-a', label: 'Disabled A', disabled: true }],
+          groups: [
+            {
+              id: 'grp',
+              title: 'Group',
+              items: [{ id: 'dis-b', label: 'Disabled B', disabled: true }],
+            },
+          ],
+        });
+        vi.advanceTimersByTime(ANNOUNCER_DELAY_MS);
+        const openMessage = defaultAutocompleteI18n.suggestionsAvailable(2);
+        expect(announced(el)).to.equal(openMessage);
 
-      for (const key of ['ArrowDown', 'ArrowUp', 'Tab', 'Home', 'End']) {
-        el.dispatchEvent(
-          new KeyboardEvent('keydown', { key, bubbles: true, composed: true })
-        );
-        await el.updateComplete;
-        // Wait for the 50ms announcement timer so any guard regression surfaces.
-        await new Promise((resolve) => window.setTimeout(resolve, 75));
+        await press(el, key);
+        vi.advanceTimersByTime(MOVE_ANNOUNCE_MS + ANNOUNCER_DELAY_MS);
 
-        expect(listbox?.getAttribute('aria-activedescendant') ?? '').to.equal(
-          ''
-        );
+        const listbox = el.shadowRoot!.querySelector('[role="listbox"]')!;
+        expect(listbox.hasAttribute('aria-activedescendant')).to.be.false;
         expect(
-          el.shadowRoot?.querySelector(`.${prefix}-autocomplete-item--active`)
+          el.shadowRoot!.querySelector(`.${prefix}-autocomplete-item--active`)
         ).to.be.null;
         expect(el.hasNavigated()).to.be.false;
+        expect(announced(el)).to.equal(openMessage);
       }
-    });
+    );
 
     it('End stays put when all items are disabled', async () => {
       const items: SuggestionItem[] = [
@@ -1608,93 +1640,111 @@ describe('cds-aichat-autocomplete', () => {
     });
   });
 
-  describe('flat index mapping', () => {
-    // Builds the mapping on an element that is never rendered.
-    function buildFlatList(
-      items: SuggestionItem[],
-      groups: SuggestionItemGroup[]
-    ): FlatEntry[] {
-      const el = document.createElement(
-        `${prefix}-autocomplete`
-      ) as AutocompleteElement;
-      el.items = items;
-      el.groups = groups;
-      el.i18n = defaultAutocompleteI18n;
-      return (el as any)._buildFlatList();
-    }
+  describe('option order', () => {
+    it.each<{
+      list: string;
+      items: SuggestionItem[];
+      groups: SuggestionItemGroup[];
+      expected: string[];
+    }>([
+      {
+        list: 'ungrouped options first, then each group in order',
+        items: [
+          { id: 'flat-a', label: 'Flat A' },
+          { id: 'flat-b', label: 'Flat B' },
+        ],
+        groups: [
+          {
+            id: 'grp-1',
+            title: 'Group 1',
+            items: [
+              { id: 'g1-1', label: 'Group 1 item 1' },
+              { id: 'g1-2', label: 'Group 1 item 2' },
+            ],
+          },
+          {
+            id: 'grp-2',
+            title: 'Group 2',
+            items: [{ id: 'g2-1', label: 'Group 2 item 1' }],
+          },
+        ],
+        expected: [
+          'Flat A, Non-grouped options, 1 of 5',
+          'Flat B, Non-grouped options, 2 of 5',
+          'Group 1 item 1, Group 1, 3 of 5',
+          'Group 1 item 2, Group 1, 4 of 5',
+          'Group 2 item 1, Group 2, 5 of 5',
+        ],
+      },
+      {
+        list: 'ungrouped options with no group name when there are no groups',
+        items: [
+          { id: 'a', label: 'A' },
+          { id: 'b', label: 'B' },
+        ],
+        groups: [],
+        expected: ['A, 1 of 2', 'B, 2 of 2'],
+      },
+      {
+        list: 'group options alone when there are no ungrouped items',
+        items: [],
+        groups: [
+          {
+            id: 'grp',
+            title: 'Only Group',
+            items: [
+              { id: 'g1', label: 'G1' },
+              { id: 'g2', label: 'G2' },
+            ],
+          },
+        ],
+        expected: ['G1, Only Group, 1 of 2', 'G2, Only Group, 2 of 2'],
+      },
+      {
+        list: 'an enabled option at its own position after a disabled one',
+        items: [
+          { id: 'd', label: 'D', disabled: true },
+          { id: 'e', label: 'E' },
+        ],
+        groups: [],
+        expected: ['E, 2 of 2'],
+      },
+    ])('ArrowDown announces $list', async ({ items, groups, expected }) => {
+      vi.useFakeTimers();
+      const el = await defaultFixture({ items, groups });
+      vi.advanceTimersByTime(ANNOUNCER_DELAY_MS); // past the open announcement
 
-    it('returns an empty array when there are no items or groups', () => {
-      expect(buildFlatList([], [])).to.deep.equal([]);
+      const heard: string[] = [];
+      while (heard.length < expected.length) {
+        await press(el, 'ArrowDown');
+        vi.advanceTimersByTime(MOVE_ANNOUNCE_MS + ANNOUNCER_DELAY_MS);
+        heard.push(announced(el));
+      }
+
+      expect(heard).to.deep.equal(expected);
     });
 
-    it('places ungrouped items before grouped items and assigns correct group titles', () => {
-      const flatA: SuggestionItem = { id: 'flat-a', label: 'Flat A' };
-      const flatB: SuggestionItem = { id: 'flat-b', label: 'Flat B' };
-      const grpItem1: SuggestionItem = { id: 'g1-1', label: 'Group 1 item 1' };
-      const grpItem2: SuggestionItem = { id: 'g1-2', label: 'Group 1 item 2' };
-      const grpItem3: SuggestionItem = { id: 'g2-1', label: 'Group 2 item 1' };
-      const groups: SuggestionItemGroup[] = [
-        { id: 'grp-1', title: 'Group 1', items: [grpItem1, grpItem2] },
-        { id: 'grp-2', title: 'Group 2', items: [grpItem3] },
-      ];
+    it('renders each option inside its own group', async () => {
+      const el = await defaultFixture({
+        items: [{ id: 'flat', label: 'Flat' }],
+        groups: [
+          { id: 'one', title: 'One', items: [{ id: 'g1', label: 'G1' }] },
+          { id: 'two', title: 'Two', items: [{ id: 'g2', label: 'G2' }] },
+        ],
+      });
 
-      const list = buildFlatList([flatA, flatB], groups);
-      const ungroupedTitle = defaultAutocompleteI18n.nonGroupedItemsLabel;
-
-      expect(list).to.deep.equal([
-        {
-          item: flatA,
-          index: 0,
-          groupIndex: undefined,
-          groupTitle: ungroupedTitle,
-        },
-        {
-          item: flatB,
-          index: 1,
-          groupIndex: undefined,
-          groupTitle: ungroupedTitle,
-        },
-        { item: grpItem1, index: 2, groupIndex: 0, groupTitle: 'Group 1' },
-        { item: grpItem2, index: 3, groupIndex: 0, groupTitle: 'Group 1' },
-        { item: grpItem3, index: 4, groupIndex: 1, groupTitle: 'Group 2' },
-      ]);
-    });
-
-    it('assigns undefined groupTitle to ungrouped items when there are no groups', () => {
-      const itemA: SuggestionItem = { id: 'a', label: 'A' };
-      const itemB: SuggestionItem = { id: 'b', label: 'B' };
-
-      const list = buildFlatList([itemA, itemB], []);
-
-      expect(list.length).to.equal(2);
-      expect(list[0].groupTitle).to.be.undefined;
-      expect(list[1].groupTitle).to.be.undefined;
-    });
-
-    it('produces only group items when items is empty', () => {
-      const g1: SuggestionItem = { id: 'g1', label: 'G1' };
-      const g2: SuggestionItem = { id: 'g2', label: 'G2' };
-
-      const list = buildFlatList(
-        [],
-        [{ id: 'grp', title: 'Only Group', items: [g1, g2] }]
+      const optionIds = Array.from(
+        el.shadowRoot!.querySelectorAll('[role="group"]'),
+        (group) =>
+          Array.from(
+            group.querySelectorAll('[role="option"]'),
+            (option) => option.id
+          )
       );
-
-      expect(list).to.deep.equal([
-        { item: g1, index: 0, groupIndex: 0, groupTitle: 'Only Group' },
-        { item: g2, index: 1, groupIndex: 0, groupTitle: 'Only Group' },
-      ]);
-    });
-
-    it('keeps disabled items at their index', () => {
-      const enabled: SuggestionItem = { id: 'e', label: 'E' };
-      const disabled: SuggestionItem = { id: 'd', label: 'D', disabled: true };
-
-      const list = buildFlatList([disabled, enabled], []);
-
-      expect(list.map((entry) => [entry.item.id, entry.index])).to.deep.equal([
-        ['d', 0],
-        ['e', 1],
+      expect(optionIds).to.deep.equal([
+        ['flat--option'],
+        ['g1--option'],
+        ['g2--option'],
       ]);
     });
   });
@@ -1738,144 +1788,73 @@ describe('cds-aichat-autocomplete', () => {
 
   describe('screen reader announcements', () => {
     it('includes the group title in arrow-key navigation announcements for grouped items', async () => {
-      let announcedMessage: string | null = null;
-      const trackingI18n = {
-        ...defaultAutocompleteI18n,
-        itemNavigation: (
-          label: string,
-          description: string | undefined,
-          groupLabel: string | undefined,
-          position: string
-        ) => {
-          announcedMessage = defaultAutocompleteI18n.itemNavigation(
-            label,
-            description,
-            groupLabel,
-            position
-          );
-          return announcedMessage;
-        },
-      };
+      vi.useFakeTimers();
+      const el = await defaultFixture({ groups: mockGroups });
+      vi.advanceTimersByTime(ANNOUNCER_DELAY_MS); // past the open announcement
 
-      const el = await defaultFixture({
-        groups: mockGroups,
-        i18n: trackingI18n,
-      });
-
-      // Starting at -1, navigate down 3 times to reach the first group item
-      // (flat items at 0,1; group items at 2,3).
+      // Flat items come first, so the third press reaches the first group item.
       for (let i = 0; i < 3; i++) {
-        el.dispatchEvent(
-          new KeyboardEvent('keydown', {
-            key: 'ArrowDown',
-            bubbles: true,
-            composed: true,
-          })
-        );
-        await el.updateComplete;
+        await press(el, 'ArrowDown');
       }
-      await new Promise((resolve) => window.setTimeout(resolve, 75));
+      vi.advanceTimersByTime(MOVE_ANNOUNCE_MS + ANNOUNCER_DELAY_MS);
 
-      expect(announcedMessage).to.equal('Group item 1, Group 1, 3 of 4');
+      // The presses came inside the move delay, so only the last one speaks.
+      expect(announced(el)).to.equal('Group item 1, Group 1, 3 of 4');
     });
 
     it('filtering an open list to a different count announces the new count', async () => {
-      const initialItems: SuggestionItem[] = [
-        { id: '1', label: 'Item 1' },
-        { id: '2', label: 'Item 2' },
-        { id: '3', label: 'Item 3' },
-        { id: '4', label: 'Item 4' },
-        { id: '5', label: 'Item 5' },
-        { id: '6', label: 'Item 6' },
-      ];
-
-      const announcedCounts: number[] = [];
-      const trackingI18n = {
-        ...defaultAutocompleteI18n,
-        suggestionsAvailable: (count: number) => {
-          announcedCounts.push(count);
-          return defaultAutocompleteI18n.suggestionsAvailable(count);
-        },
-      };
-
-      const el = await defaultFixture({
-        items: initialItems,
-        i18n: trackingI18n,
-      });
-
-      // Initial mount fires the open announcement immediately
-      expect(announcedCounts).to.deep.equal([6]);
-
-      // Filter down to 1 item
-      el.items = [{ id: '1', label: 'Item 1' }];
-      await el.updateComplete;
-
-      // Filter count announcements are debounced by 250ms, plus AriaAnnouncerManager 250ms delay
-      await new Promise((resolve) => window.setTimeout(resolve, 550));
-
-      expect(announcedCounts).to.deep.equal([6, 1]);
-
-      // Verify the live region text ends with the phrase for 1 suggestion
-      const liveRegions = el.shadowRoot?.querySelectorAll<HTMLDivElement>(
-        '.cds-aichat-autocomplete__live-region'
-      );
-      const textContents = Array.from(liveRegions ?? []).map(
-        (r) => r.textContent
-      );
-      const hasFinalAnnouncement = textContents.some((t) =>
-        t?.includes('1 suggestion. Use up and down arrows')
-      );
-      expect(hasFinalAnnouncement).to.be.true;
-    });
-
-    it('rapid typing does not queue one announcement per keystroke', async () => {
-      const announcedCounts: number[] = [];
-      const trackingI18n = {
-        ...defaultAutocompleteI18n,
-        suggestionsAvailable: (count: number) => {
-          announcedCounts.push(count);
-          return defaultAutocompleteI18n.suggestionsAvailable(count);
-        },
-      };
-
+      vi.useFakeTimers();
       const el = await defaultFixture({
         items: [
           { id: '1', label: 'Item 1' },
           { id: '2', label: 'Item 2' },
           { id: '3', label: 'Item 3' },
           { id: '4', label: 'Item 4' },
+          { id: '5', label: 'Item 5' },
+          { id: '6', label: 'Item 6' },
         ],
-        i18n: trackingI18n,
       });
-
-      expect(announcedCounts).to.deep.equal([4]);
-
-      // Simulate rapid keystrokes within debounce window (< 250ms)
-      el.items = [
-        { id: '1', label: 'Item 1' },
-        { id: '2', label: 'Item 2' },
-        { id: '3', label: 'Item 3' },
-      ];
-      await el.updateComplete;
-
-      await new Promise((resolve) => window.setTimeout(resolve, 50));
-
-      el.items = [
-        { id: '1', label: 'Item 1' },
-        { id: '2', label: 'Item 2' },
-      ];
-      await el.updateComplete;
-
-      await new Promise((resolve) => window.setTimeout(resolve, 50));
+      vi.advanceTimersByTime(ANNOUNCER_DELAY_MS);
+      expect(announced(el)).to.equal(
+        '6 suggestions. Use up and down arrows to move, Enter to pick, Escape to close.'
+      );
 
       el.items = [{ id: '1', label: 'Item 1' }];
       await el.updateComplete;
+      vi.advanceTimersByTime(COUNT_DEBOUNCE_MS + ANNOUNCER_DELAY_MS);
 
-      // Wait for debounce timer to fire
-      await new Promise((resolve) => window.setTimeout(resolve, 300));
+      expect(announced(el)).to.equal(
+        '1 suggestion. Use up and down arrows to move, Enter to pick, Escape to close.'
+      );
+    });
 
-      // Only the initial count (4) and the final count (1) should have been announced
-      expect(announcedCounts).to.deep.equal([4, 1]);
+    it('rapid typing does not queue one announcement per keystroke', async () => {
+      const KEYSTROKE_MS = 50; // well inside the count debounce
+      const items: SuggestionItem[] = [
+        { id: '1', label: 'Item 1' },
+        { id: '2', label: 'Item 2' },
+        { id: '3', label: 'Item 3' },
+        { id: '4', label: 'Item 4' },
+      ];
+      vi.useFakeTimers();
+      const el = await defaultFixture({ items });
+      vi.advanceTimersByTime(ANNOUNCER_DELAY_MS);
+      expect(announced(el)).to.equal(
+        defaultAutocompleteI18n.suggestionsAvailable(4)
+      );
+
+      for (const count of [3, 2, 1]) {
+        vi.advanceTimersByTime(KEYSTROKE_MS);
+        el.items = items.slice(0, count);
+        await el.updateComplete;
+      }
+      vi.advanceTimersByTime(COUNT_DEBOUNCE_MS + ANNOUNCER_DELAY_MS);
+
+      // The announcer joins messages queued together, so a count announced on
+      // the way down would show up here beside the last one.
+      expect(announced(el)).to.equal(
+        defaultAutocompleteI18n.suggestionsAvailable(1)
+      );
     });
 
     it('re-announcing does not move focus or change aria-activedescendant', async () => {
@@ -1885,6 +1864,7 @@ describe('cds-aichat-autocomplete', () => {
         { id: 'item-3', label: 'Banana' },
       ];
 
+      vi.useFakeTimers();
       const el = await defaultFixture({
         items: initialItems,
       });
@@ -1899,8 +1879,11 @@ describe('cds-aichat-autocomplete', () => {
       ];
       await el.updateComplete;
 
-      // Wait for debounce timer
-      await new Promise((resolve) => window.setTimeout(resolve, 300));
+      vi.advanceTimersByTime(COUNT_DEBOUNCE_MS + ANNOUNCER_DELAY_MS);
+      expect(announced(el)).to.equal(
+        defaultAutocompleteI18n.suggestionsAvailable(2)
+      );
+      await el.updateComplete;
 
       expect(listbox?.getAttribute('aria-activedescendant')).to.be.null;
       expect(el.hasNavigated()).to.be.false;
