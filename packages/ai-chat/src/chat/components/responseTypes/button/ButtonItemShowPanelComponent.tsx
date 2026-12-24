@@ -24,6 +24,7 @@ import { ButtonItem } from '../../../../types/messaging/Messages';
 import { BaseButtonItemComponent } from './BaseButtonItemComponent';
 
 import { viewActions } from '../../../state';
+import { markdownToPlainText } from '../../../utils/markdownToPlainText';
 
 interface ButtonItemShowPanelComponentProps {
   localMessageItem: LocalMessageItem<ButtonItem>;
@@ -45,10 +46,14 @@ function ButtonItemShowPanelComponent({
 }: ButtonItemShowPanelComponentProps) {
   const serviceManager = useServiceManager();
   const messageItem = localMessageItem.item;
-  const { image_url, alt_text, label, kind, size, is } = messageItem;
+  const { image_url, alt_text, label, kind, size, is, panel } = messageItem;
   const isInputReadonly = useSelector(selectInputIsReadonly);
   const ArrowRight = carbonIconToReact(ArrowRight16);
   const isDisabled = isInputReadonly;
+  // An image button with no text of its own is named by the panel it opens.
+  const altText =
+    alt_text ||
+    (image_url && !label ? markdownToPlainText(panel?.title) : undefined);
 
   /**
    * Once the button is clicked, render the panel content and update the message history to remember the panel being.
@@ -64,7 +69,7 @@ function ButtonItemShowPanelComponent({
     <BaseButtonItemComponent
       className="BaseButtonItemComponent__ShowPanel"
       imageURL={image_url}
-      altText={alt_text}
+      altText={altText}
       label={label}
       is={is}
       kind={kind}

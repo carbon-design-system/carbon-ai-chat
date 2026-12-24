@@ -40,21 +40,26 @@ To show custom content, return this from your server (a user-defined card):
 
 The `user_defined_type` field is a unique name for each UI component. Your renderer switches on it to decide what to draw. The `user_defined` response injects into a slot within the chat's shadow DOM. You can style it from global CSS, and it inherits some styling from the chat, such as fonts. You can use Carbon components alongside your own custom components.
 
-Example render for the `promo-card` response:
+Example render for the `promo-card` response, with Carbon's card. Don't rely on the chat's own registration of Carbon elements; import the card and button once in your app:
 
-```html
-<cds-aichat-card>
-  <div slot="body">
-    <h4>Upgrade to Pro</h4>
-    <p>Unlock higher limits and priority support.</p>
-  </div>
-  <cds-aichat-card-footer
-    actions='[{ "id": "upgrade", "label": "Upgrade", "kind": "primary" }]'>
-  </cds-aichat-card-footer>
-</cds-aichat-card>
+```ts
+import '@carbon/web-components/es/components/card/index.js';
+import '@carbon/web-components/es/components/button/index.js';
 ```
 
-The chat registers `cds-aichat-card` and `cds-aichat-card-footer`, so you don't import them. The card has `header`, `media`, `body`, `footer`, and `decorator` slots. The footer slots itself into `footer` and draws a button for each entry in `actions`. In markup, pass `actions` as JSON. From script, set the `actions` property to an array. To handle a click, listen for `cds-aichat-card-footer-action`. Its `event.detail` holds the clicked action.
+```html
+<cds-card>
+  <cds-card-header>
+    <cds-card-title>Upgrade to Pro</cds-card-title>
+  </cds-card-header>
+  <cds-card-body>
+    <p>Unlock higher limits and priority support.</p>
+  </cds-card-body>
+  <cds-card-footer>
+    <cds-button>Upgrade</cds-button>
+  </cds-card-footer>
+</cds-card>
+```
 
 For each `user_defined` response, your framework renderer receives the accumulated {@link RenderUserDefinedState | render state}. `messageItem` holds the complete {@link UserDefinedItem | item}, and `partialItems` holds streaming chunks. See [React](./React.md#user-defined-responses) and [web components](./WebComponent.md#user-defined-responses) for the wiring.
 

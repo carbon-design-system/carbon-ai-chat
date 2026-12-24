@@ -8,7 +8,7 @@
  */
 
 import { defineCustomElement } from '../../globals/register.js';
-import '../aichat-card/index.js';
+import '@carbon/web-components/es/components/card/index.js';
 import '../aichat-code-snippet/index.js';
 import '../aichat-table/index.js';
 import CDSAIChatMarkdown from './aichat-markdown.js';

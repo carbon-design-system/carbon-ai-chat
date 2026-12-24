@@ -9,7 +9,6 @@
 
 @use '../../globals/scss/vars' as *;
 @use '@carbon/layout';
-@use '@carbon/styles/scss/motion';
 @use '@carbon/styles/scss/theme';
 @use '@carbon/styles/scss/type';
 
@@ -18,30 +17,15 @@
   inline-size: 100%;
 }
 
-.#{$prefix}-aichat-citation-card__frame {
-  position: relative;
-  border-radius: layout.$spacing-03;
-  background: theme.$chat-shell-background;
-  box-shadow: 0 0 0 1px inset theme.$chat-bubble-border;
-}
-
+// Carbon's card paints its background with `--cds-layer`, so hover swaps
+// that value on the card's host.
 .#{$prefix}-aichat-citation-card__frame--interactive {
-  transition: background-color motion.$duration-fast-02
-    motion.motion(standard, productive);
-
-  &:hover {
-    background: theme.$layer-hover-01;
+  cds-card {
+    cursor: pointer;
   }
 
-  &:focus-within {
-    outline: 2px solid theme.$focus;
-    outline-offset: -2px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .#{$prefix}-aichat-citation-card__frame--interactive {
-    transition: none;
+  &:hover cds-card {
+    --cds-layer: #{theme.$layer-hover};
   }
 }
 
@@ -59,29 +43,14 @@
   text-align: start;
   text-decoration: none;
 
-  // Stretches the click target over the whole card.
-  &::after {
-    position: absolute;
-    content: '';
-    inset: 0;
+  &:focus-visible {
+    outline: 2px solid theme.$focus;
+    outline-offset: -2px;
   }
 }
 
-.#{$prefix}-aichat-citation-card__card {
-  border: none;
-  background: transparent;
-}
-
-.#{$prefix}-aichat-citation-card__header {
-  block-size: 128px;
-}
-
 .#{$prefix}-aichat-citation-card__title {
-  @include type.type-style('body-02');
-
   overflow: hidden;
-  color: theme.$text-secondary;
-  padding-block-end: layout.$spacing-03;
 }
 
 ::slotted([slot='title']) {
@@ -95,6 +64,8 @@
 
   display: -webkit-box;
   overflow: hidden;
+  // Five lines of body-01, so every card in a carousel is the same height.
+  block-size: 6.25rem;
   -webkit-box-orient: vertical;
   color: theme.$text-secondary;
   -webkit-line-clamp: 5;
@@ -104,6 +75,7 @@
 
 .#{$prefix}-aichat-citation-card__footer {
   display: flex;
+  flex: 1;
   justify-content: space-between;
   color: theme.$link-primary;
   gap: layout.$spacing-03;
@@ -112,7 +84,7 @@
   // shortest card it measures, so a card that grows after that measurement
   // gets cut off.
   min-block-size: layout.$spacing-05;
-  padding-block-start: layout.$spacing-05;
+  min-inline-size: 0;
 }
 
 .#{$prefix}-aichat-citation-card__label {

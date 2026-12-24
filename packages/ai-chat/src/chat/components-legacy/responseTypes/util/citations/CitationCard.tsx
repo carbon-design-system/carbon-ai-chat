@@ -7,7 +7,6 @@
  *  @license
  */
 
-import Card from '@carbon/ai-chat-components/es/react/card.js';
 import cx from 'classnames';
 import React from 'react';
 import { CitationCardContent, CitationType } from './CitationCardContent';
@@ -17,6 +16,7 @@ import {
   SearchResult,
 } from '../../../../../types/messaging/Messages';
 import { isValidURL } from '../../../../utils/htmlUtils';
+import { Card, CardBody } from '../../../../components/carbon/Card';
 
 /**
  * This component takes a ConversationalSearchItemCitation OR a SearchResult and decides which kind of Card to display
@@ -48,7 +48,6 @@ function CitationCard({
     'cds-aichat--citation-card',
     {
       'cds-aichat--citation-card--selected': isSelected,
-      'cds-aichat--citation-card--clickable': type === CitationType.URL,
       'cds-aichat--citation-card--url': type === CitationType.URL,
       'cds-aichat--citation-card--no-url': type !== CitationType.URL,
     },
@@ -57,19 +56,17 @@ function CitationCard({
 
   if (type === CitationType.URL) {
     return (
-      <a
+      <Card
         className={className}
         href={url}
         target="_blank"
         rel="noopener noreferrer"
         onClick={onSelectCitation}
         onFocus={onSelectCitation}>
-        <Card>
-          <div slot="body">
-            <CitationCardContent citation={citation} type={type} />
-          </div>
-        </Card>
-      </a>
+        <CardBody>
+          <CitationCardContent citation={citation} type={type} />
+        </CardBody>
+      </Card>
     );
   }
 
