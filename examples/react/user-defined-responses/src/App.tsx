@@ -25,8 +25,6 @@
  */
 
 import {
-  BusEvent,
-  BusEventStateChange,
   BusEventType,
   ChatCustomElement,
   ChatInstance,
@@ -62,8 +60,8 @@ function App() {
     // user-defined card can re-render when the latest response in the conversation changes.
     instance.on({
       type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
+      handler: (event) => {
+        const { previousState, newState } = event;
         // Skip work unless activeResponseId itself changed; STATE_CHANGE fires for any state slice.
         if (previousState?.activeResponseId !== newState?.activeResponseId) {
           setActiveResponseId(newState.activeResponseId ?? null);

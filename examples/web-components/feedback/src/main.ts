@@ -28,7 +28,6 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 
 import {
   BusEventType,
-  type BusEvent,
   type BusEventFeedback,
   type ChatInstance,
   FeedbackInteractionType,
@@ -51,8 +50,7 @@ const config: PublicConfig = {
   openChatByDefault: true,
 };
 
-function feedbackHandler(event: BusEvent) {
-  const feedback = event as BusEventFeedback;
+function feedbackHandler(feedback: BusEventFeedback) {
   // Only forward fully-submitted feedback; intermediate interactions (open/close of the details panel) are noise to the host app.
   if (feedback.interactionType === FeedbackInteractionType.SUBMITTED) {
     const { ...reportData } = feedback;

@@ -28,8 +28,6 @@
  */
 
 import {
-  BusEvent,
-  BusEventStateChange,
   BusEventType,
   ChatCustomElement,
   ChatInstance,
@@ -68,8 +66,8 @@ function App() {
     // BusEventType.STATE_CHANGE — mirror activeResponseId into React state so each user-defined card can re-render when the latest response in the conversation changes (including the change emitted by insertHistory below).
     instance.on({
       type: BusEventType.STATE_CHANGE,
-      handler: (event: BusEvent) => {
-        const { previousState, newState } = event as BusEventStateChange;
+      handler: (event) => {
+        const { previousState, newState } = event;
         // Skip work unless activeResponseId itself changed; STATE_CHANGE fires for any state slice.
         if (previousState?.activeResponseId !== newState?.activeResponseId) {
           setActiveResponseId(newState.activeResponseId ?? null);

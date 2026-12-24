@@ -22,7 +22,7 @@
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - `BusEventType.VIEW_CHANGE` / `BusEventType.VIEW_PRE_CHANGE`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
- *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `ViewType.LAUNCHER`
+ *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
  *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
@@ -39,7 +39,6 @@ import {
   BusEventType,
   CornersType,
   ViewType,
-  type BusEvent,
   type BusEventViewChange,
   type BusEventViewPreChange,
   type ChatInstance,
@@ -115,8 +114,8 @@ export class Demo extends LitElement {
     });
   };
 
-  onViewChange = (event: BusEvent) => {
-    const { newViewState } = event as BusEventViewChange;
+  onViewChange = (event: BusEventViewChange) => {
+    const { newViewState } = event;
     if (newViewState.mainWindow) {
       // mainWindow is visible: the sidebar has reached its open resting state.
       this.sideBarOpen = true;
@@ -127,8 +126,8 @@ export class Demo extends LitElement {
     }
   };
 
-  onViewPreChange = async (event: BusEvent) => {
-    const { newViewState } = event as BusEventViewPreChange;
+  onViewPreChange = async (event: BusEventViewPreChange) => {
+    const { newViewState } = event;
     if (!newViewState.mainWindow) {
       // Apply the closing modifier so the slide-out transition starts while the
       // chat is still mounted, then hold the view change until it finishes.
@@ -146,8 +145,8 @@ export class Demo extends LitElement {
     try {
       const state = this.instance.getState();
       if (state.viewState.mainWindow) {
-        // Open now: LAUNCHER hides the mainWindow and slides the sidebar out.
-        await this.instance.changeView(ViewType.LAUNCHER);
+        // Open now: { mainWindow: false } hides the mainWindow and slides the sidebar out.
+        await this.instance.changeView({ mainWindow: false });
       } else {
         // Closed now: MAIN_WINDOW re-mounts the chat and slides the sidebar in.
         await this.instance.changeView(ViewType.MAIN_WINDOW);

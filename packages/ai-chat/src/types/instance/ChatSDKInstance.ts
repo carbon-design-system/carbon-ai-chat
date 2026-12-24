@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { BusEventType } from '../events/eventBusTypes';
+import type { BusEventType, ChatSDKEventMap } from '../events/eventBusTypes';
 import type { ChatSDKInstanceMessaging } from '../config/ChatSDKInstanceMessaging';
 import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions';
-import type { TypeAndHandler } from './EventHandlers';
+import type { EventBusHandler, TypeAndHandler } from './EventHandlers';
 import type { ChatStateAccess } from './ChatSDKState';
 
 /**
@@ -61,6 +61,27 @@ export type ChatSDKHandlers =
   | TypeAndHandler<ChatSDKInstance, ChatSDKEventType>[];
 
 /**
+ * A handler and the one conversation event it listens for, as passed to
+ * {@link ChatSDKInstance.on | on} on the instance of a conversation with no interface. The handler
+ * receives that event's payload, as listed in {@link ChatSDKEventMap}, and that instance. To pass
+ * several subscriptions in one array, use {@link ChatSDKHandlers}.
+ *
+ * @typeParam K The conversation event this handler listens for.
+ * @category SDK
+ */
+export interface ChatSDKEventSubscription<K extends ChatSDKEventType> {
+  /**
+   * The type of event this handler is for.
+   */
+  type: K;
+
+  /**
+   * The handler for events of this type. It receives the payload of this event type.
+   */
+  handler: EventBusHandler<ChatSDKEventMap[K], ChatSDKInstance>;
+}
+
+/**
  * A conversation with no interface members: messaging, human agent actions, state, and conversation
  * events. {@link ChatInstance} extends it, so a prebuilt chat has all of this too.
  *
@@ -89,46 +110,61 @@ export interface ChatSDKInstance {
    * Adds the given event handler as a listener for events of the given type. Only conversation
    * events are accepted; see {@link ChatSDKEventType | the conversation events}.
    *
-   * @param handlers The handler or handlers along with the event type to start listening for events.
+   * A handler passed for one event type receives that event's payload, as listed in
+   * {@link ChatSDKEventMap}, so it reads the fields without a cast. A handler in an array receives
+   * {@link BusEvent}. To get each payload type, call `on` once per event; the calls chain.
+   *
+   * @param handlers One handler with the event type it listens for, or an array of them.
    * @returns The instance for method chaining.
    *
    * @example Listen for received messages
    * ```ts
-   * import { BusEventType, type BusEventReceive } from "@carbon/ai-chat";
+   * import { BusEventType } from "@carbon/ai-chat";
    *
    * instance.on({
    *   type: BusEventType.RECEIVE,
-   *   handler: (event) => console.log((event as BusEventReceive).data.id),
+   *   // event is a BusEventReceive.
+   *   handler: (event) => console.log(event.data.id),
    * });
    * ```
    */
-  on(handlers: ChatSDKHandlers): this;
+  on<K extends ChatSDKEventType>(
+    handlers:
+      | ChatSDKEventSubscription<K>
+      | TypeAndHandler<ChatSDKInstance, ChatSDKEventType>[]
+  ): this;
 
   /**
    * Removes an event listener that was previously added via {@link ChatSDKInstance.on | on} or
    * {@link ChatSDKInstance.once | once}.
    *
-   * @param handlers The handler or handlers along with the event type to stop listening for events.
+   * @param handlers One handler with the event type it was added for, or an array of them.
    * @returns The instance for method chaining.
    *
    * @example Remove a previously registered handler
    * ```ts
-   * import { BusEventType, type BusEvent, type BusEventReceive } from "@carbon/ai-chat";
+   * import { BusEventType, type BusEventReceive } from "@carbon/ai-chat";
    *
    * // off requires the same handler reference passed to on.
-   * const onReceive = (event: BusEvent) =>
-   *   console.log((event as BusEventReceive).data.id);
+   * const onReceive = (event: BusEventReceive) => console.log(event.data.id);
    * instance.on({ type: BusEventType.RECEIVE, handler: onReceive });
    * instance.off({ type: BusEventType.RECEIVE, handler: onReceive });
    * ```
    */
-  off(handlers: ChatSDKHandlers): this;
+  off<K extends ChatSDKEventType>(
+    handlers:
+      | ChatSDKEventSubscription<K>
+      | TypeAndHandler<ChatSDKInstance, ChatSDKEventType>[]
+  ): this;
 
   /**
    * Adds the given event handler as a listener for events of the given type. After the first event is
    * handled, this handler is removed.
    *
-   * @param handlers The handler or handlers along with the event type to start listening for an event.
+   * A handler passed for one event type receives that event's payload, as listed in
+   * {@link ChatSDKEventMap}. A handler in an array receives {@link BusEvent}.
+   *
+   * @param handlers One handler with the event type it listens for, or an array of them.
    * @returns The instance for method chaining.
    *
    * @example Run a handler only for the first restart
@@ -141,5 +177,9 @@ export interface ChatSDKInstance {
    * });
    * ```
    */
-  once(handlers: ChatSDKHandlers): this;
+  once<K extends ChatSDKEventType>(
+    handlers:
+      | ChatSDKEventSubscription<K>
+      | TypeAndHandler<ChatSDKInstance, ChatSDKEventType>[]
+  ): this;
 }
