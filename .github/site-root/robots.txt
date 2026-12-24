@@ -1,0 +1,18 @@
+User-Agent: *
+Content-Signal: ai-train=no, search=yes, ai-input=yes
+Allow: /
+
+User-Agent: GPTBot
+User-Agent: OAI-SearchBot
+User-Agent: ChatGPT-User
+User-Agent: ClaudeBot
+User-Agent: Claude-SearchBot
+User-Agent: Claude-User
+User-Agent: Google-Extended
+User-Agent: Applebot-Extended
+User-Agent: PerplexityBot
+User-Agent: Perplexity-User
+User-Agent: CCBot
+User-Agent: meta-externalagent
+Content-Signal: ai-train=no, search=yes, ai-input=yes
+Allow: /
