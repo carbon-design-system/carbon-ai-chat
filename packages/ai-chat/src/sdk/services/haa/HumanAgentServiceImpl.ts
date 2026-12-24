@@ -1034,13 +1034,25 @@ class HumanAgentServiceImpl implements HumanAgentService {
       updateFilesUploadInProgress(this.uploadingFiles.size > 0)
     );
 
-    const write = serviceManager.messageCoordinator.trackIncomingWrite(
-      originalMessage.id
-    );
+    // A send with no text shows only its files, so its error state shows on them.
+    const shownIDs = textMessage.item.text
+      ? [originalMessage.id]
+      : uploads.map((upload) => upload.id);
+    const writes = shownIDs.map((shownID) => ({
+      shownID,
+      write: serviceManager.messageCoordinator.trackIncomingWrite(shownID),
+    }));
     const setCurrentMessageErrorState = (errorState: MessageErrorState) => {
-      if (write.isCurrent()) {
-        this.setMessageErrorState(textMessage.fullMessageID, errorState);
-      }
+      const { allMessagesByID } = serviceManager.store.getState();
+      writes.forEach(({ shownID, write }) => {
+        // The desk marks a file complete here only when its upload failed. That error stays, whatever the send does.
+        const uploadFailed =
+          allMessagesByID[shownID]?.history?.file_upload_status ===
+          FileStatusValue.COMPLETE;
+        if (write.isCurrent() && !uploadFailed) {
+          this.setMessageErrorState(shownID, errorState);
+        }
+      });
     };
     try {
       await addMessages(pairs, !this.isSuspended(), serviceManager);
@@ -1118,7 +1130,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
         serviceManager.instance
       );
     } finally {
-      write.release();
+      writes.forEach(({ write }) => write.release());
     }
   }
 

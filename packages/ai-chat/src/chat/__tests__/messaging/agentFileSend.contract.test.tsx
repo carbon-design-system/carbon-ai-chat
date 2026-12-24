@@ -8,14 +8,20 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, type StructuredData } from '../../../aiChatEntry';
+import {
+  MessageErrorState,
+  PageObjectId,
+  type StructuredData,
+} from '../../../aiChatEntry';
 import {
   click,
   contractChat,
   contractSetup,
   DANA,
+  deferred,
   fakeDesk,
   getByTestId,
+  mainPanelText,
   typeText,
 } from '../helpers/contract';
 
@@ -85,5 +91,71 @@ describe('public composer agent file ownership', () => {
         await act(async () => mount.unmount());
       }
     }
+  });
+});
+
+// @covers instance.messaging.addFile config.serviceDeskFactory state.messages
+describe('an agent send that fails', () => {
+  contractSetup();
+
+  const FAILED = 'Contract send failed';
+
+  /** Opens a joined agent chat with one file staged for the next send. */
+  async function chatWithFile() {
+    const desk = fakeDesk();
+    const { instance } = await contractChat({
+      openChatByDefault: true,
+      messaging: { skipWelcome: true },
+      serviceDeskFactory: desk.factory,
+      strings: { errors_singleMessage: FAILED },
+    });
+    let fileID: string;
+    await act(async () => {
+      await instance.serviceDesk.startConversation();
+      await desk.callback().agentJoined(DANA);
+      desk.callback().updateCapabilities({ allowFileUploads: true });
+      ({ id: fileID } = await instance.messaging.addFile(
+        new File(['owned'], 'agent-notes.txt', { type: 'text/plain' })
+      ));
+    });
+    const errorOf = (id: string) =>
+      instance.state.get().messages.find((message) => message.id === id)
+        ?.history?.error_state;
+    return { desk, instance, fileID, errorOf };
+  }
+
+  it('shows the error on the text when the send has text and a file', async () => {
+    const { desk, instance, fileID, errorOf } = await chatWithFile();
+    desk.desk.sendMessageToAgent.mockRejectedValueOnce(new Error('refused'));
+    await typeText('Here are the agent notes');
+    await click(getByTestId(PageObjectId.INPUT_SEND));
+    await waitFor(() => expect(instance.state.get().status).toBe('error'));
+    const [sent] = desk.desk.sendMessageToAgent.mock.calls[0];
+    expect(errorOf(sent.id)).toBe(MessageErrorState.FAILED);
+    expect(errorOf(fileID)).toBeUndefined();
+    await waitFor(() => expect(mainPanelText()).toContain(FAILED));
+  });
+
+  it('shows the same error on the file when the send holds only a file', async () => {
+    const { desk, instance, fileID, errorOf } = await chatWithFile();
+    desk.desk.sendMessageToAgent.mockRejectedValueOnce(new Error('refused'));
+    await click(getByTestId(PageObjectId.INPUT_SEND));
+    await waitFor(() => expect(instance.state.get().status).toBe('error'));
+    expect(errorOf(fileID)).toBe(MessageErrorState.FAILED);
+    await waitFor(() => expect(mainPanelText()).toContain(FAILED));
+  });
+
+  it("keeps a file's own upload error when the send that holds only that file then succeeds", async () => {
+    const { desk, instance, fileID, errorOf } = await chatWithFile();
+    const release = deferred();
+    desk.desk.sendMessageToAgent.mockReturnValueOnce(release.promise);
+    await click(getByTestId(PageObjectId.INPUT_SEND));
+    await waitFor(() =>
+      expect(desk.desk.sendMessageToAgent).toHaveBeenCalledTimes(1)
+    );
+    await act(() => desk.callback().setFileUploadStatus(fileID, true));
+    await act(async () => release.resolve());
+    await waitFor(() => expect(instance.state.get().status).toBe('ready'));
+    expect(errorOf(fileID)).toBe(MessageErrorState.FAILED);
   });
 });
