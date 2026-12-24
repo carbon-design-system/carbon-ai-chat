@@ -94,40 +94,68 @@ describe('history panel item actions', () => {
     });
   }
 
-  it('keeps omitted and false actions enabled and renders native disabled danger/divider/icon semantics', async () => {
-    const state = await setup([
-      { text: 'Rename' },
-      {
-        text: 'Delete',
-        delete: true,
-        divider: true,
-        disabled: true,
-        icon: html`<svg slot="icon" aria-hidden="true"></svg>`,
-      },
-      { text: 'Archive', disabled: false },
-    ]);
+  it('renders the actions in order as a menu of menu items', async () => {
+    const state = await setup();
     await state.open();
     expect(state.items.map((entry) => entry.textContent!.trim())).to.deep.equal(
       ['Rename', 'Delete', 'Archive']
     );
+    expect(state.body.getAttribute('role')).to.equal('menu');
+    expect(
+      state.items.map((entry) => entry.getAttribute('role'))
+    ).to.deep.equal(['menuitem', 'menuitem', 'menuitem']);
+  });
+
+  it('disables only the action whose disabled is true, and keeps it visible', async () => {
+    const state = await setup();
+    await state.open();
+    // The default actions leave disabled out, set it to true, then to false.
     expect(state.items.map((entry) => entry.disabled)).to.deep.equal([
       false,
       true,
       false,
     ]);
+    // Carbon's own button takes the click and the focus, so it must follow.
     expect(state.items.map((entry) => button(entry).disabled)).to.deep.equal([
       false,
       true,
       false,
     ]);
-    expect(state.items[1].getAttribute('role')).to.equal('menuitem');
-    expect(state.body.getAttribute('role')).to.equal('menu');
-    expect(button(state.items[1]).matches(':disabled')).to.be.true;
     expect(button(state.items[1]).tabIndex).to.equal(-1);
-    expect(state.items[1].danger).to.be.true;
-    expect(state.items[1].divider).to.be.true;
-    expect(state.items[1].querySelector('svg[slot="icon"]')).to.exist;
     expect(state.items[1].getBoundingClientRect().height).to.be.greaterThan(0);
+  });
+
+  it('marks only the delete action as danger', async () => {
+    const state = await setup([
+      { text: 'Rename', divider: true },
+      { text: 'Delete', delete: true },
+    ]);
+    expect(state.items.map((entry) => !!entry.danger)).to.deep.equal([
+      false,
+      true,
+    ]);
+  });
+
+  it('puts a divider only on the action that asks for one', async () => {
+    const state = await setup([
+      { text: 'Rename', divider: true },
+      { text: 'Delete', delete: true },
+    ]);
+    expect(state.items.map((entry) => !!entry.divider)).to.deep.equal([
+      true,
+      false,
+    ]);
+  });
+
+  it("puts an action's icon in the menu item's icon slot", async () => {
+    const state = await setup([
+      {
+        text: 'Delete',
+        icon: html`<svg slot="icon" aria-hidden="true"></svg>`,
+      },
+    ]);
+    const icon = state.items[0].querySelector('svg')!;
+    expect(icon.assignedSlot?.name).to.equal('icon');
   });
 
   for (const text of ['Rename', 'Delete', 'Archive']) {
@@ -232,18 +260,36 @@ describe('history panel item actions', () => {
     });
   }
 
-  it('skips disabled items, wraps arrow navigation, and restores trigger focus on Escape', async () => {
+  // APG menu button pattern
+  it('skips a disabled item on ArrowDown and ArrowUp', async () => {
     const state = await setup();
     await state.open();
     expect(state.items[0].matches(':focus-within')).to.be.true;
-    for (const [key, index] of [
-      ['ArrowDown', 2],
-      ['ArrowDown', 0],
-      ['ArrowUp', 2],
-    ] as const) {
-      await sendKeys({ press: key });
-      expect(state.items[index].matches(':focus-within')).to.be.true;
-    }
+    await sendKeys({ press: 'ArrowDown' });
+    expect(state.items[2].matches(':focus-within')).to.be.true;
+    await sendKeys({ press: 'ArrowUp' });
+    expect(state.items[0].matches(':focus-within')).to.be.true;
+  });
+
+  it('wraps from the first item to the last on ArrowUp, and back on ArrowDown', async () => {
+    // Three enabled items, so a wrap and a step in the wrong direction differ.
+    const state = await setup([
+      { text: 'Rename' },
+      { text: 'Archive' },
+      { text: 'Delete' },
+    ]);
+    await state.open();
+    expect(state.items[0].matches(':focus-within')).to.be.true;
+    await sendKeys({ press: 'ArrowUp' });
+    expect(state.items[2].matches(':focus-within')).to.be.true;
+    await sendKeys({ press: 'ArrowDown' });
+    expect(state.items[0].matches(':focus-within')).to.be.true;
+  });
+
+  it('closes on Escape and returns focus to the trigger without an action', async () => {
+    const state = await setup();
+    await state.open();
+    expect(state.items[0].matches(':focus-within')).to.be.true;
     await sendKeys({ press: 'Escape' });
     await state.menu.updateComplete;
     await nextFrame();
@@ -266,62 +312,114 @@ describe('history panel item actions', () => {
     ]);
   });
 
-  for (const whileOpen of [false, true]) {
-    it(`updates the same Delete item in both directions while ${whileOpen ? 'open' : 'closed'}`, async () => {
+  describe('changing whether Delete is disabled', () => {
+    async function setupDelete() {
       const state = await setup([
         { text: 'Rename' },
         { text: 'Delete', delete: true },
       ]);
-      if (whileOpen) {
-        await state.open();
-        expect(state.items[0].matches(':focus-within')).to.be.true;
-      } else {
-        state.trigger.focus();
-      }
-      const deleteItem = state.items[1];
-      for (const disabled of [true, false]) {
+      async function setDisabled(disabled: boolean) {
         state.item.actions = state.item.actions.map((action) => ({
           ...action,
           disabled: action.text === 'Delete' && disabled,
         }));
         await state.item.updateComplete;
-        await deleteItem.updateComplete;
-        expect(
-          state.body.querySelectorAll('cds-overflow-menu-item')[1] ===
-            deleteItem
-        ).to.be.true;
-        expect(deleteItem.disabled).to.equal(disabled);
-        expect(button(deleteItem).disabled).to.equal(disabled);
-        expect(state.menu.open).to.equal(whileOpen);
-        if (whileOpen) {
-          expect(state.items[0].matches(':focus-within')).to.be.true;
-        } else {
-          expect(state.menu.shadowRoot!.activeElement === state.trigger).to.be
-            .true;
-        }
-        if (disabled) {
-          deleteItem.click();
-          for (const key of ['Enter', ' ']) {
-            deleteItem.dispatchEvent(
-              new KeyboardEvent('keydown', {
-                key,
-                bubbles: true,
-                composed: true,
-              })
-            );
-          }
-          expect(state.events).to.have.length(0);
-        }
+        await state.items[1].updateComplete;
       }
-      if (!whileOpen) {
-        await state.open();
+      return { ...state, deleteItem: state.items[1], setDisabled };
+    }
+
+    /**
+     * Sends a click and keys straight to the item. Real ones can't reach a
+     * disabled item, which takes neither the pointer nor focus.
+     */
+    function activateDirectly(item: OverflowMenuItem) {
+      item.click();
+      for (const key of ['Enter', ' ']) {
+        item.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, composed: true })
+        );
       }
-      await click(deleteItem);
+    }
+
+    it('disables the same item in a closed menu and leaves focus on the trigger', async () => {
+      const state = await setupDelete();
+      state.trigger.focus();
+      expect(state.deleteItem.disabled).to.be.false;
+
+      await state.setDisabled(true);
+
+      expect(
+        state.body.querySelectorAll('cds-overflow-menu-item')[1] ===
+          state.deleteItem
+      ).to.be.true;
+      expect(state.deleteItem.disabled).to.be.true;
+      expect(button(state.deleteItem).disabled).to.be.true;
+      expect(state.menu.open).to.be.false;
+      expect(state.menu.shadowRoot!.activeElement === state.trigger).to.be.true;
+      activateDirectly(state.deleteItem);
+      expect(state.events).to.have.length(0);
+    });
+
+    it('enables the same item again in a closed menu', async () => {
+      const state = await setupDelete();
+      await state.setDisabled(true);
+      expect(button(state.deleteItem).disabled).to.be.true;
+
+      await state.setDisabled(false);
+
+      expect(
+        state.body.querySelectorAll('cds-overflow-menu-item')[1] ===
+          state.deleteItem
+      ).to.be.true;
+      expect(state.menu.open).to.be.false;
+      await state.open();
+      await click(state.deleteItem);
       expect(state.events.map((event) => event.detail.action)).to.deep.equal([
         'Delete',
       ]);
     });
-  }
+
+    it('disables the same item in an open menu and leaves focus on the first item', async () => {
+      const state = await setupDelete();
+      await state.open();
+      expect(state.items[0].matches(':focus-within')).to.be.true;
+      expect(state.deleteItem.disabled).to.be.false;
+
+      await state.setDisabled(true);
+
+      expect(
+        state.body.querySelectorAll('cds-overflow-menu-item')[1] ===
+          state.deleteItem
+      ).to.be.true;
+      expect(state.deleteItem.disabled).to.be.true;
+      expect(button(state.deleteItem).disabled).to.be.true;
+      expect(state.menu.open).to.be.true;
+      expect(state.items[0].matches(':focus-within')).to.be.true;
+      activateDirectly(state.deleteItem);
+      expect(state.events).to.have.length(0);
+    });
+
+    it('enables the same item again in an open menu and leaves focus on the first item', async () => {
+      const state = await setupDelete();
+      await state.open();
+      await state.setDisabled(true);
+      expect(button(state.deleteItem).disabled).to.be.true;
+
+      await state.setDisabled(false);
+
+      expect(
+        state.body.querySelectorAll('cds-overflow-menu-item')[1] ===
+          state.deleteItem
+      ).to.be.true;
+      expect(state.menu.open).to.be.true;
+      expect(state.items[0].matches(':focus-within')).to.be.true;
+      await click(state.deleteItem);
+      expect(state.events.map((event) => event.detail.action)).to.deep.equal([
+        'Delete',
+      ]);
+    });
+  });
 
   it('can navigate away from a disabled item that receives a stale key event', async () => {
     const state = await setup();
