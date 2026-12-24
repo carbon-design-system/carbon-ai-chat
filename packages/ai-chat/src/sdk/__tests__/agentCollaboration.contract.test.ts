@@ -251,22 +251,16 @@ describe('SDK agent collaboration', () => {
           await write(initiallyHidden, true);
           expect(desk.checksFor(id)).toBe(1);
           expect(
-            sdk.state
-              .get()
-              .messageItems.filter((item) => item.messageID === id)
+            sdk.state.get().messageItems.filter((item) => item.messageID === id)
           ).toHaveLength(initiallyHidden ? 0 : 1);
           await write(!initiallyHidden, true);
           expect(
-            sdk.state
-              .get()
-              .messageItems.filter((item) => item.messageID === id)
+            sdk.state.get().messageItems.filter((item) => item.messageID === id)
           ).toHaveLength(initiallyHidden ? 1 : 0);
           await write(initiallyHidden, true);
           expect(desk.checksFor(id)).toBe(1);
           expect(
-            sdk.state
-              .get()
-              .messageItems.filter((item) => item.messageID === id)
+            sdk.state.get().messageItems.filter((item) => item.messageID === id)
           ).toHaveLength(initiallyHidden ? 0 : 1);
           expect(storedResponse(sdk.state.get(), id).id).toBe(id);
           await sdk.messaging.removeMessages([id]);
