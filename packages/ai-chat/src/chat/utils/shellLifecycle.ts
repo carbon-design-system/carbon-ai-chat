@@ -366,8 +366,13 @@ export class ShellLifecycle {
         manager.store.dispatch(viewActions.setViewSourcePanelIsOpen(false));
       },
       closeHistoryPanel: () => {
-        // The same close a host calls, so an open still waiting on its pre event stays closed.
-        void manager.instance.customPanels.getPanel(PanelType.HISTORY).close();
+        // The same close a host calls, so an open still waiting on its pre event stays closed. A close animation
+        // that ends after the store already closed the panel isn't a new close, so it leaves a newer open alone.
+        if (chatStore(manager).getState().view.historyPanelState.isOpen) {
+          void manager.instance.customPanels
+            .getPanel(PanelType.HISTORY)
+            .close();
+        }
       },
       updateScreenShareRequest: (state) => {
         manager.humanAgentService?.screenShareUpdateRequestState(state);

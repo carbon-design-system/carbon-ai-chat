@@ -271,6 +271,37 @@ describe('history panel through customPanels', () => {
     expect(instance.state.get().customPanels.history.isOpen).toBe(false);
   });
 
+  it('lets the newer of two opens decide when the first waits on its historyPanel:pre:open handler', async () => {
+    const { instance } = await mountWithHistory();
+    let release: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let calls = 0;
+    instance.on({
+      type: BusEventType.HISTORY_PANEL_PRE_OPEN,
+      handler: (event: BusEventHistoryPanelPreOpen) => {
+        calls += 1;
+        if (calls === 1) {
+          return held;
+        }
+        // The newer open is canceled, so the panel stays closed only if the
+        // first, older open is dropped.
+        event.cancel = true;
+        return undefined;
+      },
+    });
+    await act(async () => {
+      const first = historyPanel(instance).open();
+      const second = historyPanel(instance).open();
+      release();
+      await expect(first).resolves.toBeUndefined();
+      await expect(second).resolves.toBeUndefined();
+    });
+    expect(calls).toBe(2);
+    expect(instance.state.get().customPanels.history.isOpen).toBe(false);
+  });
+
   it('keeps the panel closed when history turns off while a historyPanel:pre:open handler waits', async () => {
     const chat = await mountWithHistory();
     const { instance } = chat;
