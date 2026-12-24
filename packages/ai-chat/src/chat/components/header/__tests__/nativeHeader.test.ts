@@ -18,7 +18,10 @@ import { ChatMountState } from '../../../services/chatMountState';
 import type { ServiceManager } from '../../../../sdk/services/ServiceManager';
 import { NamespaceService } from '../../../../sdk/services/NamespaceService';
 import { createIntl } from '../../../../sdk/utils/i18n';
-import type { HeaderConfig } from '../../../../types/config/HeaderConfig';
+import type {
+  HeaderConfig,
+  ToolbarAction,
+} from '../../../../types/config/HeaderConfig';
 import { WriteableElementName } from '../../../../types/instance/WriteableElements';
 import {
   applyConfigChange,
@@ -290,7 +293,7 @@ describe('native header', () => {
     );
     try {
       const failure = new Error('host failure');
-      const hostAction = {
+      const hostAction: ToolbarAction = {
         text: 'Host action',
         icon: undefined,
         onClick: vi.fn(() => {
