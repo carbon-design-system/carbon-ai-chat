@@ -7,7 +7,11 @@
  *  @license
  */
 
-import { BusEventType } from '../../../types/events/eventBusTypes';
+import {
+  BusEventType,
+  type BusEventHumanAgentPreReceive,
+} from '../../../types/events/eventBusTypes';
+import type { CleanupBudget } from '../../events/EventBus';
 import { outputItemToLocalItem } from '../../schema/outputItemToLocalItem';
 import actions from '../../store/actions';
 import { markHumanAgentIngress } from '../../store/messageOwnership';
@@ -74,12 +78,17 @@ function keepMessageID(
  * when a `human_agent:pre:receive` handler cancels the message or fails. The status change
  * the message reports goes on either way, so a failure is only logged. The caller fires
  * `human_agent:receive` once it adds the message.
+ *
+ * With a `budget`, the handlers get only the time left in it. When it runs out, the message
+ * comes back as the chat wrote it, without the handlers' edits, as a cleanup goes on without
+ * a payload its handlers set too late.
  */
 async function createHumanAgentLocalMessage(
   agentMessageType: HumanAgentMessageType,
   serviceManager: ServiceManager,
   responseUserProfile?: ResponseUserProfile,
-  fireEvents = true
+  fireEvents = true,
+  budget?: CleanupBudget
 ) {
   const text = getHumanAgentStatusMessageText(
     agentMessageType,
@@ -105,12 +114,31 @@ async function createHumanAgentLocalMessage(
 
   if (fireEvents) {
     const { id } = originalMessage;
-    const outcome = await serviceManager.eventBus.gate(
-      { type: BusEventType.HUMAN_AGENT_PRE_RECEIVE, data: originalMessage },
-      serviceManager.instance
-    );
-    if (outcome.kind !== 'accepted') {
-      return null;
+    if (budget) {
+      const unedited = cloneDeep({ originalMessage, localMessage });
+      const event: BusEventHumanAgentPreReceive = {
+        type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
+        data: originalMessage,
+      };
+      const outcome = await serviceManager.eventBus.gateForCleanup(
+        event,
+        serviceManager.instance,
+        budget
+      );
+      if (outcome === 'timedOut') {
+        return unedited;
+      }
+      if (outcome === 'failed' || event.cancel) {
+        return null;
+      }
+    } else {
+      const outcome = await serviceManager.eventBus.gate(
+        { type: BusEventType.HUMAN_AGENT_PRE_RECEIVE, data: originalMessage },
+        serviceManager.instance
+      );
+      if (outcome.kind !== 'accepted') {
+        return null;
+      }
     }
     try {
       keepMessageID(originalMessage, id, BusEventType.HUMAN_AGENT_PRE_RECEIVE);
@@ -293,19 +321,22 @@ async function addAssistantReturnMessage(
  * @param fireEvents Indicates if the agent events should be fired for the status message.
  * @param wasSuspended Indicates if the conversation is or was suspended, which keeps the message out of the list.
  * @param serviceManager The service manager to use.
+ * @param budget The time a cleanup has left for its handlers, when the message is part of one.
  */
 async function addHumanAgentStatusMessage(
   agentMessageType: HumanAgentMessageType,
   responseUserProfile: ResponseUserProfile,
   fireEvents: boolean,
   wasSuspended: boolean,
-  serviceManager: ServiceManager
+  serviceManager: ServiceManager,
+  budget?: CleanupBudget
 ) {
   const statusMessage = await createHumanAgentLocalMessage(
     agentMessageType,
     serviceManager,
     responseUserProfile,
-    fireEvents
+    fireEvents,
+    budget
   );
   if (!statusMessage) {
     return;
