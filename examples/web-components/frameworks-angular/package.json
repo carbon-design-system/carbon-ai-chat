@@ -9,7 +9,9 @@
     "prestart": "npm run prefixed-build",
     "start": "vite",
     "prebuild": "npm run prefixed-build",
-    "build": "vite build"
+    "build": "vite build",
+    "pretypecheck": "npm run prefixed-build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",
