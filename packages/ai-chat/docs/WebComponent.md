@@ -222,7 +222,7 @@ renderUserDefinedCallback = (
 
 See [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work.
 
-For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. The [chat-history-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-float) uses this approach.
+For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. The [reasoning-with-streaming-generic-items example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/reasoning-with-streaming-generic-items) uses this approach.
 
 ## Slots
 
