@@ -123,6 +123,33 @@ describe('launcher', () => {
     });
     expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
   });
+
+  it.each([
+    ['ViewType.LAUNCHER', ViewType.LAUNCHER],
+    ['{ mainWindow: false }', { mainWindow: false }],
+  ] as const)(
+    'closes the main window with changeView(%s) when launcher.isOn is false, and opens it again',
+    async (_title, close) => {
+      const { instance } = await contractChat({
+        openChatByDefault: true,
+        messaging: { skipWelcome: true },
+        launcher: { isOn: false },
+      });
+      await waitFor(() =>
+        expect(instance.getState().viewState.mainWindow).toBe(true)
+      );
+      const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
+      await changeView(instance, close);
+      expect(instance.getState().viewState.mainWindow).toBe(false);
+      const [closed] = events.events as BusEventViewChange[];
+      expect(closed.oldViewState.mainWindow).toBe(true);
+      expect(closed.newViewState.mainWindow).toBe(false);
+      expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      expect(instance.getState().viewState.mainWindow).toBe(true);
+      expect(events.events).toHaveLength(2);
+    }
+  );
 });
 
 /** A desktop call to action that expands after `timeToExpand` ms. */
@@ -245,6 +272,18 @@ describe('unread indicator', () => {
     expect(instance.getState().showUnreadIndicator).toBe(true);
     await showUnread(instance, false);
     expect(instance.getState().showUnreadIndicator).toBe(false);
+  });
+
+  it('warns that updateAssistantUnreadIndicatorVisibility is deprecated, naming show-unread-indicator', async () => {
+    const { instance } = await mount();
+    await showUnread(instance);
+    const warnings = consoleWarn.mock.calls.map(([text]) => String(text));
+    const deprecation = warnings.filter((text) =>
+      text.includes('updateAssistantUnreadIndicatorVisibility is deprecated')
+    );
+    expect(deprecation).toHaveLength(1);
+    expect(deprecation[0]).toContain('show-unread-indicator');
+    expect(deprecation[0]).not.toContain('launcher.showUnreadIndicator');
   });
 
   it('clears when the main window opens', async () => {
