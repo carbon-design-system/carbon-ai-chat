@@ -117,7 +117,7 @@ function main(argv, cwd) {
     result.warnings.forEach((warning) => console.error(`warning: ${warning}`));
     if (result.status === 'failed') {
       console.error(
-        `error: couldn't parse ${relative(cwd, file)}: ${result.error}`
+        `error: couldn't migrate ${relative(cwd, file)}: ${result.error}`
       );
     }
     if (result.status !== 'changed') {

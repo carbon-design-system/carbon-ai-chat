@@ -236,15 +236,23 @@ function renameEdit(node, to) {
  * Splices each edit into the original text, so nothing outside the renamed
  * names is reprinted. recast re-joins the lines with the platform's line
  * ending before it parses, so the parser's character offsets don't match the
- * original text. Its line and column positions do: each edit maps back
- * through the original text's own line starts.
+ * original text. Its line and column positions do, once each line's leading
+ * whitespace is measured as recast measures it: each edit maps back through
+ * the original text's own line starts.
  */
 function applyEdits(source, edits) {
   const lineStarts = [0];
   for (const match of source.matchAll(LINE_TERMINATOR)) {
     lineStarts.push(match.index + match[0].length);
   }
-  const toOriginal = ({ line, column }) => lineStarts[line - 1] + column;
+  const toOriginal = ({ line, column }) => {
+    const start = lineStarts[line - 1];
+    const lead = /^\s*/.exec(source.slice(start, lineStarts[line]))[0];
+    const indent = indentWidth(lead);
+    return column < indent
+      ? start + column
+      : start + lead.length + column - indent;
+  };
   const byStart = new Map(
     edits.map((edit) => [
       toOriginal(edit.start),
@@ -259,6 +267,21 @@ function applyEdits(source, edits) {
       output.slice(edit.end);
   }
   return output;
+}
+
+/**
+ * The columns recast gives a line's leading whitespace, at a tab width of 1:
+ * a byte order mark, `\v`, `\f`, and `\r` take none, and every other space
+ * takes one.
+ */
+function indentWidth(lead) {
+  let width = 0;
+  for (const char of lead) {
+    if (!['\v', '\f', '\r', '\uFEFF'].includes(char)) {
+      width += 1;
+    }
+  }
+  return width;
 }
 
 /**

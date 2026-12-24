@@ -60,4 +60,28 @@ describe('type-renames, with a CRLF platform line ending', () => {
       assert.equal(output, toEnding(read('repo-chat-instance.output.ts')));
     });
   }
+
+  it('counts lone CR, LS, and PS as line endings, as the parser does', () => {
+    const source = [
+      "import type { ChatInstance } from '@carbon/ai-chat';\r",
+      'let a: ChatInstance;\n',
+      '/* p\u2028q */ let b: ChatInstance;\u2029',
+      'let c: ChatInstance;\n',
+    ].join('');
+    assert.equal(
+      run(source, '/host/src/endings.ts'),
+      source.replaceAll('ChatInstance', 'ChatUIInstance')
+    );
+  });
+
+  it('keeps edits in place after a byte order mark or a zero-width indent', () => {
+    const source = [
+      "\uFEFFimport type { ChatInstance } from '@carbon/ai-chat';\r\n",
+      '\v\f let a: ChatInstance;\r\n',
+    ].join('');
+    assert.equal(
+      run(source, '/host/src/bom.ts'),
+      source.replaceAll('ChatInstance', 'ChatUIInstance')
+    );
+  });
 });
