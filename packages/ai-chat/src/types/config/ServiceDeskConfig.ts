@@ -216,7 +216,7 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * The chat sets {@link PersistedHumanAgentState.isTransferring} to `true` until the next agent joins or the
    * conversation with the agent ends. With a profile, that agent becomes
    * {@link PersistedHumanAgentState.responseUserProfile} in the same update. To call off a transfer, call
-   * {@link agentJoined} with the current agent.
+   * {@link agentJoined} with the current agent. In the prebuilt chat, that also shows the agent's join note again.
    */
   beginTransferToAnotherAgent(profile?: ResponseUserProfile): Promise<void>;
 

@@ -280,6 +280,37 @@ describe('SDK agent transfer', () => {
     }
   });
 
+  it('a connect that fails after a named transfer clears the flag', async () => {
+    const desk = transferDesk();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await withSDK(
+        async (sdk) => {
+          try {
+            await sdk.serviceDesk.startConversation();
+            await desk
+              .callback()
+              .beginTransferToAnotherAgent(NOTE_TRANSFER_AGENT);
+            expect(humanAgent(sdk).isTransferring).toBe(true);
+            await desk
+              .callback()
+              .setErrorStatus({ type: ErrorType.CONNECTING });
+            expect(humanAgent(sdk)).toMatchObject({
+              isConnecting: false,
+              isTransferring: false,
+            });
+          } finally {
+            await sdk.serviceDesk.endConversation();
+          }
+        },
+        () => undefined,
+        { serviceDeskFactory: desk.factory }
+      );
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it('a restored conversation keeps a transfer in progress', async () => {
     const connection = await savedTransfer();
     const restored = transferDesk();
