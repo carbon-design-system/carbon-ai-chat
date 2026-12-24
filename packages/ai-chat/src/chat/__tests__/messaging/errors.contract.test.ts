@@ -11,10 +11,8 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
-  CancellationReason,
   MessageErrorState,
   MessageResponseTypes,
-  MessageState,
   OnErrorData,
   OnErrorType,
   PublicConfigMessaging,
@@ -32,7 +30,6 @@ import {
   fakeBackend,
   finishSend,
   startSend,
-  textResponse,
 } from '../helpers/contract';
 
 /** What a send's promise settled with. */
@@ -52,119 +49,27 @@ function errorStateOf(chat: ContractDriver, id: string) {
     ?.error_state;
 }
 
-// @covers config.messaging.messageTimeoutSecs export.aiChatEntry.CancellationReason
-// @covers state.status state.messages export.aiChatEntry.MessageErrorState
-// @covers instance.messaging.addMessage instance.messaging.addMessageChunk
-// @covers instance.messaging.upsertMessage export.aiChatEntry.MessageState
-describeShared('message timeout', (makeDriver) => {
-  /** A driver whose send timers are fake, and a send the backend holds open. */
-  async function timedSend(messaging: Partial<PublicConfigMessaging>) {
-    const chat = await makeDriver({ messaging });
+// @covers config.messaging.customSendMessage state.status
+// @covers config.onError state.isMessageLoadingCounter
+describeShared('a send that never settles', (makeDriver) => {
+  it('waits in submitted with no abort and no error, however long it takes', async () => {
+    const { chat, errors } = await driverWithOnError(makeDriver);
     vi.useFakeTimers();
     const started = await startSend(chat, 'hello');
-    const outcome = outcomeOf(started);
-    return { chat, started, outcome };
-  }
-
-  it('aborts the signal with the TIMEOUT reason once the timeout passes', async () => {
-    const { started } = await timedSend({ messageTimeoutSecs: 2 });
-    const { signal } = started.sent.options;
-    await advance(1999);
-    expect(signal.aborted).toBe(false);
-    await advance(1);
-    expect(signal.aborted).toBe(true);
-    expect(signal.reason).toBe(CancellationReason.TIMEOUT);
-  });
-
-  it('rejects the send, marks the request failed, and reads error', async () => {
-    const { chat, started, outcome } = await timedSend({
-      messageTimeoutSecs: 2,
+    let settled = false;
+    void started.done.finally(() => {
+      settled = true;
     });
-    await advance(2000);
-    const settled = await outcome;
-    expect(settled.resolved).toBe(false);
-    expect((settled as { error: Error }).error.message).toBe(
-      CancellationReason.TIMEOUT
-    );
-    expect(chat.status()).toBe('error');
-    expect(errorStateOf(chat, started.sent.request.id)).toBe(
-      MessageErrorState.FAILED
-    );
-  });
-
-  it('times out after 150 seconds by default', async () => {
-    const { started } = await timedSend({});
-    const { signal } = started.sent.options;
-    await advance(149_999);
-    expect(signal.aborted).toBe(false);
-    await advance(1);
-    expect(signal.reason).toBe(CancellationReason.TIMEOUT);
-  });
-
-  it('never times out when set to 0', async () => {
-    const { chat, started } = await timedSend({ messageTimeoutSecs: 0 });
-    await advance(600_000);
+    await advance(24 * 60 * 60 * 1000);
     expect(started.sent.options.signal.aborted).toBe(false);
     expect(chat.status()).toBe('submitted');
-  });
+    expect(errorStateOf(chat, started.sent.request.id)).toBeUndefined();
+    expect(errors).toEqual([]);
+    expect(settled).toBe(false);
 
-  it.each([
-    [
-      'addMessage',
-      (chat: ContractDriver, requestID: string) =>
-        chat.messaging.addMessage(
-          textResponse('hi', 'r1', { request_id: requestID })
-        ),
-    ],
-    [
-      'addMessageChunk',
-      (chat: ContractDriver, requestID: string) =>
-        chat.messaging.addMessageChunk({
-          partial_item: {
-            response_type: MessageResponseTypes.TEXT,
-            text: 'hi',
-            streaming_metadata: { id: 'item-1' },
-          },
-          streaming_metadata: { response_id: 'r1', request_id: requestID },
-        }),
-    ],
-    [
-      'upsertMessage',
-      (chat: ContractDriver, requestID: string) =>
-        chat.messaging.upsertMessage('r1', MessageState.STREAMING, () =>
-          textResponse('hi', 'r1', { request_id: requestID })
-        ),
-    ],
-  ])(
-    'ends the timeout window when %s writes a response',
-    async (_name, write) => {
-      const { chat, started } = await timedSend({ messageTimeoutSecs: 2 });
-      await advance(1000);
-      await act(async () => {
-        await write(chat, started.sent.request.id);
-      });
-      await advance(10_000);
-      expect(started.sent.options.signal.aborted).toBe(false);
-    }
-  );
-
-  it('keeps error when the sender settles after the timeout', async () => {
-    const { chat, started, outcome } = await timedSend({
-      messageTimeoutSecs: 2,
-    });
-    await advance(2000);
-    const before = chat.messages();
-    await act(async () => {
-      started.sent.resolve();
-      await outcome;
-    });
-    // The late settle changes nothing: the request stays failed, and no
-    // message is added or rewritten.
-    expect(chat.status()).toBe('error');
-    expect(errorStateOf(chat, started.sent.request.id)).toBe(
-      MessageErrorState.FAILED
-    );
-    expect(chat.messages()).toEqual(before);
+    // The host still ends the turn, whenever it settles.
+    await finishSend(started);
+    expect(chat.status()).toBe('ready');
   });
 });
 
@@ -255,9 +160,9 @@ async function driverWithOnError(
 }
 
 // @covers config.onError export.aiChatEntry.OnErrorType
-// @covers config.messaging.messageTimeoutSecs config.messaging.customSendMessage
+// @covers config.messaging.customSendMessage
 describeShared('onError for messaging failures', (makeDriver) => {
-  // `main` reports a failed or timed-out send without a `messageID`. The
+  // `main` reports a failed send without a `messageID`. The
   // approved addition gives it the sent request's ID.
 
   /** Rejects one send; returns its rejection and the sent request's ID. */
@@ -352,26 +257,6 @@ describeShared('onError for messaging failures', (makeDriver) => {
     await rejectSend(chat, 'first');
     await rejectSend(chat, 'second');
     expect(errors.map((error) => error.otherData)).toEqual(['first', 'second']);
-  });
-
-  it('reports a timeout once, with the TIMEOUT reason as its message', async () => {
-    const { chat, errors } = await driverWithOnError(makeDriver, {
-      messageTimeoutSecs: 2,
-    });
-    vi.useFakeTimers();
-    const started = await startSend(chat, 'hello');
-    started.done.catch((): void => undefined);
-    await advance(1999);
-    expect(errors).toEqual([]);
-    await advance(1);
-    expect(errors).toEqual([
-      {
-        errorType: OnErrorType.MESSAGE_COMMUNICATION,
-        message: CancellationReason.TIMEOUT,
-        otherData: undefined,
-        messageID: started.sent.request.id,
-      },
-    ]);
   });
 
   it('reports nothing while a send succeeds', async () => {

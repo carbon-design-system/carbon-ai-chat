@@ -217,7 +217,6 @@ describe('public host request generation ownership', () => {
       openChatByDefault: true,
       messaging: {
         skipWelcome: true,
-        messageTimeoutSecs: 0,
         customSendMessage: transport.send,
       },
     });

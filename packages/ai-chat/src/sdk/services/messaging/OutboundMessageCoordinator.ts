@@ -10,7 +10,6 @@
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { outgoingMessageService } from './outbound/OutgoingMessageService';
 import actions from '../../store/actions';
-import { MessageLoadingManager } from '../../utils/messageServiceUtils';
 import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
 import {
   MessageInputType,
@@ -65,7 +64,6 @@ class OutboundMessageCoordinator {
 
   constructor(
     private serviceManager: ServiceManager,
-    private messageLoadingManager: MessageLoadingManager,
     private setMessageErrorState: (
       pendingRequest: PendingMessageRequest,
       errorState: MessageErrorState
@@ -239,18 +237,6 @@ class OutboundMessageCoordinator {
       this.setMessageErrorState(pendingRequest, MessageErrorState.FAILED);
     }
 
-    // After updating the error state get the message from the pendingRequest since it has potentially been updated by
-    // setting the error state.
-    const { message } = pendingRequest;
-
-    // No need to call this if it's an event message or a welcome node request.
-    if (
-      pendingRequest === this.getCurrent() &&
-      message.input.message_type !== MessageInputType.EVENT
-    ) {
-      this.messageLoadingManager.end();
-    }
-
     // Reject the promise that lets the original caller who sent the message know that the message failed to be sent.
     this.finishStreamingResponse(pendingRequest);
     sendMessagePromise.doReject(rejection);
@@ -314,13 +300,6 @@ class OutboundMessageCoordinator {
       this.createCancellationSystemMessage();
     }
 
-    if (
-      pendingRequest === this.getCurrent() &&
-      message.input.message_type !== MessageInputType.EVENT
-    ) {
-      this.messageLoadingManager.end();
-    }
-
     // Hide stop streaming button if visible. This hid unconditionally before
     // `upsertMessage` existed, so it still ignores chunk streams; only a running upsert
     // stream keeps the button up.
@@ -343,8 +322,7 @@ class OutboundMessageCoordinator {
    */
   async send(
     current: PendingMessageRequest,
-    customSendMessage: CustomSendMessageFn,
-    startLoading: (() => void) | null
+    customSendMessage: CustomSendMessageFn
   ) {
     current.timeLastRequest = Date.now();
 
@@ -375,7 +353,6 @@ class OutboundMessageCoordinator {
         data: customSendMessageRequest,
         source: current.source,
       };
-      startLoading?.();
 
       // Show stop button immediately if configured to do so (but not for EVENT messages)
       const messagingConfig = this.getMessagingConfig();

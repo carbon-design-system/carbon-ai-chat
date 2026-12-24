@@ -9,9 +9,7 @@
 
 import { SendWorkflow } from './SendWorkflow';
 import { TerminationWorkflow } from './TerminationWorkflow';
-import { MessageLoadingManager } from '../../utils/messageServiceUtils';
 import { consoleError } from '../../utils/miscUtils';
-import type { ConversationConfig } from '../../../types/state/ConversationState';
 import { coordinateSend, type SendOrder } from './coordinateSend';
 import type {
   LoadingDirection,
@@ -72,18 +70,6 @@ import type {
   MessageResponseHistory,
   MessageRequestHistory,
 } from '../../../types/messaging/Messages';
-
-/**
- * The message timeout a config asks for: `messaging.messageTimeoutSecs` in
- * milliseconds, `0` for none, and 150 seconds when it's left out. Boot and
- * config updates both use it.
- */
-function messageTimeoutMS(publicConfig: ConversationConfig): number {
-  const timeoutOverride = publicConfig.messaging?.messageTimeoutSecs;
-  return timeoutOverride || timeoutOverride === 0
-    ? timeoutOverride * 1000
-    : 150 * 1000;
-}
 
 /** The directions the public loading counter methods accept. */
 const LOADING_DIRECTIONS = new Set(['reset', 'increase', 'decrease']);
@@ -367,7 +353,7 @@ class MessageCoordinator {
 
   /**
    * The first steps of a restart, which shutdown shares: later chunks and
-   * writes from the old conversation are stale, and its loading timers end.
+   * writes from the old conversation are stale.
    * Streams it ends abort with `reason`. Returns the new generation.
    */
   beginRestart(skipHydration: boolean, reason?: string) {
@@ -386,9 +372,6 @@ class MessageCoordinator {
 
     this.serviceManager.restartCount++;
     this.clearAllIncomingWrites(reason);
-
-    // A request that got no reply has already left the queue, so the cancel below never ends its timers.
-    this.messageLoadingManager.end();
     return generation;
   }
 
@@ -560,10 +543,8 @@ class MessageCoordinator {
   private failedWhileStreaming = new Set<string>();
   private terminationWorkflow: TerminationWorkflow;
   private sendWorkflow?: SendWorkflow;
-  private loadingManager?: MessageLoadingManager;
   private requestGenerations = new Map<string, number>();
   private processedMessageID: string | null = null;
-  public timeoutMS: number;
   private requestQueue = new RequestQueue<PendingMessageRequest>();
 
   private sendOrder: SendOrder = { sendStartingHydration: null };
@@ -704,28 +685,9 @@ class MessageCoordinator {
   cancelCurrentMessageRequest(reason?: string) {
     return this.terminationWorkflow.cancelCurrentMessageRequest(reason);
   }
-  cancelMessageRequestByID(
-    messageID: string,
-    logError: boolean,
-    reason?: string
-  ) {
-    return this.terminationWorkflow.cancelMessageRequestByID(
-      messageID,
-      logError,
-      reason
-    );
-  }
 
   private getSendWorkflow() {
     return (this.sendWorkflow ??= new SendWorkflow(this.serviceManager));
-  }
-
-  get messageLoadingManager() {
-    return (this.loadingManager ??= new MessageLoadingManager());
-  }
-
-  configureMessageTimeout(publicConfig: ConversationConfig) {
-    this.timeoutMS = messageTimeoutMS(publicConfig);
   }
 
   get lastProcessedMessageID() {
@@ -1104,4 +1066,4 @@ class MessageCoordinator {
   }
 }
 
-export { MessageCoordinator, messageTimeoutMS };
+export { MessageCoordinator };

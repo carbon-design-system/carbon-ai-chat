@@ -58,8 +58,6 @@ Menu links use the activation helper. They lack native anchor behavior, such as 
 - [ ] **Assistant name:** `assistantName: "My Assistant"`
 - [ ] **Locale:** `locale: "es"`
 - [ ] **Custom strings:** `strings: { welcome: "Custom welcome" }`
-- [ ] **Message timeout:** `messaging.messageTimeoutSecs: 5`
-- [ ] **Loading indicators:** `messaging.messageLoadingIndicatorTimeoutSecs: 1`
 - [ ] **Skip welcome:** `messaging.skipWelcome: true`
 - [ ] **Custom CSS properties:** `layout.customProperties: { height: "300px" }`
 
@@ -71,6 +69,7 @@ Menu links use the activation helper. They lack native anchor behavior, such as 
 - [ ] **Scroll to message:** `instance.scrollToMessage('msg-id')`
 - [ ] **Session management:** `instance.destroySession()`
 - [ ] **State access:** `instance.getState()`
+- [ ] **Loading indicator:** `instance.updateIsMessageLoadingCounter('increase', 'Thinking...')`, then `'decrease'`
 - [ ] **Custom panels:** `instance.customPanels`
 
 #### Built-in panel bodies

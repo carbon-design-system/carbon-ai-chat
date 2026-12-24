@@ -59,8 +59,6 @@ async function mountChat(backend: FakeBackend) {
     openChatByDefault: true,
     messaging: {
       skipWelcome: true,
-      messageTimeoutSecs: 0,
-      messageLoadingIndicatorTimeoutSecs: 0,
       customSendMessage: backend.customSendMessage,
     },
   });

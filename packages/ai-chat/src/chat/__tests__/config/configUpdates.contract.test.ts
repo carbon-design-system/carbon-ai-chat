@@ -20,7 +20,6 @@
 import { act, waitFor } from '@testing-library/react';
 
 import {
-  CancellationReason,
   ChatContainerProps,
   ChatInstance,
   HistoryItem,
@@ -48,7 +47,6 @@ import {
   shownText,
   startSend,
   textResponse,
-  advance,
 } from '../helpers/contract';
 
 type Props = Partial<ChatContainerProps>;
@@ -439,57 +437,6 @@ describe('customSendMessage changed mid-conversation', () => {
     });
     expect(first.texts()).toEqual(['in flight']);
     expect(second.texts()).toEqual(['queued']);
-  });
-});
-
-// @covers config.messaging.messageTimeoutSecs
-describe('messageTimeoutSecs updates', () => {
-  contractSetup();
-
-  /** Mounts with one timeout, rerenders with another, then sends. */
-  async function sendAfterChange(before: number, after: number | undefined) {
-    const backend = fakeBackend();
-    const props = (messageTimeoutSecs: number | undefined) =>
-      openProps({
-        messaging: {
-          customSendMessage: backend.customSendMessage,
-          messageTimeoutSecs,
-        },
-      });
-    const chat = await contractChat(props(before));
-    await chat.rerender(props(after));
-    vi.useFakeTimers();
-    const started = await startSend(
-      instanceSender(chat.instance, backend),
-      'hello'
-    );
-    // The send rejects on timeout; the test reads the signal instead.
-    started.done.catch((): void => undefined);
-    return started.sent.options.signal;
-  }
-
-  it('times the next send out at the new value', async () => {
-    const signal = await sendAfterChange(60, 2);
-    await advance(1999);
-    expect(signal.aborted).toBe(false);
-    await advance(1);
-    expect(signal.aborted).toBe(true);
-    expect(signal.reason).toBe(CancellationReason.TIMEOUT);
-  });
-
-  it('turns the timeout off when the new value is 0', async () => {
-    const signal = await sendAfterChange(2, 0);
-    await advance(200_000);
-    expect(signal.aborted).toBe(false);
-  });
-
-  it('goes back to the 150 second default when the field is removed', async () => {
-    const signal = await sendAfterChange(2, undefined);
-    await advance(149_999);
-    expect(signal.aborted).toBe(false);
-    await advance(1);
-    expect(signal.aborted).toBe(true);
-    expect(signal.reason).toBe(CancellationReason.TIMEOUT);
   });
 });
 

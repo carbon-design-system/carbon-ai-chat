@@ -40,8 +40,6 @@ async function mountChoices(selectLabel?: string) {
     ...(selectLabel ? { strings: { options_select: selectLabel } } : {}),
     messaging: {
       skipWelcome: true,
-      messageTimeoutSecs: 0,
-      messageLoadingIndicatorTimeoutSecs: 0,
       customSendMessage: backend.customSendMessage,
     },
   });

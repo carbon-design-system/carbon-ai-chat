@@ -282,6 +282,10 @@ interface ChatActions {
    * increase or decrease the value. "reset" will set the value back to 0. You may pass undefined as the first value
    * if you just wish to update the message.
    *
+   * The chat never shows this indicator while it waits for a reply. Increase the counter when
+   * {@link PublicConfigMessaging.customSendMessage} starts, and decrease it at the first content or on an error. A
+   * restart or a clear sets the counter back to 0.
+   *
    * You can access the current value via {@link ChatInstance.getState}.
    *
    * @param message You can also, optionally, pass a plain text string as the second argument. It will display next to the loading indicator for

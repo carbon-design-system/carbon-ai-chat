@@ -15,7 +15,7 @@ import { HistoryItem } from '../messaging/History';
 
 /**
  * Config options for controlling messaging. It has the messaging settings of a conversation with no
- * interface, plus the two settings that control the prebuilt chat's loading indicator and stop button.
+ * interface, plus the setting that controls the prebuilt chat's stop button.
  *
  * @category Config
  */
@@ -30,18 +30,6 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
   skipWelcome?: boolean;
 
   /**
-   * Changes the message timeout, in seconds. The default is 150 seconds. Set to 0 to disable the timeout.
-   * If no response arrives in this window, the chat shows an error and sends an abort signal to
-   * {@link PublicConfigMessaging.customSendMessage}. Calling {@link ChatInstanceMessaging.addMessage},
-   * {@link ChatInstanceMessaging.addMessageChunk}, or {@link ChatInstanceMessaging.upsertMessage} ends this timeout window.
-   *
-   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this setting is removed. Time
-   * the request in your {@link PublicConfigMessaging.customSendMessage} and reject its promise. To switch now, set this
-   * to `0`.
-   */
-  messageTimeoutSecs?: number;
-
-  /**
    * Sends a message to your assistant. Return a promise: mark the callback `async`, or return one.
    * The chat holds later messages in a queue until this promise settles. If it rejects, the turn
    * fails and an error indicator shows next to the user's message.
@@ -49,8 +37,12 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * The abort signal in `requestOptions` fires with a {@link CancellationReason} when the user
    * selects Stop or you call {@link ChatInstanceMessaging.stop}, the conversation restarts or is
    * cleared, the chat is removed from the page, or you end the turn with
-   * {@link ChatInstanceMessaging.failTurn}. It also fires when the request outlasts the deprecated
-   * {@link PublicConfigMessaging.messageTimeoutSecs}.
+   * {@link ChatInstanceMessaging.failTurn}.
+   *
+   * The chat never fails a turn because time passed. If this promise never settles, the turn stays
+   * `'submitted'` and later messages wait. To limit how long a request may take, time it yourself
+   * and reject. The chat also never shows a loading indicator on its own. To show one, call
+   * {@link ChatInstance.updateIsMessageLoadingCounter}.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send} rejects with
@@ -73,20 +65,6 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * chat sends no welcome request.
    */
   customLoadHistory?: (instance: ChatInstance) => Promise<HistoryItem[]>;
-
-  /**
-   * Controls how long AI chat should wait before showing the loading indicator, in seconds. The default is 4 seconds.
-   * If set to 0, the chat will never show the loading indicator on its own. This is tied to either
-   * {@link ChatInstanceMessaging.addMessage} or {@link ChatInstanceMessaging.addMessageChunk} being called after this
-   * message was sent. If neither of those methods are called with in the window defined here, the loading indicator
-   * will be shown.
-   *
-   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer shows the loading indicator on its own, and this setting
-   * is removed. Drive the indicator with {@link ChatInstance.updateIsMessageLoadingCounter}, or read
-   * `instance.state.get().status`, which is `'submitted'` while the chat waits for a reply. To switch now, set this
-   * to `0`.
-   */
-  messageLoadingIndicatorTimeoutSecs?: number;
 
   /**
    * Controls when the stop streaming button becomes visible during message streaming.

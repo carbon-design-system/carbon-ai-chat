@@ -192,11 +192,6 @@ class ChunkWorkflow {
         extractedMessageID
       );
     try {
-      this.serviceManager.messageCoordinator.messageLoadingManager.end();
-      if (!write.isCurrent()) {
-        return;
-      }
-
       if (isStreamPartialItem(chunk)) {
         this.serviceManager.messageCoordinator.markCurrentMessageAsStreaming(
           extractedMessageID,

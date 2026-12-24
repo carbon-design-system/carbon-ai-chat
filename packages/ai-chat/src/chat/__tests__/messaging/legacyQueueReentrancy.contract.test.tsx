@@ -161,7 +161,6 @@ describe('public legacy queue and callback reentry', () => {
         openChatByDefault: true,
         messaging: {
           skipWelcome: true,
-          messageTimeoutSecs: 0,
           customSendMessage: async (request, _options, chat) => {
             const response: MessageResponse = {
               ...responseOf('held-answer', [
@@ -247,7 +246,6 @@ describe('public legacy queue and callback reentry', () => {
         },
         messaging: {
           skipWelcome: true,
-          messageTimeoutSecs: 0,
           customSendMessage: (request, options) => {
             const index = requests.length;
             requests.push(request);

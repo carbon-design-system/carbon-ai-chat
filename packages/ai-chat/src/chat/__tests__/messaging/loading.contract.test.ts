@@ -9,13 +9,13 @@
 
 import { act, waitFor } from '@testing-library/react';
 
-import { ChatInstance, PublicConfigMessaging } from '../../../aiChatEntry';
+import { ChatInstance, MessageResponseTypes } from '../../../aiChatEntry';
 import {
-  SentRequest,
   advance,
   contractChat,
   contractSetup,
   fakeBackend,
+  finishSend,
   instanceSender,
   startSend,
   textResponse,
@@ -96,7 +96,7 @@ describe('updateIsMessageLoadingCounter', () => {
   // 0, and the chat's own count never goes below 0. With only the first gone,
   // the second leaves the same state and fires no change, so no public
   // observable tells them apart here. The chat's own floor is pinned on its
-  // own in "floors the counter at 0 when its indicator ends after a reset".
+  // own in "floors the counter at 0 when a typing pause ends after a reset".
   it('never decreases below 0', async () => {
     const instance = await mount();
     await host(() => instance.updateIsMessageLoadingCounter('decrease'));
@@ -119,135 +119,128 @@ describe('updateIsMessageLoadingCounter', () => {
   });
 });
 
-// @covers config.messaging.messageLoadingIndicatorTimeoutSecs
-// @covers state.isMessageLoadingCounter instance.messaging.addMessage
-describe('messageLoadingIndicatorTimeoutSecs', () => {
+// @covers config.messaging.customSendMessage instance.messaging.addMessage
+// @covers instance.updateIsMessageLoadingCounter state.isMessageLoadingCounter
+describe('the message-loading counter during a send', () => {
   contractSetup();
 
-  /**
-   * Mounts with real timers, then switches to fake ones so the send's
-   * loading timer is a fake one, and starts a send the backend holds open.
-   */
-  async function pendingSend(
-    messaging: Partial<PublicConfigMessaging> = {}
-  ): Promise<{ instance: ChatInstance; sent: SentRequest }> {
+  /** Mounts, fakes the timers, and starts a send the backend holds open. */
+  async function pendingSend() {
     const backend = fakeBackend();
     const { instance } = await contractChat({
       messaging: {
         skipWelcome: true,
         customSendMessage: backend.customSendMessage,
-        ...messaging,
       },
     });
     vi.useFakeTimers();
-    const { sent, done } = await startSend(
-      instanceSender(instance, backend),
-      'hello'
-    );
-    done.catch((): void => undefined);
-    return { instance, sent };
+    const started = await startSend(instanceSender(instance, backend), 'hello');
+    return { instance, started };
   }
 
-  it('counts one loading indicator 4 seconds into a send by default', async () => {
-    const { instance } = await pendingSend();
-    await advance(3999);
+  it('stays at 0 on its own, however long the reply takes', async () => {
+    const { instance, started } = await pendingSend();
+    await advance(24 * 60 * 60 * 1000);
     expect(loading(instance).counter).toBe(0);
-    await advance(1);
-    expect(loading(instance).counter).toBe(1);
-  });
-
-  it('uses the configured wait', async () => {
-    const { instance } = await pendingSend({
-      messageLoadingIndicatorTimeoutSecs: 1,
-    });
-    await advance(999);
-    expect(loading(instance).counter).toBe(0);
-    await advance(1);
-    expect(loading(instance).counter).toBe(1);
-  });
-
-  it('never counts the indicator on its own when set to 0', async () => {
-    const { instance } = await pendingSend({
-      messageLoadingIndicatorTimeoutSecs: 0,
-      messageTimeoutSecs: 0,
-    });
-    await advance(600_000);
+    await finishSend(started);
     expect(loading(instance).counter).toBe(0);
   });
 
-  it('removes the indicator it counted when a response arrives', async () => {
-    const { instance, sent } = await pendingSend({
-      messageLoadingIndicatorTimeoutSecs: 1,
-    });
-    await advance(1000);
-    expect(loading(instance).counter).toBe(1);
+  it("keeps the host's count when a response arrives and the send settles", async () => {
+    const { instance, started } = await pendingSend();
+    await host(() => instance.updateIsMessageLoadingCounter('increase', 'A'));
     await host(() =>
       instance.messaging.addMessage(
-        textResponse('hi', 'r1', { request_id: sent.request.id })
+        textResponse('hi', 'r1', { request_id: started.sent.request.id })
       )
     );
+    await finishSend(started);
+    expect(loading(instance)).toEqual({ counter: 1, text: 'A' });
+    await host(() => instance.updateIsMessageLoadingCounter('decrease'));
     expect(loading(instance).counter).toBe(0);
   });
 
-  // @covers instance.updateIsMessageLoadingCounter
-  it('floors the counter at 0 when its indicator ends after a reset', async () => {
-    const { instance, sent } = await pendingSend({
-      messageLoadingIndicatorTimeoutSecs: 1,
-    });
-    await advance(1000);
+  it('floors the counter at 0 when a typing pause ends after a reset', async () => {
+    const { instance, started } = await pendingSend();
+    await host(() =>
+      instance.messaging.addMessage({
+        id: 'r1',
+        request_id: started.sent.request.id,
+        output: {
+          generic: [
+            {
+              response_type: MessageResponseTypes.PAUSE,
+              typing: true,
+              time: 1000,
+            },
+          ],
+        },
+      })
+    );
     expect(loading(instance).counter).toBe(1);
     await host(() => instance.updateIsMessageLoadingCounter('reset'));
-    // The response removes the indicator the chat counted, from a count the
-    // host already reset.
-    await host(() =>
-      instance.messaging.addMessage(
-        textResponse('hi', 'r1', { request_id: sent.request.id })
-      )
-    );
+    await advance(1000);
     expect(loading(instance).counter).toBe(0);
-  });
-
-  it('counts no indicator when a response arrives before the wait ends', async () => {
-    const { instance, sent } = await pendingSend({
-      messageLoadingIndicatorTimeoutSecs: 1,
-    });
-    await advance(500);
-    await host(() =>
-      instance.messaging.addMessage(
-        textResponse('hi', 'r1', { request_id: sent.request.id })
-      )
-    );
-    await advance(5000);
-    expect(loading(instance).counter).toBe(0);
+    await finishSend(started);
   });
 });
 
 // @covers instance.messaging.restartConversation
-// @covers config.messaging.messageLoadingIndicatorTimeoutSecs
+// @covers instance.messaging.clearConversation
 // @covers instance.updateIsMessageLoadingCounter state.isMessageLoadingCounter
 describe('restart and the message-loading counter', () => {
   contractSetup();
 
-  it('clears a host-set counter on restart', async () => {
-    const { instance } = await contractChat({
-      messaging: { skipWelcome: true, customSendMessage: () => undefined },
-    });
-    await host(() => instance.updateIsMessageLoadingCounter('increase', 'A'));
-    await host(() => instance.messaging.restartConversation());
-    expect(loading(instance)).toEqual({ counter: 0, text: undefined });
-  });
+  it.each(['restartConversation', 'clearConversation'] as const)(
+    'clears a host-set counter on %s',
+    async (action) => {
+      const { instance } = await contractChat({
+        messaging: { skipWelcome: true, customSendMessage: () => undefined },
+      });
+      await host(() => instance.updateIsMessageLoadingCounter('increase', 'A'));
+      await host(() => instance.messaging[action]());
+      expect(loading(instance)).toEqual({ counter: 0, text: undefined });
+    }
+  );
 
-  it('keeps a host-set counter on restart when the indicator wait is 0', async () => {
+  it("keeps the new welcome's count when the restarted send lowers its own", async () => {
+    let welcomes = 0;
     const { instance } = await contractChat({
+      openChatByDefault: true,
       messaging: {
-        skipWelcome: true,
-        messageLoadingIndicatorTimeoutSecs: 0,
-        customSendMessage: () => undefined,
+        // Raises the counter while it waits, and lowers it when it ends.
+        customSendMessage: async (request, { signal }, chat) => {
+          if (request.history?.is_welcome_request && !welcomes++) {
+            return;
+          }
+          chat.updateIsMessageLoadingCounter('increase');
+          try {
+            await new Promise<void>((_resolve, reject) => {
+              signal.addEventListener('abort', () =>
+                reject(new Error('aborted'))
+              );
+            });
+          } finally {
+            chat.updateIsMessageLoadingCounter('decrease');
+          }
+        },
       },
     });
-    await host(() => instance.updateIsMessageLoadingCounter('increase', 'A'));
-    await host(() => instance.messaging.restartConversation());
-    expect(loading(instance)).toEqual({ counter: 1, text: 'A' });
+    await waitFor(() => expect(instance.getState().status).toBe('ready'));
+    await host(() => {
+      void instance.messaging.send('hello');
+    });
+    await waitFor(() => expect(loading(instance).counter).toBe(1));
+    let restarted: Promise<void>;
+    await host(() => {
+      restarted = instance.messaging.restartConversation();
+    });
+    await waitFor(() => expect(welcomes).toBe(2));
+    expect(loading(instance).counter).toBe(1);
+    // Ends the held welcome, so the restart settles.
+    await host(() => instance.messaging.stop());
+    await restarted;
+    expect(loading(instance).counter).toBe(0);
   });
 });
 

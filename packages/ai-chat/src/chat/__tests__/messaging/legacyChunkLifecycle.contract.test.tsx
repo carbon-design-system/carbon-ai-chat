@@ -138,7 +138,6 @@ describe('public legacy chunk lifecycle', () => {
     const mount = await contractChat({
       messaging: {
         skipWelcome: true,
-        messageTimeoutSecs: 0,
         customSendMessage: async (request, _options, instance) => {
           sent.push(request.input.text);
           if (request.input.text === 'First request') {

@@ -388,7 +388,6 @@ describe('state.messageItems', () => {
       const chat = await sdkChat({
         serviceDeskFactory: desk.factory,
         messaging: {
-          messageTimeoutSecs: 0,
           customSendMessage: async (_request, { signal }) => {
             signal.addEventListener('abort', () => aborted.doResolve());
             await aborted;
@@ -575,7 +574,6 @@ describe('state.messageItems', () => {
       const hold = resolvablePromise<void>();
       const chat = await sdkChat({
         messaging: {
-          messageTimeoutSecs: 0,
           customSendMessage: async (sent, _options, instance) => {
             await instance.messaging.upsertMessage(
               'streamed',

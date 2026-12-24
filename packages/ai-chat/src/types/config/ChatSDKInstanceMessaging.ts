@@ -45,8 +45,7 @@ export interface ChatSDKInstanceMessaging {
    *   while the message waits in the queue or runs.
    *
    * **When the promise rejects:**
-   * - When `customSendMessage` throws or rejects, the turn times out
-   *   ({@link PublicConfigMessaging.messageTimeoutSecs}), or you mark the turn failed with
+   * - When `customSendMessage` throws or rejects, or you mark the turn failed with
    *   {@link ChatInstanceMessaging.failTurn} before `customSendMessage` resolves. The
    *   conversation's `status` becomes `'error'`.
    * - In the prebuilt chat, when a `pre:send` or `send` handler throws. The promise rejects with
@@ -76,7 +75,7 @@ export interface ChatSDKInstanceMessaging {
    * try {
    *   await instance.messaging.send({ input: { text: "Book a table for two" } });
    * } catch (error) {
-   *   // The send failed, timed out, or the chat is read-only.
+   *   // The send failed, or the chat is read-only.
    *   console.error(error);
    * }
    * ```

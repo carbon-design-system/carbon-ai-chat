@@ -34,8 +34,6 @@ describe('public request content', () => {
       openChatByDefault: true,
       messaging: {
         skipWelcome: true,
-        messageTimeoutSecs: 0,
-        messageLoadingIndicatorTimeoutSecs: 0,
         customSendMessage: backend.customSendMessage,
       },
       upload: {

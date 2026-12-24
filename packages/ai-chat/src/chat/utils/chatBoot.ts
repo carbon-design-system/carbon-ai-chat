@@ -458,7 +458,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         ) {
           return Promise.resolve();
         }
-        serviceManager.messageCoordinator.messageLoadingManager.end();
         return serviceManager.actions.receive(
           message,
           options?.isLatestWelcomeNode ?? false,

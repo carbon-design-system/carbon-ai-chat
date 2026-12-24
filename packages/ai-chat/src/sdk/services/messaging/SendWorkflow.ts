@@ -39,9 +39,6 @@ import {
 import { BusEventType } from '../../../types/events/eventBusTypes';
 import type { LanguagePack } from '../../../types/config/LanguagePack';
 import { MessageErrorState } from '../../../types/messaging/LocalMessageItem';
-import { CancellationReason } from '../../../types/config/MessagingConfig';
-
-const MS_MAX_SILENT_LOADING = 4000;
 
 class SendWorkflow {
   private outgoing = outgoingMessageService;
@@ -50,7 +47,6 @@ class SendWorkflow {
   constructor(private serviceManager: ServiceManager) {
     this.outboundCoordinator = new OutboundMessageCoordinator(
       serviceManager,
-      this.messageLoadingManager,
       (request, state) => this.setMessageErrorState(request, state),
       () => serviceManager.messageCoordinator.getCurrentRequest(),
       () => serviceManager.messageCoordinator.advanceRequestQueue(),
@@ -68,14 +64,6 @@ class SendWorkflow {
       () =>
         serviceManager.messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming()
     );
-  }
-
-  private get messageLoadingManager() {
-    return this.serviceManager.messageCoordinator.messageLoadingManager;
-  }
-
-  private get timeoutMS() {
-    return this.serviceManager.messageCoordinator.timeoutMS;
   }
 
   rejectFinalErrorOnMessage(
@@ -110,7 +98,7 @@ class SendWorkflow {
   ) {
     const { isProcessed } = current;
 
-    // If this message was already invalidated (cancel/timeout/error already resolved it), bail out.
+    // If this message was already invalidated (a cancel or an error already resolved it), bail out.
     if (isProcessed) {
       return;
     }
@@ -139,7 +127,6 @@ class SendWorkflow {
           message
         );
       }
-      this.messageLoadingManager.end();
     }
 
     if (current.isProcessed) {
@@ -184,17 +171,10 @@ class SendWorkflow {
    *
    * @param current The current item in the send queue.
    */
-  private async sendToAssistant(
-    current: PendingMessageRequest,
-    startLoading: (() => void) | null
-  ) {
+  private async sendToAssistant(current: PendingMessageRequest) {
     const state = this.serviceManager.store.getState();
     const { customSendMessage } = state.config.public.messaging;
-    await this.outboundCoordinator.send(
-      current,
-      customSendMessage,
-      startLoading
-    );
+    await this.outboundCoordinator.send(current, customSendMessage);
   }
 
   /**
@@ -219,11 +199,11 @@ class SendWorkflow {
     current.timeFirstRequest = Date.now();
 
     if (message.input.message_type === MessageInputType.EVENT) {
-      this.sendToAssistant(current, null);
+      this.sendToAssistant(current);
       return;
     }
 
-    const { startLoading } = this.prepareCurrentRequest(current);
+    this.prepareCurrentRequest(current);
 
     if (current.isProcessed) {
       // This message was canceled.
@@ -246,13 +226,11 @@ class SendWorkflow {
       return;
     }
 
-    this.sendToAssistant(current, startLoading);
+    this.sendToAssistant(current);
   }
 
   private prepareCurrentRequest(current: PendingMessageRequest) {
-    const { store } = this.serviceManager;
-    const state = store.getState();
-    const { public: publicConfig } = state.config;
+    const state = this.serviceManager.store.getState();
     const { message } = current;
 
     const lastResponse = getLastAssistantResponseWithContext(state);
@@ -260,19 +238,7 @@ class SendWorkflow {
       message.thread_id = THREAD_ID_MAIN;
     }
 
-    const loadingIndicatorTimeout =
-      !publicConfig.messaging?.messageLoadingIndicatorTimeoutSecs &&
-      publicConfig.messaging?.messageLoadingIndicatorTimeoutSecs !== 0
-        ? MS_MAX_SILENT_LOADING
-        : publicConfig.messaging.messageLoadingIndicatorTimeoutSecs * 1000;
-
-    const startLoading = this.buildStartLoading(
-      message,
-      loadingIndicatorTimeout
-    );
     current.originalUserText = this.outgoing.originalText(message);
-
-    return { startLoading };
   }
 
   private async firePreSendEvent(current: PendingMessageRequest) {
@@ -313,42 +279,6 @@ class SendWorkflow {
       { type: BusEventType.SEND, data: message, source },
       this.serviceManager.instance
     );
-  }
-
-  /**
-   * Builds a function that starts the loading manager and timeout handling for a message.
-   */
-  private buildStartLoading(
-    message: MessageRequest<any>,
-    loadingIndicatorTimeoutMS?: number
-  ): (() => void) | null {
-    const loadingTimeout = loadingIndicatorTimeoutMS || 0;
-    if (!loadingTimeout && !this.timeoutMS) {
-      return null;
-    }
-
-    return () =>
-      this.messageLoadingManager.start(
-        () => {
-          this.serviceManager.messageCoordinator.changeMessageLoadingCounter(1);
-        },
-        (didExceedMaxLoading: boolean) => {
-          if (didExceedMaxLoading) {
-            this.serviceManager.messageCoordinator.changeMessageLoadingCounter(
-              -1
-            );
-          }
-        },
-        () => {
-          this.serviceManager.messageCoordinator.cancelMessageRequestByID(
-            message.id,
-            true,
-            CancellationReason.TIMEOUT
-          );
-        },
-        loadingTimeout,
-        this.timeoutMS
-      );
   }
 
   /**

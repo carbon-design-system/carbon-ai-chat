@@ -30,26 +30,17 @@ export interface ChatSDKConfigMessaging<
   skipWelcome?: boolean;
 
   /**
-   * How long a send may go unanswered, in seconds, before it fails and the abort signal passed to
-   * {@link PublicConfigMessaging.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
-   * turn the timeout off. A call to {@link ChatInstanceMessaging.upsertMessage} for the turn ends
-   * the wait.
-   *
-   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this
-   * setting is removed. Time the request in your {@link PublicConfigMessaging.customSendMessage}
-   * and reject its promise. To switch now, set this to `0`.
-   */
-  messageTimeoutSecs?: number;
-
-  /**
    * Sends a message to your assistant. Return a promise: mark the callback `async`, or return one.
    * The chat holds later messages in a queue until this promise settles. If it rejects, the turn
    * fails.
    *
    * The abort signal in `requestOptions` fires with a {@link CancellationReason} when you call
    * {@link ChatSDKInstanceMessaging.stop}, the conversation restarts or is cleared, the chat is
-   * removed, or you end the turn with {@link ChatSDKInstanceMessaging.failTurn}. It also fires when
-   * the request outlasts the deprecated {@link ChatSDKConfigMessaging.messageTimeoutSecs}.
+   * removed, or you end the turn with {@link ChatSDKInstanceMessaging.failTurn}.
+   *
+   * The chat never fails a turn because time passed. If this promise never settles, the turn stays
+   * `'submitted'` and later messages wait. To limit how long a request may take, time it yourself
+   * and reject.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send}

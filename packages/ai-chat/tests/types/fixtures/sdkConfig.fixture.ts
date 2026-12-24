@@ -53,7 +53,6 @@ export const sdkConfigFields: Record<keyof ChatSDKConfig, true> = {
 };
 export const sdkMessagingFields: Record<keyof ChatSDKConfigMessaging, true> = {
   skipWelcome: true,
-  messageTimeoutSecs: true,
   customSendMessage: true,
   customLoadHistory: true,
 };
@@ -143,7 +142,6 @@ export const prebuilt: PublicConfig = {
       await instance.changeView(ViewType.MAIN_WINDOW);
       return [];
     },
-    messageLoadingIndicatorTimeoutSecs: 0,
     showStopButtonImmediately: true,
   },
   serviceDeskFactory: async (parameters) => {

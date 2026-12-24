@@ -440,10 +440,6 @@ class UpsertWorkflow {
     if (isStale()) {
       return;
     }
-    this.serviceManager.messageCoordinator.messageLoadingManager.end();
-    if (isStale()) {
-      return;
-    }
 
     const { willFireReceive, settlesMessage } =
       this.incomingMessageService.transitionOf(

@@ -69,8 +69,8 @@ class TerminationWorkflow {
 
   /**
    * `messaging.failTurn()`: fails the active turn, else the last one, with the display and
-   * announcement of a failure the chat finds, but without `onError`. A running turn ends the way a
-   * timed-out one does, not the way Stop ends it: no `STOP_STREAMING`, no "Request canceled" note.
+   * announcement of a failure the chat finds, but without `onError`. A running turn ends as failed,
+   * not the way Stop ends it: no `STOP_STREAMING`, no "Request canceled" note.
    */
   async failTurn(options: FailTurnOptions = {}): Promise<void> {
     const { messageCoordinator } = this.serviceManager;
@@ -104,9 +104,6 @@ class TerminationWorkflow {
         return;
       }
     }
-    // Only the current request's loading indicator is this turn's to end.
-    const current = messageCoordinator.getCurrentRequest();
-    const ownsLoading = !current || current === target.pending;
     messageCoordinator.fail(error, generation, target.key);
     // Stopping the request also drops chunks that arrive for it later, its own partials included.
     const streamingIDs = [
@@ -116,9 +113,6 @@ class TerminationWorkflow {
       ),
     ];
     this.showTurnFailure(target, streamingIDs, generation);
-    if (ownsLoading) {
-      messageCoordinator.messageLoadingManager.end();
-    }
     this.settleFailedRequest(target.pending, error.message);
     this.hideStopStreamingButtonIfIdle();
     messageCoordinator.announceSendFailure();
@@ -497,14 +491,12 @@ class TerminationWorkflow {
       await this.cancelMessageRequestByID(
         this.serviceManager.messageCoordinator.getFirstWaitingRequest().message
           .id,
-        false,
         reason
       );
     }
     if (this.serviceManager.messageCoordinator.getCurrentRequest()) {
       await this.cancelMessageRequestByID(
         this.serviceManager.messageCoordinator.getCurrentRequest().message.id,
-        false,
         reason
       );
       this.clearCurrentQueueItem();
@@ -696,7 +688,6 @@ class TerminationWorkflow {
     if (this.inboundStreaming.streamingMessageID) {
       await this.cancelMessageRequestByID(
         this.inboundStreaming.streamingMessageID,
-        false,
         reason
       );
       return;
@@ -705,11 +696,7 @@ class TerminationWorkflow {
     const stoppedRequest =
       this.serviceManager.messageCoordinator.getCurrentRequest();
     if (stoppedRequest) {
-      await this.cancelMessageRequestByID(
-        stoppedRequest.message.id,
-        false,
-        reason
-      );
+      await this.cancelMessageRequestByID(stoppedRequest.message.id, reason);
       // Canceling usually starts the next waiting request, which then holds the slot.
       if (
         this.serviceManager.messageCoordinator.getCurrentRequest() ===
@@ -769,7 +756,6 @@ class TerminationWorkflow {
     responseId: string,
     pendingRequest: PendingMessageRequest | undefined,
     controller: AbortController | undefined,
-    logError: boolean,
     reason: string
   ) {
     if (!pendingRequest && !controller) {
@@ -799,36 +785,12 @@ class TerminationWorkflow {
 
     // Only process the pending request if it exists (it may have already been cleared from queue)
     if (pendingRequest) {
-      if (reason !== CancellationReason.TIMEOUT) {
-        this.serviceManager.messageCoordinator.requestStopped(
-          pendingRequest.message.id,
-          pendingRequest.generation,
-          reason === CancellationReason.STOP_STREAMING
-        );
-      }
-      if (reason === CancellationReason.TIMEOUT) {
-        const timeoutError = {
-          errorType: OnErrorType.MESSAGE_COMMUNICATION,
-          message: reason,
-          otherData: undefined as unknown,
-          messageID: pendingRequest.message.id,
-        };
-        if (logError) {
-          this.serviceManager.messageCoordinator.fail(
-            timeoutError,
-            pendingRequest.generation
-          );
-        }
-        this.serviceManager.messageCoordinator.rejectFinalErrorOnMessage(
-          pendingRequest,
-          reason
-        );
-        if (logError) {
-          // Preserve the callback's microtask boundary after rejecting the request.
-          await Promise.resolve();
-          this.serviceManager.actions.errorOccurred(timeoutError);
-        }
-      } else if (pendingRequest.isStreaming) {
+      this.serviceManager.messageCoordinator.requestStopped(
+        pendingRequest.message.id,
+        pendingRequest.generation,
+        reason === CancellationReason.STOP_STREAMING
+      );
+      if (pendingRequest.isStreaming) {
         // No system message here: the host marks a stopped stream itself with
         // stream_stopped on its closing chunk, and only MessageTypeComponent reads it.
         // Mark as processed and advance the queue
@@ -867,7 +829,6 @@ class TerminationWorkflow {
    */
   public async cancelMessageRequestByID(
     messageID: string,
-    logError: boolean,
     reason = 'Message was canceled'
   ) {
     // messageID may be an item_id or response_id; resolve to whichever streaming id we tracked.
@@ -891,7 +852,6 @@ class TerminationWorkflow {
       responseId,
       pendingRequest,
       controller,
-      logError,
       reason
     );
 

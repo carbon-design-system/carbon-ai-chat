@@ -244,7 +244,7 @@ export interface ChatState {
 
   /**
    * The failure behind a `status` of `error`, or `null` when there is none. It's set and cleared
-   * together with `status`. A send that fails or times out, a failed history load, a streamed
+   * together with `status`. A failed send, a failed history load, a streamed
    * response the chat can't process, or {@link ChatInstanceMessaging.failTurn} sets it. The next
    * send, a restart, a history load, or {@link ChatInstanceMessaging.clearError} clears it, and
    * so does a human agent's send that the service desk confirms late.

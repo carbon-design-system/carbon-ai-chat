@@ -67,7 +67,7 @@ async function bootMode(
 ) {
   const config = {
     ...createBaseConfig(),
-    messaging: { skipWelcome: true, messageTimeoutSecs: 0, customSendMessage },
+    messaging: { skipWelcome: true, customSendMessage },
   };
   // With no adapter, the chat boots through `createChatSDK` and never gets a
   // view; otherwise it's a mounted chat.

@@ -141,10 +141,6 @@ describe('public typing indicator announcement', () => {
     const messaging = {
       skipWelcome: true,
       customSendMessage: backend.customSendMessage,
-      // The chat shows no loading indicator of its own, so only the host's
-      // counter shows and hides it.
-      messageLoadingIndicatorTimeoutSecs: 0,
-      messageTimeoutSecs: 0,
     };
     const rendered = deferred();
     let instance: ChatInstance | undefined;

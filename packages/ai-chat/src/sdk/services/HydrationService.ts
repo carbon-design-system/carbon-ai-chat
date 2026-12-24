@@ -304,8 +304,6 @@ class HydrationService {
 
     try {
       const { serviceManager } = this;
-      const { store } = serviceManager;
-      const state = store.getState();
 
       // Only a handler sets cancel, so with events off it stays unset.
       const preRestartEvent: BusEventPreReset = {
@@ -326,7 +324,7 @@ class HydrationService {
         serviceManager.messageCoordinator.beginRestart(skipHydration);
       this.serviceManager.streamAnnouncerService.clearAll();
 
-      this.resetLoadingCounterUnlessOff(state);
+      serviceManager.messageCoordinator.resetMessageLoadingCounter();
 
       if (this.hydrating) {
         await this.hydrationPromise;
@@ -391,15 +389,6 @@ class HydrationService {
       this.serviceManager.messageCoordinator.markChatHydrated();
     }
     return false;
-  }
-
-  /** Resets the message loading counter, unless the host turned the indicator off. */
-  private resetLoadingCounterUnlessOff(state: ConversationState) {
-    if (
-      state.config.public.messaging.messageLoadingIndicatorTimeoutSecs !== 0
-    ) {
-      this.serviceManager.messageCoordinator.resetMessageLoadingCounter();
-    }
   }
 
   /** True while an agent chat is connected or connecting. */

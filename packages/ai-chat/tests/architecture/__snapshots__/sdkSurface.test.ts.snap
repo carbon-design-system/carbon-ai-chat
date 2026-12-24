@@ -253,7 +253,6 @@ interface ChatSDKConfig (src/types/config/ChatSDKConfig.ts)
 interface ChatSDKConfigMessaging (src/types/config/ChatSDKConfigMessaging.ts)
   customLoadHistory?: (instance: I) => Promise<HistoryItem[]>
   customSendMessage?: (request: MessageRequest, requestOptions: CustomSendMessageOptions, instance: I) => Promise<void>
-  messageTimeoutSecs?: number
   skipWelcome?: boolean
 
 interface ChatSDKHandle (src/sdk/handle.ts)

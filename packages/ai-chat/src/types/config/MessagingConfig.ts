@@ -86,14 +86,6 @@ export enum CancellationReason {
   CONVERSATION_RESTARTED = 'Conversation restarted',
 
   /**
-   * Message request exceeded the configured timeout duration.
-   *
-   * @deprecated Unchanged on 1.x. Removed in 2.0.0, where the chat no longer times out a request. Time the request in
-   * your {@link PublicConfigMessaging.customSendMessage} instead.
-   */
-  TIMEOUT = 'Request timeout',
-
-  /**
    * The chat was removed from the page. Its saved session stays, so the next chat on the page can pick the
    * conversation up again. Don't treat this reason as the end of the conversation on your server.
    */
@@ -229,9 +221,8 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * {@link ChatInstanceMessaging.restartConversation}, it fires no restart events, sends no new welcome request, and
    * leaves a conversation with a human agent alone. Like a restart, it resets an open workspace without calling
    * its close handlers or firing `workspace:pre:close` and `workspace:close`. It cancels each file upload still in
-   * progress: the upload's abort signal fires and its attachment leaves the input. It also clears loading indicators
-   * unless you have
-   * set {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs} to 0. A clear before the chat's first open
+   * progress: the upload's abort signal fires and its attachment leaves the input. It also sets the
+   * counter from {@link ChatInstance.updateIsMessageLoadingCounter} back to 0. A clear before the chat's first open
    * leaves loading to that open, which calls {@link PublicConfigMessaging.customLoadHistory}, sends the welcome, and
    * fires {@link BusEventType.CHAT_READY} as usual.
    */
@@ -250,8 +241,7 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
   /**
    * Restarts the conversation with the assistant. This does not make any changes to a conversation with a human agent.
    * This will clear all the current assistant messages from the main assistant view and cancel any outstanding
-   * messages. It will also clear any loading indicators UNLESS you have set
-   * {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs} to 0. It also cancels each file upload still in
+   * messages. It also sets the counter from {@link ChatInstance.updateIsMessageLoadingCounter} back to 0. It cancels each file upload still in
    * progress: the upload's abort signal fires and its attachment leaves the input. It resets an open workspace
    * without calling its close handlers or firing `workspace:pre:close` and `workspace:close`.
    *
@@ -282,7 +272,10 @@ export interface AddMessageOptions {
  */
 export interface CustomSendMessageOptions {
   /**
-   * A signal to let customSendMessage to cancel a request if it has exceeded Carbon AI Chat's timeout.
+   * Aborts when the turn ends before {@link PublicConfigMessaging.customSendMessage} settles. Pass it to your request,
+   * and stop writing when it fires. Its `reason` is a {@link CancellationReason}: the user stopped the turn, the
+   * conversation restarted or was cleared, the chat was removed, or you called {@link ChatInstanceMessaging.failTurn}.
+   * It never fires because time passed.
    */
   signal: AbortSignal;
 
