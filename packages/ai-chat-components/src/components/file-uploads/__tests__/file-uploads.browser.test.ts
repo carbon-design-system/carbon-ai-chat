@@ -15,6 +15,8 @@ import {
   FileStatusValue,
   type FileUpload,
 } from '../../prompt-line/src/types.js';
+import { getDeepActiveElement } from '../../../globals/utils/focus-utils.js';
+import { sendKeys } from '../../../__tests__/browser/input.js';
 
 // Longer than the AriaAnnouncerManager's 250 ms NVDA debounce.
 const ANNOUNCE_DELAY = 320;
@@ -621,6 +623,88 @@ describe('file-uploads', () => {
       expect(el.shadowRoot!.activeElement).to.equal(
         getChipByFileName(el, 'alpha.txt')
       );
+    });
+  });
+
+  describe('focus after a file is removed', () => {
+    /** Mounts alpha, beta, and gamma, and removes the file a user removes. */
+    async function mountThree(): Promise<FileUploadsElement> {
+      const el = await mount();
+      el.addEventListener('cds-aichat-file-remove', (event) => {
+        const { fileId } = (event as CustomEvent<{ fileId: string }>).detail;
+        el.uploads = el.uploads.filter((upload) => upload.id !== fileId);
+      });
+      await setUploads(
+        el,
+        ['alpha', 'beta', 'gamma'].map((id) =>
+          makeUpload(id, FileStatusValue.EDIT)
+        )
+      );
+      return el;
+    }
+
+    /** The chip for `id`, found by its accessible name. */
+    function chip(el: FileUploadsElement, id: string): HTMLElement {
+      return el.renderRoot.querySelector<HTMLElement>(
+        `[aria-label="${id}.txt"]`
+      )!;
+    }
+
+    function removeButton(el: FileUploadsElement, id: string): HTMLElement {
+      return chip(el, id)
+        .shadowRoot!.querySelector('cds-file-uploader-item')!
+        .shadowRoot!.querySelector('button')!;
+    }
+
+    for (const [removed, next] of [
+      ['alpha', 'beta'],
+      ['beta', 'gamma'],
+      ['gamma', 'beta'],
+    ]) {
+      it(`moves from ${removed} to the remove button of ${next}`, async () => {
+        const el = await mountThree();
+        removeButton(el, removed).focus();
+        await sendKeys({ press: 'Enter' });
+        await el.updateComplete;
+        expect(chip(el, removed)).to.equal(null);
+        expect(getDeepActiveElement()).to.equal(removeButton(el, next));
+      });
+    }
+
+    it('moves on when the chip itself had focus', async () => {
+      const el = await mountThree();
+      chip(el, 'alpha').focus();
+      el.uploads = el.uploads.slice(1);
+      await el.updateComplete;
+      expect(getDeepActiveElement()).to.equal(removeButton(el, 'beta'));
+    });
+
+    it('leaves focus on a control outside the list', async () => {
+      const el = await mountThree();
+      const outside = document.createElement('button');
+      el.after(outside);
+      try {
+        outside.focus();
+        el.uploads = el.uploads.slice(1);
+        await el.updateComplete;
+        expect(getDeepActiveElement()).to.equal(outside);
+      } finally {
+        outside.remove();
+      }
+    });
+
+    it('leaves focus where the page moved it when a file is removed', async () => {
+      const el = await mountThree();
+      const outside = document.createElement('button');
+      el.after(outside);
+      try {
+        el.addEventListener('cds-aichat-file-remove', () => outside.focus());
+        removeButton(el, 'alpha').click();
+        await el.updateComplete;
+        expect(getDeepActiveElement()).to.equal(outside);
+      } finally {
+        outside.remove();
+      }
     });
   });
 
