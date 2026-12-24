@@ -22,7 +22,6 @@ import {
   DEFAULT_MESSAGE_PANEL_STATE,
   DEFAULT_WORKSPACE_PANEL_STATE,
   VIEW_STATE_ALL_CLOSED,
-  VIEW_STATE_LAUNCHER_OPEN,
   VIEW_STATE_MAIN_WINDOW_OPEN,
 } from './defaults.js';
 import { createDefaultViewPersistedState } from './persisted.js';
@@ -75,8 +74,7 @@ function createInitialViewState(
       ? saved.viewState
       : config.openChatByDefault
         ? VIEW_STATE_MAIN_WINDOW_OPEN
-        : VIEW_STATE_LAUNCHER_OPEN,
-    isBrowserPageVisible: true,
+        : VIEW_STATE_ALL_CLOSED,
     prompt: null,
     messageItemFlags: {},
 

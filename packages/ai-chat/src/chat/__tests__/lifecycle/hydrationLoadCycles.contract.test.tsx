@@ -148,7 +148,7 @@ async function deliverClosedNotice(
   log: Log
 ): Promise<void> {
   const before = log.count(CLOSED, 'polite');
-  await changeView(instance, ViewType.LAUNCHER);
+  await changeView(instance, { mainWindow: false });
   await advance(DELIVERY_WINDOW);
   expect(log.count(CLOSED, 'polite')).toBe(before + 1);
 }

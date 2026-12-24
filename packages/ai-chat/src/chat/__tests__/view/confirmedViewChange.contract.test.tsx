@@ -39,7 +39,7 @@ async function bounded<T>(work: Promise<T>, label: string): Promise<T> {
 describe('public view-change confirmation', () => {
   contractSetup();
 
-  it('awaits a consumer decision to keep the launcher and permits the later unguarded main-window change', async () => {
+  it('awaits a consumer decision to stay closed and permits the later unguarded main-window change', async () => {
     const entered = deferred();
     const release = deferred();
     const mount = await contractChat({ messaging: { skipWelcome: true } });

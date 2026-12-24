@@ -20,7 +20,6 @@ import {
   MessageSendSource,
   ViewChangeReason,
 } from '../../types/events/eventBusTypes.js';
-import { ViewType } from '../../types/instance/apiTypes.js';
 import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 import type { SendOptions } from '../../types/instance/ChatInstance.js';
 import type { JSONContent } from '@tiptap/core';
@@ -80,10 +79,13 @@ export class InputCallbacks {
   };
 
   onClose = async () => {
-    await this.serviceManager.actions.changeView(ViewType.LAUNCHER, {
-      viewChangeReason: 'main_window_minimized' as ViewChangeReason,
-      mainWindowCloseReason: MainWindowCloseReason.DEFAULT_MINIMIZE,
-    });
+    await this.serviceManager.actions.changeView(
+      { mainWindow: false },
+      {
+        viewChangeReason: 'main_window_minimized' as ViewChangeReason,
+        mainWindowCloseReason: MainWindowCloseReason.DEFAULT_MINIMIZE,
+      }
+    );
   };
 
   onToggleHomeScreen = () => {

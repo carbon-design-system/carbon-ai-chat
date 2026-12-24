@@ -33,7 +33,6 @@ import {
   fakeDesk,
   pause,
   sendSources,
-  showUnread,
   textResponse,
 } from '../helpers/contract/index.js';
 
@@ -133,11 +132,13 @@ describe.each(HOSTS)('unmount and remount of %s', (host) => {
   it('hydrates a remount of a closed chat only when it opens', async () => {
     const kit = hostKit();
     const first = await mountHost(host, kit);
-    await showUnread(first.instance);
+    await act(() =>
+      first.instance.messaging.addMessage(textResponse('Hi', 'r1'))
+    );
     first.unmount();
     const { instance } = await mountHost(host, kit);
     await pause();
-    expect(instance.getState().showUnreadIndicator).toBe(true);
+    expect(instance.getState().hasSentNonWelcomeMessage).toBe(true);
     expect(kit.readyCount()).toBe(0);
     expect(sendSources(kit.backend)).toEqual([]);
 
@@ -158,7 +159,6 @@ describe.each(ELEMENT_TAGS)('unmount and remount of %s, view state', (tag) => {
     const { instance } = await mountHost(tag, kit);
     await waitFor(() => expect(kit.readyCount()).toBe(2));
     expect(instance.getState().viewState).toEqual({
-      launcher: false,
       mainWindow: true,
     });
   });
@@ -195,7 +195,6 @@ describe.each(ELEMENT_TAGS)('removing and adding back the same %s', (tag) => {
     await waitFor(() => expect(kit.readyCount()).toBe(2));
     const current: ChatInstance = kit.onBeforeRender.mock.calls[1][0];
     expect(current.getState().viewState).toEqual({
-      launcher: false,
       mainWindow: true,
     });
     expect(current.getState().messages.map(({ id }) => id)).toEqual([

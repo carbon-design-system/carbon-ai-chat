@@ -62,7 +62,7 @@ describe('cds-aichat visibility', () => {
     expect(element.classList.contains(HIDDEN)).toBe(true);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(element.classList.contains(HIDDEN)).toBe(false);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect(element.classList.contains(HIDDEN)).toBe(true);
   });
 
@@ -77,7 +77,7 @@ describe('cds-aichat visibility', () => {
       element.classList.add('host-chat');
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect([...element.classList].sort()).toEqual([HIDDEN, 'host-chat']);
   });
 
@@ -85,7 +85,7 @@ describe('cds-aichat visibility', () => {
     const change = vi.fn((_event: BusEventViewChange): void => undefined);
     const { instance, element } = await mount({ onViewChange: change });
     await changeView(instance, ViewType.MAIN_WINDOW);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect(element.classList.contains(HIDDEN)).toBe(false);
   });
 
@@ -94,7 +94,7 @@ describe('cds-aichat visibility', () => {
     const { instance, element } = await mount({ onViewPreChange: vi.fn() });
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(element.classList.contains(HIDDEN)).toBe(false);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect(element.classList.contains(HIDDEN)).toBe(true);
   });
 

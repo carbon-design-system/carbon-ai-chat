@@ -68,7 +68,6 @@ pinMembers('PageObjectId', {
 
 // @covers export.aiChatEntry.ViewType
 pinMembers('ViewType', {
-  LAUNCHER: 'launcher',
   MAIN_WINDOW: 'mainWindow',
 });
 
@@ -228,7 +227,6 @@ pinMembers('MessageSendSource', {
 // MAIN-NOTES M26 (2.0.0): the enum stays camelCase while the close event emits snake_case.
 pinMembers('ViewChangeReason', {
   WEB_CHAT_LOADED: 'webChatLoaded',
-  LAUNCHER_CLICKED: 'launcherClicked',
   MAIN_WINDOW_MINIMIZED: 'mainWindowMinimized',
   CALLED_CHANGE_VIEW: 'calledChangeView',
 });

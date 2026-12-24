@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, ViewType } from '../../../aiChatEntry.js';
+import { PageObjectId } from '../../../aiChatEntry.js';
 import {
   advance,
   allByRole,
@@ -126,7 +126,7 @@ async function openLoadingChat() {
 async function deliverClosedNotice(
   chat: Awaited<ReturnType<typeof openLoadingChat>>
 ): Promise<void> {
-  await changeView(chat.mount.instance, ViewType.LAUNCHER);
+  await changeView(chat.mount.instance, { mainWindow: false });
   await advance(DELIVERY_WINDOW);
   expect(chat.log.count(CLOSED, 'polite')).toBe(1);
 }

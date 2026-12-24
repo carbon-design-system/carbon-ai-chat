@@ -30,17 +30,16 @@ import {
   instanceSender,
   pause,
   recordEvents,
-  showUnread,
   startSend,
   textResponse,
 } from '../helpers/contract/index.js';
 
-const CLOSED = { launcher: true, mainWindow: false };
-const OPEN = { launcher: false, mainWindow: true };
+const CLOSED = { mainWindow: false };
+const OPEN = { mainWindow: true };
 
 /**
- * Mounts a chat with the main window open, then adds a reply and shows the
- * unread indicator, so the saved fields differ from their defaults.
+ * Mounts a chat with the main window open, then adds a reply, so the saved
+ * fields differ from their defaults.
  */
 async function usedChat(config: Partial<PublicConfig> = {}) {
   const backend = fakeBackend({ autoResolve: true });
@@ -56,10 +55,8 @@ async function usedChat(config: Partial<PublicConfig> = {}) {
   });
   await changeView(chat.instance, ViewType.MAIN_WINDOW);
   await act(() => chat.instance.messaging.addMessage(textResponse('Hi', 'r1')));
-  await showUnread(chat.instance);
   const state = chat.instance.getState();
   expect(state.hasSentNonWelcomeMessage).toBe(true);
-  expect(state.showUnreadIndicator).toBe(true);
   return { ...chat, backend, ready };
 }
 
@@ -67,7 +64,7 @@ const destroy = (instance: ChatInstance, keepOpenState?: boolean) =>
   act(() => instance.destroySession(keepOpenState));
 
 // @covers instance.destroySession state.hasSentNonWelcomeMessage
-// @covers state.showUnreadIndicator state.viewState state.messages
+// @covers state.viewState state.messages
 // @covers state.disclaimersAccepted export.aiChatEntry.CancellationReason
 describe('destroySession', () => {
   contractSetup();
@@ -77,7 +74,6 @@ describe('destroySession', () => {
     await destroy(instance);
     const state = instance.getState();
     expect(state.hasSentNonWelcomeMessage).toBe(false);
-    expect(state.showUnreadIndicator).toBe(false);
   });
 
   it('forgets an accepted disclaimer', async () => {
@@ -94,7 +90,7 @@ describe('destroySession', () => {
     expect(instance.getState().disclaimersAccepted).toEqual({});
   });
 
-  it('closes the main window to the launcher, firing only state:change', async () => {
+  it('closes the main window, firing only state:change', async () => {
     const { instance } = await usedChat();
     const events = recordEvents(instance);
     await destroy(instance);
@@ -150,7 +146,6 @@ describe('destroySession', () => {
     const session = readCarbonChatSession();
     expect(session.viewState).toEqual(OPEN);
     expect(session.hasSentNonWelcomeMessage).toBe(false);
-    expect(session.showUnreadIndicator).toBe(false);
   });
 
   it('starts the next mount in the same session from the reset session', async () => {
@@ -194,7 +189,6 @@ describe('destroySession with host-owned persistence', () => {
     const last = values[values.length - 1];
     expect(last.viewState).toEqual(CLOSED);
     expect(last.hasSentNonWelcomeMessage).toBe(false);
-    expect(last.showUnreadIndicator).toBe(false);
     expect(readCarbonChatSession()).toBeNull();
   });
 });

@@ -63,7 +63,7 @@ Docked-sidebar chat driven by `<cds-aichat>` that hosts the chat as a 360px side
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |
 | `ChatInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
-| `ViewType` | enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
+| `ViewType` | enum | `MAIN_WINDOW` passed to `changeView` to open the chat. |
 | `layout.corners` | property | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | property | Opens the chat on mount. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
@@ -88,7 +88,7 @@ Docked-sidebar chat driven by `<cds-aichat>` narrowed to a 320px side panel — 
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |
 | `ChatInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
-| `ViewType` | enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
+| `ViewType` | enum | `MAIN_WINDOW` passed to `changeView` to open the chat. |
 | `layout.corners` | property | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | property | Opens the chat on mount. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
@@ -1024,7 +1024,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `instance.on` | method | Subscribes to state, workspace, and view events. |
 | `renderUserDefinedResponse` | property | Renders the outstanding-orders card via a host callback. |
 | `instance.getState` | method | Reads initial `activeResponseId`. |
-| `instance.changeView` | method | Toggles between `LAUNCHER` and `MAIN_WINDOW`. |
+| `instance.changeView` | method | Opens the chat with `ViewType.MAIN_WINDOW` and closes it with `{ mainWindow: false }`. |
 | `instance.customPanels.getPanel` | method | Retrieves the workspace panel handle. |
 | `panel.open` | method | Opens the workspace from the card's maximize button. |
 | `BusEventType.STATE_CHANGE` | enum | Tracks `activeResponseId`. |

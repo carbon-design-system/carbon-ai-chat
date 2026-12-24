@@ -327,7 +327,7 @@ describe.each(REACT_HOSTS)('onAfterRender through %s', (_name, Host) => {
     );
     await waitFor(() => expect(mainPanelText()).toContain('Still working'));
     await waitFor(() => expect(ready.count()).toBe(1));
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect(instance.getState().viewState.mainWindow).toBe(false);
     await changeView(instance, ViewType.MAIN_WINDOW);
     await act(async () => {
@@ -484,7 +484,7 @@ describe.each(REACT_HOSTS)(
 
       const { onViewPreChange: _pre, onViewChange: _change, ...rest } = props;
       await tree.rerender(<Host {...rest} />);
-      await changeView(instance, ViewType.LAUNCHER);
+      await changeView(instance, { mainWindow: false });
       expect(onViewPreChange).toHaveBeenCalledTimes(2);
       expect(onViewChange).toHaveBeenCalledTimes(2);
     });

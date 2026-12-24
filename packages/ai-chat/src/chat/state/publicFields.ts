@@ -41,13 +41,6 @@ const viewPublicFields: readonly PublicStateFieldDefinition<AppState>[] = [
     project: ([value]) => freezeClone(value),
   },
   {
-    name: 'showUnreadIndicator',
-    sources: (state) => [
-      state.view.persistedToBrowserStorage.showUnreadIndicator,
-    ],
-    project: ([value]) => value,
-  },
-  {
     name: 'disclaimersAccepted',
     sources: (state) => [
       state.view.persistedToBrowserStorage.disclaimersAccepted,

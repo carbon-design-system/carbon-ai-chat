@@ -67,7 +67,7 @@ interface InstanceViewPort {
   /** Shows the error screen the chat can't recover from. */
   showCatastrophicError?(): void;
 
-  /** Changes the main window and launcher state, and fires the view events. */
+  /** Opens or closes the main window, and fires the view events. */
   changeView(
     newView: ViewType | Partial<ViewState>,
     reason: ViewChangeReasons,

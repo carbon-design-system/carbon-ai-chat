@@ -23,7 +23,6 @@ import '../../web-components/cds-aichat/index.js';
 import { Chat } from '../Chat.js';
 import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type { PublicConfig } from '../../types/config/PublicConfig.js';
-import { ViewType } from '../../types/instance/apiTypes.js';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -105,7 +104,7 @@ describe.each(['cds-aichat', 'Chat'] as const)(
       const { instance, element } = await boot(host);
       document.body.prepend(before);
       document.body.append(after);
-      await act(() => instance.changeView(ViewType.LAUNCHER));
+      await act(() => instance.changeView({ mainWindow: false }));
       await vi.waitFor(() =>
         expect(element.classList.contains(HIDDEN)).toBe(true)
       );
@@ -126,7 +125,7 @@ describe.each(['cds-aichat', 'Chat'] as const)(
       expect(deepActive()).toBe(after);
 
       // The closed class forces `display: block`; the attribute still wins.
-      await act(() => instance.changeView(ViewType.LAUNCHER));
+      await act(() => instance.changeView({ mainWindow: false }));
       await vi.waitFor(() =>
         expect(element.classList.contains(HIDDEN)).toBe(true)
       );

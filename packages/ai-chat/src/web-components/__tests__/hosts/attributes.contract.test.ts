@@ -186,7 +186,6 @@ describe.each(ELEMENT_TAGS)('boolean attributes on %s', (tag) => {
     async (value) => {
       const { instance } = await mount(tag, { 'open-chat-by-default': value });
       expect(instance.getState().viewState).toEqual({
-        launcher: false,
         mainWindow: true,
       });
     }

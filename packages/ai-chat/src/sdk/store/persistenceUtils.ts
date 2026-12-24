@@ -45,7 +45,6 @@ function fromPersistableState(input: PersistableState): PersistedState {
 function toPersistableState(persisted: PersistedState): PersistableState {
   return {
     viewState: persisted.viewState,
-    showUnreadIndicator: persisted.showUnreadIndicator,
     hasSentNonWelcomeMessage: persisted.hasSentNonWelcomeMessage,
     disclaimersAccepted: persisted.disclaimersAccepted,
     homeScreenState: persisted.homeScreenState,

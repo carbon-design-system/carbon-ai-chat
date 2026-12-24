@@ -11,28 +11,29 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   BusEventType,
+  BusEventViewChange,
   BusEventViewPreChange,
   ChatInstance,
   MessageSendSource,
   PersistableState,
-  PublicConfig,
   ViewType,
   readCarbonChatSession,
 } from '../../../aiChatEntry.js';
 import {
+  EventRecorder,
   changeView,
   contractChat,
   contractSetup,
   fakeBackend,
   openChat,
   pause,
-  showUnread,
+  recordEvents,
   textResponse,
   typeText,
 } from '../helpers/contract/index.js';
 
-const CLOSED = { launcher: true, mainWindow: false };
-const OPEN = { launcher: false, mainWindow: true };
+const CLOSED = { mainWindow: false };
+const OPEN = { mainWindow: true };
 
 /** Every field of `PersistableState`, in a stable order. */
 const PERSISTABLE_KEYS = [
@@ -40,7 +41,6 @@ const PERSISTABLE_KEYS = [
   'hasSentNonWelcomeMessage',
   'homeScreenState',
   'humanAgentState',
-  'showUnreadIndicator',
   'viewState',
 ];
 
@@ -57,7 +57,7 @@ function stateRecorder() {
 }
 
 /** Mounts a chat whose welcome requests the backend answers at once. */
-async function mountWith(config: Partial<PublicConfig>) {
+async function mountWith(config: Parameters<typeof contractChat>[0]) {
   const backend = fakeBackend({ autoResolve: true });
   const chat = await contractChat({
     ...config,
@@ -80,7 +80,7 @@ async function saveOpenSession() {
 // @covers config.persistedState config.persistedState.initialState
 // @covers state.hasSentNonWelcomeMessage state.disclaimersAccepted
 // @covers state.homeScreenState state.homeScreenState.isHomeScreenOpen
-// @covers state.homeScreenState.showBackToAssistant state.showUnreadIndicator
+// @covers state.homeScreenState.showBackToAssistant
 // @covers state.wasLoadedFromBrowser state.viewState
 describe('persistedState.initialState', () => {
   contractSetup();
@@ -91,7 +91,6 @@ describe('persistedState.initialState', () => {
       persistedState: {
         initialState: {
           viewState: CLOSED,
-          showUnreadIndicator: true,
           hasSentNonWelcomeMessage: true,
           disclaimersAccepted: { [hostname]: true },
           homeScreenState: {
@@ -103,7 +102,6 @@ describe('persistedState.initialState', () => {
     });
     const state = instance.getState();
     expect(state.viewState).toEqual(CLOSED);
-    expect(state.showUnreadIndicator).toBe(true);
     expect(state.hasSentNonWelcomeMessage).toBe(true);
     expect(state.disclaimersAccepted).toEqual({ [hostname]: true });
     expect(state.homeScreenState).toEqual({
@@ -113,29 +111,68 @@ describe('persistedState.initialState', () => {
     expect(state.wasLoadedFromBrowser).toBe(true);
   });
 
-  it('boots a 1.x session that still has the launcher call-to-action fields, and drops them', async () => {
-    const recorder = stateRecorder();
-    const { instance } = await mountWith({
-      messaging: { skipWelcome: true },
-      persistedState: {
-        initialState: {
-          viewState: CLOSED,
-          launcherIsExpanded: true,
-          launcherShouldStartCallToActionCounterIfEnabled: true,
-        } as unknown as PersistableState,
-        onStateChange: recorder.onStateChange,
-      },
-    });
-    const state = instance.getState();
-    expect(state.viewState).toEqual(CLOSED);
-    expect(state).not.toHaveProperty('launcherIsExpanded');
-    expect(state).not.toHaveProperty(
-      'launcherShouldStartCallToActionCounterIfEnabled'
-    );
-    await changeView(instance, ViewType.MAIN_WINDOW);
-    await waitFor(() => expect(recorder.last()?.viewState).toEqual(OPEN));
-    expect(Object.keys(recorder.last()).sort()).toEqual(PERSISTABLE_KEYS);
-  });
+  // 1.x saved two closed views: the minimize button left `launcher` true, and
+  // changeView({ mainWindow: false }) left it false.
+  it.each([
+    ['closed', { launcher: true, mainWindow: false }, CLOSED, OPEN],
+    ['all closed', { launcher: false, mainWindow: false }, CLOSED, OPEN],
+    ['open', { launcher: false, mainWindow: true }, OPEN, CLOSED],
+    [
+      'open with the launcher',
+      { launcher: true, mainWindow: true },
+      OPEN,
+      CLOSED,
+    ],
+  ])(
+    'boots a 1.x session saved %s where it was, and drops its launcher fields',
+    async (_title, saved, restored, next) => {
+      const recorder = stateRecorder();
+      let events: EventRecorder;
+      const { instance } = await mountWith({
+        messaging: { skipWelcome: true },
+        onBeforeRender: (handed) => {
+          events = recordEvents(handed, [
+            BusEventType.VIEW_PRE_CHANGE,
+            BusEventType.VIEW_CHANGE,
+          ]);
+        },
+        persistedState: {
+          initialState: {
+            viewState: saved,
+            showUnreadIndicator: true,
+            launcherIsExpanded: true,
+            launcherShouldStartCallToActionCounterIfEnabled: true,
+          } as unknown as PersistableState,
+          onStateChange: recorder.onStateChange,
+        },
+      });
+      const state = instance.getState();
+      expect(state.viewState).toEqual(restored);
+      expect(state).not.toHaveProperty('showUnreadIndicator');
+      expect(state).not.toHaveProperty('launcherIsExpanded');
+      expect(state).not.toHaveProperty(
+        'launcherShouldStartCallToActionCounterIfEnabled'
+      );
+      const viewsSeen = () =>
+        (events.events as BusEventViewChange[]).map((event) => [
+          event.type,
+          event.oldViewState,
+          event.newViewState,
+        ]);
+      expect(viewsSeen()).toEqual([
+        [BusEventType.VIEW_PRE_CHANGE, CLOSED, restored],
+        [BusEventType.VIEW_CHANGE, CLOSED, restored],
+      ]);
+      events.clear();
+      await changeView(instance, next);
+      expect(viewsSeen()).toEqual([
+        [BusEventType.VIEW_PRE_CHANGE, restored, next],
+        [BusEventType.VIEW_CHANGE, restored, next],
+      ]);
+      await waitFor(() => expect(recorder.last()?.viewState).toEqual(next));
+      expect(Object.keys(recorder.last()).sort()).toEqual(PERSISTABLE_KEYS);
+    }
+  );
 
   it('opens the main window at load when its view has it open, and sends the welcome', async () => {
     const { instance, backend } = await mountWith({
@@ -191,20 +228,19 @@ describe('persistedState.initialState', () => {
     });
     expect(instance.getState().viewState).toEqual(CLOSED);
     await changeView(instance, ViewType.MAIN_WINDOW);
-    await changeView(instance, ViewType.LAUNCHER);
-    await showUnread(instance);
+    await changeView(instance, { mainWindow: false });
     expect(readCarbonChatSession()).toEqual(saved);
   });
 });
 
 // @covers config.persistedState config.persistedState.onStateChange
-// @covers state.viewState state.showUnreadIndicator state.hasSentNonWelcomeMessage
+// @covers state.viewState state.hasSentNonWelcomeMessage
 // @covers state.wasLoadedFromBrowser state.input.rawValue
 describe('persistedState.onStateChange', () => {
   contractSetup();
 
-  // MAIN-NOTES M79: compare values while retaining real initial view transitions.
-  it('reports the initial launcher transition once', async () => {
+  // MAIN-NOTES M79: loading still fires the view events, but the saved values stay equal.
+  it('is not called at mount when the chat starts closed', async () => {
     const recorder = stateRecorder();
     const { instance } = await mountWith({
       messaging: { skipWelcome: true },
@@ -212,7 +248,7 @@ describe('persistedState.onStateChange', () => {
     });
     await pause();
     expect(instance.getState().viewState).toEqual(CLOSED);
-    expect(recorder.values.map((value) => value.viewState)).toEqual([CLOSED]);
+    expect(recorder.values).toEqual([]);
   });
 
   // @covers config.openChatByDefault
@@ -228,18 +264,17 @@ describe('persistedState.onStateChange', () => {
     expect(recorder.values.map((value) => value.viewState)).toEqual([OPEN]);
   });
 
-  it('is not called at mount when the explicit all-closed view stays unchanged', async () => {
+  it('is not called at mount when a restored closed view stays closed', async () => {
     const recorder = stateRecorder();
-    const allClosed = { launcher: false, mainWindow: false };
     const { instance } = await mountWith({
       messaging: { skipWelcome: true },
       persistedState: {
-        initialState: { viewState: allClosed } as PersistableState,
+        initialState: { viewState: CLOSED } as PersistableState,
         onStateChange: recorder.onStateChange,
       },
     });
     await pause();
-    expect(instance.getState().viewState).toEqual(allClosed);
+    expect(instance.getState().viewState).toEqual(CLOSED);
     expect(recorder.values).toEqual([]);
   });
 
@@ -312,13 +347,12 @@ describe('persistedState.onStateChange', () => {
       persistedState: { onStateChange: recorder.onStateChange },
     });
     recorder.values.length = 0;
-    await showUnread(instance);
-    await showUnread(instance, false);
-    expect(recorder.values.map((value) => value.showUnreadIndicator)).toEqual([
-      true,
-      false,
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    await changeView(instance, { mainWindow: false });
+    expect(recorder.values.map((value) => value.viewState)).toEqual([
+      OPEN,
+      CLOSED,
     ]);
-    expect(recorder.last().viewState).toEqual(CLOSED);
   });
 
   it('is not called for a change that leaves the saved values equal', async () => {
@@ -329,8 +363,17 @@ describe('persistedState.onStateChange', () => {
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
     recorder.values.length = 0;
-    await changeView(instance, ViewType.MAIN_WINDOW);
-    await showUnread(instance, false);
+    // The change still runs, and saves the view it started from.
+    instance.once({
+      type: BusEventType.VIEW_PRE_CHANGE,
+      handler: (event: BusEventViewPreChange) => {
+        event.newViewState = { ...OPEN };
+      },
+    });
+    const events = recordEvents(instance, [BusEventType.VIEW_CHANGE]);
+    await changeView(instance, CLOSED);
+    expect(events.types()).toEqual([BusEventType.VIEW_CHANGE]);
+    expect(instance.getState().viewState).toEqual(OPEN);
     expect(recorder.values).toEqual([]);
   });
 

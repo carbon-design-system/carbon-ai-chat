@@ -60,7 +60,6 @@ describe.each(ELEMENT_TAGS)('config updates on %s', (tag) => {
     await waitFor(() => expect(headerTitle()).toBe('After'));
     expect(instance.getState().messages).toEqual(before.messages);
     expect(instance.getState().viewState).toEqual({
-      launcher: false,
       mainWindow: true,
     });
     expect(events.types()).toEqual([]);

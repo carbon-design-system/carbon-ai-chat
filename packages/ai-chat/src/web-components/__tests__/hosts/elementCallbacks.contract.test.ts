@@ -54,8 +54,8 @@ async function connect(element: Element): Promise<void> {
   });
 }
 
-const CLOSED = { launcher: true, mainWindow: false };
-const OPEN = { launcher: false, mainWindow: true };
+const CLOSED = { mainWindow: false };
+const OPEN = { mainWindow: true };
 
 describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
   contractSetup();
@@ -186,7 +186,7 @@ describe.each(ELEMENT_TAGS)('onViewPreChange and onViewChange on %s', (tag) => {
     pre.mockClear();
     change.mockClear();
     await changeView(instance, ViewType.MAIN_WINDOW);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect(calls).toEqual([
       'pre true',
       'change true',
@@ -207,7 +207,7 @@ describe.each(ELEMENT_TAGS)('onViewPreChange and onViewChange on %s', (tag) => {
 
   // @covers element.cds-aichat-container.onViewPreChange element.cds-aichat-custom-element.onViewPreChange
   // @covers element.cds-aichat-container.onViewChange element.cds-aichat-custom-element.onViewChange
-  it('calls both once at mount, for the move from all closed to the launcher', async () => {
+  it('calls both once at mount, while the chat stays closed', async () => {
     const pre = vi.fn();
     const change = vi.fn();
     await contractElement(tag, {
@@ -217,16 +217,15 @@ describe.each(ELEMENT_TAGS)('onViewPreChange and onViewChange on %s', (tag) => {
         onViewChange: change,
       },
     });
-    const ALL_CLOSED = { launcher: false, mainWindow: false };
     expect(
       pre.mock.calls.map(([event]) => [event.oldViewState, event.newViewState])
-    ).toEqual([[ALL_CLOSED, CLOSED]]);
+    ).toEqual([[CLOSED, CLOSED]]);
     expect(
       change.mock.calls.map(([event]) => [
         event.oldViewState,
         event.newViewState,
       ])
-    ).toEqual([[ALL_CLOSED, CLOSED]]);
+    ).toEqual([[CLOSED, CLOSED]]);
   });
 
   // @covers element.cds-aichat-container.onViewPreChange element.cds-aichat-custom-element.onViewPreChange

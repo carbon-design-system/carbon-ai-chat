@@ -27,7 +27,7 @@ Docked-sidebar `Chat` integration that hosts the chat as a 360px side panel usin
 | `BusEventViewChange` | `@carbon/ai-chat` / event payload | Carries `newViewState.mainWindow` for the resting-state handler. |
 | `BusEventViewPreChange` | `@carbon/ai-chat` / event payload | Carries `newViewState.mainWindow` for the pre-change handler. |
 | `ChatInstance.changeView` | `@carbon/ai-chat` / instance method | Opens or closes the chat from the header toggle button. |
-| `ViewType` | `@carbon/ai-chat` / enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
+| `ViewType` | `@carbon/ai-chat` / enum | `MAIN_WINDOW` passed to `changeView` to open the chat. |
 | `layout.corners` | `@carbon/ai-chat` / config prop | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | `@carbon/ai-chat` / config prop | Opens the chat on mount. |
 | `messaging.customSendMessage` | `@carbon/ai-chat` / config prop | Mock backend. |

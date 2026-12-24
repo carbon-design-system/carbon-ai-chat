@@ -67,7 +67,6 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
  */
 
 const VIEW_STATE_ALL_CLOSED: ViewState = {
-  launcher: false,
   mainWindow: false,
 };
 deepFreeze(VIEW_STATE_ALL_CLOSED);
@@ -111,7 +110,6 @@ const DEFAULT_PERSISTED_TO_BROWSER: PersistedState = {
   wasLoadedFromBrowser: false,
   version: VERSION,
   viewState: VIEW_STATE_ALL_CLOSED,
-  showUnreadIndicator: false,
 };
 deepFreeze(DEFAULT_PERSISTED_TO_BROWSER);
 

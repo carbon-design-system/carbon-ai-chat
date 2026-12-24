@@ -21,9 +21,10 @@ import {
   contractChat,
   contractSetup,
   fakeBackend,
+  increaseLoading,
   pause,
   recordEvents,
-  showUnread,
+  resetLoading,
 } from '../helpers/contract/index.js';
 
 /** Opens the main window and waits until loading ends and the input has focus. */
@@ -74,9 +75,7 @@ describe('state:change (deprecated)', () => {
   it('fires once per public change, with the previous and new state', async () => {
     const { instance } = await contractChat();
     const changes = recordStateChanges(instance);
-    await act(async () => {
-      instance.updateIsMessageLoadingCounter('increase');
-    });
+    await increaseLoading(instance);
     const [event, ...rest] = changes.events();
     expect(rest).toEqual([]);
     expect(event.type).toBe(BusEventType.STATE_CHANGE);
@@ -88,12 +87,12 @@ describe('state:change (deprecated)', () => {
     const { instance } = await contractChat();
     const before = instance.state.get();
     const changes = recordStateChanges(instance);
-    await showUnread(instance);
+    await increaseLoading(instance);
     const [event] = changes.events();
     expect(event.previousState).toEqual(before);
     expect(event.newState).toEqual(instance.state.get());
-    expect(event.previousState.showUnreadIndicator).toBe(false);
-    expect(event.newState.showUnreadIndicator).toBe(true);
+    expect(event.previousState.isMessageLoadingCounter).toBe(0);
+    expect(event.newState.isMessageLoadingCounter).toBe(1);
   });
 
   // The JSDoc names viewState as one of the fields that fire it.
@@ -107,18 +106,16 @@ describe('state:change (deprecated)', () => {
     const listener = vi.fn();
     instance.state.subscribe(listener);
 
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     // A short wait proves no second notification follows.
     await pause();
     const [closed, ...afterClose] = changes.events();
     expect(afterClose).toEqual([]);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(closed.previousState.viewState).toEqual({
-      launcher: false,
       mainWindow: true,
     });
     expect(closed.newState.viewState).toEqual({
-      launcher: true,
       mainWindow: false,
     });
     changes.clear();
@@ -130,11 +127,9 @@ describe('state:change (deprecated)', () => {
     expect(afterReopen).toEqual([]);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(reopened.previousState.viewState).toEqual({
-      launcher: true,
       mainWindow: false,
     });
     expect(reopened.newState.viewState).toEqual({
-      launcher: false,
       mainWindow: true,
     });
   });
@@ -192,15 +187,29 @@ describe('state:change (deprecated)', () => {
   it('does not fire when no public field changed', async () => {
     const { instance } = await contractChat();
     const changes = recordStateChanges(instance);
-    // The indicator is already hidden, so hiding it changes no public field.
-    await showUnread(instance, false);
+    // The counter is already 0, so resetting it changes no public field.
+    await resetLoading(instance);
     expect(changes.events()).toEqual([]);
+  });
+
+  it('does not fire with an unchanged state while a closed chat loads', async () => {
+    let changes: ReturnType<typeof recordStateChanges>;
+    await contractChat({
+      messaging: { skipWelcome: true },
+      onBeforeRender: (instance) => {
+        changes = recordStateChanges(instance);
+      },
+    });
+    await pause();
+    expect(
+      changes.events().filter((event) => changedFields(event).length === 0)
+    ).toEqual([]);
   });
 
   it('freezes previousState and newState', async () => {
     const { instance } = await contractChat();
     const changes = recordStateChanges(instance);
-    await showUnread(instance);
+    await increaseLoading(instance);
     const [event] = changes.events();
     expect(Object.isFrozen(event.previousState)).toBe(true);
     expect(Object.isFrozen(event.newState)).toBe(true);
@@ -209,16 +218,16 @@ describe('state:change (deprecated)', () => {
 
   it('lets a handler read the new state through state.get and getState', async () => {
     const { instance } = await contractChat();
-    const reads: boolean[] = [];
+    const reads: number[] = [];
     instance.on({
       type: BusEventType.STATE_CHANGE,
       handler: () => {
-        reads.push(instance.state.get().showUnreadIndicator);
-        reads.push(instance.getState().showUnreadIndicator);
+        reads.push(instance.state.get().isMessageLoadingCounter);
+        reads.push(instance.getState().isMessageLoadingCounter);
       },
     });
-    await showUnread(instance);
-    expect(reads).toEqual([true, true]);
+    await increaseLoading(instance);
+    expect(reads).toEqual([1, 1]);
   });
 
   // src/types/instance/PublicChatState.ts:66: input.focused "toggles in the

@@ -149,7 +149,6 @@ const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
   'wasLoadedFromBrowser',
   'version',
   'viewState',
-  'showUnreadIndicator',
   'hasSentNonWelcomeMessage',
   'disclaimersAccepted',
   'homeScreenState',

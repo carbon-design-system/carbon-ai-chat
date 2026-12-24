@@ -19,12 +19,11 @@ import {
   contractChat,
   contractSetup,
   recordEvents,
-  showUnread,
   textResponse,
 } from '../helpers/contract/index.js';
 
-const CLOSED = { launcher: true, mainWindow: false };
-const OPEN = { launcher: false, mainWindow: true };
+const CLOSED = { mainWindow: false };
+const OPEN = { mainWindow: true };
 
 /** Two chats on one page at once, under the namespaces `north` and `south`. */
 async function twoChats() {
@@ -70,13 +69,13 @@ describe('two chats on one page with different namespaces', () => {
   it('saves each chat’s changes under its own namespace while both are mounted', async () => {
     const chats = await twoChats();
     await changeView(chats.north, ViewType.MAIN_WINDOW);
-    await showUnread(chats.south);
+    await act(() => chats.south.messaging.addMessage(textResponse('S', 's1')));
     const north = readCarbonChatSession('north');
     const south = readCarbonChatSession('south');
     expect(north.viewState).toEqual(OPEN);
-    expect(north.showUnreadIndicator).toBe(false);
+    expect(north.hasSentNonWelcomeMessage).toBe(false);
     expect(south.viewState).toEqual(CLOSED);
-    expect(south.showUnreadIndicator).toBe(true);
+    expect(south.hasSentNonWelcomeMessage).toBe(true);
     expect(readCarbonChatSession()).toBeNull();
   });
 

@@ -85,7 +85,7 @@ it('closes the ChatContainer window after a native failure when the host changes
   expect(widget).not.toBeNull();
 
   await act(async () => {
-    await f.instance.changeView({ mainWindow: false, launcher: true });
+    await f.instance.changeView({ mainWindow: false });
   });
 
   await waitFor(() =>

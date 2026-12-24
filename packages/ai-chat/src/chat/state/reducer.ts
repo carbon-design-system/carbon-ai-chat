@@ -52,8 +52,7 @@ import {
   SET_INITIAL_VIEW_CHANGE_COMPLETE,
   START_NEW_MOUNT,
   SET_PROMPT,
-  SET_IS_BROWSER_PAGE_VISIBLE,
-  SET_LAUNCHER_PROPERTY,
+  SET_SAVED_VIEW_PROPERTY,
   SET_RESPONSE_PANEL_CONTENT,
   SET_RESPONSE_PANEL_IS_OPEN,
   SET_VIEW_CHANGING,
@@ -73,7 +72,6 @@ import {
   DEFAULT_IFRAME_PANEL_STATE,
   DEFAULT_WORKSPACE_PANEL_STATE,
   VIEW_STATE_ALL_CLOSED,
-  VIEW_STATE_LAUNCHER_OPEN,
 } from './defaults.js';
 import type { MountViewState } from './initialState.js';
 import { reactToItemWrites } from './messageItemFlags.js';
@@ -124,19 +122,15 @@ function handleViewStateChange(
   state: ViewPartitionState,
   viewState: ViewState
 ): ViewPartitionState {
-  // If the main window is opened and the page is visible, clear the unread indicator.
-  let { showUnreadIndicator } = state.persistedToBrowserStorage;
-  if (viewState.mainWindow && state.isBrowserPageVisible) {
-    showUnreadIndicator = false;
-  }
-
   return {
     ...state,
     announceMessage: calcAnnouncementForWidgetOpen(state, viewState),
     persistedToBrowserStorage: {
       ...state.persistedToBrowserStorage,
-      viewState,
-      showUnreadIndicator,
+      // An equal value keeps the stored object, so public state doesn't report a change.
+      viewState: isEqual(state.persistedToBrowserStorage.viewState, viewState)
+        ? state.persistedToBrowserStorage.viewState
+        : viewState,
     },
   };
 }
@@ -209,16 +203,6 @@ const viewReducers: Record<string, ViewReducer> = {
       0
     ),
   }),
-
-  [SET_IS_BROWSER_PAGE_VISIBLE]: (
-    state: ViewPartitionState,
-    action: { isVisible: boolean }
-  ) => {
-    return {
-      ...state,
-      isBrowserPageVisible: action.isVisible,
-    };
-  },
 
   [UPDATE_CATASTROPHIC_ERROR_PANEL]: (
     state: ViewPartitionState,
@@ -318,7 +302,7 @@ const viewReducers: Record<string, ViewReducer> = {
     );
   },
 
-  [SET_LAUNCHER_PROPERTY]: <TPropertyName extends keyof PersistedState>(
+  [SET_SAVED_VIEW_PROPERTY]: <TPropertyName extends keyof PersistedState>(
     state: ViewPartitionState,
     action: {
       propertyName: TPropertyName;
@@ -666,7 +650,7 @@ function reactToConversation(
           ...createDefaultViewPersistedState(),
           viewState: action.keepOpenState
             ? state.persistedToBrowserStorage.viewState
-            : VIEW_STATE_LAUNCHER_OPEN,
+            : VIEW_STATE_ALL_CLOSED,
         },
       };
     case conversationActions.UPDATE_PERSISTED_STATE:
