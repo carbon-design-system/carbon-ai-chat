@@ -342,14 +342,20 @@ class ChatEventBus {
    * handler will automatically be removed.
    *
    * @param handlers The handler or handlers along with the event type to start listening for an event.
+   * @param onRemoved Called with a handler's subscription when its event removes it, before the handler runs. An
+   * {@link off} doesn't call it.
    * @returns The instance for method chaining.
    */
-  once(handlers: EventBusSubscription | EventBusSubscription[]) {
+  once(
+    handlers: EventBusSubscription | EventBusSubscription[],
+    onRemoved?: (subscription: EventBusSubscription) => void
+  ) {
     const data = asArray(handlers);
     data.forEach(({ type, handler }) => {
       if (typeof handler === 'function') {
         const onceHandler = (event: BusEvent, instance: ChatUIInstance) => {
           this.off({ type, handler: onceHandler });
+          onRemoved?.({ type, handler });
           return handler(event, instance);
         };
         this.onceHandlerSources.set(onceHandler, handler);

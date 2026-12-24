@@ -15,7 +15,10 @@ import type {
 } from '../index';
 import { MessageState } from '../../types/config/MessagingConfig';
 import type { MessageRequest } from '../../types/messaging/Messages';
-import { BusEventType } from '../../types/events/eventBusTypes';
+import {
+  BusEventType,
+  type BusEventSend,
+} from '../../types/events/eventBusTypes';
 import { textResponse } from './helpers/publicContract';
 import {
   bounded,
@@ -183,6 +186,68 @@ describe('SDK released handle', () => {
     const current = await scope.create({ namespace });
     await current.messaging.send('after release');
     expect(seen).toEqual([]);
+  });
+
+  /**
+   * Creates a chat, sends one message, and returns the handle with the
+   * instance its transport got. That instance's handlers last as long as the
+   * chat, so a release leaves them on.
+   */
+  async function createWithInstance(namespace: string) {
+    let instance: ChatInstance;
+    const transport: Transport = (_request, _options, received) => {
+      instance = received;
+    };
+    const handle = await scope.create({
+      namespace,
+      messaging: { skipWelcome: true, customSendMessage: transport },
+    });
+    await handle.messaging.send('before');
+    return { handle, instance };
+  }
+
+  it('leaves a handler alone at release once its own once of it has fired', async () => {
+    const namespace = 'released-once-fired';
+    const { handle, instance } = await createWithInstance(namespace);
+    const seen: string[] = [];
+    const shared: EventBusSubscriptions = {
+      type: BusEventType.SEND,
+      handler: (event) => {
+        seen.push((event as BusEventSend).data.input.text);
+      },
+    };
+    handle.once(shared);
+    await handle.messaging.send('fires once');
+    instance.on(shared);
+    handle.release();
+    const current = await scope.create({ namespace });
+    await current.messaging.send('after release');
+    expect(seen).toEqual(['fires once', 'after release']);
+  });
+
+  it('empties no event type at release after a handler that is not a function', async () => {
+    const namespace = 'released-no-handler';
+    const { handle, instance } = await createWithInstance(namespace);
+    const seen: string[] = [];
+    instance.on({
+      type: BusEventType.SEND,
+      handler: () => {
+        seen.push('instance');
+      },
+    });
+    const logged = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    // The types require a handler; untyped JavaScript can pass a type alone.
+    const typeAlone = { type: BusEventType.SEND } as EventBusSubscriptions;
+    handle.on(typeAlone);
+    handle.once(typeAlone);
+    expect(logged).toHaveBeenCalledTimes(2);
+    logged.mockRestore();
+    handle.release();
+    const current = await scope.create({ namespace });
+    await current.messaging.send('after release');
+    expect(seen).toEqual(['instance']);
   });
 
   it("never removes the adopter's handlers through off", async () => {

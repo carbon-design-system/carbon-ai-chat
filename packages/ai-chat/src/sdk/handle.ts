@@ -185,8 +185,8 @@ function createHandle(
   /** This handle's `state` subscriptions, dropped when it lets go. */
   const unsubscribes = new Set<() => void>();
   /**
-   * The `on` and `once` handlers this handle added and hasn't removed, so a
-   * release removes them and nobody else's.
+   * The `on` and `once` handlers this handle added that are still on the bus,
+   * so a release removes them and nobody else's.
    */
   let handlers: EventBusSubscription[] = [];
 
@@ -227,7 +227,7 @@ function createHandle(
     );
   };
 
-  /** Drops what `off` removes from the record of this handle's handlers. */
+  /** Drops what came off the bus from the record of this handle's handlers. */
   const forget = (removed: EventBusSubscription[]) => {
     removed.forEach(({ type, handler }) => {
       if (handler) {
@@ -300,7 +300,8 @@ function createHandle(
       if (listenersStopped()) {
         return handle;
       }
-      conversation.once(added);
+      // Straight to the bus, which says when a handler fires and comes off.
+      serviceManager.eventBus.once(added, (fired) => forget([fired]));
       record(added);
       return handle;
     },
