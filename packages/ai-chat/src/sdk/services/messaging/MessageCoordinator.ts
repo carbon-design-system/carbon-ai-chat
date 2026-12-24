@@ -560,7 +560,11 @@ class MessageCoordinator {
   public timeoutMS: number;
   private requestQueue = new RequestQueue<PendingMessageRequest>();
 
-  private sendOrder: SendOrder = { sendStartingHydration: null };
+  private sendOrder: SendOrder = {
+    sendStartingHydration: null,
+    claimedManualData: new Set(),
+    claimedUploadIDs: new Set(),
+  };
 
   /**
    * The attached view's port, looked up on each call. `view?.` here and in the

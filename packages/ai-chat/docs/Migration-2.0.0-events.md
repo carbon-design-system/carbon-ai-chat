@@ -8,7 +8,7 @@ The events you listen for with `instance.on`. This covers their `BusEventType` n
 
 ## Event data rules
 
-Every event is a **pre event** or a **notice**. A pre event fires before the chat acts. The chat waits for its handlers, and a handler can stop the action with `cancel`. A notice fires after. Its data is frozen, and the chat doesn't wait for it. In both, change only the fields this table lists. To change a message the chat already stored, call {@link ChatInstanceMessaging.upsertMessage}.
+Every event that fires in 2.0 is a **pre event** or a **notice**. Rows marked Renamed name the 1.x event a new one replaces. A pre event fires before the chat acts. The chat waits for its handlers, and a handler can stop the action with `cancel`. A notice fires after. Its data is frozen, and the chat doesn't wait for it. In both, change only the fields this table lists. To change a message the chat already stored, call {@link ChatInstanceMessaging.upsertMessage}.
 
 | Family | Event | Kind | What a handler can change | Where 1.x edits move |
 | --- | --- | --- | --- | --- |
@@ -49,7 +49,5 @@ Every event is a **pre event** or a **notice**. A pre event fires before the cha
 | Feedback | `feedback` | Notice | Nothing | `pre:feedback` |
 | Header | `header:menuClick` | Notice | Nothing |  |
 | Header | `disclaimerAccepted` | Notice | Nothing |  |
-| Deprecated | `state:change` | Removed |  | {@link ChatInstance.state} |
-| Deprecated | `closePanelButton:toggled` | Removed |  | `customPanel:close` or `workspace:close` |
 
 Where 1.x edits move is blank when a 1.x handler had nothing to move. The entries below give the details for each change.

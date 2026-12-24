@@ -170,6 +170,19 @@ describe('gate', () => {
     expect(outcome).toEqual({ kind: 'canceled' });
   });
 
+  it('returns canceled when the action goes stale and then a handler fails', async () => {
+    const log = errorLog();
+    let current = true;
+    const bus = busWith(async () => {
+      await nextTurn();
+      current = false;
+      throw new Error('aborted');
+    });
+    const outcome = await bus.gate(preEvent(), instance, () => current);
+    expect(outcome).toEqual({ kind: 'canceled' });
+    expect(log).toHaveBeenCalledTimes(1);
+  });
+
   it('runs overlapping gates of one type in call order', async () => {
     const hold = deferred<void>();
     const order: string[] = [];
@@ -233,6 +246,35 @@ describe('gate', () => {
           message: expect.stringContaining('waited 10 seconds'),
         })
       );
+    });
+  });
+  describe('when a handler waits for a gate of its own type', () => {
+    beforeEach(() => controlTimeouts());
+    afterEach(() => vi.useRealTimers());
+
+    it('fails the inner gate after 10 seconds, and the outer one goes on', async () => {
+      errorLog();
+      let inner: Awaited<ReturnType<EventBus['gate']>>;
+      const bus = busWith(async (event: PreEvent & { id?: string }) => {
+        if (event.id === 'outer') {
+          inner = await bus.gate(
+            { ...preEvent(), id: 'inner' } as PreEvent,
+            instance
+          );
+        }
+      });
+      let outer: Awaited<ReturnType<EventBus['gate']>>;
+      bus
+        .gate({ ...preEvent(), id: 'outer' } as PreEvent, instance)
+        .then((result) => {
+          outer = result;
+        });
+      await vi.advanceTimersByTimeAsync(9_999);
+      expect(inner).toBeUndefined();
+      expect(outer).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(inner.kind).toBe('failed');
+      expect(outer).toEqual({ kind: 'accepted' });
     });
   });
 });
@@ -398,6 +440,64 @@ describe('gateForCleanup', () => {
     await expect(bus.gateForCleanup(preEvent(), instance)).resolves.toBe(
       'failed'
     );
+  });
+
+  it('frees its event type when it times out, for a waiting gate and a new one', async () => {
+    errorLog();
+    const bus = busWith((event: PreEvent & { id?: string }) =>
+      event.id === 'stuck' ? new Promise(() => undefined) : undefined
+    );
+    bus.gateForCleanup({ ...preEvent(), id: 'stuck' } as PreEvent, instance);
+    const waiting = bus.gate(preEvent(), instance);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await expect(waiting).resolves.toEqual({ kind: 'accepted' });
+    await expect(bus.gate(preEvent(), instance)).resolves.toEqual({
+      kind: 'accepted',
+    });
+  });
+
+  it('never runs its handlers late, and keeps the queue order, when it times out behind a slow gate', async () => {
+    errorLog();
+    const slow = deferred<void>();
+    const seen: string[] = [];
+    const bus = busWith((event: PreEvent & { id?: string }) => {
+      seen.push(event.id);
+      return event.id === 'slow' ? slow.promise : undefined;
+    });
+    const fire = (id: string) => ({ ...preEvent(), id }) as PreEvent;
+    bus.gate(fire('slow'), instance);
+    const cleanup = bus.gateForCleanup(fire('cleanup'), instance);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await expect(cleanup).resolves.toBe('timedOut');
+    const next = bus.gate(fire('next'), instance);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(seen).toEqual(['slow']);
+    slow.resolve();
+    await expect(next).resolves.toEqual({ kind: 'accepted' });
+    expect(seen).toEqual(['slow', 'next']);
+  });
+
+  it('calls none of its later handlers once it times out, so a newer fire reaches them first', async () => {
+    errorLog();
+    const slow = deferred<void>();
+    const seen: string[] = [];
+    const bus = busWith(
+      (event: PreEvent & { id?: string }) => {
+        seen.push(`first ${event.id}`);
+        return event.id === 'cleanup' ? slow.promise : undefined;
+      },
+      (event: PreEvent & { id?: string }) => {
+        seen.push(`second ${event.id}`);
+      }
+    );
+    const fire = (id: string) => ({ ...preEvent(), id }) as PreEvent;
+    const cleanup = bus.gateForCleanup(fire('cleanup'), instance);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await expect(cleanup).resolves.toBe('timedOut');
+    await bus.gate(fire('next'), instance);
+    slow.resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(seen).toEqual(['first cleanup', 'first next', 'second next']);
   });
 
   it('logs nothing more when a timed-out handler rejects later', async () => {

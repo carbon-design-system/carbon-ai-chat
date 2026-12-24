@@ -571,6 +571,49 @@ describe('pre:feedback', () => {
     }
   );
 
+  it('ignores clicks on either thumb while a pre:feedback handler runs', async () => {
+    const { instance } = await openChat();
+    await addFeedbackResponse(
+      instance,
+      feedbackItem({
+        show_positive_details: false,
+        show_negative_details: false,
+      })
+    );
+    let release: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let calls = 0;
+    // Recorded first: the held handler holds the handlers after it.
+    const events = feedbackGateEvents(instance);
+    instance.on({
+      type: BusEventType.PRE_FEEDBACK,
+      handler: async () => {
+        calls += 1;
+        await held;
+      },
+    });
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    await waitFor(() => expect(calls).toBe(1));
+    await click(byRole('button', STRINGS.feedback_positiveLabel));
+    await click(byRole('button', STRINGS.feedback_negativeLabel));
+    await act(async () => {
+      release();
+      await handlerDelay();
+    });
+    await waitFor(() =>
+      expect(events.types()).toEqual(['pre:feedback', 'feedback'])
+    );
+    await pause(100);
+    expect(calls).toBe(1);
+    expect(events.types()).toEqual(['pre:feedback', 'feedback']);
+    expect(feedbackEvents(events)[0].isPositive).toBe(true);
+    expect(storedResponse(instance, 'r1').history?.feedback).toEqual({
+      'fb-1': { is_positive: true },
+    });
+  });
+
   it('keeps the details popup closed when a handler cancels the open, and open with the form when it cancels the submission', async () => {
     const { instance } = await openChat();
     await addFeedbackResponse(
@@ -915,6 +958,36 @@ describe('customRequestFooterSlot', () => {
     expect(first.data.slotName).not.toBe(second.data.slotName);
   });
 
+  it('lets the send finish without waiting for a handler that never settles, or failing when one throws', async () => {
+    const { instance, chat } = await mount();
+    const failure = new Error('Contract footer handler failure');
+    const logged = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    instance.on({
+      type: BusEventType.CUSTOM_REQUEST_FOOTER_SLOT,
+      handler: () => new Promise<void>(() => undefined),
+    });
+    instance.on({
+      type: BusEventType.CUSTOM_REQUEST_FOOTER_SLOT,
+      handler: () => {
+        throw failure;
+      },
+    });
+    try {
+      const started = await startSend(chat, 'hello');
+      await finishSend(started);
+      expect(started.sent.request.input.text).toBe('hello');
+      await pause();
+      expect(logged).toHaveBeenCalledWith(
+        expect.stringContaining(`"${BusEventType.CUSTOM_REQUEST_FOOTER_SLOT}"`),
+        failure
+      );
+    } finally {
+      logged.mockRestore();
+    }
+  });
+
   it('fires nothing for a silent send', async () => {
     const { instance, chat } = await mount();
     const events = recordEvents(instance, [
@@ -937,7 +1010,7 @@ describe('customRequestFooterSlot', () => {
 
   it('fires once per restored request on each insertHistory, under a new slot name each time', async () => {
     const { instance } = await mount();
-    // Fresh objects each time: insertHistory freezes what it is given.
+    // Fresh objects each time: insertHistory writes its defaults onto what it is given.
     const history = () => [
       {
         message: { id: 'q1', input: { text: 'from before' } } as MessageRequest,

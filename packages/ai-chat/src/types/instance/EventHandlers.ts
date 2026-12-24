@@ -110,7 +110,8 @@ export interface EventHandlers {
  * earlier one has settled, so pre events of one type reach your handlers in the order they were fired. A pre event
  * handler must therefore not wait on a chat call that fires its own event type again, such as awaiting
  * {@link ChatInstanceMessaging.addMessage} inside a {@link BusEventType.PRE_RECEIVE} handler. After 10 seconds the
- * chat rejects that inner call and skips its handlers.
+ * chat rejects that inner call and skips its handlers. The next pre event of that type then no longer waits for the
+ * one that is stuck.
  *
  * @typeParam T The event this handler receives.
  * @typeParam I The instance this handler receives. Defaults to {@link ChatInstance}; handlers registered
