@@ -13,11 +13,14 @@
  * Demonstrates: a floating chat window that opens from a launcher button in
  * the corner of the page. `<cds-aichat>` renders the chat, the shipped
  * float-layout CSS places it, and your element owns the launcher and the
- * open and closed state. This is the canonical reference for the float /
- * launcher chat shape in Lit.
+ * open and closed state. On a small screen, your element switches the window
+ * to full screen. This is the canonical reference for the float / launcher
+ * chat shape in Lit.
  *
  * APIs exercised:
  *   - `<cds-aichat>` (custom element), styled with `chat-float-layout.css`
+ *   - `cds-aichat-fullscreen` from `chat-phone-layout.css`, with
+ *     `layout.corners`, while a media query matches
  *   - `<cds-aichat-launcher>` (custom element), styled with
  *     `chat-launcher-layout.css`
  *   - `onViewPreChange` and `onViewChange` for the close and open animations,
@@ -28,6 +31,7 @@
  */
 
 import '@carbon/ai-chat/css/chat-float-layout.css';
+import '@carbon/ai-chat/css/chat-phone-layout.css';
 import '@carbon/ai-chat/css/chat-launcher-layout.css';
 import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat-components/es/components/launcher/index.js';
@@ -36,6 +40,8 @@ import {
   type BusEventViewChange,
   type BusEventViewPreChange,
   type ChatInstance,
+  CornersType,
+  type LayoutConfig,
   type PublicConfig,
   ViewType,
 } from '@carbon/ai-chat';
@@ -70,12 +76,27 @@ function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Below 500px in either direction, the 380px window doesn't fit, so it fills
+// the screen instead. The query also matches a desktop zoomed to 400%, and a
+// phone turned on its side.
+const fullscreenQuery = window.matchMedia(
+  '(max-width: 499px), (max-height: 499px)'
+);
+
+/** A full-screen window has square corners. */
+function layoutFor(fullscreen: boolean): LayoutConfig {
+  return { corners: fullscreen ? CornersType.SQUARE : CornersType.ROUND };
+}
+
 @customElement('my-app')
 export class Demo extends LitElement {
   @state() accessor phase: FloatPhase = 'closed';
   // The launcher renders only after the chat's first render, so a click
   // always finds an instance to open.
   @state() accessor instance: ChatInstance | null = null;
+  @state() accessor fullscreen = fullscreenQuery.matches;
+  // Replaced only when the corners change, so the chat updates only then.
+  @state() accessor layout = layoutFor(fullscreenQuery.matches);
   private closingDone: (() => void) | null = null;
 
   // Render into light DOM so the page's float and launcher stylesheets
@@ -83,6 +104,24 @@ export class Demo extends LitElement {
   createRenderRoot() {
     return this;
   }
+
+  connectedCallback() {
+    super.connectedCallback();
+    fullscreenQuery.addEventListener('change', this.onFullscreenChange);
+    this.onFullscreenChange();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    fullscreenQuery.removeEventListener('change', this.onFullscreenChange);
+  }
+
+  onFullscreenChange = () => {
+    if (this.fullscreen !== fullscreenQuery.matches) {
+      this.fullscreen = fullscreenQuery.matches;
+      this.layout = layoutFor(this.fullscreen);
+    }
+  };
 
   onAfterRender = (instance: ChatInstance) => {
     this.instance = instance;
@@ -133,10 +172,16 @@ export class Demo extends LitElement {
       this.phase === 'closed'
         ? 'cds-aichat-launcher'
         : 'cds-aichat-launcher cds-aichat-launcher--hidden';
+    // `cds-aichat-fullscreen` wins over the float classes, which still hide
+    // the window when it's closed and play the animations.
+    const chatClass = this.fullscreen
+      ? `${FLOAT_CLASSES[this.phase]} cds-aichat-fullscreen`
+      : FLOAT_CLASSES[this.phase];
     return html`
       <cds-aichat
-        class=${FLOAT_CLASSES[this.phase]}
+        class=${chatClass}
         .messaging=${config.messaging}
+        .layout=${this.layout}
         .onAfterRender=${this.onAfterRender}
         .onViewPreChange=${this.onViewPreChange}
         .onViewChange=${this.onViewChange}
