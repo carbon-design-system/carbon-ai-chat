@@ -175,7 +175,7 @@ The generic custom panel still supplies its header, back button, and focus handl
 
 Choose your own sandbox rather than copying this one. With both `allow-scripts` and `allow-same-origin`, a same-origin page can remove its own sandbox.
 
-The deprecation follow-up covers the 1.x tags and migration guidance. The date and pause removal issues cover their 2.0.0 implementation. If this proposal is accepted, the earlier iframe port scope needs revision to carry its retirement. [Deprecation follow-up #3014](https://github.com/carbon-design-system/carbon-ai-chat/issues/3014), [Date removal #1851](https://github.com/carbon-design-system/carbon-ai-chat/issues/1851), [Pause removal #2032](https://github.com/carbon-design-system/carbon-ai-chat/issues/2032), [Earlier iframe port scope #1856](https://github.com/carbon-design-system/carbon-ai-chat/issues/1856)
+The deprecation follow-up covers the 1.x tags and migration guidance. The date and pause removal issues cover their 2.0.0 implementation. The earlier iframe port scope needs revision to carry its retirement. [Deprecation follow-up #3014](https://github.com/carbon-design-system/carbon-ai-chat/issues/3014), [Date removal #1851](https://github.com/carbon-design-system/carbon-ai-chat/issues/1851), [Pause removal #2032](https://github.com/carbon-design-system/carbon-ai-chat/issues/2032), [Earlier iframe port scope #1856](https://github.com/carbon-design-system/carbon-ai-chat/issues/1856)
 
 | Retained type | 2.0.0 contract | Reason |
 | --- | --- | --- |
@@ -291,7 +291,7 @@ TypeScript hosts also need to remove imports and enum references for the nine re
 
 ## Open questions
 
-- Should 1.x warn at runtime when a retired type arrives live or from history? Today the 1.x deprecation reaches only TypeScript builds, so a backend that sends JSON learns nothing until 2.0.0. Options: warn once per type in 1.x; also warn in 2.0.0 when a known retired type reaches the unknown-type path; or send no runtime signal.
+- **Settled in the Decision: no.** Should 1.x warn at runtime when a retired type arrives live or from history? Today the 1.x deprecation reaches only TypeScript builds, so a backend that sends JSON learns nothing until 2.0.0. Options: warn once per type in 1.x; also warn in 2.0.0 when a known retired type reaches the unknown-type path; or send no runtime signal.
 - Is handling the raw legacy `response_type` in `renderUserDefinedResponse` a supported migration? After deletion, top-level legacy items reach custom rendering with their original data, so a host could skip converting them. Options: document it as a shortcut for top-level items only; or keep conversion to `user_defined` as the contract, since the raw route may change.
 - Should the removed renderers ship as copyable examples instead of built-ins? That would give hosts a starting point without a public API.
 - Which embedded pages can migrate to MCP Apps once the shared component and Carbon AI Chat integration are ready?

@@ -142,7 +142,7 @@ The last rule in that comment is new. Today, turning off return through a config
 
 The conversation's slots under the header and above the prompt line stay hidden while the home screen is open, as they are today. The chat keeps a labeled dialog region around the slot for screen readers. Your content owns its headings, focus order, contrast, and motion. The built-in starter animation goes away with the built-in starters.
 
-When the chat removes this slot while focus is inside it, the chat moves focus. For example, a config update can turn off `enableReturn` while the user is on one of your buttons. Focus goes to the prompt input if it's enabled, and otherwise to the conversation's message area.
+When the chat removes this slot while focus is inside it, the chat moves focus. For example, a config update can turn off `enableReturn` while the user is on one of your buttons. Focus goes to the chat's prompt input if it's shown and enabled, and otherwise to the conversation's message area.
 
 The three old slot names get no alias and no runtime warning:
 
