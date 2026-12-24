@@ -16,8 +16,6 @@ import type { AppState, TrackedUpload } from '../../types/state/AppState';
 
 import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
-import { CarbonTheme } from '../../types/config/CarbonTheme';
-
 import {
   MessageSendSource,
   BusEventType,
@@ -109,8 +107,6 @@ import {
   isBrowser,
 } from '../../sdk/utils/browserUtils';
 
-import { convertCSSVariablesToString, getThemeClassNames } from './styleUtils';
-
 import {
   WriteableElementName,
   FileStatusValue,
@@ -139,8 +135,6 @@ import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
 
 const applicationStylesheet =
-  typeof CSSStyleSheet !== 'undefined' ? new CSSStyleSheet() : null;
-const cssVariableOverrideStylesheet =
   typeof CSSStyleSheet !== 'undefined' ? new CSSStyleSheet() : null;
 const SCROLLBAR_WIDTH_ATTR = 'data-cds-aichat-widget-id';
 let scrollbarWidthCounter = 0;
@@ -209,7 +203,6 @@ export function selectShellState(state: AppState) {
     theme: state.view.derivedConfig.themeWithDefaults,
     layout: state.view.derivedConfig.layout,
     launcher: state.view.derivedConfig.launcher,
-    cssVariableOverrides: state.view.derivedConfig.cssVariableOverrides,
     header: state.view.derivedConfig.header,
     messageFocusToggleShortcut:
       state.view.derivedConfig.keyboardShortcuts.messageFocusToggle,
@@ -222,8 +215,6 @@ export function selectShellState(state: AppState) {
       state.view.persistedToBrowserStorage.disclaimersAccepted,
     homeScreenOpen:
       state.view.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen,
-    hasSentNonWelcomeMessage:
-      state.persistedToBrowserStorage.hasSentNonWelcomeMessage,
     catastrophicErrorType: state.view.catastrophicErrorType,
     catastrophicErrorPanelState: state.view.catastrophicErrorPanelState,
     workspacePanelState: state.view.workspacePanelState,
@@ -261,7 +252,8 @@ export class ShellLifecycle {
   private mobileEnabled?: boolean;
   private transformIcon?: ShellLayoutInputs['header']['transformIcon'];
   private styleInputs?: unknown[];
-  private announcementInputs?: unknown[];
+  /** Whether the home screen showed at the last loaded render. */
+  private homeScreenShown?: boolean;
   private hadComposerFocus = false;
   private focusFrame?: number;
   private renderedPromptLine?: boolean;
@@ -386,6 +378,24 @@ export class ShellLifecycle {
     this.contentRevision = contentRevision ?? this.initialContentRevision;
   }
 
+  /**
+   * Starts window state stopped by `disconnectWindowState`. Before this owner
+   * connects it does nothing: `connect` starts window state itself.
+   */
+  connectWindowState() {
+    if (this.connected) {
+      this.window.connect();
+    }
+  }
+
+  /**
+   * Stops window state until the next connect: cancels its close and focus
+   * work, and the next connect takes hydration focus again.
+   */
+  disconnectWindowState() {
+    this.window.disconnect();
+  }
+
   /** Forgets delivered content, so the next layout offers it again. */
   forgetContent() {
     this.previousContent = undefined;
@@ -466,6 +476,11 @@ export class ShellLifecycle {
     this.requestReadyFocus();
   };
   readonly requestReadyFocus = () => {
+    // Window state outlives a content hide, so a hydration frame can land
+    // here while hidden. Drop it; a later show takes no focus.
+    if (!this.connected) {
+      return;
+    }
     const generation = this.generation;
     void this.whenReady().then((ready) => {
       if (ready && this.connected && generation === this.generation) {
@@ -846,21 +861,16 @@ export class ShellLifecycle {
     const inputConfig = this.inputConfig;
     const shellLayout: ShellLayoutInputs = {
       container: {
-        className: cx(
-          'cds-aichat--container--render',
-          getThemeClassNames(theme),
-          {
-            'cds-aichat--container-disable-mobile-enhancements':
-              hostElement &&
-              publicConfig.disableCustomElementMobileEnhancements,
-            'cds-aichat--is-phone':
-              IS_PHONE && !publicConfig.disableCustomElementMobileEnhancements,
-            'cds-aichat--is-phone-portrait-mode':
-              IS_PHONE_IN_PORTRAIT_MODE &&
-              !publicConfig.disableCustomElementMobileEnhancements,
-          }
-        ),
-        theme: theme.derivedCarbonTheme,
+        className: cx('cds-aichat--container--render', {
+          'cds-aichat--ai-theme': theme.aiEnabled,
+          'cds-aichat--container-disable-mobile-enhancements':
+            hostElement && publicConfig.disableCustomElementMobileEnhancements,
+          'cds-aichat--is-phone':
+            IS_PHONE && !publicConfig.disableCustomElementMobileEnhancements,
+          'cds-aichat--is-phone-portrait-mode':
+            IS_PHONE_IN_PORTRAIT_MODE &&
+            !publicConfig.disableCustomElementMobileEnhancements,
+        }),
         dir,
         namespace: namespaceName,
         label: regionLabel,
@@ -869,11 +879,6 @@ export class ShellLifecycle {
         className: cx('cds-aichat--widget__layer', {
           'cds-aichat--widget__layer--hidden': !open,
         }),
-        level:
-          theme.derivedCarbonTheme === CarbonTheme.G10 ||
-          theme.derivedCarbonTheme === CarbonTheme.G100
-            ? 1
-            : 0,
       },
       shell: {
         className: cx('cds-aichat--widget', {
@@ -1070,22 +1075,14 @@ export class ShellLifecycle {
       this.mobileEnabled = enabled;
       this.releaseMobile = connectMobileViewportLayout(enabled, container, 4);
     }
-    const styleInputs = [
-      container,
-      this.options.hostElement,
-      state.view.derivedConfig.cssVariableOverrides,
-    ];
+    const styleInputs = [container, this.options.hostElement];
     if (!this.styleInputs || !shallowEqual(this.styleInputs, styleInputs)) {
       this.styleInputs = styleInputs;
       injectStyles({
         container,
         hostElement: this.options.hostElement,
-        cssVariableOverrideString: convertCSSVariablesToString(
-          state.view.derivedConfig.cssVariableOverrides
-        ),
         appStyles: styles,
         applicationStylesheet,
-        cssVariableOverrideStylesheet,
       });
     }
     const active = state.view.persistedToBrowserStorage.viewState.mainWindow;
@@ -1098,24 +1095,20 @@ export class ShellLifecycle {
       this.releaseKeyboard = () =>
         container.removeEventListener('keydown', this.handleKeyDown);
     }
-    const { showHomeScreen } = this.derived(state);
-    const announcementInputs = [
-      showHomeScreen,
-      state.isHydrated,
-      state.languagePack,
-      state.persistedToBrowserStorage.hasSentNonWelcomeMessage,
-    ];
-    if (
-      !this.announcementInputs ||
-      !shallowEqual(this.announcementInputs, announcementInputs)
-    ) {
-      this.announcementInputs = announcementInputs;
-      if (state.isHydrated) {
-        if (showHomeScreen) {
+    // Announces the home screen only when it shows or hides. The first loaded
+    // render has nothing to compare with, so it announces only a shown home
+    // screen. Nothing is recorded while unhydrated, so a load after a restart
+    // compares with the home screen before it.
+    if (state.isHydrated) {
+      const shown = Boolean(this.derived(state).showHomeScreen);
+      if (shown !== this.homeScreenShown) {
+        const seenBefore = this.homeScreenShown !== undefined;
+        this.homeScreenShown = shown;
+        if (shown) {
           this.viewState.announcer.announce(
             state.languagePack.homeScreen_shown
           );
-        } else if (state.persistedToBrowserStorage.hasSentNonWelcomeMessage) {
+        } else if (seenBefore) {
           this.viewState.announcer.announce(
             state.languagePack.homeScreen_hidden
           );
@@ -1211,19 +1204,22 @@ export class ShellLifecycle {
   /**
    * Stops this owner's work and gives up its handles. With `keepInput`, the
    * input's handle stays published: React hid the content, but the input is
-   * still rendered, so the public input API keeps reaching it.
+   * still rendered, so the public input API keeps reaching it. Window state
+   * keeps running too, so showing the content again is not a reopen;
+   * `disconnectWindowState` stops it.
    */
   disconnect(keepInput = false) {
-    // A hidden shell kept its input handle; retiring it later must drop it.
+    // A hidden shell kept its input handle and window state; retiring it
+    // later must drop both.
     if (!keepInput) {
       this.setInputHandle(null);
+      this.window.disconnect();
     }
     if (!this.connected && !this.registered) {
       return;
     }
     this.connected = false;
     this.releaseRegistrations();
-    this.window.disconnect();
     this.inputCallbacks.disconnect();
     this.releases
       .splice(0)

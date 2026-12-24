@@ -12,11 +12,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 type PanelIllustrationTheme = 'dark' | 'light';
 
-function renderChatBubble(
-  theme: PanelIllustrationTheme,
-  label: string,
-  gradientID: string
-) {
+function chatBubbleArt(theme: PanelIllustrationTheme, gradientID: string) {
   const isDark = theme === 'dark';
   const darkGradients = svg`
       <linearGradient
@@ -285,7 +281,8 @@ function renderChatBubble(
         xmlns="http://www.w3.org/2000/svg"
         xmlns:xlink="http://www.w3.org/1999/xlink"
         viewBox="0 0 80 80"
-        aria-label=${label}>
+        class=${`cds-aichat--color-scheme-${theme}`}
+        aria-hidden="true">
       <defs>${isDark ? darkGradients : lightGradients}</defs>
       ${
         !isDark
@@ -346,10 +343,7 @@ function renderChatBubble(
     </svg>`;
 }
 
-function renderErrorIllustration(
-  theme: PanelIllustrationTheme,
-  gradientID: string
-) {
+function errorArt(theme: PanelIllustrationTheme, gradientID: string) {
   const isDark = theme === 'dark';
   const darkGradients = svg`
       <linearGradient
@@ -511,6 +505,7 @@ function renderErrorIllustration(
     `;
   return svg`<svg
         viewBox="0 0 80 80"
+        class=${`cds-aichat--color-scheme-${theme}`}
         aria-hidden="true">
       <defs>${isDark ? darkGradients : lightGradients}</defs>
       <rect
@@ -535,6 +530,23 @@ function renderErrorIllustration(
         d="M38.93,49.79a6.83,6.83,0,0,1-2.66-2.51,6.19,6.19,0,0,1-.81-3v-1a2.26,2.26,0,0,1,.81-2c.54-.35,1.43-.17,2.66.54a6.67,6.67,0,0,1,2.61,2.5,6,6,0,0,1,.81,3v1a2.23,2.23,0,0,1-.81,2C41,50.66,40.13,50.49,38.93,49.79ZM37.77,38.16,36,22.77V13l5.81,3.36v9.73L40.17,39.55Z"
         fill=${isDark ? '#525252' : `url(#${gradientID}-5)`}></path>
     </svg>`;
+}
+
+// Each function renders both versions, and CSS shows the one that matches the
+// inherited color scheme. Every ID carries the version, so neither SVG points
+// at the hidden one's gradients.
+function renderChatBubble(gradientID: string) {
+  return [
+    chatBubbleArt('light', `${gradientID}-light`),
+    chatBubbleArt('dark', `${gradientID}-dark`),
+  ];
+}
+
+function renderErrorIllustration(gradientID: string) {
+  return [
+    errorArt('light', `${gradientID}-light`),
+    errorArt('dark', `${gradientID}-dark`),
+  ];
 }
 
 export { renderChatBubble, renderErrorIllustration };

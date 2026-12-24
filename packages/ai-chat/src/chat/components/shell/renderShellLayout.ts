@@ -13,7 +13,6 @@ import { ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import type CDSAIChatShell from '@carbon/ai-chat-components/es/components/aichat-shell/aichat-shell.js';
 import '@carbon/ai-chat-components/es/components/aichat-shell/index.js';
-import '@carbon/web-components/es/components/layer/index.js';
 import type NativePanels from '../panels/NativePanels';
 import type ChatInput from '../input/ChatInput';
 import type HeaderView from '../header/chat-header';
@@ -29,12 +28,11 @@ import type { InputFunctions } from '../../utils/inputTypes';
 export interface ShellLayoutInputs {
   container: {
     className: string;
-    theme: string;
     dir: string;
     namespace: string;
     label: string;
   };
-  layer: { className: string; level: number };
+  layer: { className: string };
   shell: {
     className: string;
     props: Pick<
@@ -211,15 +209,12 @@ export function renderShellLayout(
   return html`
     <div
       class=${classMap(classes(container.className))}
-      data-theme=${container.theme}
       dir=${container.dir}
       data-namespace=${container.namespace}
       role="region"
       aria-label=${container.label}
       ${ref(refs.container)}>
-      <cds-layer
-        class=${classMap(classes(layer.className))}
-        .level=${layer.level}>
+      <div class=${classMap(classes(layer.className))}>
         <cds-aichat-shell
           class=${classMap(classes(shell.className))}
           data-testid=${PageObjectId.CHAT_WIDGET}
@@ -258,7 +253,7 @@ export function renderShellLayout(
             ${ref(refs.panels)}></cds-aichat-native-panels>
           ${failed ? nothing : renderNormalRegions(layout, refs, messages)}
         </cds-aichat-shell>
-      </cds-layer>
+      </div>
       ${layout.showLauncher ? html`<cds-aichat-launcher-view></cds-aichat-launcher-view>` : nothing}
     </div>
   `;

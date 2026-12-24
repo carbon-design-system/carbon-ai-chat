@@ -15,8 +15,6 @@ import { viewActions } from '../state';
 import { ChatMountState } from '../services/chatMountState';
 import { createViewBindings } from '../services/createViewBindings';
 import { ExtensionHosts } from '../services/extensionHosts';
-import { ThemeWatcherService } from '../services/ThemeWatcherService';
-import { chatStore } from '../services/attachChatView';
 import { getWindowSize } from './windowSize';
 
 let bootContainerRulesInstalled = false;
@@ -62,15 +60,14 @@ interface MountView {
   /**
    * Takes the view off the chat. Window listeners, extension hosts, the
    * announcer, and the view state stop first; then `unmountApp` runs; then
-   * the view's ports and the theme watcher detach. The theme watcher stops
-   * even if a step before it throws. Repeat-safe.
+   * the view's ports detach. Repeat-safe.
    */
   detach(unmountApp?: () => void): void;
 }
 
 /**
- * Attaches a mounted view to a running chat: the view state, the theme
- * watcher, the view's ports, the extension hosts, and the window listeners.
+ * Attaches a mounted view to a running chat: the view state, the view's
+ * ports, the extension hosts, and the window listeners.
  * The chat itself needs none of them; a chat `createChatSDK` starts runs
  * without.
  */
@@ -99,19 +96,12 @@ function attachMountView({
     getWindowSize(),
     customHostElement
   );
-  let themeWatcher: ThemeWatcherService;
   let detachBindings: () => void;
   let hosts: ExtensionHosts;
   let removeWindowListeners: () => void;
   try {
     viewState.connect();
     undo.unshift(() => viewState.disconnect());
-    themeWatcher = new ThemeWatcherService(
-      chatStore(serviceManager),
-      renderTarget
-    );
-    themeWatcher.connect();
-    undo.unshift(() => themeWatcher.disconnect());
     // Before the host's callbacks and the initial view change, which both may
     // change the view before the shell renders.
     detachBindings = serviceManager.view.attach(createViewBindings(viewState));
@@ -151,18 +141,13 @@ function attachMountView({
         return;
       }
       detached = true;
-      try {
-        removeWindowListeners();
-        hosts.disconnect();
-        viewState.announcer.disconnect();
-        announcerRegion?.remove();
-        viewState.disconnect();
-        unmountApp?.();
-        detachBindings();
-      } finally {
-        // Stopped here so a step above that throws can't leave it watching.
-        themeWatcher.disconnect();
-      }
+      removeWindowListeners();
+      hosts.disconnect();
+      viewState.announcer.disconnect();
+      announcerRegion?.remove();
+      viewState.disconnect();
+      unmountApp?.();
+      detachBindings();
     },
   };
 }

@@ -35,7 +35,6 @@ import {
 } from '../../types/config/LauncherConfig';
 import { LayoutConfig } from '../../types/config/LayoutConfig';
 import { ChatShortcutConfig } from '../../types/config/ShortcutConfig';
-import { validateCustomProperties } from './styleUtils';
 import { DEFAULT_THEME_STATE } from '../state/defaults';
 
 const DEFAULT_HEADER: HeaderConfig = {
@@ -114,20 +113,10 @@ function mergeDefaultsDeep<T>(target: Partial<T>, ...sources: Partial<T>[]): T {
  * Computes the derived values from the public config.
  */
 function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
-  // Create the theme state with defaults applied and corners computed
   const themeWithDefaults: ThemeState = {
-    originalCarbonTheme:
-      publicConfig.injectCarbonTheme ?? DEFAULT_THEME_STATE.originalCarbonTheme,
-    derivedCarbonTheme:
-      publicConfig.injectCarbonTheme ?? DEFAULT_THEME_STATE.derivedCarbonTheme,
     aiEnabled: publicConfig.aiEnabled ?? DEFAULT_THEME_STATE.aiEnabled,
     corners: getThemeCornersType(publicConfig),
   };
-
-  // Compute CSS variable overrides from theme configuration
-  const cssVariableOverrides = validateCustomProperties(
-    publicConfig.layout?.customProperties || {}
-  );
 
   // Build derived config using deep merge that skips undefined
   const derived = mergeDefaultsDeep(
@@ -150,7 +139,6 @@ function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
   );
 
   return {
-    cssVariableOverrides,
     themeWithDefaults,
     header: derived.header,
     layout: derived.layout,
@@ -248,4 +236,4 @@ function getLayoutState(publicConfig: PublicConfig): LayoutConfig {
   );
 }
 
-export { createDerivedConfig, DEFAULT_MESSAGE_FOCUS_TOGGLE_SHORTCUT };
+export { createDerivedConfig };

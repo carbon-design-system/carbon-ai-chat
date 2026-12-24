@@ -29,10 +29,8 @@ import type { ViewSourcePanelState } from '../../types/state/panels/ViewSourcePa
 import type { MessagePanelState } from '../../types/state/panels/MessagePanelState';
 import type { ThemeState } from '../../types/state/ThemeState';
 
-/** The theme before the host's config applies: rounded corners, AI on, no Carbon theme. */
+/** The theme before the host's config applies: rounded corners and AI on. */
 const DEFAULT_THEME_STATE: ThemeState = {
-  derivedCarbonTheme: null,
-  originalCarbonTheme: null,
   aiEnabled: true,
   corners: {
     startStart: CornersType.ROUND,

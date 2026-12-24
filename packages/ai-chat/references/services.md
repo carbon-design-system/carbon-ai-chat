@@ -32,7 +32,6 @@ This supports lazy initialization, handles circular dependencies, and makes test
 ## Archetypes
 
 - **Simple data adapter:** [`HistoryService`](../src/sdk/services/HistoryService.ts) loads and transforms history data.
-- **Mount-owned watcher:** [`ThemeWatcherService`](../src/chat/services/ThemeWatcherService.ts) watches the page's theme. It reads the DOM, so it lives in `chat/services/`: the container connects it at mount and disconnects it on release.
 - **Orchestration engine:** [`MessageCoordinator`](../src/sdk/services/messaging/MessageCoordinator.ts) owns assistant flows through private workflows and pure state models.
 
 ## When to create a service
@@ -60,7 +59,7 @@ Put state transformations in reducers. Put pure utilities that conversation code
 
 ## Testing services
 
-Follow [tests.md](tests.md#service-example) when testing a service.
+Test a service beside it, in its folder's `__tests__/`, with a stub `ServiceManager`. Read [where a test goes](tests.md#where-a-test-goes) when the behavior spans services or a host can see it.
 
 ## Related guidance
 

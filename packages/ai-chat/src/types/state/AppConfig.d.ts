@@ -11,7 +11,6 @@ import { PublicConfig } from '../config/PublicConfig';
 import { HeaderConfig } from '../config/HeaderConfig';
 import { LayoutConfig } from '../config/LayoutConfig';
 import { ThemeState } from './ThemeState';
-import ObjectMap from '../utilities/ObjectMap';
 import { LauncherConfig } from '../config/LauncherConfig';
 import { ChatShortcutConfig } from '../config/ShortcutConfig';
 
@@ -32,11 +31,6 @@ interface AppConfig {
  * public config changes. Internal.
  */
 interface DerivedConfig {
-  /**
-   * CSS variable overrides computed from theme configuration and white-label settings.
-   */
-  cssVariableOverrides: ObjectMap<string>;
-
   /**
    * Complete theme state with defaults applied and corners computed based on layout/device.
    */

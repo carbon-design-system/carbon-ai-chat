@@ -106,8 +106,8 @@ describe('ChatContainer', () => {
 
     // Everything inside the widget uses PageObjectId-based data-testids,
     // but several of the targets (MAIN_PANEL, INPUT, INPUT_SEND) live behind
-    // nested shadow-root boundaries from Carbon's `cds-button` / `cds-layer`
-    // / `cds-aichat-input-send-control` etc. `deepQuerySelector` walks every
+    // nested shadow-root boundaries from Carbon's `cds-button` /
+    // `cds-aichat-input-send-control` etc. `deepQuerySelector` walks every
     // shadow root; a plain `shadowRoot.querySelector` only sees the
     // outermost tree.
     const mainPanel = await waitFor(
