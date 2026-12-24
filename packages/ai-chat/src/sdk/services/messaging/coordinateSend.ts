@@ -91,6 +91,7 @@ async function coordinateSend(
     serviceManager,
     order,
     message,
+    source,
     options,
     useBuiltInData
   );
@@ -186,12 +187,15 @@ async function coordinateSend(
 /**
  * Builds the request the chat would send, on its own copy, with no effect on the chat: defaults, the structured data
  * the input holds, and the silent flag. Claims what it took from the input and returns that claim, so the send clears
- * only that. Manual data and uploads another send holds are left for that send.
+ * only that. Manual data and uploads another send holds are left for that send. Throws, before claiming anything,
+ * when it would take more files than `upload.maxFiles`, except for the welcome request, which the chat sends itself
+ * and the user can't hold back. That request then takes none of the files, so they stay in the input.
  */
 function prepareRequest(
   serviceManager: ServiceManager,
   order: SendOrder,
   message: MessageRequest | string,
+  source: MessageSendSource,
   options: SendOptions,
   useBuiltInData: boolean
 ) {
@@ -223,9 +227,23 @@ function prepareRequest(
       !order.claimedManualData.has(input.manualStructuredData)
         ? input.manualStructuredData
         : undefined;
-    const uploads = input.pendingUploads.filter(
+    const unclaimed = input.pendingUploads.filter(
       ({ id }) => !order.claimedUploadIDs.has(id)
     );
+    // A failed send gives its files back ahead of any added meanwhile, which can leave more than the limit.
+    const maxFiles = state.config.public.upload?.maxFiles;
+    const overLimit = maxFiles !== undefined && unclaimed.length > maxFiles;
+    // The chat sends the welcome request itself, so it goes out, but leaves files past the limit in the input for
+    // the user to trim.
+    const uploads =
+      overLimit && source === MessageSendSource.WELCOME_REQUEST
+        ? []
+        : unclaimed;
+    if (overLimit && source !== MessageSendSource.WELCOME_REQUEST) {
+      throw new Error(
+        `The input holds ${unclaimed.length} files but upload.maxFiles is ${maxFiles}, which can happen after a failed send gives its files back, so the message wasn't sent. Remove files with messaging.removeFile, using the IDs in state.get().pendingUploads, then send again.`
+      );
+    }
     const taken = rebuildPendingStructuredData({
       manualStructuredData: manual,
       pendingUploads: uploads,

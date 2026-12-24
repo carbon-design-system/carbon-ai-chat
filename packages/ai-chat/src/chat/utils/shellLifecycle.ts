@@ -867,10 +867,10 @@ export class ShellLifecycle {
       onFilesSelectedForUpload: inputFields.allowFileUploads
         ? onFilesSelectedForUpload
         : onAssistantFilesSelectedForUpload,
-      onRemoveFile:
-        isAssistantUploadEnabled && !inputFields.allowFileUploads
-          ? onRemoveAssistantUpload
-          : undefined,
+      // Uploads stay removable even with adding turned off, so a user over upload.maxFiles can get back under it.
+      onRemoveFile: inputFields.allowFileUploads
+        ? undefined
+        : onRemoveAssistantUpload,
       placeholder: languagePack[agentDisplayState.inputPlaceholderKey],
       isStopStreamingButtonVisible,
       isStopStreamingButtonDisabled:
