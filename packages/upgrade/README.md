@@ -36,7 +36,7 @@ Only names bound to an import from `@carbon/ai-chat`, `@carbon/ai-chat/server`, 
 - namespace imports (`AIChat.ChatInstance`) and `import('@carbon/ai-chat').ChatInstance` type queries;
 - re-exports (`export { ChatInstance } from '@carbon/ai-chat'`) and enum members (`PageObjectId.MAIN_PANEL`).
 
-It reads `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, and `.cts` files, and the JavaScript and TypeScript code blocks in `.md` and `.mdx` files. It skips `node_modules`, `dist`, `build`, and other output folders, and inside a git repository it skips git-ignored files.
+It reads `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, and `.cts` files, and the JavaScript and TypeScript code blocks in `.md` and `.mdx` files. It skips `node_modules`, `dist`, `build`, and other output folders. Inside a git repository it skips git-ignored files instead, and reads every tracked file, whatever its folder is named.
 
 ### What it leaves alone
 
@@ -64,4 +64,4 @@ npm run migrate --workspace=@carbon/ai-chat-upgrade -- type-renames --repo --wri
 npm run format:write
 ```
 
-It skips changelogs, ADRs, the git-ignored draft folders, the release-owned API docs, and the components package's Markdown, which names that package's own `PageObjectId`. Each PR applies only its own rows with `--only`. When a module in `repo.files` moves, update the map.
+It skips changelogs, ADRs, the git-ignored draft folders, the release-owned API docs, the components package's Markdown, which names that package's own `PageObjectId`, and this package, whose README and fixtures name the 1.x types on purpose. Each PR applies only its own rows with `--only`. When a module in `repo.files` moves, update the map.

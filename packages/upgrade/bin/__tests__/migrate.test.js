@@ -103,6 +103,7 @@ describe('ai-chat-upgrade migrate', () => {
       '.github/plan-drafts/names/PLAN.md',
       'packages/ai-chat/docs/api/markdown/ChatInstance.md',
       'packages/ai-chat-components/references/ids.md',
+      'packages/upgrade/README.md',
     ];
     for (const file of [...skipped, 'docs/guide.md']) {
       fs.mkdirSync(path.join(dir, path.dirname(file)), { recursive: true });
@@ -141,6 +142,19 @@ describe('ai-chat-upgrade migrate', () => {
     assert.equal(fs.readFileSync(untracked, 'utf8'), OUTPUT);
     assert.equal(fs.readFileSync(generated, 'utf8'), INPUT);
     assert.equal(fs.readFileSync(dependency, 'utf8'), INPUT);
+
+    // A tracked file in a folder named like output is still source.
+    const tracked = path.join(dir, 'src', 'locales', 'es', 'strings.tsx');
+    const untrackedOutput = path.join(dir, 'build', 'app.tsx');
+    for (const file of [tracked, untrackedOutput]) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, INPUT);
+    }
+    assert.equal(git('add', 'src/locales/es/strings.tsx').status, 0);
+    const byFolder = migrate('.', '--write');
+    assert.equal(byFolder.status, 0, byFolder.stderr);
+    assert.equal(fs.readFileSync(tracked, 'utf8'), OUTPUT);
+    assert.equal(fs.readFileSync(untrackedOutput, 'utf8'), INPUT);
 
     fs.writeFileSync(app, INPUT);
     const named = migrate('src/app.tsx', '.generated/types.tsx', '--write');

@@ -58,6 +58,8 @@ const REPO_SKIPPED_PATHS = [
   /(^|\/)packages\/ai-chat\/docs\/api\//,
   // The components package has its own PageObjectId, which these renames don't cover.
   /(^|\/)packages\/ai-chat-components\/.*\.mdx?$/,
+  // The codemod's own README and fixtures name the 1.x types on purpose.
+  /(^|\/)packages\/upgrade\//,
 ];
 
 function main(argv, cwd) {
@@ -115,7 +117,7 @@ function main(argv, cwd) {
     result.warnings.forEach((warning) => console.error(`warning: ${warning}`));
     if (result.status === 'failed') {
       console.error(
-        `error: couldn't read ${relative(cwd, file)}: ${result.error}`
+        `error: couldn't parse ${relative(cwd, file)}: ${result.error}`
       );
     }
     if (result.status !== 'changed') {
@@ -181,32 +183,31 @@ function collectFiles(target, repo) {
 }
 
 // Inside a git work tree, ask git for the tracked and untracked files so
-// git-ignored output, such as demo/.generated/, is left alone. Returns null
-// outside a work tree, or when git isn't installed.
+// git-ignored output, such as demo/.generated/, is left alone. A tracked file
+// is source wherever it sits, such as src/locales/es/; only untracked files
+// skip the output folders. Returns null outside a work tree, or when git isn't
+// installed.
 function gitFiles(target) {
   const isFile = fs.statSync(target).isFile();
   const dir = isFile ? path.dirname(target) : target;
-  const result = spawnSync(
-    'git',
-    [
-      'ls-files',
-      '-z',
-      '--cached',
-      '--others',
-      '--exclude-standard',
-      '--',
-      isFile ? path.basename(target) : '.',
-    ],
-    { cwd: dir, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }
-  );
-  if (result.error || result.status !== 0) {
+  const list = (...flags) => {
+    const result = spawnSync(
+      'git',
+      ['ls-files', '-z', ...flags, '--', isFile ? path.basename(target) : '.'],
+      { cwd: dir, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }
+    );
+    return result.error || result.status !== 0
+      ? null
+      : result.stdout.split('\0').filter(Boolean);
+  };
+  const tracked = list('--cached');
+  const untracked = list('--others', '--exclude-standard');
+  if (!tracked || !untracked) {
     return null;
   }
-  return [...new Set(result.stdout.split('\0').filter(Boolean))]
-    .filter(
-      (file) =>
-        !file.split('/').some((segment) => SKIPPED_DIRECTORIES.has(segment))
-    )
+  const isOutput = (file) =>
+    file.split('/').some((segment) => SKIPPED_DIRECTORIES.has(segment));
+  return [...new Set([...tracked, ...untracked.filter((f) => !isOutput(f))])]
     .sort()
     .map((file) => path.join(dir, file))
     .filter((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile());
