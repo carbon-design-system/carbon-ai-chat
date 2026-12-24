@@ -1094,8 +1094,9 @@ class MessageCoordinator {
 
   /**
    * Names `messageID` as the active response, if it belongs to the turn in flight. Writers call
-   * it right after they store the response, before its slots fire. `requestID` is the request
-   * the write names, if any.
+   * it before the response's slots fire. The chunk path calls it before the chunk is stored, so
+   * on a stream's first chunk the ID can name a message that `messages` doesn't hold yet.
+   * `requestID` is the request the write names, if any.
    */
   nameActiveResponse(messageID: string, requestID?: string) {
     const { store } = this.serviceManager;
