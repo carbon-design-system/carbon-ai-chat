@@ -7,6 +7,7 @@
   "scripts": {
     "start": "vite",
     "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "test": "playwright test"
   },
@@ -23,6 +24,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.54.1",
+    "@types/react": "^17.0.0",
+    "@types/react-dom": "^17.0.0",
     "@vitejs/plugin-react": "^6.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.0.16"

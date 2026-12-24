@@ -6,7 +6,7 @@ Runs the float chat in an Angular 22 app beside `carbon-components-angular`, fro
 
 - An Angular component that renders `<acme-aichat-container>` from a prefixed copy of the chat.
 - A `carbon-components-angular` checkbox on the same page that stays an Angular component, because no `cds-checkbox` web component is defined.
-- An npm script that regenerates the prefixed copy in `vendor/` before each start and build, with `vendor/` in `.gitignore`.
+- An npm script that regenerates the prefixed copy in `vendor/` before each start, build, and type check, with `vendor/` in `.gitignore`.
 - Types and values, such as `MessageResponseTypes`, imported from the generated `aiChatEntry.js` instead of `@carbon/ai-chat`.
 
 ## When to use this pattern

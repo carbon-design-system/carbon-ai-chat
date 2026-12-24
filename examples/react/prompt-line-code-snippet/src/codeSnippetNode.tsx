@@ -30,8 +30,8 @@
  *   - `Node.create` / `mergeAttributes` / `InputRule` / `Extension`
  *     from `@tiptap/core`
  *   - `renderInLightDom` from `@carbon/ai-chat` (light-DOM portal bridge)
- *   - `Card` from `@carbon/ai-chat-components/es/react/card`
- *   - `CodeSnippet` from `@carbon/ai-chat-components/es/react/code-snippet`
+ *   - `Card` from `@carbon/ai-chat-components/es/react/card.js`
+ *   - `CodeSnippet` from `@carbon/ai-chat-components/es/react/code-snippet.js`
  *   - `PublicConfig.input.tiptap.extensions` (the export is consumed there)
  *
  * Start reading at: the `Node.create` call below.
@@ -40,6 +40,7 @@
 import { renderInLightDom } from '@carbon/ai-chat';
 import Card from '@carbon/ai-chat-components/es/react/card.js';
 import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet.js';
+import type { CDSAIChatCodeSnippet } from '@carbon/ai-chat-components/es/components/aichat-code-snippet/index.js';
 import { Node, mergeAttributes, InputRule, type Extension } from '@tiptap/core';
 import React from 'react';
 
@@ -80,11 +81,9 @@ function EditableSnippet({
   // itself if CodeMirror is still loading), so the next keystroke enters
   // the editor instead. `host.focus()` won't do: `delegatesFocus: true`
   // lands on `.cm-scroller` (focusable for a11y, not editable).
-  const snippetRef = React.useRef<
-    (HTMLElement & { focusEditor?: () => void }) | null
-  >(null);
+  const snippetRef = React.useRef<CDSAIChatCodeSnippet | null>(null);
   React.useEffect(() => {
-    snippetRef.current?.focusEditor?.();
+    snippetRef.current?.focusEditor();
   }, []);
 
   const handleChange = React.useCallback(

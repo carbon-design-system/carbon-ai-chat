@@ -6,7 +6,8 @@
   "description": "Render your own content beneath a user message with renderCustomRequestFooter.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

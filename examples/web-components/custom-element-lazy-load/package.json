@@ -6,7 +6,8 @@
   "description": "Example using dynamic import to lazy-load cds-aichat-custom-element, with cds-aichat-shell as a seamless crossfade fallback.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

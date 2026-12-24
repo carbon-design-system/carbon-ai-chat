@@ -6,7 +6,8 @@
   "description": "An example showing how to integrate file uploads into a Carbon AI Chat web component application.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

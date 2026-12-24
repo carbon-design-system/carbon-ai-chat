@@ -28,8 +28,9 @@ import WorkspaceShell, {
   WorkspaceShellBody,
   WorkspaceShellFooter,
 } from '@carbon/ai-chat-components/es/react/workspace-shell.js';
-import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet';
+import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet.js';
 import Toolbar from '@carbon/ai-chat-components/es/react/toolbar.js';
+import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
 
 // Using @carbon/icons-react for all icons
 import Edit16 from '@carbon/icons-react/es/Edit.js';
@@ -123,19 +124,19 @@ function InventoryReportExample({
     {
       id: 'evaluate',
       label: 'Evaluate plan',
-      kind: 'secondary',
+      kind: BUTTON_KIND.SECONDARY,
       payload: { test: 'value' },
     },
     {
       id: 'run',
       label: 'Run plan',
-      kind: 'primary',
+      kind: BUTTON_KIND.PRIMARY,
       payload: { test: 'value' },
     },
     {
       id: 'cancel',
       label: 'Cancel',
-      kind: 'ghost',
+      kind: BUTTON_KIND.GHOST,
       payload: { test: 'value' },
     },
   ]);

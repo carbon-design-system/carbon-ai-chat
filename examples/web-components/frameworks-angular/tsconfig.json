@@ -9,7 +9,8 @@
     "isolatedModules": true,
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
-    "sourceMap": true
+    "sourceMap": true,
+    "types": ["vite/client"]
   },
   "angularCompilerOptions": {
     "strictTemplates": true,

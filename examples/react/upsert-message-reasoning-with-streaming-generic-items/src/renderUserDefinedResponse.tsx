@@ -11,8 +11,8 @@ import { RenderUserDefinedState } from '@carbon/ai-chat';
 import React from 'react';
 
 import {
+  isReasoningSummaryData,
   ReasoningSummaryCard,
-  ReasoningSummaryData,
 } from './ReasoningSummaryCard';
 
 function renderUserDefinedResponse(state: RenderUserDefinedState) {
@@ -21,16 +21,11 @@ function renderUserDefinedResponse(state: RenderUserDefinedState) {
     return undefined;
   }
 
-  switch (messageItem.user_defined?.user_defined_type) {
-    case 'reasoning_summary':
-      return (
-        <ReasoningSummaryCard
-          data={messageItem.user_defined as ReasoningSummaryData}
-        />
-      );
-    default:
-      return undefined;
+  const userDefined = messageItem.user_defined;
+  if (isReasoningSummaryData(userDefined)) {
+    return <ReasoningSummaryCard data={userDefined} />;
   }
+  return undefined;
 }
 
 export { renderUserDefinedResponse };

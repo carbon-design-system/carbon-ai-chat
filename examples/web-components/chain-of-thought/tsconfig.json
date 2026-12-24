@@ -11,7 +11,7 @@
     "useDefineForClassFields": true,
     "moduleResolution": "bundler",
     "lib": ["ESNext", "DOM"],
-    "types": ["node"],
+    "types": ["vite/client", "node"],
     "plugins": [
       {
         "name": "ts-lit-plugin"

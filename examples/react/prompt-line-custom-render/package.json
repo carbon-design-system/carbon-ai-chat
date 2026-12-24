@@ -6,7 +6,8 @@
   "description": "An example demonstrating a custom Tiptap input node injected from host-page tiles and rendered in the sent message bubble in @carbon/ai-chat.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

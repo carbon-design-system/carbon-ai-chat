@@ -20,11 +20,11 @@
  */
 
 import { type ChatInstance, PanelType } from '@carbon/ai-chat';
-import Table from '@carbon/ai-chat-components/es/react/table';
+import Table from '@carbon/ai-chat-components/es/react/table.js';
 import WorkspaceShell, {
   WorkspaceShellBody,
-} from '@carbon/ai-chat-components/es/react/workspace-shell';
-import Toolbar from '@carbon/ai-chat-components/es/react/toolbar';
+} from '@carbon/ai-chat-components/es/react/workspace-shell.js';
+import Toolbar from '@carbon/ai-chat-components/es/react/toolbar.js';
 import { Close } from '@carbon/icons-react';
 import React from 'react';
 

@@ -6,7 +6,8 @@
   "description": "React example demonstrating BusEventType.FEEDBACK and message_item_options.feedback.",
   "scripts": {
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",

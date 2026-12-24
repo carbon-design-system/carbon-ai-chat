@@ -26,6 +26,7 @@
 import React, { useState } from 'react';
 import Card from '@carbon/ai-chat-components/es/react/card.js';
 import Toolbar from '@carbon/ai-chat-components/es/react/toolbar.js';
+import { BUTTON_SIZE } from '@carbon/web-components/es/components/button/defs.js';
 import Maximize16 from '@carbon/icons-react/es/Maximize.js';
 import './OutstandingOrdersCard.css';
 
@@ -47,7 +48,7 @@ export function OutstandingOrdersCard({
     {
       text: 'Maximize',
       icon: Maximize16,
-      size: 'sm',
+      size: BUTTON_SIZE.SMALL,
       onClick: handleMaximize,
     },
   ]);

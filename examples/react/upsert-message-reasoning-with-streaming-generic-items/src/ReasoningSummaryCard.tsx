@@ -15,6 +15,18 @@ interface ReasoningSummaryData {
   citations?: string[];
 }
 
+// Checks the payload's shape at runtime, so the card can trust its fields.
+function isReasoningSummaryData(value: unknown): value is ReasoningSummaryData {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'user_defined_type' in value &&
+    value.user_defined_type === 'reasoning_summary' &&
+    'summary' in value &&
+    typeof value.summary === 'string'
+  );
+}
+
 interface ReasoningSummaryCardProps {
   data: ReasoningSummaryData;
 }
@@ -35,5 +47,5 @@ function ReasoningSummaryCard({ data }: ReasoningSummaryCardProps) {
   );
 }
 
-export { ReasoningSummaryCard };
+export { isReasoningSummaryData, ReasoningSummaryCard };
 export type { ReasoningSummaryData };
