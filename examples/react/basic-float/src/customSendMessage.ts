@@ -11,12 +11,14 @@
  * Mock backend for the float example.
  *
  * Demonstrates: how to wire a `customSendMessage` handler that streams a
- * fake assistant reply chunk-by-chunk and honors cancellation. Each delivery
- * includes the request ID so late replies are ignored after restart or clear.
+ * fake assistant reply chunk-by-chunk and honors cancellation. It shows the
+ * loading indicator until the reply starts. Each delivery includes
+ * the request ID so late replies are ignored after restart or clear.
  *
  * APIs exercised:
  *   - `ChatInstance.messaging.addMessage`
  *   - `ChatInstance.messaging.addMessageChunk` with `PartialItemChunkWithId` and `StreamChunk`
+ *   - `ChatInstance.updateIsMessageLoadingCounter`
  *   - `MessageResponseTypes.TEXT`
  *   - `CustomSendMessageOptions.signal` for abort handling
  *
@@ -48,6 +50,21 @@ const TEXT = `Lorem ipsum odor amet, consectetuer adipiscing elit. Aliquet non p
 Quam scelerisque platea ridiculus sem placerat pharetra sed. Porttitor per massa venenatis fusce fusce ad cras. Vel congue semper, rhoncus tempus nisl nam.`;
 
 const WORD_DELAY = 40;
+
+// How long the mock backend takes before its first word.
+const FIRST_WORD_DELAY = 1000;
+
+// Resolves once the mock backend is ready to answer, or at once when the chat
+// aborts the request. Replace with the request to your own backend.
+async function waitForBackend(signal: AbortSignal) {
+  await new Promise<void>((resolve) => {
+    const timeoutId = setTimeout(resolve, FIRST_WORD_DELAY);
+    signal.addEventListener('abort', () => {
+      clearTimeout(timeoutId);
+      resolve();
+    });
+  });
+}
 
 // Replace with a real production implementation.
 async function doFakeTextStreaming(
@@ -189,7 +206,22 @@ async function customSendMessage(
     return;
   }
 
-  doFakeTextStreaming(instance, request.id, requestOptions.signal);
+  // The chat shows no loading indicator while it waits for a reply, so ask for
+  // one. Lower the counter at the first content or on an error: `finally`
+  // covers both, and an abort too.
+  instance.updateIsMessageLoadingCounter('increase', 'Thinking...');
+  try {
+    await waitForBackend(requestOptions.signal);
+  } finally {
+    instance.updateIsMessageLoadingCounter('decrease');
+  }
+  if (requestOptions.signal.aborted) {
+    return;
+  }
+
+  // Wait for the whole reply, so a message sent meanwhile stays queued behind
+  // it and the stop button ends this reply.
+  await doFakeTextStreaming(instance, request.id, requestOptions.signal);
 }
 
 export { customSendMessage };

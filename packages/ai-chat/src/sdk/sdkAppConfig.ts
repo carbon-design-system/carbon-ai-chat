@@ -19,7 +19,7 @@ import type {
  * The config a chat starts from. The conversation reads `messaging` and
  * `serviceDesk` without checking them, so both always exist. The config is
  * merged into it field by field, and each service applies its own default for
- * a field left out, such as the message timeout.
+ * a field left out.
  */
 const DEFAULT_SDK_CONFIG: ChatSDKConfig = {
   messaging: {},
@@ -37,4 +37,4 @@ function createSDKAppConfig(config: ChatSDKConfig = {}): ConversationAppConfig {
   };
 }
 
-export { createSDKAppConfig, DEFAULT_SDK_CONFIG };
+export { createSDKAppConfig };

@@ -103,7 +103,6 @@ function createServiceManager(
   serviceManager.publicStateService = new PublicStateService(serviceManager);
   serviceManager.messageCoordinator = new MessageCoordinator(serviceManager);
   serviceManager.historyService = new HistoryService(serviceManager);
-  serviceManager.messageCoordinator.configureMessageTimeout(publicConfig);
   // Single post-boot owner of `serviceManager.intl`: rebuild it whenever the
   // strings or locale change. Boot's `setIntl` below seeds the formatter before
   // first paint (no dispatch fires during boot, so this subscription can't).

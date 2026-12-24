@@ -6,6 +6,7 @@ Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-containe
 
 - Mounting the chat UI via `<cds-aichat-container>` with a `PublicConfig`.
 - A mock `customSendMessage` that streams a response one word at a time using `addMessageChunk`.
+- Showing the loading indicator from the send until the reply starts.
 
 ## When to use this pattern
 
@@ -20,6 +21,7 @@ Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-containe
 | `messaging.customSendMessage` | property | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | method | Streams partial / complete / final chunks back to the UI. |
+| `instance.updateIsMessageLoadingCounter` | method | Shows the loading indicator until the reply starts. |
 
 ## Run it
 

@@ -110,6 +110,7 @@ Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-containe
 | `messaging.customSendMessage` | property | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | method | Streams partial / complete / final chunks back to the UI. |
+| `instance.updateIsMessageLoadingCounter` | method | Shows the loading indicator until the reply starts. |
 
 </details>
 
@@ -1024,7 +1025,6 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |

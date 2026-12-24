@@ -38,9 +38,9 @@ import type { AppState } from '../../types/state/AppState';
  *    cannot do on its own: side effects that live OUTSIDE the store/React
  *    render. Two kinds —
  *      a. Service-internal mirrors — pushing a value into a long-lived service
- *         object the store can't reach (the namespace service, the message
- *         service's internal timeout, the human-agent service). These are the
- *         conversation's, so they live in `applyConversationConfig` too.
+ *         object the store can't reach (the namespace service, the human-agent
+ *         service). These are the conversation's, so they live in
+ *         `applyConversationConfig` too.
  *      b. State transitions / invalidations — logic that decides "what should
  *         happen" on a change rather than copying a value (opening/closing the
  *         homescreen, forcing re-acceptance of a changed disclaimer, seeding
@@ -80,7 +80,7 @@ export async function applyConfigChangesDynamically(
 
   // BACKBONE: the shared update path replaces the config, keeping the
   // references of unchanged sub-objects, and pushes the conversation's
-  // service mirrors (language pack, namespace, timeout, service desk). The
+  // service mirrors (language pack, namespace, service desk). The
   // derived values and the home screen step run inside it, right after the
   // config replace and before the service steps, as before. Steps read
   // `currentState`, from before the replace.

@@ -16,7 +16,6 @@ import { consoleDebug, consoleError } from '../utils/miscUtils';
 import { reconcileAppConfigReferences } from '../utils/reconcileConfig';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import createHumanAgentService from './haa/HumanAgentServiceImpl';
-import { messageTimeoutMS } from './messaging/MessageCoordinator';
 import { NamespaceService } from './NamespaceService';
 import type { ServiceManager } from './ServiceManager';
 
@@ -35,9 +34,8 @@ import type { ServiceManager } from './ServiceManager';
  *   didn't change keep their previous references, so a one-field change
  *   doesn't re-render every config reader.
  * - **The language pack** is rebuilt only when `strings` changed.
- * - **The namespace and message timeout** live on services, outside the
- *   store, so they're pushed to them. A timeout left out returns to its
- *   default.
+ * - **The namespace** lives on a service, outside the store, so it's pushed
+ *   there.
  * - **The service desk** follows a changed factory, but never during a live
  *   agent chat: see {@link syncServiceDeskFactory}.
  *
@@ -86,16 +84,6 @@ async function applyConversationConfig(
   // access, so the session follows the new namespace.
   if (previous.namespace !== nextPublic.namespace) {
     serviceManager.namespace = new NamespaceService(nextPublic.namespace);
-  }
-
-  // Resolved the way boot resolves it, so a timeout left out returns to its
-  // default and `0` turns it off, as an update replaces the config.
-  if (
-    previous.messaging?.messageTimeoutSecs !==
-      nextPublic.messaging?.messageTimeoutSecs &&
-    serviceManager.messageCoordinator
-  ) {
-    serviceManager.messageCoordinator.timeoutMS = messageTimeoutMS(nextPublic);
   }
 
   // A new desk factory never cuts a live agent chat.

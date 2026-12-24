@@ -15,7 +15,7 @@ import { HistoryItem } from '../messaging/History';
 
 /**
  * Config options for controlling messaging. It has the messaging settings of a conversation with no
- * interface, plus the two settings that control the prebuilt chat's loading indicator and stop button.
+ * interface, plus the setting that controls the prebuilt chat's stop button.
  *
  * @category Config
  */
@@ -30,21 +30,19 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
   skipWelcome?: boolean;
 
   /**
-   * Changes the message timeout, in seconds. The default is 150 seconds. Set to 0 to disable the timeout.
-   * If no response arrives in this window, the chat shows an error and sends an abort signal to
-   * {@link PublicConfigMessaging.customSendMessage}. Calling {@link ChatInstanceMessaging.addMessage},
-   * {@link ChatInstanceMessaging.addMessageChunk}, or {@link ChatInstanceMessaging.upsertMessage} ends this timeout window.
-   */
-  messageTimeoutSecs?: number;
-
-  /**
-   * A callback for Carbon AI Chat to use to send messages to your assistant.
+   * Sends a message to your assistant. Return a promise: mark the callback `async`, or return one.
+   * The chat holds later messages in a queue until this promise settles. If it rejects, the turn
+   * fails and an error indicator shows next to the user's message.
    *
-   * Carbon AI Chat will queue up any additional user messages until the Promise from a previous call to customSendMessage
-   * has resolved. If you do not make customSendMessage async, it will be up to you to manage what happens when a message is
-   * sent when the previous is still processing. If the Promise rejects, an error indicator will be displayed next to the user's message.
+   * The abort signal in `requestOptions` fires with a {@link CancellationReason} when the user
+   * selects Stop or you call {@link ChatInstanceMessaging.stop}, the conversation restarts or is
+   * cleared, the chat is removed from the page, or you end the turn with
+   * {@link ChatInstanceMessaging.failTurn}.
    *
-   * If the request takes longer than PublicConfigMessaging.messageTimeoutSecs than the AbortSignal will be sent.
+   * The chat never fails a turn because time passed. If this promise never settles, the turn stays
+   * `'submitted'` and later messages wait. To limit how long a request may take, time it yourself
+   * and reject. The chat also never shows a loading indicator on its own. To show one, call
+   * {@link ChatInstance.updateIsMessageLoadingCounter}.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send} rejects with
@@ -54,24 +52,19 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
     request: MessageRequest,
     requestOptions: CustomSendMessageOptions,
     instance: ChatInstance
-  ) => Promise<void> | void;
+  ) => Promise<void>;
 
   /**
-   * This is a callback function that is used by Carbon AI Chat to retrieve history data for populating the Carbon AI Chat. If
-   * this function is defined, it will be used instead of any other mechanism for fetching history.
+   * Loads the conversation's history to populate the chat. When set, the chat uses it instead of
+   * any other way of fetching history. Return a promise that resolves with the history items: mark
+   * the callback `async`, or return one.
    *
-   * If this function is mutated after it was initially called, the chat does not re-call it.
+   * The chat calls it once, when it first loads the conversation, and not again on a restart.
+   * Changing it after that call has no effect. If the promise rejects, {@link PublicConfig.onError}
+   * reports {@link OnErrorType.HYDRATION}, the conversation's `status` becomes `'error'`, and the
+   * chat sends no welcome request.
    */
   customLoadHistory?: (instance: ChatInstance) => Promise<HistoryItem[]>;
-
-  /**
-   * Controls how long AI chat should wait before showing the loading indicator, in seconds. The default is 4 seconds.
-   * If set to 0, the chat will never show the loading indicator on its own. This is tied to either
-   * {@link ChatInstanceMessaging.addMessage} or {@link ChatInstanceMessaging.addMessageChunk} being called after this
-   * message was sent. If neither of those methods are called with in the window defined here, the loading indicator
-   * will be shown.
-   */
-  messageLoadingIndicatorTimeoutSecs?: number;
 
   /**
    * Controls when the stop streaming button becomes visible during message streaming.
@@ -81,13 +74,12 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    *
    * Without it, the two flows reach the same result by their own route.
    * {@link ChatInstanceMessaging.addMessageChunk} shows the button on the first partial
-   * chunk marked `cancellable`. {@link ChatInstanceMessaging.upsertMessage} shows it on
+   * chunk marked `cancellable`, and hides it at the response's
+   * {@link FinalResponseChunk | `final_response` chunk}.
+   * {@link ChatInstanceMessaging.upsertMessage} shows it on
    * the first upsert recorded as {@link MessageState.STREAMING} whose message carries
    * `streaming_metadata.cancellable`, and hides it once that message reaches
    * {@link MessageState.COMPLETE} or {@link MessageState.ERROR}.
-   *
-   * You must have {@link PublicConfigMessaging.customSendMessage} return a promise for
-   * this setting to work correctly.
    *
    * When `true`, the stop button appears immediately when `customSendMessage` is called,
    * allowing users to cancel requests before the first streaming chunk arrives. This is

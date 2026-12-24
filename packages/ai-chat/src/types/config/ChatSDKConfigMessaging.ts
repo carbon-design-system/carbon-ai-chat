@@ -30,19 +30,17 @@ export interface ChatSDKConfigMessaging<
   skipWelcome?: boolean;
 
   /**
-   * How long a send may go unanswered, in seconds, before it fails and the abort signal passed to
-   * {@link PublicConfigMessaging.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
-   * turn the timeout off. A call to {@link ChatInstanceMessaging.upsertMessage} for the turn ends
-   * the wait.
-   */
-  messageTimeoutSecs?: number;
-
-  /**
-   * Sends a message to your assistant. The chat queues later messages until the promise from the
-   * previous call settles. If the promise rejects, the turn fails.
+   * Sends a message to your assistant. Return a promise: mark the callback `async`, or return one.
+   * The chat holds later messages in a queue until this promise settles. If it rejects, the turn
+   * fails.
    *
-   * The abort signal in `options` fires when the send times out, is stopped, or the conversation
-   * restarts, and when you fail the running turn with {@link ChatInstanceMessaging.failTurn}.
+   * The abort signal in `requestOptions` fires with a {@link CancellationReason} when you call
+   * {@link ChatSDKInstanceMessaging.stop}, the conversation restarts or is cleared, the chat is
+   * removed, or you end the turn with {@link ChatSDKInstanceMessaging.failTurn}.
+   *
+   * The chat never fails a turn because time passed. If this promise never settles, the turn stays
+   * `'submitted'` and later messages wait. To limit how long a request may take, time it yourself
+   * and reject.
    *
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send}
@@ -52,11 +50,17 @@ export interface ChatSDKConfigMessaging<
     request: MessageRequest,
     requestOptions: CustomSendMessageOptions,
     instance: I
-  ) => Promise<void> | void;
+  ) => Promise<void>;
 
   /**
    * Loads the conversation's history. When set, the chat uses it instead of any other way of
-   * fetching history. Changing it after the chat has called it has no effect.
+   * fetching history. Return a promise that resolves with the history items: mark the callback
+   * `async`, or return one.
+   *
+   * The chat calls it once, when it first loads the conversation, and not again on a restart.
+   * Changing it after that call has no effect. If the promise rejects, {@link ChatSDKConfig.onError}
+   * reports {@link OnErrorType.HYDRATION}, the conversation's `status` becomes `'error'`, and the
+   * chat sends no welcome request.
    */
   customLoadHistory?: (instance: I) => Promise<HistoryItem[]>;
 }

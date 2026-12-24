@@ -8,7 +8,7 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. Every line must compile, and every
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. Every line must compile, and every
  * `@ts-expect-error` must fail to. The spec also reads the `*Probe` aliases to check that
  * `PublicConfig` is not assignable to `ChatSDKConfig`.
  */
@@ -53,7 +53,6 @@ export const sdkConfigFields: Record<keyof ChatSDKConfig, true> = {
 };
 export const sdkMessagingFields: Record<keyof ChatSDKConfigMessaging, true> = {
   skipWelcome: true,
-  messageTimeoutSecs: true,
   customSendMessage: true,
   customLoadHistory: true,
 };
@@ -135,7 +134,7 @@ export const prebuiltFromSdk: PublicConfig = {
 // Callbacks on the full config still receive ChatInstance, and onError still receives OnErrorData.
 export const prebuilt: PublicConfig = {
   messaging: {
-    customSendMessage: (_request, _options, instance) => {
+    customSendMessage: async (_request, _options, instance) => {
       const full: ChatInstance = instance;
       full.requestFocus();
     },
@@ -143,7 +142,6 @@ export const prebuilt: PublicConfig = {
       await instance.changeView(ViewType.MAIN_WINDOW);
       return [];
     },
-    messageLoadingIndicatorTimeoutSecs: 0,
     showStopButtonImmediately: true,
   },
   serviceDeskFactory: async (parameters) => {

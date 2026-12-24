@@ -114,6 +114,7 @@ Minimal React example of the float / launcher layout: mounts `ChatContainer` wit
 | `messaging.customSendMessage` | config prop | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | instance method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | instance method | Streams partial / complete / final chunks back to the UI. |
+| `instance.updateIsMessageLoadingCounter` | instance method | Shows the loading indicator until the reply starts. |
 
 </details>
 

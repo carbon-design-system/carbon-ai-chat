@@ -68,19 +68,11 @@ function createConversationInstance<Self>(
 
     upsertMessage: async (messageID, state, updater) => {
       debugLog('Called instance.messaging.upsertMessage', messageID, state);
-      const { restartCount } = serviceManager;
-      try {
-        await serviceManager.messageCoordinator.upsertMessage(
-          messageID,
-          state,
-          updater
-        );
-      } catch (error) {
-        if (restartCount === serviceManager.restartCount) {
-          serviceManager.messageCoordinator.messageLoadingManager.end();
-        }
-        throw error;
-      }
+      await serviceManager.messageCoordinator.upsertMessage(
+        messageID,
+        state,
+        updater
+      );
     },
 
     removeMessages: async (messageIDs: string[]) => {
