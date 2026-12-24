@@ -291,6 +291,66 @@ describe.each(ELEMENT_TAGS)('user_defined slots on %s', (tag) => {
   });
 });
 
+/** The slots in the element's shadow root that forward `name`. */
+function forwardersFor(element: HTMLElement, name: string) {
+  return element.shadowRoot.querySelectorAll(`slot[name="${name}"]`);
+}
+
+// The custom element forwards each slot name a child uses into the chat, and
+// takes the forwarder away once no child uses that name.
+// @covers element.cds-aichat-custom-element.renderUserDefinedResponse
+describe('slot forwarders on cds-aichat-custom-element', () => {
+  contractSetup();
+
+  const TAG = 'cds-aichat-custom-element';
+  const NAME = 'hand-slotted';
+
+  /** Adds a child under {@link NAME} and waits for its forwarder. */
+  async function slotChild(element: HTMLElement): Promise<HTMLElement> {
+    const out = span('Hand slotted');
+    out.slot = NAME;
+    await act(async () => {
+      element.appendChild(out);
+    });
+    await waitFor(() => expect(forwardersFor(element, NAME)).toHaveLength(1));
+    return out;
+  }
+
+  it('removes the forwarder when the host removes the child', async () => {
+    const { element } = await openElement(TAG);
+    const out = await slotChild(element);
+    await act(async () => {
+      out.remove();
+    });
+    await waitFor(() => expect(forwardersFor(element, NAME)).toHaveLength(0));
+  });
+
+  it('removes the forwarder when the host clears the child’s slot name', async () => {
+    const { element } = await openElement(TAG);
+    const out = await slotChild(element);
+    await act(async () => {
+      out.slot = '';
+    });
+    await waitFor(() => expect(forwardersFor(element, NAME)).toHaveLength(0));
+  });
+
+  it('forwards a child added while the element was out of the page once it is back', async () => {
+    const { element } = await openElement(TAG);
+    const parent = element.parentNode;
+    await act(async () => {
+      element.remove();
+    });
+    const out = span('Added while detached');
+    out.slot = NAME;
+    element.appendChild(out);
+    await act(async () => {
+      parent.appendChild(element);
+      // Checked as it connects, before the chat places anything again.
+      expect(forwardersFor(element, NAME)).toHaveLength(1);
+    });
+  });
+});
+
 // @covers instance.writeableElements
 // @covers element.cds-aichat-container.renderUserDefinedResponse element.cds-aichat-custom-element.renderUserDefinedResponse
 describe.each(ELEMENT_TAGS)('manual writeable slots on %s', (tag) => {
