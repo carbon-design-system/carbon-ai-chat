@@ -48,28 +48,42 @@ const external = [
 const treeshake = true;
 
 /**
- * package.json `sideEffects` names the built `.js` files whose imports must
- * stay. Rollup reads it while it builds the `.ts` sources, which no `.js` glob
- * matches, so it treats those setup modules as free of side effects and drops
- * an import that only registers elements or installs the renderer. This
- * plugin marks the sources behind each `**\/….js` entry as having side effects.
+ * Keeps the setup modules that package.json `sideEffects` names. That list
+ * names built `.js` files. `@rollup/plugin-node-resolve` applies it to the
+ * ids it resolves, and with `extensions: ['.js']` those are only the entry
+ * `.ts` paths, since it can't map a relative `.js` import to its `.ts` source.
+ * No `.js` glob matches a `.ts` path, so it marks those entries `false`, which
+ * overrides `treeshake.moduleSideEffects`. A setup module that only registers
+ * elements or installs the renderer was then dropped from an entry that
+ * imported it. This plugin's transform hook sets `true` on the sources behind
+ * each `**\/<suffix>.js` glob, which wins over the resolver's value.
  */
-const sideEffectSuffixes = (pkg.sideEffects || [])
-  .filter((glob) => glob.startsWith('**/') && glob.endsWith('.js'))
-  .map((glob) => glob.slice('**'.length, -'.js'.length));
-const sideEffectSources = {
-  name: 'side-effect-sources',
-  transform(_code, id) {
-    const source = id.split(path.sep).join('/').replace(/\.tsx?$/, '');
-    if (
-      source !== id &&
-      sideEffectSuffixes.some((suffix) => source.endsWith(suffix))
-    ) {
-      return { moduleSideEffects: true };
-    }
-    return null;
-  },
-};
+function sideEffectSourcesPlugin() {
+  const globs = Array.isArray(pkg.sideEffects) ? pkg.sideEffects : [];
+  const suffixes = globs
+    .filter((glob) => glob.endsWith('.js'))
+    .map((glob) => {
+      if (!glob.startsWith('**/') || /[*?[\]{}]/.test(glob.slice(3))) {
+        throw new Error(
+          `side-effect-sources: package.json sideEffects entry "${glob}" must have the form **/<path>.js.`
+        );
+      }
+      return glob.slice('**'.length, -'.js'.length);
+    });
+  return {
+    name: 'side-effect-sources',
+    transform(_code, id) {
+      if (!/\.tsx?$/.test(id)) {
+        return null;
+      }
+      const source = id.split(path.sep).join('/').replace(/\.tsx?$/, '');
+      if (suffixes.some((suffix) => source.endsWith(suffix))) {
+        return { moduleSideEffects: true };
+      }
+      return null;
+    },
+  };
+}
 
 // TypeScript can schedule one final watch update after a watch program closes,
 // which recreates file watchers and prevents one-shot Rollup builds from exiting.
@@ -220,7 +234,7 @@ async function runRollup() {
           failOnError: true,
         }),
         json(),
-        sideEffectSources,
+        sideEffectSourcesPlugin(),
         nodeResolve({
           browser: true,
           extensions: ['.js'],
