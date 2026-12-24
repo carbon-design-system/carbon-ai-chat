@@ -15,7 +15,7 @@
  * intercept via `renderUserDefinedResponse` to render its own DOM.
  *
  * APIs exercised:
- *   - `customSendMessage` (PublicConfig.messaging)
+ *   - `customSendMessage` (ChatUIConfig.messaging)
  *   - `instance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT` / `MessageResponseTypes.USER_DEFINED`
  *

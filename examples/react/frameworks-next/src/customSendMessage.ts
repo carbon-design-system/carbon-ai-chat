@@ -15,8 +15,8 @@
  * the focus of this example, so the chat-side logic is intentionally trivial.
  *
  * APIs exercised:
- *   - `customSendMessage` (PublicConfig.messaging)
- *   - `ChatInstance.messaging.addMessage`
+ *   - `customSendMessage` (ChatUIConfig.messaging)
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: `customSendMessage` below — the welcome branch handles the

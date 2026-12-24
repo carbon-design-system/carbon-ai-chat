@@ -9,7 +9,8 @@
 
 /**
  * Compiled under `strict: true` by sdkTypes.test.ts and never run. The prebuilt chat's types keep
- * every member they had under their 1.x names, and each shared type holds exactly the members the
+ * every member they had under their 1.x names, apart from the `ID` casing 2.0 gives
+ * `activeResponseID`, and each shared type holds exactly the members the
  * prebuilt chat and a conversation with no interface both use. A prebuilt-only member added to a
  * shared type fails here, and so does a member dropped from a prebuilt type.
  */
@@ -39,7 +40,8 @@ type HasKeys<T, Names extends PropertyKey> = [Names] extends [keyof T]
   ? true
   : false;
 
-// The members of the 1.x `ChatInstance`, `PublicConfig`, and `PublicChatState`, frozen.
+// The members of the 1.x `ChatInstance`, `PublicConfig`, and `PublicChatState`, frozen. The one
+// change is the `ID` casing of `activeResponseID`.
 export const chatUIInstanceKeeps1x: HasKeys<
   ChatUIInstance,
   | 'changeView'

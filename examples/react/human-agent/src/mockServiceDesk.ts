@@ -17,8 +17,8 @@
  * APIs exercised:
  *   - `ServiceDesk` (startChat, endChat, sendMessageToAgent, userTyping, areAnyAgentsOnline, reconnect)
  *   - `ServiceDeskCallback` (agentJoined, agentTyping, sendMessageToUser, updateAgentAvailability, beginTransferToAnotherAgent, agentEndedChat, agentLeftChat, setErrorStatus, setFileUploadStatus, screenShareRequest, screenShareEnded, updateCapabilities)
- *   - `ServiceDeskFactoryParameters`
- *   - `ChatInstance.serviceDesk.updateIsSuspended`
+ *   - `ServiceDeskFactoryOptions`
+ *   - `ChatUIInstance.serviceDesk.updateIsSuspended`
  *   - `MessageResponseTypes.TEXT`, `MessageResponseTypes.VIDEO`, `MessageResponseTypes.USER_DEFINED`
  *
  * Start reading at: `MockServiceDesk` and `runSteps`.

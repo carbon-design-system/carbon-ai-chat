@@ -16,7 +16,7 @@
  * summary so the structured-data sidecar is observable.
  *
  * APIs exercised: `MessageRequest`, `CustomSendMessageOptions`,
- * `ChatInstance.messaging.addMessage`, `MessageResponseTypes.TEXT`.
+ * `ChatUIInstance.messaging.addMessage`, `MessageResponseTypes.TEXT`.
  *
  * Start reading at: `customSendMessage`.
  */

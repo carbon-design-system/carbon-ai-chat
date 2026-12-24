@@ -15,7 +15,7 @@
  * Every reply here carries the slot, so the copy footer always shows.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *   - `message_item_options.custom_footer_slot` (`slot_name`, `is_on`, `additional_data`)
  *

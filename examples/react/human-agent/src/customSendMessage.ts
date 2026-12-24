@@ -16,8 +16,8 @@
  * response that triggers the service desk handoff.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customSendMessage`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *   - `MessageResponseTypes.CONNECT_TO_HUMAN_AGENT`
  *

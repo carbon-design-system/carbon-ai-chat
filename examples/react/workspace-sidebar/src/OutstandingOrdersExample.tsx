@@ -17,7 +17,7 @@
  * from the toolbar Close action to dismiss the panel.
  *
  * APIs exercised:
- *   - `ChatInstance.customPanels.getPanel`
+ *   - `ChatUIInstance.customPanels.getPanel`
  *   - `PanelType.WORKSPACE`
  *   - `WorkspaceShell` / `WorkspaceShellHeader` / `WorkspaceShellBody`
  *   - `Toolbar`

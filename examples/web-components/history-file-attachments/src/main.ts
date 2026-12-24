@@ -24,10 +24,10 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` (custom element)
- *   - `PublicConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
  *
  * Start reading at: `./customLoadHistory.ts`, which holds the attachment fixture,
  * then the `config` constant below.

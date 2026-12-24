@@ -16,7 +16,7 @@
  *
  * APIs exercised:
  *   - `MessageRequest.input.structured_data`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: `customSendMessage`.

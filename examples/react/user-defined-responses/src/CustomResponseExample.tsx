@@ -32,13 +32,13 @@ interface CustomResponseExampleData {
 interface CustomResponseExampleProps {
   data: CustomResponseExampleData;
   isLatestMessage?: boolean;
-  latestResponseId?: string;
+  latestResponseID?: string;
 }
 
 function CustomResponseExample({
   data,
   isLatestMessage = false,
-  latestResponseId,
+  latestResponseID,
 }: CustomResponseExampleProps) {
   const [timestamp, setTimestamp] = useState(0);
   useEffect(() => {
@@ -53,7 +53,7 @@ function CustomResponseExample({
       is some text passed along for use by the back-end: {data.text}. And here
       is a value being set by state: {timestamp}.
       <div>
-        Latest response id: {latestResponseId ? latestResponseId : 'none yet'}
+        Latest response id: {latestResponseID ? latestResponseID : 'none yet'}
       </div>
       <div>
         Is this the most recent message? {isLatestMessage ? 'Yes' : 'Nope'}

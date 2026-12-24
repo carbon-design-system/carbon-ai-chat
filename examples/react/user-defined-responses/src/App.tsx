@@ -52,11 +52,11 @@ const config: ChatUIConfig = {
 };
 
 function App() {
-  const [activeResponseID, setActiveResponseId] = useState<string | null>(null);
+  const [activeResponseID, setActiveResponseID] = useState<string | null>(null);
 
   function onBeforeRender(instance: ChatUIInstance) {
     const initialState = instance.getState();
-    setActiveResponseId(initialState.activeResponseID ?? null);
+    setActiveResponseID(initialState.activeResponseID ?? null);
 
     // BusEventType.STATE_CHANGE — mirror activeResponseID into React state so each
     // user-defined card can re-render when the latest response in the conversation changes.
@@ -66,7 +66,7 @@ function App() {
         const { previousState, newState } = event as BusEventStateChange;
         // Skip work unless activeResponseID itself changed; STATE_CHANGE fires for any state slice.
         if (previousState?.activeResponseID !== newState?.activeResponseID) {
-          setActiveResponseId(newState.activeResponseID ?? null);
+          setActiveResponseID(newState.activeResponseID ?? null);
         }
       },
     });

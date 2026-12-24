@@ -16,8 +16,8 @@
  *
  * APIs exercised:
  *   - `CustomSendMessageOptions`
- *   - `ChatInstance.messaging.addMessage`
- *   - `ChatInstance.messaging.addMessageChunk`
+ *   - `ChatUIInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessageChunk`
  *   - `MessageResponseTypes.TEXT`
  *   - `StreamChunk`
  *

@@ -15,7 +15,7 @@
  * with its own React component.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *   - `MessageResponseTypes.USER_DEFINED`
  *   - `CustomSendMessageOptions`, `MessageRequest`

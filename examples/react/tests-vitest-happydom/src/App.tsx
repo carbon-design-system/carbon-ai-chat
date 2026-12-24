@@ -10,7 +10,7 @@
 /**
  * ChatContainer fixture for Vitest with happy-dom.
  *
- * Mounts the chat with PublicConfig and a mock customSendMessage handler.
+ * Mounts the chat with ChatUIConfig and a mock customSendMessage handler.
  * Start with __tests__/ChatContainer.test.tsx for the test cases and
  * vitest.setup.ts for the DOM shims and snapshot serializer.
  */

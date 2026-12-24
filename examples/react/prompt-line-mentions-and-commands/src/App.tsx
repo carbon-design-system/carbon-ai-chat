@@ -19,9 +19,9 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.input.mention` + `ChatUIConfig.input.command`
  *   - `mention.onSelect` / `mention.onRemove` (and the command equivalents)
  *   - `instance.input.updateStructuredData`
  *

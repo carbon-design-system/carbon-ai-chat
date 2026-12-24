@@ -16,7 +16,7 @@
  *
  * APIs exercised:
  *   - `RenderUserDefinedState`
- *   - `ChatInstance`
+ *   - `ChatUIInstance`
  *
  * Start reading at: `renderUserDefinedResponseFactory`.
  */
@@ -46,7 +46,7 @@ function renderUserDefinedResponseFactory(activeResponseID?: string | null) {
             <CustomResponseExample
               data={messageItem.user_defined as { type: string; text: string }}
               isLatestMessage={isActive}
-              latestResponseId={activeResponseID ?? undefined}
+              latestResponseID={activeResponseID ?? undefined}
             />
           );
         default:

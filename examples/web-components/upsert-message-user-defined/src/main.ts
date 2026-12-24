@@ -11,15 +11,15 @@
  * Example: Carbon AI Chat — Upsert message user defined (Web components)
  *
  * Demonstrates: long-running progressive updates to a `user_defined` widget
- * inside a single chat message via `ChatInstance.messaging.upsertMessage`,
+ * inside a single chat message via `ChatUIInstance.messaging.upsertMessage`,
  * plus an out-of-chat Carbon toast that fires on each scenario's completion
  * with a "View message" action that calls `instance.scrollToMessage`.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` with `layout.showFrame: false` + `openChatByDefault: true`
- *   - `PublicConfig.messaging.customSendMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
  *   - `.renderUserDefinedResponse` callback on `<cds-aichat-custom-element>`
- *   - `ChatInstance.scrollToMessage`
+ *   - `ChatUIInstance.scrollToMessage`
  *   - `<cds-aichat-card>` / `<cds-aichat-card-steps>` / `<cds-aichat-card-footer>` / `<cds-aichat-toolbar>`
  *   - `<cds-actionable-notification>` / `<cds-actionable-notification-button>`
  *

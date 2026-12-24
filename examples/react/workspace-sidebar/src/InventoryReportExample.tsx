@@ -18,7 +18,7 @@
  * itself when the user picks Close or Cancel.
  *
  * APIs exercised:
- *   - `ChatInstance.customPanels.getPanel`
+ *   - `ChatUIInstance.customPanels.getPanel`
  *   - `PanelType.WORKSPACE`
  *   - `WorkspaceShell` / `WorkspaceShellHeader` / `WorkspaceShellBody` / `WorkspaceShellFooter`
  *   - `Toolbar`
