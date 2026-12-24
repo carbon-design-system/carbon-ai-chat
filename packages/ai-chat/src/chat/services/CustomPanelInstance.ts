@@ -76,6 +76,8 @@ interface DefaultPanelEvents {
   pending?: boolean;
   /** Reports whether the drawn panel runs a transition for a change to this open state. */
   willTransition?: (open: boolean) => boolean;
+  /** The close a restart or a clear is running. A `close()` call meanwhile joins it, so `pre:close` fires once. */
+  resetClose?: Promise<void>;
 }
 
 /** Keyed by the chat's store, like {@link cardSources}. */
@@ -180,7 +182,17 @@ function watchDefaultPanelTransitions(
  * Closes the open default panel as cleanup a restart or a clear must finish. `customPanel:pre:close` still fires, but
  * its `cancel` is ignored and the wait ends after 5 seconds. `customPanel:close` follows once the panel closes.
  */
-async function closeDefaultPanelForReset(serviceManager: ServiceManager) {
+function closeDefaultPanelForReset(serviceManager: ServiceManager) {
+  const events = defaultPanelEventsOf(serviceManager);
+  events.resetClose ??= runDefaultPanelResetClose(serviceManager).finally(
+    () => {
+      events.resetClose = undefined;
+    }
+  );
+  return events.resetClose;
+}
+
+async function runDefaultPanelResetClose(serviceManager: ServiceManager) {
   const store = chatStore(serviceManager);
   if (!store.getState().view.customPanelState.isOpen) {
     return;
@@ -425,6 +437,11 @@ function createCustomPanelInstance(
   /** Closes the default panel. Closing it while it's closed does nothing. */
   async function closeDefaultPanel() {
     if (!isDefaultPanelOpen()) {
+      return;
+    }
+    const { resetClose } = defaultPanelEventsOf(serviceManager);
+    if (resetClose) {
+      await resetClose;
       return;
     }
     // An open still waiting for its transition reports before this close's pre event.

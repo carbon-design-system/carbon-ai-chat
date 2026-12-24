@@ -723,6 +723,55 @@ describe('default custom panel closed by a restart or a clear', () => {
     expect(instance.state.get().customPanels.default.isOpen).toBe(false);
   });
 
+  it("fires pre:close once when its handler calls the panel's close()", async () => {
+    const { instance } = await mountOpen();
+    await openPanel(instance, { disableAnimation: true });
+    const events = recordEvents(instance, PANEL_EVENTS);
+    let closing: Promise<void>;
+    instance.once({
+      type: BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+      handler: () => {
+        closing = instance.customPanels.getPanel().close();
+      },
+    });
+    await act(async () => {
+      await instance.messaging.restartConversation();
+      await closing;
+    });
+    expect(events.types()).toEqual(CLOSE_EVENTS);
+    expect(instance.state.get().customPanels.default.isOpen).toBe(false);
+  });
+
+  it('fires pre:close once when the host closes the panel while a pre:close handler runs', async () => {
+    const { instance } = await mountOpen();
+    await openPanel(instance, { disableAnimation: true });
+    const events = recordEvents(instance, PANEL_EVENTS);
+    const entered = deferred();
+    const release = deferred();
+    instance.once({
+      type: BusEventType.CUSTOM_PANEL_PRE_CLOSE,
+      handler: () => {
+        entered.resolve();
+        return release.promise;
+      },
+    });
+    let closedOnReturn: boolean;
+    await act(async () => {
+      const restarting = instance.messaging.restartConversation();
+      await entered.promise;
+      const closing = instance.customPanels
+        .getPanel()
+        .close()
+        .then(() => {
+          closedOnReturn = !instance.state.get().customPanels.default.isOpen;
+        });
+      release.resolve();
+      await Promise.all([restarting, closing]);
+    });
+    expect(closedOnReturn).toBe(true);
+    expect(events.types()).toEqual(CLOSE_EVENTS);
+  });
+
   it('fires neither close event when the chat is destroyed', async () => {
     const { instance, unmount } = await mountOpen();
     await openPanel(instance, { disableAnimation: true });
