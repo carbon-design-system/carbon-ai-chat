@@ -9,12 +9,12 @@
 
 import { AgentAvailability } from '../config/ServiceDeskConfig';
 import { LanguagePack } from '../config/LanguagePack';
-import { InputState } from './InputState';
+import { InputSlice } from './InputState';
 
 /**
  * This piece of state contains information about any connection to a human agent system.
  */
-interface HumanAgentState {
+interface HumanAgentSlice {
   /**
    * Indicates that we are currently attempting to connect the user to an agent.
    */
@@ -61,7 +61,7 @@ interface HumanAgentState {
   /**
    * The state of the input field while connecting or connected to an agent.
    */
-  inputState: InputState;
+  inputState: InputSlice;
 }
 
 /**
@@ -89,4 +89,4 @@ interface HumanAgentDisplayState {
   isHumanAgentTyping: boolean;
 }
 
-export type { HumanAgentState, HumanAgentDisplayState };
+export type { HumanAgentSlice, HumanAgentDisplayState };

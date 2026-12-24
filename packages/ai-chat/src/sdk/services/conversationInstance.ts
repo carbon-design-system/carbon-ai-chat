@@ -7,11 +7,11 @@
  *  @license
  */
 
-import type { ChatSDKInstanceMessaging } from '../../types/config/ChatSDKInstanceMessaging';
+import type { ChatInstanceMessaging } from '../../types/config/ChatSDKInstanceMessaging';
 import { MessageSendSource } from '../../types/events/eventBusTypes';
 import type { SendOptions } from '../../types/instance/ChatInstance';
-import type { ChatInstanceServiceDeskActions } from '../../types/instance/ChatInstanceServiceDeskActions';
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
+import type { ChatInstanceServiceDesk } from '../../types/instance/ChatInstanceServiceDeskActions';
+import type { EventBusSubscription } from '../../types/instance/EventHandlers';
 import type { HistoryItem } from '../../types/messaging/History';
 import type { MessageRequest } from '../../types/messaging/Messages';
 import { selectInputIsReadonly } from '../store/selectors';
@@ -28,7 +28,7 @@ function createConversationInstance<Self>(
   self: () => Self
 ) {
   const { publicStateService } = serviceManager;
-  const messaging: ChatSDKInstanceMessaging = {
+  const messaging: ChatInstanceMessaging = {
     send: async (message: MessageRequest | string, options?: SendOptions) => {
       debugLog('Called instance.messaging.send', message, options);
       if (selectInputIsReadonly(serviceManager.store.getState())) {
@@ -107,7 +107,7 @@ function createConversationInstance<Self>(
       return serviceManager.actions.restartConversation();
     },
   };
-  const serviceDesk: ChatInstanceServiceDeskActions = {
+  const serviceDesk: ChatInstanceServiceDesk = {
     startConversation: (options) => {
       debugLog('Called instance.serviceDesk.startConversation', options);
       return serviceManager.actions.agentStartConversation(options);
@@ -135,17 +135,17 @@ function createConversationInstance<Self>(
       select: publicStateService.select,
     },
 
-    on: (handlers: TypeAndHandler | TypeAndHandler[]) => {
+    on: (handlers: EventBusSubscription | EventBusSubscription[]) => {
       serviceManager.eventBus.on(handlers);
       return self();
     },
 
-    off: (handlers: TypeAndHandler | TypeAndHandler[]) => {
+    off: (handlers: EventBusSubscription | EventBusSubscription[]) => {
       serviceManager.eventBus.off(handlers);
       return self();
     },
 
-    once: (handlers: TypeAndHandler | TypeAndHandler[]) => {
+    once: (handlers: EventBusSubscription | EventBusSubscription[]) => {
       serviceManager.eventBus.once(handlers);
       return self();
     },

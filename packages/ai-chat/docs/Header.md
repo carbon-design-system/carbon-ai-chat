@@ -4,12 +4,12 @@ title: Header
 
 ## Overview
 
-The header is the bar across the top of the chat; it is displayed by default, and you configure it by setting {@link PublicConfig.header | header} to a {@link HeaderConfig}. To remove the header entirely, set {@link HeaderConfig.isOn | isOn} to `false`, which is useful when a fullscreen or embedded chat reuses your application's own header.
+The header is the bar across the top of the chat; it is displayed by default, and you configure it by setting {@link ChatUIConfig.header | header} to a {@link HeaderConfig}. To remove the header entirely, set {@link HeaderConfig.isOn | isOn} to `false`, which is useful when a fullscreen or embedded chat reuses your application's own header.
 
 ```ts
-import type { PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIConfig } from '@carbon/ai-chat';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   header: {
     title: 'Acme Assistant',
     name: 'Acme',

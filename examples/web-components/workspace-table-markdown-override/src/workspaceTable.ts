@@ -18,7 +18,7 @@
  * "Open in workspace" on an inline table.
  */
 
-import { type ChatInstance, PanelType } from '@carbon/ai-chat';
+import { type ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import '@carbon/ai-chat-components/es/components/workspace-shell/index.js';
 import '@carbon/ai-chat-components/es/components/toolbar/index.js';
 import '@carbon/ai-chat-components/es/components/table/index.js';
@@ -49,7 +49,7 @@ class WorkspaceTableContent extends LitElement {
   accessor data: WorkspaceTableData = { title: '', headers: [], rows: [] };
 
   @property({ attribute: false })
-  accessor instance: ChatInstance | null = null;
+  accessor instance: ChatUIInstance | null = null;
 
   updated(changed: PropertyValues): void {
     super.updated(changed);

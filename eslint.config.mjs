@@ -192,6 +192,42 @@ const config = [
     },
   },
 
+  // Public type names: the bans from packages/ai-chat/src/types/references/naming.md.
+  // `exported` matches anything exported from its own file, so the block stays
+  // in the folders that declare public types; internal folders such as `sdk/`
+  // export names like `PublicStateService` that no entry reaches. The role and
+  // pair checks need the entries, so they live in tests/types/publicTypeNames.test.ts.
+  {
+    files: [
+      'packages/ai-chat/src/types/**/*.ts',
+      'packages/ai-chat/src/types/**/*.tsx',
+      'packages/ai-chat/src/testing/**/*.ts',
+    ],
+    ignores: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx'],
+    rules: {
+      '@typescript-eslint/naming-convention': [
+        'error',
+        {
+          selector: 'typeLike',
+          modifiers: ['exported'],
+          format: null,
+          // 1.x names kept under a banned word.
+          filter: {
+            regex: '^(BaseGenericItem|BaseMessageInput|BaseSuggestionConfig)$',
+            match: false,
+          },
+          // No `Public`, no `I` prefix (`IFrame` is a word), `ID` not `Id`, no `Base`
+          // prefix or suffix, no `Impl`.
+          custom: {
+            regex:
+              'Public(?![a-z])|^I(?!Frame)[A-Z]|Ids?(?=[A-Z]|$)|^Base(?=[A-Z])|Base$|Impl(?![a-z])',
+            match: false,
+          },
+        },
+      ],
+    },
+  },
+
   // Test-file overrides
   {
     files: [

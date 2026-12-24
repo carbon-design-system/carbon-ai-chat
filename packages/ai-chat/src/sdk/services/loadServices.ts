@@ -16,7 +16,7 @@ import { PublicStateService } from './PublicStateService';
 import { MessageCoordinator } from './messaging/MessageCoordinator';
 import { SlotEventService } from './messaging/presentation/SlotEventService';
 import { StreamAnnouncerService } from './messaging/presentation/StreamAnnouncerService';
-import { EventBus } from '../events/EventBus';
+import { ChatEventBus } from '../events/EventBus';
 import { HistoryService } from './HistoryService';
 import { NamespaceService } from './NamespaceService';
 import { ServiceManager } from './ServiceManager';
@@ -98,7 +98,7 @@ function createServiceManager(
   });
   serviceManager.slotEventService = new SlotEventService(serviceManager);
   serviceManager.hydrationService = new HydrationService(serviceManager);
-  serviceManager.eventBus = new EventBus();
+  serviceManager.eventBus = new ChatEventBus();
   serviceManager.store = doCreateStore(appConfig, serviceManager);
   serviceManager.publicStateService = new PublicStateService(serviceManager);
   serviceManager.messageCoordinator = new MessageCoordinator(serviceManager);
