@@ -77,10 +77,6 @@ items:
     kind: symbol
     change: removed
     detection: runtime
-  - key: LayoutCustomProperties.history_width
-    kind: symbol
-    change: removed
-    detection: runtime
   - key: LayoutCustomProperties.card_max_width
     kind: symbol
     change: removed
