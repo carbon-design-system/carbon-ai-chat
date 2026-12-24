@@ -512,6 +512,9 @@ React example that rehydrates a conversation containing multiple `user_defined` 
 | `MessageResponseTypes` / `UserType` / `ErrorType` / `AgentAvailability` | `@carbon/ai-chat` enums | Used inside the mock service desk. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
 | `serviceDeskFactory` | config prop | Returns a live-agent service desk instance. |
+| `persistedState` | config prop | Boots from the saved state and reports each change, so an agent chat survives a reload. |
+| `PersistableState` | `@carbon/ai-chat` type | The state the page saves and passes back. |
+| `VERSION` | `@carbon/ai-chat` constant | Saved with the state, so a value another release saved is dropped. |
 
 </details>
 
@@ -606,6 +609,33 @@ Render your own content beneath a user message — here a copy button — with t
 | `messaging.customSendMessage` | `@carbon/ai-chat` config prop | Mock backend that replies with text. |
 | `layout.showFrame` / `openChatByDefault` | `@carbon/ai-chat` config props | Full-screen baseline. |
 | `CopyButton` | `@carbon/react` component | Copies the text and shows a "Copied" confirmation. |
+
+</details>
+
+### [Persisted state](./persisted-state/README.md)
+
+`ChatCustomElement` that keeps the chat's state across a page reload: the page saves what `persistedState.onStateChange` reports and passes it back as `persistedState.initialState`. It saves the transcript too and returns it from `messaging.customLoadHistory`, so the conversation comes back.
+
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-react-persisted-state`
+
+<details>
+<summary>APIs and props demonstrated</summary>
+
+| Symbol | Package / kind | Role in this example |
+| --- | --- | --- |
+| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
+| `persistedState.initialState` | config prop | The saved state the chat boots from. |
+| `persistedState.onStateChange` | config prop | Called with the whole state on each change, for the page to save. |
+| `PersistableState` | `@carbon/ai-chat` type | The value the page saves and passes back. |
+| `VERSION` | `@carbon/ai-chat` constant | The running release, saved with the state so another release's value is dropped. |
+| `disclaimer` | config prop | Turns on the disclaimer whose acceptance is saved. |
+| `homescreen` | config prop | Turns on the home screen, whose flags are saved. |
+| `messaging.customSendMessage` | config prop | Mock back end. Saves each message to the transcript. |
+| `messaging.customLoadHistory` | config prop | Returns the saved transcript, so the conversation comes back after a reload. |
+| `HistoryItem` | `@carbon/ai-chat` type | One saved message in the transcript. |
+| `layout.showFrame` | config prop | Disables the built-in frame. |
+| `openChatByDefault` | config prop | Opens the chat on the first visit. |
 
 </details>
 

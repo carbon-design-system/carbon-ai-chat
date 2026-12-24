@@ -447,7 +447,10 @@ Wires a mock service desk into `<cds-aichat-custom-element>` via `serviceDeskFac
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend that routes between bot replies and desk handoff. |
 | `serviceDeskFactory` | property | Async factory returning a `MockServiceDesk`; rebuilt when user data changes. |
-| `ServiceDeskFactoryParameters` | type | Parameters passed to each factory call. |
+| `ServiceDeskFactoryParameters` | type | Parameters passed to each factory call, including the desk's saved `persistedState`. |
+| `persistedState` | property | Boots from the saved state and reports each change, so an agent chat survives a reload. |
+| `PersistableState` | type | The state the page saves and passes back. |
+| `VERSION` | constant | Saved with the state, so a value another release saved is dropped. |
 
 </details>
 
@@ -541,6 +544,31 @@ Render your own content beneath a user message — here a copy button — with t
 | `messaging` | property | Mock backend that replies with text. |
 | `layout` / `openChatByDefault` | properties | Full-screen baseline. |
 | `<cds-copy-button>` | custom element | Copies the text and shows a "Copied" confirmation. |
+
+</details>
+
+### [Persisted state](./persisted-state/README.md)
+
+`<cds-aichat-custom-element>` that keeps the chat's state across a page reload: the page saves what `persistedState.onStateChange` reports and passes it back as `persistedState.initialState`. It saves the transcript too and returns it from `messaging.customLoadHistory`, so the conversation comes back.
+
+**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-persisted-state`
+
+<details>
+<summary>APIs and props demonstrated</summary>
+
+| Symbol | Kind | Role in this example |
+| --- | --- | --- |
+| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `persistedState` | property | `initialState` is the saved state the chat boots from; `onStateChange` is called with the whole state on each change, for the page to save. |
+| `PersistableState` | type | The value the page saves and passes back. |
+| `VERSION` | constant | The running release, saved with the state so another release's value is dropped. |
+| `disclaimer` | property | Turns on the disclaimer whose acceptance is saved. |
+| `homescreen` | property | Turns on the home screen, whose flags are saved. |
+| `messaging.customSendMessage` | property | Mock back end. Saves each message to the transcript. |
+| `messaging.customLoadHistory` | property | Returns the saved transcript, so the conversation comes back after a reload. |
+| `HistoryItem` | type | One saved message in the transcript. |
+| `layout` | property | Disables the built-in frame. |
+| `openChatByDefault` | property | Opens the chat on the first visit. |
 
 </details>
 
@@ -1024,7 +1052,6 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |
