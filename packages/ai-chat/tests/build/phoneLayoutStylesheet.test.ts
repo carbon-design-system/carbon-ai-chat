@@ -73,6 +73,10 @@ describe('chat-phone-layout stylesheet', () => {
       'inset-inline-end': 'auto',
       'min-inline-size': '0',
       'min-block-size': '0',
+      // Keeps the window's end edge clear of a classic scrollbar.
+      'max-inline-size': 'calc(100% - 4px)',
+      'max-block-size': 'calc(100% - 4px)',
+      'z-index': 'var(--cds-aichat-z-index, 99999)',
     });
   });
 

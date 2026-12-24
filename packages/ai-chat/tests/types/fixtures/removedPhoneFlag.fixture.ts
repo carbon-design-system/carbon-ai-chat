@@ -17,6 +17,7 @@ import type {
   CdsAiChatAttributes,
   CdsAiChatContainerAttributes,
   ChatContainerProps,
+  ChatCustomElementProps,
   ChatProps,
   PublicConfig,
 } from '../../../src/aiChatEntry.js';
@@ -43,5 +44,10 @@ export const containerProps: Partial<ChatContainerProps> = {
 
 export const containerAttributes: Partial<CdsAiChatContainerAttributes> = {
   // @ts-expect-error Nor cds-aichat-container.
+  disableCustomElementMobileEnhancements: true,
+};
+
+export const customElementProps: Partial<ChatCustomElementProps> = {
+  // @ts-expect-error Nor the ChatCustomElement alias.
   disableCustomElementMobileEnhancements: true,
 };

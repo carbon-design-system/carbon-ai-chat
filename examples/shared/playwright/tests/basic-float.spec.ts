@@ -290,6 +290,26 @@ test('keeps the floating window with round corners on a wide viewport', async ({
   await expect.poll(() => frameRadius(page)).toBeGreaterThan(0);
 });
 
+test('switches between the floating window and full screen as the viewport changes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openExample(page);
+  await launcher(page).click();
+  await waitForChatReady(page, PageObjectId.INPUT);
+  await expect(floatWindow(page)).not.toHaveClass(/cds-aichat-fullscreen/);
+
+  // A rotation or resize while the chat is open must follow the media query.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(floatWindow(page)).toHaveClass(/cds-aichat-fullscreen/);
+  await expect.poll(() => frameRadius(page)).toBe(0);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(floatWindow(page)).not.toHaveClass(/cds-aichat-fullscreen/);
+  await expect.poll(() => frameRadius(page)).toBeGreaterThan(0);
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible();
+});
+
 test('keeps Tab off the covered page while the window fills the screen', async ({
   page,
 }) => {
