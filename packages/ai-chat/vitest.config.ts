@@ -166,6 +166,9 @@ export default defineConfig({
         optimizeDeps: {
           include: [
             'react/jsx-dev-runtime',
+            // Only the hydration test imports it. A cache built before that
+            // test existed finds it mid-run, reloads, and loads a second React.
+            'react-dom/server',
             '@carbon/web-components/es/components/ai-label/ai-label.js',
             '@carbon/web-components/es/components/ai-label/ai-label-action-button.js',
           ],
