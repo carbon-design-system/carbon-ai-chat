@@ -15,6 +15,7 @@ import {
   retainHistoryOwnership,
 } from '../../store/messageOwnership';
 import type { AppStateMessages } from '../../../types/state/ChatMessagesState';
+import { BusEventType } from '../../../types/events/eventBusTypes';
 import { isResponse } from '../../utils/messageUtils';
 import type {
   HistoryItem,
@@ -26,15 +27,15 @@ import type { ServiceManager } from '../ServiceManager';
 class HistoryWorkflow {
   constructor(private serviceManager: ServiceManager) {}
 
+  /** Tells handlers the restored messages are in the store. */
+  private notifyLoaded(history: LoadedHistory) {
+    this.serviceManager.eventBus.notify(
+      { type: BusEventType.HISTORY_LOAD, messages: history.messages },
+      this.serviceManager.instance
+    );
+  }
+
   async insertHistory(messages: HistoryItem[]) {
-    // If we're inserting more history into a chat that already has messages, we want to preserve the relative
-    // scroll position of the existing messages from the bottom.
-    const scrollBottom =
-      this.serviceManager.messageCoordinator.getMessagesScrollBottom();
-
-    const state = this.serviceManager.store.getState();
-    const ownership = captureMessageOwnership(this.serviceManager.store);
-
     // The chat writes its defaults onto each message, which a frozen one can't take.
     const items = messages?.map((item) =>
       item && Object.isFrozen(item.message)
@@ -45,12 +46,21 @@ class HistoryWorkflow {
     const notes: { notes: HistoryNote[] } = {
       notes: [{ body: items }],
     };
+    const { restartCount } = this.serviceManager;
     const history = await this.serviceManager.historyService.loadHistory(notes);
 
-    // If no history was loaded, there's nothing to do
-    if (!history) {
+    // If no history was loaded, or a `history:pre:load` handler canceled, there's nothing to do. After a restart or a
+    // clear while the handlers ran, these messages belong to the conversation it replaced.
+    if (!history || this.serviceManager.restartCount !== restartCount) {
       return;
     }
+
+    // Read after the load: a `history:pre:load` handler can wait, and messages added meanwhile must stay.
+    // Inserting history into a chat that already has messages keeps their distance from the bottom.
+    const scrollBottom =
+      this.serviceManager.messageCoordinator.getMessagesScrollBottom();
+    const state = this.serviceManager.store.getState();
+    const ownership = captureMessageOwnership(this.serviceManager.store);
 
     // Merge the existing state on top of the new state (with the current state taking precedence over anything
     // that that's in the inserted state).
@@ -154,6 +164,7 @@ class HistoryWorkflow {
     this.serviceManager.store.dispatch(
       actions.setActiveResponseId(activeResponseId)
     );
+    this.notifyLoaded(history);
     await this.serviceManager.messageCoordinator.createElementsForUserDefinedResponses(
       history.messageHistory
     );
@@ -185,6 +196,7 @@ class HistoryWorkflow {
         lastMessage && isResponse(lastMessage) ? lastMessage.id : null
       )
     );
+    this.notifyLoaded(history);
     await serviceManager.actions.createElementsForUserDefinedResponses(
       history.messageHistory
     );

@@ -9,11 +9,6 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 import { IncomingMessageService } from './inbound/IncomingMessageService';
-import cloneDeepWith from 'lodash-es/cloneDeepWith.js';
-import {
-  captureMessageEvent,
-  eventValueMapper,
-} from '../../utils/messageEventOwnership';
 
 import actions from '../../store/actions';
 import {
@@ -30,8 +25,6 @@ import {
   isStreamFinalResponse,
   isStreamPartialItem,
   isTyping,
-  renderAsUserDefinedMessage,
-  streamItemID,
 } from '../../utils/messageUtils';
 import { sleep } from '../../utils/lang/promiseUtils';
 import {
@@ -347,9 +340,8 @@ class ChunkWorkflow {
         return;
       }
       if (isCompleteItem || isPartialItem) {
-        let ownedItem: DeepPartial<GenericItem>;
         try {
-          ownedItem = await this.commitStreamingChunk(
+          await this.commitStreamingChunk(
             chunk as PartialOrCompleteItemChunk,
             messageID,
             item,
@@ -366,7 +358,6 @@ class ChunkWorkflow {
             chunk as PartialOrCompleteItemChunk,
             messageID,
             item,
-            ownedItem,
             isCurrent
           );
         }
@@ -388,7 +379,7 @@ class ChunkWorkflow {
 
       if (isCurrent()) {
         runCoreOperation(() =>
-          this.resetStopStreamingIfNeeded(isCompleteItem, chunk, messageID)
+          this.resetStopStreamingAtFinalResponse(chunk, messageID)
         );
       }
 
@@ -505,45 +496,17 @@ class ChunkWorkflow {
     chunk: PartialOrCompleteItemChunk,
     messageID: string | undefined,
     item: DeepPartial<GenericItem> | undefined,
-    ownedItem: DeepPartial<GenericItem> | undefined,
     isCurrent: () => boolean
   ) {
     if (!messageID || !item) {
       return;
     }
-    const { store } = this.serviceManager;
-    const id = streamItemID(messageID, ownedItem);
-    const stored = store.getState();
-    const localItem = stored.allMessageItemsByID[id];
-    const message = stored.allMessagesByID[messageID];
-    const event =
-      renderAsUserDefinedMessage(item) && localItem && message
-        ? captureMessageEvent(
-            this.serviceManager,
-            message,
-            { [id]: localItem },
-            {
-              message,
-              localItems: {
-                [id]: cloneDeepWith(
-                  localItem,
-                  eventValueMapper(ownedItem, item)
-                ),
-              },
-            },
-            isCurrent
-          )
-        : undefined;
-    try {
-      await this.serviceManager.messageCoordinator.handleUserDefinedResponseItemsChunk(
-        messageID,
-        chunk,
-        item,
-        isCurrent
-      );
-    } finally {
-      event?.commit();
-    }
+    await this.serviceManager.messageCoordinator.handleUserDefinedResponseItemsChunk(
+      messageID,
+      chunk,
+      item,
+      isCurrent
+    );
   }
 
   private async handleFinalResponseChunk(
@@ -684,12 +647,16 @@ class ChunkWorkflow {
     };
   }
 
-  private resetStopStreamingIfNeeded(
-    isCompleteItem: boolean,
+  /**
+   * Ends the stop button's run for a chunk reply at its `final_response`. A
+   * `complete_item` ends one item while later items can still stream, so it
+   * leaves the button, and the reply's `cancellable: false` mark, as they are.
+   */
+  private resetStopStreamingAtFinalResponse(
     chunk: StreamChunk,
     messageID?: string
   ) {
-    if (isCompleteItem || isStreamFinalResponse(chunk)) {
+    if (isStreamFinalResponse(chunk)) {
       this.serviceManager.messageCoordinator.clearStreamingCancellation(
         messageID ??
           this.serviceManager.messageCoordinator.inboundStreaming

@@ -64,7 +64,7 @@ class TerminationWorkflow {
     if (!this.hasActiveTurn()) {
       return Promise.resolve();
     }
-    return this.stopTurn(this.chatShowsStopButton(), false);
+    return this.stopTurn(this.chatShowsStopButton());
   }
 
   /**
@@ -341,17 +341,18 @@ class TerminationWorkflow {
     const chatShowsButton = this.chatShowsStopButton();
     markPending();
     if (chatShowsButton) {
-      return this.stopTurn(true, true);
+      return this.stopTurn(true);
     }
     // A button the host shows for its own work only tells the host.
-    try {
-      await this.serviceManager.fire({ type: BusEventType.STOP_STREAMING });
-    } catch (error) {
-      consoleError('Error stopping stream:', error);
-      this.serviceManager.store.dispatch(
-        actions.setStopStreamingButtonDisabled(false)
-      );
-    }
+    this.notifyStopStreaming();
+  }
+
+  /** Tells handlers the user asked to stop. Nothing waits for them, and their errors are only logged. */
+  private notifyStopStreaming() {
+    this.serviceManager.eventBus.notify(
+      { type: BusEventType.STOP_STREAMING },
+      this.serviceManager.instance
+    );
   }
 
   private chatShowsStopButton() {
@@ -383,27 +384,21 @@ class TerminationWorkflow {
     );
   }
 
-  private stopTurn(chatShowsButton: boolean, fromButton: boolean) {
+  private stopTurn(chatShowsButton: boolean) {
     if (this.stopping && this.isStopTarget(this.stopping.target)) {
       return this.stopping.done;
     }
     const target = this.stopTarget();
-    const done = this.runStop(target, chatShowsButton, fromButton).finally(
-      () => {
-        if (this.stopping?.done === done) {
-          this.stopping = undefined;
-        }
+    const done = this.runStop(target, chatShowsButton).finally(() => {
+      if (this.stopping?.done === done) {
+        this.stopping = undefined;
       }
-    );
+    });
     this.stopping = { target, done };
     return done;
   }
 
-  private async runStop(
-    target: StopTarget,
-    chatShowsButton: boolean,
-    fromButton: boolean
-  ) {
+  private async runStop(target: StopTarget, chatShowsButton: boolean) {
     const { store } = this.serviceManager;
     const enableButton = () => {
       if (chatShowsButton) {
@@ -413,16 +408,7 @@ class TerminationWorkflow {
     if (chatShowsButton) {
       store.dispatch(actions.setStopStreamingButtonDisabled(true));
     }
-    try {
-      await this.serviceManager.fire({ type: BusEventType.STOP_STREAMING });
-    } catch (error) {
-      consoleError('Error stopping stream:', error);
-      // The button keeps its recovery: a failed handler leaves the turn running.
-      if (fromButton) {
-        enableButton();
-        return;
-      }
-    }
+    this.notifyStopStreaming();
     // A handler can end the turn or restart the chat; then the stop has nothing left to cancel.
     if (!this.isStopTarget(target)) {
       return;
@@ -668,11 +654,11 @@ class TerminationWorkflow {
   /**
    * Hides the stop streaming button unless an `upsertMessage` stream is still running.
    *
-   * The chunk flow has always hidden the button on its own `complete_item`, and that
-   * behavior is deliberately preserved — so these call sites must ignore
-   * {@link inboundStreaming} and ask only whether the *other* flow is live. Consulting the
-   * chunk state here would keep the button up past a `complete_item`, which is a different
-   * change than the one this method exists to make.
+   * Its callers end a request or a response: a send that settles or fails, a cancel, a
+   * full response, and a chunk reply's `final_response`. They hid the button
+   * unconditionally before `upsertMessage` existed, so they ignore
+   * {@link inboundStreaming} and ask only whether an upsert stream is live. A chunk reply
+   * keeps its button until its `final_response`, not its first `complete_item`.
    */
   public hideStopStreamingButtonIfNoUpsertStreaming() {
     if (
