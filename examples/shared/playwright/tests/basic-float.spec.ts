@@ -85,6 +85,33 @@ test('shows the loading indicator until the reply starts', async ({ page }) => {
   await expect(loading).toHaveCount(0);
 });
 
+test('stops the running reply when another message waits behind it', async ({
+  page,
+}) => {
+  const input = page.getByTestId(PageObjectId.INPUT);
+  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  for (const text of ['first request', 'second request']) {
+    await input.fill(text);
+    await input.press('Enter');
+    await expect(panel.getByText(text, { exact: true })).toBeVisible();
+  }
+  await expect(
+    panel.getByText('Lorem ipsum odor amet', { exact: false })
+  ).toHaveCount(1);
+  await page
+    .getByRole('button', { name: 'Stop response', exact: true })
+    .click();
+  await expect(
+    panel.getByText('Response stopped', { exact: true })
+  ).toHaveCount(1);
+  // The second message goes out once the first reply has ended.
+  await expect(
+    panel.getByText('Vel congue semper, rhoncus tempus nisl nam.', {
+      exact: false,
+    })
+  ).toHaveCount(1);
+});
+
 test('stops a streamed reply and marks it stopped', async ({ page }) => {
   await page.getByTestId(PageObjectId.INPUT).fill('stream request');
   await page.getByRole('button', { name: /send/i }).click();

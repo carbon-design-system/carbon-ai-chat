@@ -219,7 +219,9 @@ async function customSendMessage(
     return;
   }
 
-  doFakeTextStreaming(instance, request.id, requestOptions.signal);
+  // Wait for the whole reply, so a message sent meanwhile stays queued behind
+  // it and the stop button ends this reply.
+  await doFakeTextStreaming(instance, request.id, requestOptions.signal);
 }
 
 export { customSendMessage };

@@ -225,7 +225,9 @@ async function customSendMessage(
 
   // forward the AbortSignal so the chat's stop-streaming button can halt
   // the in-flight mock turn. Replace with a real production implementation.
-  doFakeTextStreaming(instance, requestOptions.signal);
+  // Wait for the whole reply, so a message sent meanwhile stays queued behind it
+  // and the stop button ends this reply.
+  await doFakeTextStreaming(instance, requestOptions.signal);
 }
 
 export { customSendMessage };
