@@ -294,18 +294,22 @@ describe('history search item disabled state', () => {
       selectedCount += 1;
     });
 
+    const press = (key: string) =>
+      item.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+
     item.click();
-    expect(selectedCount).to.equal(1);
+    press('Enter');
+    press(' ');
+    expect(selectedCount).to.equal(3);
 
     item.disabled = true;
     await item.updateComplete;
     expect(item.hasAttribute('disabled')).to.be.true;
 
     item.click();
-    item.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
-    );
-    expect(selectedCount).to.equal(1);
+    press('Enter');
+    press(' ');
+    expect(selectedCount).to.equal(3);
   });
 });
 
