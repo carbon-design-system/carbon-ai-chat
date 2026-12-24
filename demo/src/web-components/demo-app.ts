@@ -565,7 +565,8 @@ export class DemoApp extends LitElement {
               .instance=${this.instance}
               .valueFromParent=${this.valueFromParent}
               .isMobile=${
-                this.instance?.getState().customPanels.history.isMobile ?? false
+                this.instance?.state.get().customPanels.history.isMobile ??
+                false
               }></history-writeable-element-example>
           </div>`;
         default:

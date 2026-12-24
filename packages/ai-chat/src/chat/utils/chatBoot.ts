@@ -7,8 +7,6 @@
  *  @license
  */
 
-import dayjs from 'dayjs';
-import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
 import merge from 'lodash-es/merge.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
@@ -22,7 +20,6 @@ import { ServiceManager } from '../../sdk/services/ServiceManager';
 import { createDerivedConfig } from './appConfig';
 import { createCustomPanelManager } from '../services/CustomPanelManager';
 import { attachChatView, chatStore } from '../services/attachChatView';
-import { setIntl } from '../../sdk/utils/intlUtils';
 import {
   callOnError,
   consoleDebug,
@@ -47,16 +44,13 @@ import { OnErrorType } from '../../types/config/ErrorConfig';
 import {
   ChatInstance,
   IncreaseOrDecrease,
-  SendOptions,
 } from '../../types/instance/ChatInstance';
 import {
   AddMessageOptions,
   type MessageState,
 } from '../../types/config/MessagingConfig';
-import { loadLocale } from '../../sdk/utils/languageUtils';
 import {
   Message,
-  MessageRequest,
   MessageResponse,
   StreamChunk,
 } from '../../types/messaging/Messages';
@@ -74,7 +68,7 @@ import { createMountViewState } from '../state/initialState';
  * the rest of the boot pipeline free from null checks for optional config
  * branches. Callers can override any of these via the incoming partial config.
  */
-export const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
+const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
   assistantName: 'watsonx',
   openChatByDefault: false,
   shouldTakeFocusIfOpensAutomatically: true,
@@ -98,8 +92,8 @@ export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
 
 /**
  * Boots the prebuilt chat through `createChatSDK`, with what only the prebuilt
- * chat has: the view partition, session storage, the formatter's locale, and
- * the full {@link ChatInstance}. History waits for the main window to open.
+ * chat has: the view partition, session storage, and the full
+ * {@link ChatInstance}. History waits for the main window to open.
  *
  * With `lifecycle.reuseInstance` on, it takes a claim on the namespace: a chat
  * released there less than a grace window ago is adopted instead of booted
@@ -142,11 +136,8 @@ export async function bootPrebuiltChat(options: {
         ?.onUnmount);
   const destroysOnUnmount = () => onUnmount() === 'destroy';
 
-  // Extend dayjs with LocalizedFormat plugin once before usage
-  dayjs.extend(LocalizedFormat);
-  // Before the locale loads, as before, so config warnings print first.
+  // Before the services, so config warnings print first.
   const derivedConfig = createDerivedConfig(publicConfig);
-  const localePack = await loadLocale(publicConfig.locale || 'en');
 
   const handle = await createChatSDK(undefined, {
     appConfig: { public: publicConfig },
@@ -158,14 +149,6 @@ export async function bootPrebuiltChat(options: {
       if (publicConfig.lifecycle?.reuseInstance === true) {
         collectSlotlessResponses(serviceManager);
       }
-      // Update Redux with new values for language, locale, and messages
-      setIntl(
-        serviceManager,
-        localePack.name,
-        serviceManager.store.getState().languagePack
-      );
-      // Tell dayjs to globally use the locale
-      dayjs.locale(localePack);
     },
     createInstance: createPrebuiltInstance,
     reuse: publicConfig.lifecycle?.reuseInstance === true,
@@ -282,11 +265,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
   const instance: ChatInstance = {
     ...conversation,
 
-    send: (message: MessageRequest | string, options?: SendOptions) => {
-      debugLog('Called instance.send', message, options);
-      return instance.messaging.send(message, options);
-    },
-
     doAutoScroll: (options: AutoScrollOptions = {}) => {
       debugLog('Called instance.doAutoScroll', options);
       serviceManager.view.current?.instance.doAutoScroll(options);
@@ -312,7 +290,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {
       consoleWarn(
-        'instance.updateAssistantUnreadIndicatorVisibility is deprecated. Use launcher.showUnreadIndicator to configure this behavior.'
+        'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
       );
       debugLog(
         'Called instance.updateAssistantUnreadIndicatorVisibility',
@@ -368,11 +346,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     input: {
-      updateRawValue: (updater: (previous: string) => string) => {
-        debugLog('Called instance.input.updateRawValue');
-        serviceManager.actions.updateRawInputValue(updater);
-      },
-
       updateStructuredData: (updater) => {
         debugLog('Called instance.input.updateStructuredData');
         serviceManager.actions.updateStructuredData(updater);
@@ -388,8 +361,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         return serviceManager.actions.ensureInputEditor();
       },
     },
-
-    getState: serviceManager.publicStateService.getLive,
 
     writeableElements: createWriteableElements(),
 
@@ -416,14 +387,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     customPanels: createCustomPanelManager(serviceManager),
-
-    restartConversation: async () => {
-      debugLog('Called instance.restartConversation');
-      consoleWarn(
-        'instance.restartConversation is deprecated. Use instance.messaging.restartConversation instead.'
-      );
-      return instance.messaging.restartConversation();
-    },
 
     updateIsMessageLoadingCounter(
       direction: IncreaseOrDecrease,
@@ -477,6 +440,11 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
           consoleError('Error in addMessageChunk', error);
           throw error;
         }
+      },
+
+      updateRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.updateRequest', requestID, edit);
+        serviceManager.messageCoordinator.updateRequest(requestID, edit);
       },
 
       ...conversation.messaging,

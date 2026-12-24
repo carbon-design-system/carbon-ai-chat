@@ -21,8 +21,7 @@ import { refreshLocalization } from '../utils/intlUtils';
  * strings; deriving `intl` here from the slice (rather than rebuilding it at each
  * dispatch site) makes the slice the single source of truth, so no update path —
  * the separate `strings` prop, `config.strings`, or a runtime locale change — can
- * leave `formatMessage`/`useIntl` consumers stale. A locale change additionally
- * reloads the dayjs locale data (async).
+ * leave `formatMessage`/`useIntl` consumers stale.
  */
 function refreshLocalizationOnChange(serviceManager: ServiceManager) {
   let previousLanguagePack = serviceManager.store.getState().languagePack;
@@ -43,7 +42,7 @@ function refreshLocalizationOnChange(serviceManager: ServiceManager) {
     previousLocale = locale;
 
     if (languageChanged || localeChanged) {
-      void refreshLocalization(serviceManager, { localeChanged });
+      refreshLocalization(serviceManager, { localeChanged });
     }
   };
 }

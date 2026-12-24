@@ -30,6 +30,7 @@ import { refreshLocalizationOnChange } from '../store/subscriptions';
 import type { ConversationAppConfig } from '../../types/state/ConversationState';
 import { assertType, setEnableDebugLog } from '../utils/miscUtils';
 import { setIntl } from '../utils/intlUtils';
+import { resolveLocale } from '../utils/languageUtils';
 
 /** How a chat's services are built. */
 interface CreateServiceManagerOptions {
@@ -116,7 +117,7 @@ function createServiceManager(
 
   setIntl(
     serviceManager,
-    serviceManager.store.getState().config.public.locale || 'en',
+    resolveLocale(serviceManager.store.getState().config.public.locale),
     serviceManager.store.getState().languagePack
   );
 

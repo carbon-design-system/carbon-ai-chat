@@ -28,7 +28,6 @@ import { useWriteableElementPresence } from './hooks/useWriteableElementPresence
 import { useChatMountStateInstance } from './hooks/useChatMountState';
 import { useIntl } from './hooks/useIntl';
 import { useSelector } from './hooks/useSelector';
-import { selectLoadedLocale } from '../sdk/store/selectors';
 import { useAppShellPanels } from './AppShellPanels';
 import AppShellErrorBoundary from './AppShellErrorBoundary';
 import MessagesComponent, {
@@ -45,11 +44,13 @@ import { WriteableElementName } from '../types/instance/WriteableElements';
 import { writeableElementsOf } from './utils/writeableElements';
 import './components/register';
 
+const nativeShellEvents = {};
+
 const NativeShell = createComponent({
   tagName: NativeChatShell.is,
   elementClass: NativeChatShell,
   react: React,
-  events: {},
+  events: nativeShellEvents,
 });
 
 const ConfiguredNativeShell = React.forwardRef<
@@ -134,7 +135,6 @@ function RetainedShellContent({
   );
   const drawnItems = useDrawnMessageItems(messageItems);
   const publicConfig = useSelector((state: AppState) => state.config.public);
-  const loadedLocale = useSelector(selectLoadedLocale);
   const carbonTheme = useSelector(
     (state: AppState) =>
       state.view.derivedConfig.themeWithDefaults.derivedCarbonTheme
@@ -158,7 +158,6 @@ function RetainedShellContent({
             assistantAvatarUrl={publicConfig.assistantAvatarUrl}
             intl={intl}
             onEndHumanAgentChat={content.showConfirmEndChat}
-            locale={loadedLocale}
             carbonTheme={carbonTheme}
           />
         </ShellMessages>
@@ -180,6 +179,9 @@ function AppShell({
   const [targets, setTargets] = useState<ShellLayoutTargets>();
   const [content, setContent] = useState<ShellContentState>();
   const shellRef = useRef<NativeChatShell | null>(null);
+  // The last attached shell. Unlike shellRef it survives the ref detach that
+  // runs before an effect cleanup, and it follows a remounted shell.
+  const windowShellRef = useRef<NativeChatShell | null>(null);
   const messagesRef = useRef<MessagesComponentClass | null>(null);
   const active = useRef(true);
   const releaseInitialCommit = useRef<() => void>(undefined);
@@ -209,7 +211,17 @@ function AppShell({
       shellRef.current?.setContentConnected(false);
     }
     shellRef.current = shell;
+    if (shell) {
+      windowShellRef.current = shell;
+    }
     shell?.setContentConnected(true);
+  }, []);
+  // Window state lives with React's passive effects. A Suspense hide keeps
+  // them, so a reveal takes no focus; an Activity hide, a StrictMode replay or
+  // an unmount stops it, and the next show takes hydration focus again.
+  useEffect(() => {
+    windowShellRef.current?.connectWindowState();
+    return () => windowShellRef.current?.disconnectWindowState();
   }, []);
   useLayoutEffect(() => {
     active.current = true;

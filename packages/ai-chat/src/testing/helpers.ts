@@ -16,24 +16,16 @@
 
 // Reuse the component-level preload helper so CodeMirror/DataTable deps stay in sync.
 import { loadAllLazyDeps as loadComponentLazyDeps } from '@carbon/ai-chat-components/es/testing/load-all-lazy-deps.js';
-import { localeLoaders } from '../sdk/utils/languageUtils';
-
-async function preloadDayjsLocales() {
-  await Promise.all(Object.values(localeLoaders).map((loader) => loader()));
-}
 
 /**
- * Preloads optional components and locales before rendering in tests.
+ * Preloads optional components before rendering in tests.
  * When a DOM is present, also loads the chat UI and startup modules.
  * Only available from `@carbon/ai-chat/server`.
  *
  * @category Testing
  */
 async function loadAllLazyDeps(): Promise<void> {
-  const dependencies: Promise<unknown>[] = [
-    loadComponentLazyDeps(),
-    preloadDayjsLocales(),
-  ];
+  const dependencies: Promise<unknown>[] = [loadComponentLazyDeps()];
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     dependencies.push(
       import('../chat/ChatAppEntry'),

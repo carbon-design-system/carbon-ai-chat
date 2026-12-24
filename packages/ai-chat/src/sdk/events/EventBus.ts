@@ -12,10 +12,11 @@
  * the event is fired.
  */
 
+import castArray from 'lodash-es/castArray.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
 import { BusEvent, BusEventType } from '../../types/events/eventBusTypes';
-import { asArray, asyncForEach } from '../utils/lang/arrayUtils';
+import { asyncForEach } from '../utils/lang/arrayUtils';
 import {
   consoleError,
   consoleLog,
@@ -202,37 +203,7 @@ class EventBus {
     });
   }
 
-  /**
-   * Fires handlers for the given event type synchronously, in registration order.
-   *
-   * @param busEvent A single event.
-   * @param instance The current instance of the Carbon AI Chat that is passed to the event handlers
-   */
-  fireSync<T extends BusEvent>(busEvent: T, instance: ChatInstance) {
-    logEvent('Before fire', busEvent);
-
-    const { type } = busEvent;
-
-    // Run all the handlers for the given type.
-    const handlersForType = this.handlersByType.get(type);
-    if (handlersForType && handlersForType.length) {
-      // Copy the array in case it's modified by an event handler.
-      const handlersCopy = handlersForType.slice();
-      handlersCopy.forEach((handler) => {
-        try {
-          handler(busEvent, instance);
-        } catch (error) {
-          consoleError(
-            `An event handler for ${type} threw, so the chat ignored the error and continued.`,
-            error
-          );
-        }
-      });
-    }
-
-    logEvent('After fire', busEvent);
-  }
-
+  /** Reports whether any handler listens for the event type. */
   hasListeners(type: BusEventType) {
     return Boolean(this.handlersByType.get(type)?.length);
   }
@@ -271,7 +242,7 @@ class EventBus {
    * @returns The instance for method chaining.
    */
   on(handlers: TypeAndHandler | TypeAndHandler[]) {
-    const data = asArray(handlers);
+    const data = castArray(handlers);
     data.forEach(({ type, handler }) => {
       if (!type) {
         throw new Error(
@@ -297,7 +268,7 @@ class EventBus {
    * count. Such a handler must not edit the event's payload.
    */
   onInternal(handlers: TypeAndHandler | TypeAndHandler[]) {
-    asArray(handlers).forEach(({ handler }) => {
+    castArray(handlers).forEach(({ handler }) => {
       if (typeof handler === 'function') {
         this.internalHandlers.add(handler);
       }
@@ -312,7 +283,7 @@ class EventBus {
    * @returns The instance for method chaining.
    */
   off(handlers: TypeAndHandler | TypeAndHandler[]) {
-    const data: TypeAndHandler[] = asArray(handlers);
+    const data: TypeAndHandler[] = castArray(handlers);
     data.forEach(({ type, handler }) => {
       const handlersForType = this.handlersByType.get(type);
       if (handlersForType) {
@@ -345,7 +316,7 @@ class EventBus {
    * @returns The instance for method chaining.
    */
   once(handlers: TypeAndHandler | TypeAndHandler[]) {
-    const data = asArray(handlers);
+    const data = castArray(handlers);
     data.forEach(({ type, handler }) => {
       if (typeof handler === 'function') {
         const onceHandler = (event: BusEvent, instance: ChatInstance) => {
