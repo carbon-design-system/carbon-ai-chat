@@ -11,7 +11,7 @@
     "prebuild": "npm run prefixed-build",
     "build": "vite build",
     "pretypecheck": "npm run prefixed-build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "ngc -p tsconfig.json --noEmit"
   },
   "author": "IBM Corp",
   "license": "Apache-2.0",
