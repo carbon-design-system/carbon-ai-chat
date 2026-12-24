@@ -60,7 +60,7 @@ export interface PanelHost {
 
 /**
  * Mounts one host. `react` uses `ChatContainer` (float) or
- * `ChatCustomElement` (sidebar); `web-component` uses `cds-aichat-container`
+ * `Chat` (sidebar); `web-component` uses `cds-aichat-container`
  * (float) or `cds-aichat` (sidebar).
  */
 export async function mountPanelHost(

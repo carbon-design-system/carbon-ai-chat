@@ -53,7 +53,7 @@ The classes drive the floating widget:
 - `cds-aichat-float--close` — hidden.
 - `cds-aichat-float--mobile` — mobile placement.
 
-Toggle the classes as the chat opens and closes. Use the {@link ChatCustomElementProps.onViewChange | onViewChange} and {@link ChatCustomElementProps.onViewPreChange | onViewPreChange} methods. Prefer these over the {@link BusEventType.VIEW_CHANGE | VIEW_CHANGE} and {@link BusEventType.VIEW_PRE_CHANGE | VIEW_PRE_CHANGE} bus events. For a full working pattern with open and close animations, see the [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/custom-element-as-float) and [web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/custom-element-as-float) custom-element-as-float examples. {@link ChatContainer} applies these classes for you, if you'd rather not wire them yourself.
+Toggle the classes as the chat opens and closes. Use the {@link ChatProps.onViewChange | onViewChange} and {@link ChatProps.onViewPreChange | onViewPreChange} methods. Prefer these over the {@link BusEventType.VIEW_CHANGE | VIEW_CHANGE} and {@link BusEventType.VIEW_PRE_CHANGE | VIEW_PRE_CHANGE} bus events. For a full working pattern with open and close animations, see the [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/custom-element-as-float) and [web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/custom-element-as-float) custom-element-as-float examples. {@link ChatContainer} applies these classes for you, if you'd rather not wire them yourself.
 
 Size and placement of the floating container come from these tokens:
 

@@ -8,8 +8,8 @@
  */
 
 /**
- * Mounts for the input browser tests. `react` is the `ChatCustomElement`
- * wrapper and `web-component` the `cds-aichat` element. Each
+ * Mounts for the input browser tests. `react` is the `Chat` component and
+ * `web-component` the `cds-aichat` element. Each
  * is sized as the demo's full-screen layout sizes it, beside a 320px side
  * panel and below a 48px header, in a 1360x900 page.
  */
@@ -96,7 +96,7 @@ export async function mountInputHost(
       host,
       instance: react.instance,
       container: react.host,
-      slotHost: react.host,
+      slotHost: react.wrapper,
       root: react.host.shadowRoot,
       update: async (patch) => {
         current = { ...current, ...patch };

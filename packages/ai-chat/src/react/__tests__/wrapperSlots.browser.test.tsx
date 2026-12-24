@@ -19,7 +19,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 
 import '../../web-components/cds-aichat-container/index.js';
 import { ChatContainer } from '../ChatContainer.js';
-import { ChatCustomElement } from '../ChatCustomElement.js';
+import { Chat } from '../Chat.js';
 import { ChatInstance } from '../../types/instance/ChatInstance.js';
 import {
   createBaseConfig,
@@ -44,6 +44,25 @@ function Counter({ id }: { id: string }) {
   );
 }
 
+/**
+ * The element whose light DOM holds the host's content: `cds-aichat` for
+ * `Chat`, which renders the container in its shadow root, and the container
+ * itself for `ChatContainer`.
+ */
+function slotHostFor(chat: HTMLElement) {
+  const outer = chat.getRootNode();
+  return outer instanceof ShadowRoot ? (outer.host as HTMLElement) : chat;
+}
+
+/** The app slot `node` shows in, through any forwarding slots. */
+function appSlot(node: Element, root: ShadowRoot) {
+  let slot = node.assignedSlot;
+  while (slot && slot.getRootNode() !== root) {
+    slot = slot.assignedSlot;
+  }
+  return slot;
+}
+
 function probe(id: string) {
   return document.querySelector<HTMLElement>(`[data-probe="${id}"]`);
 }
@@ -54,7 +73,7 @@ describe('React render props through the shared container', () => {
 
   it.each([
     ['ChatContainer', ChatContainer],
-    ['ChatCustomElement', ChatCustomElement],
+    ['Chat', Chat],
   ] as const)(
     'keeps native home content and its assigned slot stable through %s',
     async (_name, Wrapper) => {
@@ -85,6 +104,7 @@ describe('React render props through the shared container', () => {
       await untilCalled(after);
       expect(after).toHaveBeenCalledTimes(1);
       const chat = getChatHost();
+      const slotHost = slotHostFor(chat);
       const native = chat.shadowRoot.querySelector('cds-aichat-home-screen');
       expect(native).not.toBeNull();
       expect(native.shadowRoot).toBeNull();
@@ -94,8 +114,8 @@ describe('React render props through the shared container', () => {
         'slot[name="homeScreenAfterStartersElement"]'
       );
       const body = () => native.querySelector('.cds-aichat--home-screen__body');
-      expect(writable.parentNode).toBe(chat);
-      expect(writable.assignedSlot).toBe(slot);
+      expect(writable.parentNode).toBe(slotHost);
+      expect(appSlot(writable, chat.shadowRoot)).toBe(slot);
       expect(slot.getRootNode()).toBe(chat.shadowRoot);
       expect(
         body().classList.contains(
@@ -166,7 +186,7 @@ describe('React render props through the shared container', () => {
       expect(instance.writeableElements.homeScreenAfterStartersElement).toBe(
         writable
       );
-      expect(writable.assignedSlot).toBe(slot);
+      expect(appSlot(writable, chat.shadowRoot)).toBe(slot);
       expect(
         native.querySelector('slot[name="homeScreenAfterStartersElement"]')
       ).toBe(slot);
@@ -176,7 +196,7 @@ describe('React render props through the shared container', () => {
 
   const HEADER_WRAPPERS = [
     ['ChatContainer', ChatContainer],
-    ['ChatCustomElement', ChatCustomElement],
+    ['Chat', Chat],
   ] as const;
 
   /**
@@ -211,6 +231,7 @@ describe('React render props through the shared container', () => {
     const mounted = render(host());
     await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
     const chat = getChatHost();
+    const slotHost = slotHostFor(chat);
     const native = chat.shadowRoot.querySelector('cds-aichat-header-view');
     const base = native.querySelector<HTMLElement & { headerTitle?: string }>(
       'cds-aichat-chat-header'
@@ -222,12 +243,13 @@ describe('React render props through the shared container', () => {
     return {
       after,
       chat,
+      slotHost,
       native,
       base,
       content,
       fixed,
       counter,
-      slot: content.assignedSlot,
+      slot: appSlot(content, chat.shadowRoot),
       label: native.querySelector('cds-ai-label'),
       instance: () => instance,
       rerender: (custom?: boolean, title?: string) =>
@@ -247,7 +269,9 @@ describe('React render props through the shared container', () => {
       expect(slot.getRootNode()).toBe(chat.shadowRoot);
       expect(slot.parentElement.slot).toBe('body-text');
       expect(slot.parentElement.parentElement).toBe(label);
-      expect(fixed.assignedSlot.parentElement.slot).toBe('fixed-actions');
+      expect(appSlot(fixed, chat.shadowRoot).parentElement.slot).toBe(
+        'fixed-actions'
+      );
       expect(counter.textContent).toBe('1');
     }
   );
@@ -255,8 +279,17 @@ describe('React render props through the shared container', () => {
   it.each(HEADER_WRAPPERS)(
     'keeps the label, slots and consumer state through a %s title update',
     async (_name, Wrapper) => {
-      const { native, base, label, content, slot, counter, rerender, after } =
-        await mountHeader(Wrapper);
+      const {
+        chat,
+        native,
+        base,
+        label,
+        content,
+        slot,
+        counter,
+        rerender,
+        after,
+      } = await mountHeader(Wrapper);
       const customExplanation = document.createElement('button');
       customExplanation.textContent = 'Host explanation';
       content.appendChild(customExplanation);
@@ -270,7 +303,7 @@ describe('React render props through the shared container', () => {
 
       await waitFor(() => expect(base.headerTitle).toBe('Updated header'));
       expect(native.querySelector('cds-ai-label')).toBe(label);
-      expect(content.assignedSlot).toBe(slot);
+      expect(appSlot(content, chat.shadowRoot)).toBe(slot);
       expect(customExplanation.parentNode).toBe(content);
       expect(probe('native-header-counter')).toBe(counter);
       expect(counter.textContent).toBe('1');
@@ -281,23 +314,33 @@ describe('React render props through the shared container', () => {
   it.each(HEADER_WRAPPERS)(
     'keeps the header hosts and consumer state through a %s custom-header swap and back',
     async (_name, Wrapper) => {
-      const { chat, content, fixed, counter, rerender, after, instance } =
-        await mountHeader(Wrapper);
+      const {
+        chat,
+        slotHost,
+        content,
+        fixed,
+        counter,
+        rerender,
+        after,
+        instance,
+      } = await mountHeader(Wrapper);
       const customExplanation = document.createElement('button');
       content.appendChild(customExplanation);
 
       rerender(true);
 
       await waitFor(() => expect(probe('replacement-header')).not.toBeNull());
-      expect(content.parentNode).toBe(chat);
-      expect(fixed.parentNode).toBe(chat);
+      expect(content.parentNode).toBe(slotHost);
+      expect(fixed.parentNode).toBe(slotHost);
       expect(customExplanation.parentNode).toBe(content);
       expect(probe('native-header-counter')).toBe(counter);
       expect(counter.textContent).toBe('1');
 
       rerender(false);
 
-      await waitFor(() => expect(content.assignedSlot).not.toBeNull());
+      await waitFor(() =>
+        expect(appSlot(content, chat.shadowRoot)).not.toBeNull()
+      );
       expect(instance().writeableElements.explainabilityPopoverContent).toBe(
         content
       );

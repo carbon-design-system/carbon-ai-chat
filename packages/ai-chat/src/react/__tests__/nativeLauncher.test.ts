@@ -33,6 +33,7 @@ import {
   applyConfigChange,
   clearBrowserStorage,
   createBaseConfig,
+  getChatHost,
   makeConfigStore,
   setupAfterEach,
   setupBeforeEach,
@@ -409,7 +410,7 @@ describe('native launcher', () => {
       await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
         timeout: 5000,
       });
-      const host = document.querySelector('cds-aichat-container');
+      const host = getChatHost();
       const native = host.shadowRoot.querySelector('cds-aichat-launcher-view');
       expect(native.shadowRoot).toBeNull();
       expect(
