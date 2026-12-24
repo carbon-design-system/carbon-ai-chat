@@ -27,11 +27,11 @@ items:
 
 ### Who is affected
 
-Hosts that import from `@carbon/ai-chat/dist/es/`, or that name a file inside the package. That covers CDN URLs, bundler aliases, Sass load paths, TypeScript `paths`, copy scripts, and tools that read module paths from `custom-elements.json`. Search your code and build files for `@carbon/ai-chat/dist/`.
+Hosts that import from `@carbon/ai-chat/dist/es/`, or that name a file inside the package. That covers CDN URLs, bundler aliases, Sass load paths, TypeScript `paths`, copy scripts, and tools that read module paths from `custom-elements.json`. Search your code and build files for `@carbon/ai-chat/dist/`, and for versioned CDN paths such as `@carbon/ai-chat@1/dist/`.
 
 1.x built the package into a `dist` folder. 2.0.0 puts modules in `es`, Sass in `scss`, and CSS in `css`, all at the package root. Each module in `es` has its type file beside it, so `dist/types` is gone too.
 
-Imports of `@carbon/ai-chat`, `@carbon/ai-chat/server`, and paths under `@carbon/ai-chat/es/`, `@carbon/ai-chat/scss/`, or `@carbon/ai-chat/css/` keep working. Tools that skip the package's export map, such as TypeScript's `node10` resolution and older bundlers, read `dist/es/` from disk, so it fails for them as well.
+Imports of `@carbon/ai-chat`, `@carbon/ai-chat/server`, and paths under `@carbon/ai-chat/es/`, `@carbon/ai-chat/scss/`, or `@carbon/ai-chat/css/` keep working. `@carbon/ai-chat/dist/es/` still resolves through the export map. Tools that skip the export map, such as TypeScript's `node10` resolution and older bundlers, read `dist/es/` from disk, so it already fails for them.
 
 A bundled build or a Sass build fails on a moved path. A page that loads files without a bundler, or links a CSS file from a CDN, fails when it runs.
 

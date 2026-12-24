@@ -49,10 +49,16 @@ const hosts = [
     },
   },
   {
-    // The deprecated tag. The same class registers it, so its declaration is
-    // a copy of `ChatElement`'s under the old name, tag, and module.
+    // The deprecated tag. Its 1.x class, a subclass of `ChatElement` that only
+    // changes `is`, registers it, so its declaration is a copy of
+    // `ChatElement`'s under the old name, tag, and module.
     name: 'ChatCustomElement',
     aliasOf: 'ChatElement',
+    registeredClass: {
+      name: 'ChatCustomElement',
+      source:
+        'src/web-components/cds-aichat-custom-element/cds-aichat-custom-element.ts',
+    },
     tagName: `${prefix}-aichat-custom-element`,
     deprecated: `Use \`${prefix}-aichat\`.`,
     source: 'src/web-components/cds-aichat/cds-aichat.ts',
@@ -77,8 +83,10 @@ export default {
     ...configBases.map(({ source }) => source),
     basePath,
     ...hosts.map(({ source }) => source),
-    ...hosts.flatMap(({ barrel, registrationSource }) =>
-      [barrel?.source, registrationSource].filter(Boolean)
+    ...hosts.flatMap(({ barrel, registrationSource, registeredClass }) =>
+      [barrel?.source, registrationSource, registeredClass?.source].filter(
+        Boolean
+      )
     ),
     ...hosts.map(({ attributesInterface }) => attributesInterface.source),
   ],

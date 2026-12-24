@@ -11,7 +11,6 @@
  * The 1.x module for the chat element's class, which registers nothing.
  *
  * @deprecated Import `@carbon/ai-chat/es/web-components/cds-aichat/cds-aichat.js`.
- * 2.x keeps this module working.
  * @module
  */
 

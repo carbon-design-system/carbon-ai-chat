@@ -19,7 +19,7 @@ import { useChatHostElement } from './useChatHostElement.js';
  * host application's React tree.
  *
  * @deprecated Use {@link Chat}, and apply the float layout classes yourself, as
- * [Floating layout](../../docs/Layout.md#floating-layout) shows. 2.x keeps this component working.
+ * [Floating layout](../../docs/Layout.md#floating-layout) shows.
  * @category React
  */
 function ChatContainer(
