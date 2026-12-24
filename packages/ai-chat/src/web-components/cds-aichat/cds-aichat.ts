@@ -214,9 +214,16 @@ class ChatElement extends FlattenedConfigElement {
    *
    * @internal
    */
+  @property({ attribute: false })
   hostRendersCustomPromptLine = false;
 
-  /** @internal */
+  /**
+   * True when the React `Chat` renders custom request footers. Reactive, so a
+   * callback added after mount reaches the inner container.
+   *
+   * @internal
+   */
+  @property({ attribute: false })
   hostRendersCustomRequestFooter = false;
 
   // markdown is declared on the FlattenedConfigElement base; the attributes
