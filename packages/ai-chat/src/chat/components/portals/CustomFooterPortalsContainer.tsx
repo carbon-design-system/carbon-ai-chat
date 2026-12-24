@@ -16,12 +16,12 @@ import type {
   ExtensionHostsSnapshot,
 } from '../../services/extensionHosts';
 import { ChatInstance } from '../../../types/instance/ChatInstance';
-import { RenderCustomMessageFooter } from '../../../types/component/ChatContainer';
+import { RenderCustomResponseFooter } from '../../../types/component/ChatContainer';
 
 interface CustomFooterPortalsContainerProps {
   chatInstance: ChatInstance;
-  /** Requests the React content for each message footer. */
-  renderCustomMessageFooter?: RenderCustomMessageFooter;
+  /** Requests the React content for each response footer. */
+  renderCustomResponseFooter?: RenderCustomResponseFooter;
   /** Detaches the slot host when a web-component callback returns no content. */
   removeEmptyHost?: boolean;
   /** Owns the records and the light-DOM host for each slot. */
@@ -32,19 +32,19 @@ const selectRecords = (snapshot: ExtensionHostsSnapshot) =>
   snapshot.customFooter;
 
 /**
- * Renders each custom message footer into the slot host the host service
+ * Renders each custom response footer into the slot host the host service
  * keeps for it. A portal places the host's React content there, in the container's
  * light DOM.
  */
 function CustomFooterPortalsContainer({
   chatInstance,
-  renderCustomMessageFooter,
+  renderCustomResponseFooter,
   removeEmptyHost,
   hosts,
 }: CustomFooterPortalsContainerProps) {
   const records = useExtensionHosts(hosts, selectRecords);
 
-  if (!renderCustomMessageFooter) {
+  if (!renderCustomResponseFooter) {
     return null;
   }
 
@@ -59,7 +59,7 @@ function CustomFooterPortalsContainer({
             hosts={hosts}
             kind="customFooter"
             slot={slotName}
-            content={renderCustomMessageFooter(
+            content={renderCustomResponseFooter(
               slotName,
               message,
               messageItem,

@@ -11,23 +11,23 @@
  * Example: Carbon AI Chat — Custom message footer (React)
  *
  * Demonstrates: rendering your own content beneath an assistant message with
- * the `renderCustomMessageFooter` render prop. The mock backend attaches a
+ * the `renderCustomResponseFooter` render prop. The mock backend attaches a
  * `custom_footer_slot` to every reply (see `./customSendMessage.ts`), and this
  * file renders a copy button (`./CustomFooterExample.tsx`) into it.
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
- *   - `RenderCustomMessageFooter` (the `renderCustomMessageFooter` render prop)
+ *   - `RenderCustomResponseFooter` (the `renderCustomResponseFooter` render prop)
  *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage`
  *
- * Start reading at: the `config` constant, then `renderCustomMessageFooter`, then `App()`.
+ * Start reading at: the `config` constant, then `renderCustomResponseFooter`, then `App()`.
  */
 
 import {
   ChatCustomElement,
   PublicConfig,
-  RenderCustomMessageFooter,
+  RenderCustomResponseFooter,
 } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -50,7 +50,7 @@ const config: PublicConfig = {
 
 // Called for every message that carries a `custom_footer_slot`. Keep it a thin
 // pass-through to a component so React owns the footer's render and lifecycle.
-const renderCustomMessageFooter: RenderCustomMessageFooter = (
+const renderCustomResponseFooter: RenderCustomResponseFooter = (
   slotName,
   message,
   messageItem,
@@ -70,7 +70,7 @@ function App() {
   return (
     <ChatCustomElement
       className="chat-custom-element"
-      renderCustomMessageFooter={renderCustomMessageFooter}
+      renderCustomResponseFooter={renderCustomResponseFooter}
       {...config}
     />
   );

@@ -14,7 +14,7 @@
  * `additionalData` (attached by the backend to the message's `custom_footer_slot`,
  * here an `allow_copy` flag) and renders a button that copies the message text.
  *
- * Created by: the `renderCustomMessageFooter` callback in `./main.ts`.
+ * Created by: the `renderCustomResponseFooter` callback in `./main.ts`.
  */
 
 import { GenericItem } from '@carbon/ai-chat';

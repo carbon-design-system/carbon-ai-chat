@@ -167,7 +167,7 @@ async function mountReact(surface?: string) {
   const slotProps = surface
     ? {
         renderUserDefinedResponse: () => pageStyled('user-defined-response'),
-        renderCustomMessageFooter: () => pageStyled('message-footer'),
+        renderCustomResponseFooter: () => pageStyled('message-footer'),
         renderCustomRequestFooter: () => pageStyled('request-footer'),
         renderUserDefinedInputNode: ({ node }: { node: { type?: string } }) =>
           node.type === 'taskCard' ? pageStyled('input-node') : null,
@@ -247,7 +247,8 @@ async function mountWebComponent(surface: string) {
   element.config = config;
   element.renderUserDefinedResponse = () =>
     pageStyledElement('user-defined-response');
-  element.renderCustomMessageFooter = () => pageStyledElement('message-footer');
+  element.renderCustomResponseFooter = () =>
+    pageStyledElement('message-footer');
   element.renderCustomRequestFooter = () => pageStyledElement('request-footer');
   element.renderUserDefinedInputNode = ({
     node,

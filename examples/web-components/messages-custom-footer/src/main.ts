@@ -11,14 +11,14 @@
  * Example: Carbon AI Chat — Custom message footer (Web components)
  *
  * Demonstrates: rendering your own content beneath an assistant message with
- * the `renderCustomMessageFooter` callback. The mock backend attaches a
+ * the `renderCustomResponseFooter` callback. The mock backend attaches a
  * `custom_footer_slot` to every reply (see `./customSendMessage.ts`), and this
  * file creates a <custom-footer-example> element (`./custom-footer-example.ts`)
  * for each footer slot.
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` (custom element)
- *   - `renderCustomMessageFooter` callback + `RenderCustomMessageFooterState`
+ *   - `renderCustomResponseFooter` callback + `RenderCustomResponseFooterState`
  *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage`
  *
@@ -30,7 +30,7 @@ import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.j
 import {
   type ChatInstance,
   type PublicConfig,
-  type RenderCustomMessageFooterState,
+  type RenderCustomResponseFooterState,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
@@ -64,8 +64,8 @@ export class Demo extends LitElement {
   // Called for every message carrying a `custom_footer_slot`. Create the footer
   // element and hand it the message item plus the backend's `additional_data`;
   // the library tracks the slot and manages the element's lifecycle.
-  renderCustomMessageFooter = (
-    state: RenderCustomMessageFooterState,
+  renderCustomResponseFooter = (
+    state: RenderCustomResponseFooterState,
     _instance: ChatInstance
   ): HTMLElement | null => {
     const footer = document.createElement(
@@ -82,7 +82,7 @@ export class Demo extends LitElement {
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
-        .renderCustomMessageFooter=${this.renderCustomMessageFooter}
+        .renderCustomResponseFooter=${this.renderCustomResponseFooter}
         class="chat-custom-element"></cds-aichat-custom-element>
     `;
   }
