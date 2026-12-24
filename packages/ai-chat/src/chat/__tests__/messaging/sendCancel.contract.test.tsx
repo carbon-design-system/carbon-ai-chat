@@ -29,6 +29,7 @@ import {
   contractSetup,
   deferred,
   fakeBackend,
+  focusIsInInput,
   getByTestId,
   inputField,
   isDisabled,
@@ -643,6 +644,7 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
     fileSharing_uploadErrorTitle: 'Owned file error',
     fileSharing_tooManyFiles: 'Owned limit of {maxFiles} file',
     fileSharing_removeButtonTitleWithName: 'Owned remove {filename}',
+    fileSharing_ariaAnnounceFileRemoved: 'Owned file removed',
   };
   const LIMIT_ERROR = 'Owned limit of 1 file';
   const LIMIT_ANNOUNCEMENT = 'Owned file error. Owned limit of 1 file';
@@ -826,7 +828,7 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
   });
 
   // @covers instance.messaging.restartConversation
-  it('still sends the welcome request after a restart', async () => {
+  it('still sends the welcome request after a restart, without the files', async () => {
     const { mount, instance, backend } = await overLimitChat();
     try {
       await changeView(instance, ViewType.MAIN_WINDOW);
@@ -835,6 +837,12 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
       });
       await waitFor(() => expect(sendSources(backend)).toContain(WELCOME));
       expect(instance.state.get().status).not.toBe('error');
+      const welcome = backend.requests[sendSources(backend).indexOf(WELCOME)];
+      const fields = welcome.request.input.structured_data?.fields ?? [];
+      expect(fields).not.toContainEqual(FIRST_DATA.fields[0]);
+      expect(fields).not.toContainEqual(SECOND_DATA.fields[0]);
+      expect(instance.state.get().pendingUploads).toHaveLength(2);
+      await waitFor(() => expect(shownText(mount.host)).toContain(LIMIT_ERROR));
     } finally {
       await act(async () => mount.unmount());
     }
@@ -847,11 +855,16 @@ describe('files a late-rejected send gives back past upload.maxFiles', () => {
       await changeView(instance, ViewType.MAIN_WINDOW);
       await waitFor(() => expect(shownText(mount.host)).toContain(LIMIT_ERROR));
       expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(true);
-      await click(byRole('button', 'Owned remove first.txt'));
+      const remove = byRole('button', 'Owned remove first.txt');
+      remove.focus();
+      await click(remove);
       await waitFor(() =>
         expect(instance.state.get().pendingUploads).toHaveLength(1)
       );
       expect(shownText(mount.host)).not.toContain(LIMIT_ERROR);
+      // The list leaves with the last file over the limit, so the chat announces the removal and keeps focus.
+      await waitFor(() => expect(liveText()).toContain('Owned file removed'));
+      expect(focusIsInInput()).toBe(true);
       await typeText('under the limit');
       await click(getByTestId(PageObjectId.INPUT_SEND));
       await waitFor(() => expect(backend.requests).toHaveLength(1));

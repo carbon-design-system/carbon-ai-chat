@@ -636,8 +636,22 @@ class ChatInput extends NativeChatView {
     ) {
       return;
     }
-    if (this.inputProps.onRemoveFile) {
-      this.inputProps.onRemoveFile(event.detail.fileId);
+    const props = this.inputProps;
+    // With adding off, the list shows only while the input is over the limit, so the removal that brings it back
+    // takes the list away, with its pending "removed" announcement and the focused remove button. The chat's
+    // announcer outlives the list, and focus goes to the text field.
+    const listLeaves =
+      !props.showUploadButton &&
+      this.overFileLimit &&
+      (props.pendingUploads?.length ?? 0) - 1 <= (props.maxFiles ?? 0);
+    if (listLeaves) {
+      this.viewState.announcer.announce(
+        this.languagePack.fileSharing_ariaAnnounceFileRemoved
+      );
+      this.inputFunctions?.requestFocus();
+    }
+    if (props.onRemoveFile) {
+      props.onRemoveFile(event.detail.fileId);
     } else {
       const store = this.serviceManager.store;
       store.dispatch(
