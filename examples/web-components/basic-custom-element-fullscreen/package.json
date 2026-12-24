@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Fullscreen cds-aichat-custom-element Lit example — the canonical baseline for non-float examples.",
+  "description": "Fullscreen cds-aichat Lit example — the canonical baseline for non-float examples.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

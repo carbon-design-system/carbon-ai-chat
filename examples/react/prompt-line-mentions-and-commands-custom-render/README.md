@@ -20,8 +20,8 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry; passed to `renderCustomToken`. |
 | `input.mention` | config prop | Registers the `@`-mention trigger config on the input. |

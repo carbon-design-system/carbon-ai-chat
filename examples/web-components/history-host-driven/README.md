@@ -4,7 +4,7 @@ Demonstrates one-shot conversation rehydration: a button clears the active conve
 
 ## What this example shows
 
-- Supplying a `customLoadHistory` function on `<cds-aichat-custom-element>` alongside `customSendMessage`.
+- Supplying a `customLoadHistory` function on `<cds-aichat>` alongside `customSendMessage`.
 - Triggering a reload via `instance.messaging.clearConversation()` followed by `instance.messaging.insertHistory()`.
 
 ## When to use this pattern
@@ -16,7 +16,7 @@ Demonstrates one-shot conversation rehydration: a button clears the active conve
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Mock backend for outbound messages. |
 | `messaging.customLoadHistory` | property | Returns a synthetic `HistoryItem[]` of random length. |
 | `onBeforeRender` | property | Captures the `ChatInstance`. |

@@ -11,11 +11,15 @@
  * Example: Carbon AI Chat — Watch messages.
  *
  * Demonstrates separate public-state selections for messages and status.
+ * The chat docks to the side of the page with the shipped sidebar-layout
+ * CSS, so the host panel stays in view beside it.
  * Start with `onBeforeRender`, then read the host panel in `App`.
  */
 
+import '@carbon/ai-chat/css/chat-sidebar-layout.css';
+
 import {
-  ChatContainer,
+  Chat,
   ChatInstance,
   ConversationStatus,
   Message,
@@ -31,7 +35,10 @@ import '@carbon/styles/css/styles.css';
 
 const config: PublicConfig = {
   messaging: { customSendMessage },
-  header: { showRestartButton: true },
+  // The sidebar has no control to reopen the chat, so it opens on load and
+  // the minimize button goes.
+  openChatByDefault: true,
+  header: { showRestartButton: true, hideMinimizeButton: true },
 };
 
 function messageText(message: Readonly<Message>) {
@@ -148,7 +155,14 @@ function App() {
           ))}
         </ol>
       </main>
-      <ChatContainer {...config} onBeforeRender={onBeforeRender} />
+      {/* `cds-aichat-sidebar` docks this wrapper to the inline-end edge. */}
+      <div className="cds-aichat-sidebar">
+        <Chat
+          className="watch-messages-chat"
+          {...config}
+          onBeforeRender={onBeforeRender}
+        />
+      </div>
     </>
   );
 }

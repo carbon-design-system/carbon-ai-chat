@@ -1,6 +1,6 @@
 # Upsert message / Reasoning with streaming generic items (web components)
 
-Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `text` field is streamed token by token, followed by a `user_defined` summary card appended when the step finishes — all delivered through `upsertMessage`. The host app slots the summary card into the `cds-aichat-container` via the `USER_DEFINED_RESPONSE` bus event.
+Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `text` field is streamed token by token, followed by a `user_defined` summary card appended when the step finishes — all delivered through `upsertMessage`. The host app slots the summary card into `cds-aichat` via the `USER_DEFINED_RESPONSE` bus event.
 
 ## What this example shows
 
@@ -18,7 +18,7 @@ Each reasoning step's `content` is a `GenericItem[]` — a `TextItem` whose `tex
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `cds-aichat-container` | `@carbon/ai-chat` element | Mounts the chat UI. |
+| `cds-aichat` | `@carbon/ai-chat` element | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `BusEventType.USER_DEFINED_RESPONSE` / `BusEventUserDefinedResponse` | `@carbon/ai-chat` | Event the chat fires when a `user_defined` item needs a slot. |
 | `ReasoningStep` with `content: GenericItem[]` | `@carbon/ai-chat` type | Per-step array of inline response items. |

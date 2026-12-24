@@ -16,14 +16,14 @@
  * triggered from a host button.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `ChatInstance.messaging.clearConversation` / `insertHistory`
  *
  * Start reading at: `App()` then `injectHistory()`.
  */
 
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { Chat, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -43,6 +43,8 @@ const config: PublicConfig = {
   },
   // Open the chat immediately on load so the example surface is interactive without a launcher click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
@@ -68,7 +70,7 @@ function App() {
       {chatInstance && (
         <Button onClick={injectHistory}>Insert a different conversation</Button>
       )}
-      <ChatCustomElement
+      <Chat
         className="chat-custom-element"
         {...config}
         onBeforeRender={onBeforeRender}

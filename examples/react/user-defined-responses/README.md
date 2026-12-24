@@ -4,7 +4,7 @@ React example that renders `user_defined` responses through the `renderUserDefin
 
 ## What this example shows
 
-- Mounting `ChatCustomElement`.
+- Mounting `Chat`.
 - Returning a React component from `renderUserDefinedResponse` for `user_defined` message items.
 - Subscribing to `BusEventType.STATE_CHANGE` to track the chat's `activeResponseId` and re-render the user-defined view as the latest message changes.
 - Memoizing the render function with `useMemo` so React only rebuilds it when `activeResponseId` flips.
@@ -18,7 +18,7 @@ React example that renders `user_defined` responses through the `renderUserDefin
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits a `user_defined` response. |

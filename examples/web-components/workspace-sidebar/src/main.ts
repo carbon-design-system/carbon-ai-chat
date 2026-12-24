@@ -17,7 +17,7 @@
  * contract modifiers compose on top of the shipped base class.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` styled with the shipped sidebar-layout CSS
+ *   - `<cds-aichat>` styled with the shipped sidebar-layout CSS
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - `BusEventType.WORKSPACE_*` (open / pre-open / close)
  *   - `BusEventType.VIEW_CHANGE`
@@ -27,7 +27,7 @@
  * Start reading at: `onBeforeRender` and the view-change handlers.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/ai-chat/css/chat-sidebar-layout.css';
 
 import {
@@ -74,6 +74,8 @@ const config: PublicConfig = {
   },
   // Skip the launcher because the sidebar is the entire experience this example demonstrates.
   openChatByDefault: true,
+  // The header button reopens the chat, so turn off the chat's own launcher.
+  launcher: { isOn: false },
 };
 
 @customElement('my-app')
@@ -384,17 +386,18 @@ export class Demo extends LitElement {
       <div
         class=${this.getSidebarClassName()}
         @transitionend=${this.handleTransitionEnd}>
-        <cds-aichat-custom-element
+        <cds-aichat
           .onBeforeRender=${this.onBeforeRender}
           .messaging=${config.messaging}
           .layout=${config.layout}
           .openChatByDefault=${config.openChatByDefault}
+          .launcher=${config.launcher}
           .renderUserDefinedResponse=${this.renderUserDefinedCallback}
           class="chat-custom-element">
           <div slot="workspacePanelElement">
             ${this.renderWorkspaceElement()}
           </div>
-        </cds-aichat-custom-element>
+        </cds-aichat>
       </div>
     `;
   }

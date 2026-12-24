@@ -19,14 +19,14 @@
  * `renderUserDefinedInputNode`.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
+ *   - `<cds-aichat>` + `.renderUserDefinedInputNode` property
  *   - `PublicConfig.input.tiptap.extensions` (the custom `codeSnippetBlock` node)
  *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `render`.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import '@carbon/styles/css/styles.css';
 import { type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -44,6 +44,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
   input: {
     // Register the host-defined `codeSnippetBlock` node.
     tiptap: { extensions: [codeSnippetNode] },
@@ -61,13 +63,14 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${config.messaging}
         .input=${config.input}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
-        .renderUserDefinedInputNode=${renderCodeSnippet}></cds-aichat-custom-element>
+        .header=${config.header}
+        .renderUserDefinedInputNode=${renderCodeSnippet}></cds-aichat>
     `;
   }
 }

@@ -23,7 +23,7 @@
  * see the `prompt-line-file-upload` example for the upload flow itself.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` (custom element)
+ *   - `<cds-aichat>` (custom element)
  *   - `PublicConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *   - `PublicConfig.layout.showFrame`
@@ -33,7 +33,7 @@
  * then the `config` constant below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -56,6 +56,8 @@ const config: PublicConfig = {
   // Open on mount so the restored conversation is visible without clicking a
   // launcher first.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -69,11 +71,12 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
-        class="chat-custom-element"></cds-aichat-custom-element>
+        .header=${config.header}
+        class="chat-custom-element"></cds-aichat>
     `;
   }
 }

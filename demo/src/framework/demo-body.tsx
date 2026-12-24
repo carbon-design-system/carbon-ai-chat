@@ -29,7 +29,6 @@ import './demo-header-switcher';
 import './demo-chat-feedback-switcher';
 import './demo-layout-config-switcher';
 import './demo-chat-history-switcher';
-import './demo-launcher-switcher';
 import './demo-input-config-switcher';
 import './demo-stop-button-immediate-switcher';
 import './demo-upsert-message-switcher';
@@ -111,7 +110,6 @@ export class DemoBody extends LitElement {
     .config-section > demo-header-switcher,
     .config-section > demo-chat-history-switcher,
     .config-section > demo-layout-config-switcher,
-    .config-section > demo-launcher-switcher,
     .config-section > demo-input-config-switcher,
     .config-section > demo-homescreen-switcher {
       display: block;
@@ -740,16 +738,6 @@ export class DemoBody extends LitElement {
                       </div>
                       <demo-keyboard-shortcut-switcher
                         .config=${this.config}></demo-keyboard-shortcut-switcher>
-                    </div>
-                    <div
-                      class="config-section"
-                      role="group"
-                      aria-labelledby="launcher-heading">
-                      <div class="config-section__title" id="launcher-heading">
-                        Launcher
-                      </div>
-                      <demo-launcher-switcher
-                        .config=${this.config}></demo-launcher-switcher>
                     </div>
                   </cds-accordion-item>
                   ${

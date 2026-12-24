@@ -18,7 +18,7 @@ Replace the built-in prompt line with input components from `@carbon/ai-chat-com
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | Chat host | Mounts the full-screen chat. |
+| `<cds-aichat>` | Chat host | Mounts the full-screen chat. |
 | `slot="customPromptLine"` | Slot | Replaces the built-in composer while it has content. |
 | `<cds-aichat-prompt-line-shell>` | Custom element | Lays out the editor and send control. |
 | `<cds-aichat-prompt-line>` | Custom element | Edits the host draft and emits send intent. |

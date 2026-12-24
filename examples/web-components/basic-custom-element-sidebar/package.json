@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Docked-sidebar cds-aichat-custom-element Lit example — hosts the chat as a 360px side panel with a host header toggle.",
+  "description": "Docked-sidebar cds-aichat Lit example — hosts the chat as a 360px side panel with a host header toggle.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

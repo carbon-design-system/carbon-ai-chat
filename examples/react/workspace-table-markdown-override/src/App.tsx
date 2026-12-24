@@ -34,7 +34,7 @@
 import {
   type BusEvent,
   BusEventType,
-  ChatCustomElement,
+  Chat,
   type ChatContainerPropsMarkdown,
   type ChatInstance,
   type MarkdownRendererTableArgs,
@@ -61,6 +61,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
@@ -142,7 +144,7 @@ function App() {
   }, [workspaceData]);
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

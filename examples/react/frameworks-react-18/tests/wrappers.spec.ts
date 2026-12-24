@@ -15,7 +15,8 @@ test('preserves host DOM props through updates and removal', async ({
   await page.goto('/?host-props');
   const host = page.getByTestId('props-host');
   const click = page.getByTestId('host-click');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+  // The chat opens by default, so its input shows once it has rendered.
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible({
     timeout: 10000,
   });
   const originalHost = await host.elementHandle();
@@ -62,7 +63,7 @@ test('preserves host DOM props through updates and removal', async ({
     (node as HTMLElement).hidden = true;
   });
   await host.dispatchEvent('click');
-  await expect(click).toHaveText('initial:cds-aichat-container');
+  await expect(click).toHaveText('initial:cds-aichat');
   await expect(host).toHaveJSProperty('hidden', false);
 
   await page.getByRole('button', { name: 'Update host props' }).click();
@@ -81,11 +82,11 @@ test('preserves host DOM props through updates and removal', async ({
   });
   await expect(host).toHaveJSProperty('hidden', true);
   await expect(host).toHaveCSS('display', 'none');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeHidden();
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
   await expect(host).toHaveCSS('padding', '4px');
   expect(await host.evaluate((node) => node.style.color)).toBe('');
   await host.dispatchEvent('click');
-  await expect(click).toHaveText('updated:cds-aichat-container');
+  await expect(click).toHaveText('updated:cds-aichat');
 
   await page.getByRole('button', { name: 'Remove host props' }).click();
   expect(await attributes()).toEqual(
@@ -93,15 +94,15 @@ test('preserves host DOM props through updates and removal', async ({
   );
   await expect(host).toHaveJSProperty('hidden', false);
   await expect(host).toHaveJSProperty('contentEditable', 'inherit');
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible();
+  await expect(page.getByTestId(PageObjectId.INPUT)).toBeVisible();
   expect(await host.evaluate((node) => node.style.padding)).toBe('');
   await host.dispatchEvent('click');
-  await expect(click).toHaveText('updated:cds-aichat-container');
+  await expect(click).toHaveText('updated:cds-aichat');
   expect(await originalHost.evaluate((node) => node.isConnected)).toBe(true);
 });
 
 /**
- * Both React components mount and exchange a message on React 18, with no
+ * `Chat` mounts and exchanges a message on React 18, with no
  * page errors. The version check guards the example's own install: a hoisted
  * React from another workspace would make the rest of this file prove
  * nothing.
@@ -133,22 +134,11 @@ async function sendAndExpectEcho(page: Page, text: string) {
   ).toBeVisible({ timeout: 10000 });
 }
 
-for (const [label, path] of [
-  ['ChatContainer', '/'],
-  ['ChatCustomElement', '/?wrapper=custom'],
-] as const) {
-  test(`${label} renders and sends a message on React 18`, async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+test('Chat renders and sends a message on React 18', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
 
-    await page.goto(path);
-    if (label === 'ChatContainer') {
-      const launcher = page.getByTestId(PageObjectId.LAUNCHER);
-      await expect(launcher).toBeVisible({ timeout: 10000 });
-      await launcher.click();
-    }
-
-    await sendAndExpectEcho(page, `hello from ${label}`);
-    expect(errors).toEqual([]);
-  });
-}
+  await page.goto('/');
+  await sendAndExpectEcho(page, 'hello from Chat');
+  expect(errors).toEqual([]);
+});

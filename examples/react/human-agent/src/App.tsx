@@ -16,15 +16,15 @@
  * desk integration.
  *
  * APIs exercised:
- *   - `ChatCustomElement`
+ *   - `Chat`
  *   - `PublicConfig.serviceDeskFactory`
  *   - `ServiceDesk` (see `./mockServiceDesk.ts`)
  *
- * Start reading at: `Chat()` and the memoized `serviceDeskFactory`.
+ * Start reading at: `App()` and the memoized `serviceDeskFactory`.
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   PublicConfig,
   ServiceDesk,
   ServiceDeskFactoryParameters,
@@ -36,7 +36,7 @@ import { customSendMessage } from './customSendMessage';
 import { MockServiceDesk } from './mockServiceDesk';
 import '@carbon/styles/css/styles.css';
 
-function Chat() {
+function App() {
   // Memoize so the same factory reference is reused across renders; a new
   // reference rebuilds an idle service desk integration.
   const serviceDeskFactory = useMemo(() => {
@@ -59,13 +59,15 @@ function Chat() {
       },
       // Auto-open on load so the human-agent flow is immediately visible.
       openChatByDefault: true,
+      // There's no launcher to reopen the chat, so hide the minimize button.
+      header: { hideMinimizeButton: true },
     }),
     [serviceDeskFactory]
   );
 
-  return <ChatCustomElement className="chat-custom-element" {...config} />;
+  return <Chat className="chat-custom-element" {...config} />;
 }
 
 const root = createRoot(document.querySelector('#root') as Element);
 
-root.render(<Chat />);
+root.render(<App />);

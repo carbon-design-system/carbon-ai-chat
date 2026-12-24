@@ -1,11 +1,11 @@
 # Markdown plugin (KaTeX)
 
-`<cds-aichat-custom-element>` mounted directly in page light DOM and configured with `.markdown = { markdownItPlugins: [markdownItKatex] }` so `@vscode/markdown-it-katex` extends the renderer with LaTeX math tokens.
+`<cds-aichat>` mounted directly in page light DOM and configured with `.markdown = { markdownItPlugins: [markdownItKatex] }` so `@vscode/markdown-it-katex` extends the renderer with LaTeX math tokens.
 
 ## What this example shows
 
 - Setting `markdown` as a JS property (not an HTML attribute) to register a markdown-it plugin alongside the chat's built-ins.
-- Mounting `<cds-aichat-custom-element>` directly in `index.html` (no wrapping custom element) so the chat container can append plugin-output slot hosts into page light DOM where the KaTeX stylesheet reaches them.
+- Mounting `<cds-aichat>` directly in `index.html` (no wrapping custom element) so the chat container can append plugin-output slot hosts into page light DOM where the KaTeX stylesheet reaches them.
 - Holding the `markdown` config at module scope so the reference is stable across renders and the markdown-it instance is not rebuilt.
 - Replying with both inline (`$E = mc^2$`) and block (`$$ ... $$`) math so the new tokens are visible immediately.
 
@@ -19,7 +19,7 @@
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Hosts the chat UI at the size of its CSS box. |
+| `<cds-aichat>` | custom element | Hosts the chat UI at the size of its CSS box. |
 | `.markdown` | property (`attribute: false`) | Carries the `markdownItPlugins` array to the chat's renderer. |
 | `markdown.markdownItPlugins` | config field | Registers `@vscode/markdown-it-katex` with the chat's renderer. |
 | `WCMarkdown` | `@carbon/ai-chat` type | Shape of the value bound to `.markdown`. |

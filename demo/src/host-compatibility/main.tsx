@@ -20,10 +20,16 @@
  *
  * `?surface=` mounts one chat with page-styled content in every slot kind:
  *
+ * - `react-chat`: a React `Chat`, sized 400×600.
+ * - `wc-chat`: a `cds-aichat` element, sized 400×600.
  * - `react-container`: a float React `ChatContainer` beside page content.
  * - `react-custom`: a React `ChatCustomElement`, sized 400×600.
  * - `wc-container`: a `cds-aichat-container` element.
  * - `wc-custom`: a `cds-aichat-custom-element`, sized 400×600.
+ *
+ * `ChatContainer`, `ChatCustomElement`, and their tags are deprecated; this
+ * page covers them until they are removed. `ChatCustomElement` and
+ * `cds-aichat-custom-element` are aliases of `Chat` and `cds-aichat`.
  *
  * `?layout=` and `?input=` take a JSON `layout` or `input` config, for
  * surfaces that need one.
@@ -152,7 +158,8 @@ function pageStyledElement(kind: string) {
  * host context. Settles once the chat has rendered.
  */
 async function mountReact(surface?: string) {
-  const { ChatContainer, ChatCustomElement } = await import('@carbon/ai-chat');
+  const { Chat, ChatContainer, ChatCustomElement } =
+    await import('@carbon/ai-chat');
   let rendered: () => void;
   const done = new Promise<void>((resolve) => {
     rendered = resolve;
@@ -185,7 +192,9 @@ async function mountReact(surface?: string) {
       setShowChat(true);
     }, []);
     let chat: ReactNode = null;
-    if (showChat && surface === 'react-custom') {
+    if (showChat && surface === 'react-chat') {
+      chat = <Chat {...props} {...slotProps} className="sized" />;
+    } else if (showChat && surface === 'react-custom') {
       chat = <ChatCustomElement {...props} {...slotProps} className="sized" />;
     } else if (showChat) {
       chat = (
@@ -209,7 +218,7 @@ async function mountReact(surface?: string) {
 }
 
 async function loadWebComponents() {
-  await import('@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js');
+  await import('@carbon/ai-chat/es/web-components/cds-aichat-container/index.js');
   harness.loaded.push('wc');
 }
 
@@ -232,16 +241,20 @@ function connectPlainElement() {
 /** Mounts a web-component chat with page-styled content in every slot kind. */
 async function mountWebComponent(surface: string) {
   let tagName = 'cds-aichat-container';
-  if (surface === 'wc-custom') {
+  if (surface === 'wc-chat') {
+    tagName = 'cds-aichat';
+    await import('@carbon/ai-chat/es/web-components/cds-aichat/index.js');
+  } else if (surface === 'wc-custom') {
+    // The deprecated entry, so the alias keeps its old import path covered.
     tagName = 'cds-aichat-custom-element';
-    await import('@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js');
+    await import('@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js');
   } else {
     await loadWebComponents();
   }
   const element = document.createElement(tagName) as HTMLElement &
     Record<string, unknown>;
   element.id = 'host-compat-wc';
-  if (surface === 'wc-custom') {
+  if (surface === 'wc-chat' || surface === 'wc-custom') {
     element.className = 'sized';
   }
   element.config = config;

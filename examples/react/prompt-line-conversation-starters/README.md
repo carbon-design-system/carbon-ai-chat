@@ -1,6 +1,6 @@
 # Prompt line / Conversation starters
 
-`ChatCustomElement` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` wraps `CDSAIChatAutocomplete` to add a "Prompt suggestions" header above the list.
+`Chat` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` wraps `CDSAIChatAutocomplete` to add a "Prompt suggestions" header above the list.
 
 ## What this example shows
 
@@ -22,8 +22,8 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `StartersConfig` | `@carbon/ai-chat` type | Shape of the `input.starters` object (items + renderCustomList + isOn). |
 | `CustomListProps` | `@carbon/ai-chat` type | Props received by the `renderCustomList` callback. |
 | `input.expanded` | config prop | Switches the prompt line to the expanded (two-row) layout. |

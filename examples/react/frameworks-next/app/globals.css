@@ -29,9 +29,12 @@ body {
 }
 
 main {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
   min-block-size: 100vh;
+}
+
+/* The chat fills the page. */
+.chat-fullscreen {
+  display: block;
+  block-size: 100vh;
+  inline-size: 100%;
 }

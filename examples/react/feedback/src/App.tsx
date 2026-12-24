@@ -16,7 +16,7 @@
  * widget renders.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `BusEventType.FEEDBACK` + `FeedbackInteractionType.SUBMITTED`
  *   - `instance.on(...)` (subscription lifecycle)
  *   - `message_item_options.feedback` (see `./customSendMessage.ts`)
@@ -28,7 +28,7 @@ import {
   BusEvent,
   BusEventFeedback,
   BusEventType,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   FeedbackInteractionType,
   PublicConfig,
@@ -49,6 +49,8 @@ const config: PublicConfig = {
   },
   // Auto-open so the feedback widget is visible without a user gesture.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function feedbackHandler(event: BusEvent) {
@@ -69,7 +71,7 @@ function onBeforeRender(instance: ChatInstance) {
 
 function App() {
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

@@ -8,6 +8,8 @@
  */
 
 import '@carbon/ai-chat/css/chat-sidebar-layout.css';
+import '@carbon/ai-chat/css/chat-float-layout.css';
+import '@carbon/ai-chat/css/chat-launcher-layout.css';
 import './DemoApp.css';
 import '@carbon/styles/css/styles.css';
 import '@carbon/ai-chat-components/es/components/chat-shell/index.js';
@@ -22,8 +24,7 @@ import {
   BusEventViewPreChange,
   BusEventWorkspacePreOpen,
   BusEventWorkspaceOpen,
-  ChatContainer,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   FeedbackInteractionType,
   MarkdownRendererTableArgs,
@@ -34,7 +35,9 @@ import {
   ServiceDesk,
   ServiceDeskFactoryParameters,
   TypeAndHandler,
+  ViewType,
 } from '@carbon/ai-chat';
+import Launcher from '@carbon/ai-chat-components/es/react/launcher.js';
 import { AISkeletonPlaceholder } from '@carbon/react';
 import React, {
   useCallback,
@@ -62,6 +65,37 @@ const sleep = (milliseconds: number) =>
 
 const serviceDeskFactory = (parameters: ServiceDeskFactoryParameters) =>
   Promise.resolve(new MockServiceDesk(parameters) as ServiceDesk);
+
+/**
+ * Turns off the built-in launcher in every layout. The float and fullscreen
+ * layouts render their own `Launcher`; the sidebar opens from the demo header.
+ * One object, so the chat sees the same config on every render.
+ */
+const BUILT_IN_LAUNCHER_OFF = { isOn: false };
+
+/**
+ * Whether the user asked for reduced motion. The float CSS then plays no
+ * animation, so no animationend arrives to end a phase.
+ */
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Where the float layout is in its open and close animation. */
+type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
+
+function getFloatClassName(phase: FloatPhase) {
+  switch (phase) {
+    case 'opening':
+      return 'cds-aichat-float--open cds-aichat-float--opening';
+    case 'open':
+      return 'cds-aichat-float--open';
+    case 'closing':
+      return 'cds-aichat-float--open cds-aichat-float--closing';
+    default:
+      return 'cds-aichat-float--close';
+  }
+}
 
 /**
  * Stand-in for a consumer's own table component. The class is the only hook a
@@ -94,6 +128,16 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   const [instance, setInstance] = useState<ChatInstance | null>(null);
   const [stateText, setStateText] = useState<string>('Initial text');
   const isSidebarLayout = settings.layout === 'sidebar';
+  const isFloatLayout = settings.layout === 'float';
+  // True once the chat has rendered. The demo launcher waits for it, so a
+  // click always reaches a ready instance, and tests can read "no launcher"
+  // as "the chat hasn't started".
+  const [chatReady, setChatReady] = useState(false);
+  // Whether the main window is open, for the fullscreen layout's launcher.
+  const [chatOpen, setChatOpen] = useState(false);
+  const [floatPhase, setFloatPhase] = useState<FloatPhase>('idle');
+  // Resolves the float layout's pending close once its animation ends.
+  const floatClosingDoneRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     // This demo continuously updates parent state to exercise live host-state
@@ -113,7 +157,12 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   // Changing it renders a new chat element; see the lifecycle switcher.
   const [mountKey, setMountKey] = useState(0);
   useEffect(() => {
-    const remount = () => setMountKey((key) => key + 1);
+    const remount = () => {
+      setChatReady(false);
+      setFloatPhase('idle');
+      floatClosingDoneRef.current = null;
+      setMountKey((key) => key + 1);
+    };
     window.addEventListener(REMOUNT_CHAT_EVENT, remount);
     return () => window.removeEventListener(REMOUNT_CHAT_EVENT, remount);
   }, []);
@@ -405,6 +454,14 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
         handler: () => window.alert('Creating new chat from header menu'),
       },
 
+      // Tracks the view for the fullscreen layout's launcher.
+      {
+        type: BusEventType.VIEW_CHANGE,
+        handler: (event: BusEvent) => {
+          setChatOpen((event as BusEventViewChange).newViewState.mainWindow);
+        },
+      },
+
       // Handle feedback event.
       { type: BusEventType.FEEDBACK, handler: feedbackHandler },
 
@@ -432,31 +489,84 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     instance.on(addedHandlers.current);
   };
 
-  /**
-   * Listens for view changes on the AI chat.
-   */
-  const onViewChange = isSidebarLayout
-    ? (event: BusEventViewChange, _instance: ChatInstance) => {
-        if (event.newViewState.mainWindow) {
-          setSideBarOpen(true);
-        } else {
-          setSideBarOpen(false);
-          setSideBarClosing(false);
-        }
-      }
-    : undefined;
+  const onAfterRender = (renderedInstance: ChatInstance) => {
+    setChatOpen(renderedInstance.getState().viewState.mainWindow);
+    setChatReady(true);
+  };
 
   /**
-   * Handles pre-view-change lifecycle for sidebar transitions.
+   * Listens for view changes on the AI chat. Passing a handler also stops
+   * `Chat` from hiding itself, so the sidebar and float classes alone decide
+   * visibility. The fullscreen layout passes none and lets `Chat` hide it.
    */
-  const onViewPreChange = isSidebarLayout
-    ? async (event: BusEventViewPreChange, _instance: ChatInstance) => {
-        if (!event.newViewState.mainWindow) {
-          setSideBarClosing(true);
-          await sleep(250);
-        }
+  let onViewChange:
+    ((event: BusEventViewChange, _instance: ChatInstance) => void) | undefined;
+  if (isSidebarLayout) {
+    onViewChange = (event) => {
+      if (event.newViewState.mainWindow) {
+        setSideBarOpen(true);
+      } else {
+        setSideBarOpen(false);
+        setSideBarClosing(false);
       }
-    : undefined;
+    };
+  } else if (isFloatLayout) {
+    onViewChange = (event) => {
+      if (!event.newViewState.mainWindow) {
+        setFloatPhase('closed');
+      } else {
+        setFloatPhase(prefersReducedMotion() ? 'open' : 'opening');
+      }
+    };
+  }
+
+  /**
+   * Ends the float layout's opening or closing phase when its animation does.
+   */
+  const handleFloatAnimationEnd = (event: React.AnimationEvent) => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (floatPhase === 'opening') {
+      setFloatPhase('open');
+    } else if (floatPhase === 'closing') {
+      floatClosingDoneRef.current?.();
+      floatClosingDoneRef.current = null;
+    }
+  };
+
+  /**
+   * Handles pre-view-change lifecycle for sidebar transitions, and starts the
+   * float layout's closing animation. The chat waits for the returned promise
+   * before it closes, so the float window keeps its contents while it
+   * animates out.
+   */
+  let onViewPreChange:
+    | ((
+        event: BusEventViewPreChange,
+        _instance: ChatInstance
+      ) => Promise<void> | void)
+    | undefined;
+  if (isSidebarLayout) {
+    onViewPreChange = async (event) => {
+      if (!event.newViewState.mainWindow) {
+        setSideBarClosing(true);
+        await sleep(250);
+      }
+    };
+  } else if (isFloatLayout) {
+    onViewPreChange = (event) => {
+      const closing =
+        event.oldViewState.mainWindow && !event.newViewState.mainWindow;
+      if (!closing || prefersReducedMotion()) {
+        return undefined;
+      }
+      setFloatPhase('closing');
+      return new Promise<void>((resolve) => {
+        floatClosingDoneRef.current = resolve;
+      });
+    };
+  }
 
   // Handle transitionend to remove animation classes
   const handleTransitionEnd = useCallback((event: React.TransitionEvent) => {
@@ -472,6 +582,8 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   let className = '';
   if (settings.layout === 'fullscreen') {
     className = 'fullScreen';
+  } else if (isFloatLayout) {
+    className = getFloatClassName(floatPhase);
   } else if (isSidebarLayout) {
     className = 'cds-aichat-sidebar';
     if (workspaceExpanded) {
@@ -501,37 +613,55 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
     [config.markdown, settings.markdownCustomRenderers]
   );
 
-  return settings.layout === 'float' ? (
-    <ChatContainer
-      key={mountKey}
-      {...config}
-      header={headerConfig}
-      markdown={markdownConfig}
-      onBeforeRender={onBeforeRender}
-      renderUserDefinedResponse={renderUserDefinedResponse}
-      renderCustomMessageFooter={renderCustomMessageFooter}
-      renderCustomRequestFooter={renderCustomRequestFooter}
-      renderWriteableElements={renderWriteableElements}
-      serviceDeskFactory={serviceDeskFactory}
-    />
-  ) : (
-    <div onTransitionEnd={handleTransitionEnd}>
-      <ChatCustomElement
-        key={mountKey}
-        {...config}
-        header={headerConfig}
-        markdown={markdownConfig}
-        className={className as string}
-        onViewPreChange={onViewPreChange}
-        onViewChange={onViewChange}
-        onBeforeRender={onBeforeRender}
-        renderUserDefinedResponse={renderUserDefinedResponse}
-        renderCustomMessageFooter={renderCustomMessageFooter}
-        renderCustomRequestFooter={renderCustomRequestFooter}
-        renderWriteableElements={renderWriteableElements}
-        serviceDeskFactory={serviceDeskFactory}
+  // The float and fullscreen layouts' launcher. It renders once the chat has,
+  // and hides while the main window is open or animating. Hidden uses
+  // `visibility: hidden`, which also takes it out of the accessibility tree.
+  let launcher: React.ReactNode = null;
+  if (chatReady && (isFloatLayout || settings.layout === 'fullscreen')) {
+    const launcherHidden = isFloatLayout
+      ? floatPhase !== 'idle' && floatPhase !== 'closed'
+      : chatOpen;
+    launcher = (
+      <Launcher
+        className={
+          launcherHidden
+            ? 'cds-aichat-launcher cds-aichat-launcher--hidden'
+            : 'cds-aichat-launcher'
+        }
+        data-testid="demo_launcher"
+        aiEnabled={config.aiEnabled !== false}
+        closedLabel="Open chat"
+        onToggle={() => {
+          void instance?.changeView(ViewType.MAIN_WINDOW);
+        }}
       />
-    </div>
+    );
+  }
+
+  return (
+    <>
+      <div onTransitionEnd={handleTransitionEnd}>
+        <Chat
+          key={mountKey}
+          {...config}
+          launcher={BUILT_IN_LAUNCHER_OFF}
+          header={headerConfig}
+          markdown={markdownConfig}
+          className={className}
+          onAnimationEnd={isFloatLayout ? handleFloatAnimationEnd : undefined}
+          onViewPreChange={onViewPreChange}
+          onViewChange={onViewChange}
+          onBeforeRender={onBeforeRender}
+          onAfterRender={onAfterRender}
+          renderUserDefinedResponse={renderUserDefinedResponse}
+          renderCustomMessageFooter={renderCustomMessageFooter}
+          renderCustomRequestFooter={renderCustomRequestFooter}
+          renderWriteableElements={renderWriteableElements}
+          serviceDeskFactory={serviceDeskFactory}
+        />
+      </div>
+      {launcher}
+    </>
   );
 }
 

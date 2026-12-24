@@ -22,8 +22,8 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI as a fullscreen surface. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Provides `instance.input.updateContent` to write text into the editor. |
 | `Extension.create` | `@tiptap/core` API | Authors the keyboard-only history extension registered on the chat input. |
 | `addKeyboardShortcuts` | `@tiptap/core` API | Hook where `ArrowUp` / `ArrowDown` handlers are declared. |

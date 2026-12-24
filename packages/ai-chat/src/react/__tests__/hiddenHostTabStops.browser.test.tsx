@@ -12,7 +12,9 @@
  * default `launcher` config, the built-in launcher stays on screen, since it
  * is fixed-position, and it is the one tab stop the chat leaves: Tab from a
  * page button before the chat reaches the launcher, then the button after.
- * With the launcher off, Tab skips the chat. Nothing invisible takes focus.
+ * With the launcher off, Tab skips the chat. The `hidden` attribute hides
+ * the element whether the chat is open or closed. Nothing invisible takes
+ * focus.
  * Only a real browser computes styles and moves focus.
  */
 
@@ -158,6 +160,26 @@ describe.each(['cds-aichat', 'Chat'] as const)(
       before.focus();
       await userEvent.keyboard('{Tab}');
       expect(deepActive()).toBe(after);
+    });
+
+    it('hides the element with the hidden attribute, open or closed', async () => {
+      const { instance, element } = await boot(host, {
+        launcher: { isOn: false },
+      });
+      document.body.prepend(before);
+      document.body.append(after);
+      element.hidden = true;
+      expect(getComputedStyle(element).display).toBe('none');
+      before.focus();
+      await userEvent.keyboard('{Tab}');
+      expect(deepActive()).toBe(after);
+
+      // The closed class forces `display: block`; the attribute still wins.
+      await act(() => instance.changeView(ViewType.LAUNCHER));
+      await vi.waitFor(() =>
+        expect(element.classList.contains(HIDDEN)).toBe(true)
+      );
+      expect(getComputedStyle(element).display).toBe('none');
     });
   }
 );

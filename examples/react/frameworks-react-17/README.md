@@ -1,11 +1,11 @@
 # Frameworks / React 17
 
-Runs `ChatContainer` and `ChatCustomElement` on React 17 using the legacy `ReactDOM.render` root, proving the library still works on the pre-concurrent API.
+Runs `Chat` as a fullscreen chat on React 17 using the legacy `ReactDOM.render` root, proving the library still works on the pre-concurrent API.
 
 ## What this example shows
 
 - Mounting with `ReactDOM.render` (not `createRoot`).
-- Both React components: the floating `ChatContainer` at `/`, and `ChatCustomElement` in a sized element at `/?wrapper=custom`.
+- `Chat` filling the page, open from the start, with the minimize button hidden.
 - A minimal mock `customSendMessage` that echoes user input.
 
 ## When to use this pattern
@@ -17,8 +17,7 @@ Runs `ChatContainer` and `ChatCustomElement` on React 17 using the legacy `React
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the floating chat UI. |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat in a sized element. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat as a fullscreen surface. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Minimal echo mock backend. |
 | `ReactDOM.render` | `react-dom` | Legacy React 17 mount. |

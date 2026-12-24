@@ -8,14 +8,14 @@
  */
 
 /**
- * ChatContainer fixture for Vitest with happy-dom.
+ * Chat fixture for Vitest with happy-dom.
  *
- * Mounts the chat with PublicConfig and a mock customSendMessage handler.
- * Start with __tests__/ChatContainer.test.tsx for the test cases and
+ * Mounts the chat fullscreen with PublicConfig and a mock customSendMessage
+ * handler. Start with __tests__/Chat.test.tsx for the test cases and
  * vitest.setup.ts for the DOM shims and snapshot serializer.
  */
 
-import { ChatContainer, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 
 import { customSendMessage } from './customSendMessage';
@@ -28,10 +28,16 @@ const config: PublicConfig = {
   messaging: {
     customSendMessage,
   },
+  // A fullscreen chat, open from the start. With no launcher to reopen it,
+  // the minimize button goes.
+  layout: { showFrame: false },
+  openChatByDefault: true,
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
-  return <ChatContainer {...config} />;
+  // `index.html` sizes `.chat-fullscreen` to fill the page.
+  return <Chat className="chat-fullscreen" {...config} />;
 }
 
 export { App };

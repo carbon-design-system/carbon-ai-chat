@@ -1,6 +1,6 @@
 # Prompt line / Typeahead
 
-`ChatCustomElement` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
+`Chat` configured with `input.autocomplete` so a curated list filters as the user types and renders the matches in a dropdown above the input.
 
 ## What this example shows
 
@@ -18,8 +18,8 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items`. |
 | `input.autocomplete` | config prop | Registers the typeahead behavior on the input. |
 | `autocomplete.items` | config prop | Async filter that returns matching `SuggestionItem`s. |

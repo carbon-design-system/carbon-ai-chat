@@ -1,6 +1,6 @@
 # Markdown overrides (code block, table, link, image, checklist)
 
-`ChatCustomElement` configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
+`Chat` configured with `markdown.customRenderers` to demonstrate all five override hooks at once: replacing the fenced-code renderer (`codeBlock`), replacing the table renderer (`table`), rewriting link attributes (`link`), resolving and decorating images (`image`), and making task-list checkboxes actionable (`checklist`).
 
 ## What this example shows
 
@@ -23,8 +23,8 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `ChatContainerPropsMarkdown` | `@carbon/ai-chat` type | Shape of the `markdown` prop, including `customRenderers`. |
 | `markdown.customRenderers.codeBlock` | config field | Replaces the default fenced-code renderer with a JSX wrapper. |
 | `markdown.customRenderers.table` | config field | Replaces the default table renderer with a Carbon `DataTable`. |

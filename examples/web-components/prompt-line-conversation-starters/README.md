@@ -1,6 +1,6 @@
 # Prompt line / Conversation starters
 
-`<cds-aichat-custom-element>` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` callback creates a `<cds-aichat-autocomplete>` element with a "Prompt suggestions" header above the list.
+`<cds-aichat>` configured with `input.expanded` layout and `input.starters` so conversation-starter prompts appear immediately when the editor is focused and empty — no typing required. A `renderCustomList` callback creates a `<cds-aichat-autocomplete>` element with a "Prompt suggestions" header above the list.
 
 ## What this example shows
 
@@ -22,7 +22,7 @@
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
+| `<cds-aichat>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `messaging.customSendMessage` | property | Mock backend that echoes the user's message. |
 | `layout.showFrame` | property | Hides the default frame so the chat fills the host. |
 | `openChatByDefault` | property | Mounts straight into the conversation, no launcher. |

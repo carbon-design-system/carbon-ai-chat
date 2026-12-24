@@ -16,17 +16,17 @@
  * with a "View message" action that calls `instance.scrollToMessage`.
  *
  * APIs exercised:
- *   - `ChatCustomElement` with `layout.showFrame: false` + `openChatByDefault: true`
+ *   - `Chat` with `layout.showFrame: false` + `openChatByDefault: true`
  *   - `PublicConfig.messaging.customSendMessage`
- *   - `ChatContainerProps.renderUserDefinedResponse`
- *   - `ChatContainerProps.onBeforeRender` (captures the `ChatInstance`)
+ *   - `ChatProps.renderUserDefinedResponse`
+ *   - `ChatProps.onBeforeRender` (captures the `ChatInstance`)
  *   - `ChatInstance.scrollToMessage`
  *   - `@carbon/react` `ActionableNotification`
  *
  * Start reading at: the `config` constant, then `App()`, then `customSendMessage.ts`.
  */
 
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import { Chat, ChatInstance, PublicConfig } from '@carbon/ai-chat';
 import { ActionableNotification } from '@carbon/react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -49,6 +49,8 @@ const config: PublicConfig = {
   },
   // Skip the launcher; readers land in the conversation on first paint.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 interface Toast {
@@ -97,7 +99,7 @@ function App() {
 
   return (
     <>
-      <ChatCustomElement
+      <Chat
         className="chat-custom-element"
         {...config}
         onBeforeRender={onBeforeRender}

@@ -10,6 +10,7 @@ import { test, expect } from './fixtures';
 import {
   setupAccessibilityChecker,
   checkAccessibility,
+  DemoPageObjectId,
   destroyChatSession,
   expectNoCspViolations,
   installCspGuard,
@@ -68,17 +69,18 @@ test('smoke React', async ({ page }) => {
   // Navigate to the app with float layout settings
   await page.goto('/?settings=%7B%22layout%22%3A%22float%22%7D');
 
-  // Wait for the launcher to be visible
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
-    timeout: 15000,
-  });
+  // Wait for the demo launcher, which renders once the chat has.
+  const launcher = page.getByTestId(DemoPageObjectId.DEMO_LAUNCHER);
+  await expect(launcher).toBeVisible({ timeout: 15000 });
 
   // Open the React chat widget, enter a message, confirm receipt of answer, close the chat.
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
+  await launcher.click();
 
   // Wait for the main panel to appear
   const mainPanel = page.getByTestId(PageObjectId.MAIN_PANEL);
   await expect(mainPanel).toBeVisible();
+  // The launcher leaves the page, and the accessibility tree, while the chat is open.
+  await expect(launcher).toBeHidden();
 
   // Wait for the close button to appear (chat may need time to initialize)
   const close = page.getByTestId(PageObjectId.CLOSE_CHAT);
@@ -93,6 +95,8 @@ test('smoke React', async ({ page }) => {
   const chatWidget = page.getByTestId(PageObjectId.CHAT_WIDGET);
   await checkAccessibility(chatWidget, 'React Chat - Main Panel');
   await close.click();
+  await expect(mainPanel).toBeHidden();
+  await expect(launcher).toBeVisible();
 });
 
 test('smoke web component', async ({ page }) => {
@@ -109,16 +113,17 @@ test('smoke web component', async ({ page }) => {
     timeout: 10000,
   });
 
-  // Wait for the web component to be ready and launcher to be visible
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
-    timeout: 15000,
-  });
+  // Wait for the demo launcher, which renders once the chat has.
+  const launcher = page.getByTestId(DemoPageObjectId.DEMO_LAUNCHER);
+  await expect(launcher).toBeVisible({ timeout: 15000 });
 
   // Open the Web component chat widget, enter a message, confirm receipt of answer, close the chat.
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
+  await launcher.click();
   const mainPanel = page.getByTestId(PageObjectId.MAIN_PANEL);
   const close = page.getByTestId(PageObjectId.CLOSE_CHAT);
   await expect(close).toBeVisible();
+  // The launcher leaves the page, and the accessibility tree, while the chat is open.
+  await expect(launcher).toBeHidden();
   await page.getByTestId(PageObjectId.INPUT).click();
   await page.keyboard.type('text');
   await page.getByTestId(PageObjectId.INPUT_SEND).click();
@@ -130,6 +135,8 @@ test('smoke web component', async ({ page }) => {
   await checkAccessibility(chatWidget, 'Web Component Chat - Main Panel');
 
   await close.click();
+  await expect(mainPanel).toBeHidden();
+  await expect(launcher).toBeVisible();
 });
 
 test('smoke react custom element', async ({ page }) => {
@@ -163,7 +170,7 @@ test('smoke react custom element', async ({ page }) => {
 test('smoke web component custom element', async ({ page }) => {
   // Navigate to the web component demo using the fullscreen layout (custom element)
   await page.goto(
-    `/?settings=%7B"framework"%3A"web-component"%2C"layout"%3A"fullscreen"%2C"writeableElements"%3A"false"%2C"direction"%3A"default"%7D&config=%7B"aiEnabled"%3Atrue%2C"messaging"%3A%7B%7D%2C"header"%3A%7B"isOn"%3Afalse%7D%2C"layout"%3A%7B"showFrame"%3Afalse%7D%2C"launcher"%3A%7B"isOn"%3Atrue%7D%2C"openChatByDefault"%3Atrue%7D`
+    `/?settings=%7B"framework"%3A"web-component"%2C"layout"%3A"fullscreen"%2C"writeableElements"%3A"false"%2C"direction"%3A"default"%7D&config=%7B"aiEnabled"%3Atrue%2C"messaging"%3A%7B%7D%2C"header"%3A%7B"isOn"%3Afalse%7D%2C"layout"%3A%7B"showFrame"%3Afalse%7D%2C"openChatByDefault"%3Atrue%7D`
   );
 
   await page.waitForLoadState('domcontentloaded');

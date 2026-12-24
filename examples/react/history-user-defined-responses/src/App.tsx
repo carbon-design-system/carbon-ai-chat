@@ -17,7 +17,7 @@
  * most-recent card as active across a multi-card view.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `messaging.customLoadHistory` (see `./customLoadHistory.ts`)
  *   - `instance.messaging.clearConversation` / `insertHistory`
  *   - `renderUserDefinedResponse` (see `./renderUserDefinedResponse.tsx`)
@@ -31,7 +31,7 @@ import {
   BusEvent,
   BusEventStateChange,
   BusEventType,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   PublicConfig,
 } from '@carbon/ai-chat';
@@ -55,6 +55,8 @@ const config: PublicConfig = {
   },
   // Auto-open on load so the rehydrated cards are visible without an extra click.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
@@ -91,7 +93,7 @@ function App() {
   );
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       onBeforeRender={onBeforeRender}

@@ -17,7 +17,7 @@ Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_th
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
+| `<cds-aichat>` | custom element | Mounts the chat UI. |
 | `messaging.customSendMessage` | property | Runs the chain-of-thought scenario. |
 | `onBeforeRender` | property | Captures the `ChatInstance`. |
 | `ChainOfThoughtStep` / `ChainOfThoughtStepStatus` | types | Tool-trace payloads + status badge values. |

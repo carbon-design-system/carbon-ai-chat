@@ -11,7 +11,7 @@
  * Example: Carbon AI Chat — Custom element (Sidebar narrow)
  *
  * Demonstrates: rendering Carbon AI Chat as a narrow docked side panel. The
- * panel mounts `ChatCustomElement` with the library's shipped
+ * panel mounts `Chat` with the library's shipped
  * `cds-aichat-sidebar` layout classes and overrides the
  * `--cds-aichat-sidebar-width` custom property to 320px — below the 360px
  * default — so the chat falls back to its compact responsive layout. This
@@ -21,10 +21,10 @@
  * so the chat only unmounts once the CSS transition ends.
  *
  * APIs exercised:
- *   - `ChatCustomElement` styled with the shipped sidebar-layout CSS
+ *   - `Chat` styled with the shipped sidebar-layout CSS
  *     (`@carbon/ai-chat/css/chat-sidebar-layout.css`)
  *   - The `--cds-aichat-sidebar-width` custom property, overridden to 320px
- *   - `ChatCustomElement` props `onViewChange` / `onViewPreChange`
+ *   - `Chat` props `onViewChange` / `onViewPreChange`
  *   - `BusEventViewChange` / `BusEventViewPreChange` payloads
  *   - `ChatInstance.changeView` with `ViewType.MAIN_WINDOW` / `{ mainWindow: false }`
  *   - `PublicConfig.layout.corners` (`CornersType.SQUARE`)
@@ -40,7 +40,7 @@ import './App.css';
 import {
   BusEventViewChange,
   BusEventViewPreChange,
-  ChatCustomElement,
+  Chat,
   ChatInstance,
   CornersType,
   PublicConfig,
@@ -72,6 +72,8 @@ const config: PublicConfig = {
   // Auto-open the conversation on mount so the sidebar is visible from first
   // paint; the header button can still toggle it closed afterwards.
   openChatByDefault: true,
+  // The header button reopens the chat, so turn off the chat's own launcher.
+  launcher: { isOn: false },
 };
 
 function App() {
@@ -161,7 +163,7 @@ function App() {
         )}
       </header>
       <div className={className}>
-        <ChatCustomElement
+        <Chat
           className="chat-custom-element"
           {...config}
           onBeforeRender={onBeforeRender}

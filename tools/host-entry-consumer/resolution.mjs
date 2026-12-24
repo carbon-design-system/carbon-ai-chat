@@ -18,14 +18,14 @@ const source = `
 import type { CSSResult } from 'lit';
 import { createElement, type ComponentType } from 'react';
 import { ChatContainer, ChatCustomElement } from '@carbon/ai-chat';
-import ContainerHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
-import CustomElementHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import ContainerHost from '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
+import CustomElementHost from '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js';
 import ChatElementHost from '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 import PureChatElement from '@carbon/ai-chat/es/web-components/cds-aichat/cds-aichat.js';
-import PureCustomElement from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js';
+import PureCustomElement from '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/cds-aichat-custom-element.js';
 import type { CdsAiChatAttributes, CdsAiChatCustomElementAttributes } from '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
-import type { ChatInstance, PublicConfig } from '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
-import type { ChatInstance as OuterInstance, PublicConfig as OuterConfig } from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import type { ChatInstance, PublicConfig } from '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js';
+import type { ChatInstance as OuterInstance, PublicConfig as OuterConfig } from '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js';
 import { inlineMarkdownStyles } from '@carbon/ai-chat-components/es/components/markdown/index.js';
 const containerConstructor: CustomElementConstructor = ContainerHost;
 const outerConstructor: CustomElementConstructor = CustomElementHost;
@@ -257,9 +257,9 @@ function assertRootExportParity(name, program, fixture, options) {
   const root = exportsOf('@carbon/ai-chat');
   assert.ok(root.size > 0, `${name}: the root entry exports nothing.`);
   for (const specifier of [
-    '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js',
+    '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js',
     '@carbon/ai-chat/es/web-components/cds-aichat/index.js',
-    '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js',
+    '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js',
   ]) {
     const host = specifier.split('/').at(-2);
     const exported = exportsOf(specifier);
@@ -437,9 +437,13 @@ export async function assertPackedResolution(consumer) {
       await realpath(join(consumer, 'node_modules/@carbon/ai-chat', types))
     );
   }
-  for (const host of ['cds-aichat-container', 'cds-aichat-custom-element']) {
+  for (const host of [
+    'cds-aichat-container',
+    'cds-aichat',
+    'cds-aichat-custom-element',
+  ]) {
     for (const tree of ['es']) {
-      const specifier = `@carbon/ai-chat/dist/${tree}/web-components/${host}/index.js`;
+      const specifier = `@carbon/ai-chat/${tree}/web-components/${host}/index.js`;
       const url = execFileSync(
         process.execPath,
         [

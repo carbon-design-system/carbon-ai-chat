@@ -1,10 +1,11 @@
 # History / Float
 
-`ChatContainer` with the history feature enabled, using the `historyPanelElement` slot to render a custom conversation picker in the default float layout.
+`Chat` with the history feature enabled, using the `historyPanelElement` slot to render a custom conversation picker in a small floating window that stays open.
 
 ## What this example shows
 
 - Turning on the built-in history panel via `history.isOn: true`.
+- Keeping the chat in a small floating window with the `cds-aichat-float--open` class, open on load with the minimize button hidden.
 - Wiring `customLoadHistory` alongside `customSendMessage` under `messaging`.
 - Rendering a custom history panel UI into the `historyPanelElement` slot.
 - Using `instance.messaging.clearConversation()` + `instance.messaging.insertHistory()` to swap conversations from the UI.
@@ -19,8 +20,10 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI in the default float layout. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatContainer`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI in a small floating window. |
+| `chat-float-layout.css` | `@carbon/ai-chat` stylesheet | Places and sizes the floating window. |
+| `openChatByDefault` / `header.hideMinimizeButton` | config props | Keep the window open, with no way to close it. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `Chat`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender` and used to swap conversations. |
 | `history.isOn` | config prop | Enables the built-in history panel. |
 | `messaging.customSendMessage` | config prop | Mock backend. |

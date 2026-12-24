@@ -4,7 +4,7 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 
 ## What this example shows
 
-- Mounting `<cds-aichat-custom-element>`.
+- Mounting `<cds-aichat>`.
 - Returning an `HTMLElement` from `renderUserDefinedResponse` for `user_defined` message items.
 - Subscribing to `BusEventType.STATE_CHANGE` to track the chat's `activeResponseId` and update tracked DOM nodes when the latest message changes.
 - Tracking the rendered nodes in a `Map` so the parent component can mutate their content as `activeResponseId` flips.
@@ -18,7 +18,7 @@ Lit example that renders `user_defined` responses through the `renderUserDefined
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat as a fullscreen surface. |
 | `PublicConfig.layout.showFrame` | config prop | Disables the default frame so the host element fills its container. |
 | `PublicConfig.openChatByDefault` | config prop | Opens the chat on first paint. |
 | `messaging.customSendMessage` | property | Mock backend that emits a `user_defined` response. |

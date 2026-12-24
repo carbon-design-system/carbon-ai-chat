@@ -237,6 +237,13 @@ export enum DemoPageObjectId {
    * The leave setChatConfig mode button in the sidebar.
    */
   LEAVE_SET_CHAT_CONFIG_MODE_BUTTON = 'leave_set_chat_config_mode_button',
+
+  /**
+   * The demo's own launcher, a `cds-aichat-launcher` in the float and
+   * fullscreen layouts. It renders once the chat has, and hides while the main
+   * window is open.
+   */
+  DEMO_LAUNCHER = 'demo_launcher',
 }
 
 interface PrepareDemoPageOptions {
@@ -294,12 +301,19 @@ export const destroyChatSession = async (page: Page) => {
 };
 
 /**
- * Opens the chat by clicking the launcher button if it's visible.
- * This is useful for fullscreen layouts where the chat may start closed.
+ * Opens the chat from the demo launcher unless the main window is already
+ * open. Waits for one of the two first, since the launcher renders only after
+ * the chat has.
  */
 export const openChatViaLauncher = async (page: Page) => {
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
-  if (await launcher.isVisible({ timeout: 1000 }).catch(() => false)) {
+  const launcher = page.getByTestId(DemoPageObjectId.DEMO_LAUNCHER);
+  const mainPanel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  await launcher
+    .or(mainPanel)
+    .filter({ visible: true })
+    .first()
+    .waitFor({ timeout: 15000 });
+  if (await launcher.isVisible()) {
     await launcher.click();
   }
 };

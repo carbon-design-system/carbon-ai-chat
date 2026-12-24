@@ -79,9 +79,9 @@ const publicSpecifiers = [
   '@carbon/ai-chat',
   '@carbon/ai-chat/es-custom',
   '@carbon/ai-chat/server',
-  '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js',
-  '@carbon/ai-chat/dist/es/web-components/cds-aichat/index.js',
-  '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js',
+  '@carbon/ai-chat/es/web-components/cds-aichat-container/index.js',
+  '@carbon/ai-chat/es/web-components/cds-aichat/index.js',
+  '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js',
 ];
 const isContractHelper = (file: string) =>
   contractHelpers.some((helper) => file.startsWith(helper));

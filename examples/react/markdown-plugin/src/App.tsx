@@ -21,7 +21,7 @@
  */
 
 import {
-  ChatCustomElement,
+  Chat,
   type MarkdownItPlugin,
   type PublicConfig,
 } from '@carbon/ai-chat';
@@ -47,6 +47,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
@@ -56,7 +58,7 @@ function App() {
   const plugins = useMemo<MarkdownItPlugin[]>(() => [markdownItKatex], []);
 
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       markdown={{ markdownItPlugins: plugins }}

@@ -11,19 +11,20 @@
  * Example: Carbon AI Chat — Custom element (Fullscreen)
  *
  * Demonstrates: rendering Carbon AI Chat as a fullscreen surface by mounting
- * `ChatCustomElement` with the chat frame disabled and the conversation open
+ * `Chat` with the chat frame disabled and the conversation open
  * from first paint. This is the canonical baseline for non-float examples.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
+ *   - `PublicConfig.header.hideMinimizeButton`
  *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant below, then `App()`.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -44,10 +45,12 @@ const config: PublicConfig = {
   // Auto-open the conversation on mount so readers land in the chat view
   // rather than having to click a launcher first.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
-  return <ChatCustomElement className="chat-custom-element" {...config} />;
+  return <Chat className="chat-custom-element" {...config} />;
 }
 
 const root = createRoot(document.querySelector('#root') as Element);

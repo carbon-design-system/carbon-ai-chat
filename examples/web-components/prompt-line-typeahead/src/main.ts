@@ -14,7 +14,7 @@
  * as the user types and renders in a dropdown above the input.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.layout.showFrame`
  *   - `PublicConfig.openChatByDefault`
  *   - `PublicConfig.input.autocomplete`
@@ -23,7 +23,7 @@
  * Start reading at: the `config` constant and the `Demo` element below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -44,6 +44,8 @@ const config: PublicConfig = {
   // Auto-open the conversation so readers land directly in the input area the
   // example exists to showcase, not a launcher.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
   input: {
     // Register an autocomplete provider whose dropdown filters the curated
     // CANNED_SUGGESTIONS list as the user types. There is no trigger
@@ -70,12 +72,13 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .messaging=${config.messaging}
         .input=${config.input}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat-custom-element>
+        .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}></cds-aichat>
     `;
   }
 }

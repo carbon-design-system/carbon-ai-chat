@@ -1,6 +1,6 @@
 # Markdown plugin (KaTeX)
 
-`ChatCustomElement` configured with `markdown.markdownItPlugins` so `@vscode/markdown-it-katex` extends the renderer with LaTeX math tokens.
+`Chat` configured with `markdown.markdownItPlugins` so `@vscode/markdown-it-katex` extends the renderer with LaTeX math tokens.
 
 ## What this example shows
 
@@ -19,8 +19,8 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `MarkdownItPlugin` | `@carbon/ai-chat` type | Element shape of the `markdownItPlugins` array. |
 | `markdown.markdownItPlugins` | config prop | Registers `@vscode/markdown-it-katex` with the chat's renderer. |
 | `messaging.customSendMessage` | config prop | Mock backend that emits markdown with KaTeX math. |

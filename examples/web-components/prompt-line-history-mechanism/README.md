@@ -22,7 +22,7 @@ A keyboard-only Tiptap extension intercepts `ArrowUp` / `ArrowDown` in the chat 
 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI as a fullscreen surface. |
+| `<cds-aichat>` | custom element | Mounts the chat UI as a fullscreen surface. |
 | `PublicConfig` | type | Types the config object bound to the element's properties. |
 | `ChatInstance` | type | Provides `instance.input.updateContent` to write text into the editor. |
 | `Extension.create` | `@tiptap/core` API | Authors the keyboard-only history extension registered on the chat input. |

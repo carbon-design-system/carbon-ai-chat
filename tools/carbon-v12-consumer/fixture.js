@@ -10,14 +10,14 @@ import Close16 from '@carbon/icons/es/close/16.js';
 
 window.consumerState = { ready: false, actions: 0, sent: [] };
 
-// The 1.x entries load through the dist alias; cds-aichat is new in 2.0.
+// cds-aichat is the 2.0 entry; the other two are the deprecated 1.x hosts.
 const entries = {
   container: () =>
-    import('@carbon/ai-chat/dist/TREE/web-components/cds-aichat-container/index.js'),
+    import('@carbon/ai-chat/TREE/web-components/cds-aichat-container/index.js'),
   aichat: () =>
     import('@carbon/ai-chat/TREE/web-components/cds-aichat/index.js'),
   'custom-element': () =>
-    import('@carbon/ai-chat/dist/TREE/web-components/cds-aichat-custom-element/index.js'),
+    import('@carbon/ai-chat/TREE/web-components/cds-aichat-custom-element/index.js'),
 };
 
 async function mount() {

@@ -14,8 +14,10 @@
  * actions. Start with `onBeforeRender`, then read `store.ts`.
  */
 
+import '@carbon/ai-chat/css/chat-sidebar-layout.css';
+
 import {
-  ChatContainer,
+  Chat,
   ChatInstance,
   MessageResponseTypes,
   MessageState,
@@ -37,7 +39,10 @@ import '@carbon/styles/css/styles.css';
 
 const config: PublicConfig = {
   messaging: { customSendMessage },
-  header: { showRestartButton: true },
+  // The sidebar has no control to reopen the chat, so it opens on load and
+  // the minimize button goes.
+  openChatByDefault: true,
+  header: { showRestartButton: true, hideMinimizeButton: true },
 };
 
 function App() {
@@ -102,7 +107,14 @@ function App() {
   return (
     <Provider store={store}>
       <SelectedChatPanel onFinish={finishResponse} />
-      <ChatContainer {...config} onBeforeRender={onBeforeRender} />
+      {/* `cds-aichat-sidebar` docks this wrapper to the inline-end edge. */}
+      <div className="cds-aichat-sidebar">
+        <Chat
+          className="watch-messages-chat"
+          {...config}
+          onBeforeRender={onBeforeRender}
+        />
+      </div>
     </Provider>
   );
 }

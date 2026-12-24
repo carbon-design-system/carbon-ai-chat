@@ -20,7 +20,7 @@ Same workspace payloads as `workspace`, but the chat is mounted inside a collaps
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat in a host div. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat in a host div. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `ChatInstance` | `@carbon/ai-chat` type | Provided in `onBeforeRender`. |
 | `CornersType.SQUARE` | `@carbon/ai-chat` enum | Square corners in `layout`. |

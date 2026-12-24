@@ -10,7 +10,7 @@
 /**
  * Example: Carbon AI Chat — Custom element (lazy load)
  *
- * Demonstrates: code-splitting `ChatCustomElement` with `React.lazy` and
+ * Demonstrates: code-splitting `Chat` with `React.lazy` and
  * using `<cds-aichat-shell>` (via the `ChatShell` React wrapper) as a
  * crossfade fallback covering both the bundle download and the chat's
  * own initialization. The example purposely adds a 3-second delay so the
@@ -22,7 +22,7 @@
  *   - `PublicConfig.launcher.isOn` + `header.hideMinimizeButton`
  *     (load-skeleton-crossfade-specific variances)
  *
- * Start reading at: `LazyChatCustomElement` below and `App()`.
+ * Start reading at: `LazyChat` below and `App()`.
  */
 
 import { PublicConfig } from '@carbon/ai-chat';
@@ -35,9 +35,9 @@ import '@carbon/styles/css/styles.css';
 
 // Artificial delay makes the lazy-load + crossfade phases observable on localhost.
 // Replace with a real production implementation (drop the timeout).
-const LazyChatCustomElement = React.lazy(() =>
+const LazyChat = React.lazy(() =>
   new Promise((resolve) => setTimeout(resolve, 3000)).then(() =>
-    import('@carbon/ai-chat').then((m) => ({ default: m.ChatCustomElement }))
+    import('@carbon/ai-chat').then((m) => ({ default: m.Chat }))
   )
 );
 
@@ -67,13 +67,13 @@ function App() {
           separate ChatShell overlay (below) covers the viewport during both
           phases — bundle loading AND chat initialization.
 
-          Standard Suspense/fallback can't cover initialization: ChatCustomElement
+          Standard Suspense/fallback can't cover initialization: Chat
           must render to start initializing (booting services, performing the
           initial view change), so it can never throw a Promise before it's ready.
           Instead, onAfterRender fires once initialization is complete, at which
           point we remove the fallback. */}
       <Suspense fallback={null}>
-        <LazyChatCustomElement
+        <LazyChat
           className="chat-custom-element"
           onAfterRender={() => setChatReady(true)}
           {...config}
@@ -81,7 +81,7 @@ function App() {
       </Suspense>
 
       {/* ChatShell covers the viewport as a fixed overlay for both loading phases:
-          while the bundle downloads (Suspense) and while ChatCustomElement boots
+          while the bundle downloads (Suspense) and while Chat boots
           (onAfterRender). Once onAfterRender fires, chatReady flips and the overlay
           unmounts. */}
       {!chatReady && (

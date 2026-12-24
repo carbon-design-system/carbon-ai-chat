@@ -19,7 +19,7 @@
  * user sends, and passing this render prop is the whole opt-in.
  *
  * APIs exercised:
- *   - `ChatCustomElement` from `@carbon/ai-chat`
+ *   - `Chat` from `@carbon/ai-chat`
  *   - `RenderCustomRequestFooter` (the `renderCustomRequestFooter` render prop)
  *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
  *   - `PublicConfig.messaging.customSendMessage`
@@ -27,11 +27,7 @@
  * Start reading at: the `config` constant, then `renderCustomRequestFooter`, then `App()`.
  */
 
-import {
-  ChatCustomElement,
-  PublicConfig,
-  RenderCustomRequestFooter,
-} from '@carbon/ai-chat';
+import { Chat, PublicConfig, RenderCustomRequestFooter } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -49,6 +45,8 @@ const config: PublicConfig = {
     showFrame: false,
   },
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 // Called on every render, once per user message that has a footer slot. Keep it
@@ -66,7 +64,7 @@ const renderCustomRequestFooter: RenderCustomRequestFooter = (
 
 function App() {
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       renderCustomRequestFooter={renderCustomRequestFooter}
       {...config}

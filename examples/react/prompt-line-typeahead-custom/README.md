@@ -1,6 +1,6 @@
 # Prompt line / Typeahead (custom list)
 
-`ChatCustomElement` with `input.autocomplete` whose dropdown is replaced by a fully custom React component supplied through `renderCustomList`.
+`Chat` with `input.autocomplete` whose dropdown is replaced by a fully custom React component supplied through `renderCustomList`.
 
 ## What this example shows
 
@@ -19,8 +19,8 @@
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
+| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items` and surfaced to `onSelect`. |
 | `CustomListProps` | `@carbon/ai-chat` type | Props (`items`, `query`, `onSelect`, `onDismiss`) given to the custom renderer. |
 | `input.autocomplete` | config prop | Registers the typeahead behavior on the input. |

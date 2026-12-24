@@ -35,34 +35,34 @@ import type {} from '../types/window';
  * what keeps the assertion honest: an implementation that hoisted hosts to
  * `document.body` instead of to the chat element would fail it.
  *
- * The four demo container shapes stack a different number of *chat* shadow
- * boundaries between the markdown element and that root, so each one is a
- * different chance for the chain to break.
+ * Every layout renders `cds-aichat`, so the four cases differ in framework
+ * and in the layout classes around the element: React puts it in the
+ * document, the web-component demo in `<demo-app>`'s shadow root.
  */
 const TOPOLOGIES = [
   {
     framework: 'react',
     layout: 'float',
-    surface: 'React ChatContainer',
-    chatElement: 'cds-aichat-container',
+    surface: 'React Chat, float layout',
+    chatElement: 'cds-aichat',
   },
   {
     framework: 'react',
     layout: 'fullscreen',
-    surface: 'React ChatCustomElement',
-    chatElement: 'cds-aichat-container',
+    surface: 'React Chat, fullscreen layout',
+    chatElement: 'cds-aichat',
   },
   {
     framework: 'web-component',
     layout: 'float',
-    surface: 'cds-aichat-container',
-    chatElement: 'cds-aichat-container',
+    surface: 'cds-aichat, float layout',
+    chatElement: 'cds-aichat',
   },
   {
     framework: 'web-component',
     layout: 'fullscreen',
-    surface: 'cds-aichat-custom-element',
-    chatElement: 'cds-aichat-custom-element',
+    surface: 'cds-aichat, fullscreen layout',
+    chatElement: 'cds-aichat',
   },
 ] as const;
 

@@ -16,7 +16,7 @@
  * appears on first render — no flash.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>` (custom element)
+ *   - `<cds-aichat>` (custom element)
  *   - `WriteableElementName.CUSTOM_HEADER`
  *   - `onBeforeRender` callback + `instance.writeableElements`
  *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
@@ -25,7 +25,7 @@
  * Start reading at: the `onBeforeRender` handler in `Demo.render()`.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import {
   type ChatInstance,
@@ -50,6 +50,8 @@ const config: PublicConfig = {
   },
   // skip the launcher/closed state — open from first paint.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -88,12 +90,13 @@ export class Demo extends LitElement {
 
   render() {
     return html`
-      <cds-aichat-custom-element
+      <cds-aichat
         .messaging=${config.messaging}
         .layout=${config.layout}
         .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}
         .onBeforeRender=${this.onBeforeRender}
-        class="chat-custom-element"></cds-aichat-custom-element>
+        class="chat-custom-element"></cds-aichat>
     `;
   }
 }

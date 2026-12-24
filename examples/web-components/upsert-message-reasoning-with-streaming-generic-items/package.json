@@ -3,7 +3,7 @@
   "version": "1.26.0",
   "private": true,
   "type": "module",
-  "description": "Streams a TextItem into each reasoning step's content array and appends a user_defined item when the step completes, delivered via upsertMessage and rendered via cds-aichat-container slots.",
+  "description": "Streams a TextItem into each reasoning step's content array and appends a user_defined item when the step completes, delivered via upsertMessage and rendered via cds-aichat slots.",
   "scripts": {
     "start": "vite",
     "build": "vite build"

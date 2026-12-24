@@ -16,7 +16,7 @@
       <span class="katex"> output; without this stylesheet, math renders as
       raw characters. Loaded via CDN to keep the example's npm footprint
       small. The chat container projects plugin output into a light-DOM slot
-      host appended directly to <cds-aichat-custom-element> below — i.e.
+      host appended directly to <cds-aichat> below — i.e.
       page light DOM — so this stylesheet reaches it.
     -->
     <link
@@ -40,7 +40,7 @@
           '.SFNSText-Regular',
           sans-serif;
       }
-      cds-aichat-custom-element.chat-custom-element {
+      cds-aichat.chat-custom-element {
         display: block;
         height: 100vh;
         width: 100vw;
@@ -54,8 +54,7 @@
       page-level stylesheets like the KaTeX one above. main.ts assigns the
       config object properties on this element once the script loads.
     -->
-    <cds-aichat-custom-element
-      class="chat-custom-element"></cds-aichat-custom-element>
+    <cds-aichat class="chat-custom-element"></cds-aichat>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

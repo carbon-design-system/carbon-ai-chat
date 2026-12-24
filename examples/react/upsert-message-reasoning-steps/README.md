@@ -19,7 +19,7 @@ Mocks two reasoning-streaming patterns — discrete `ReasoningStep` items (the d
 
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
-| `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI. |
+| `Chat` | `@carbon/ai-chat` component | Mounts the chat UI. |
 | `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Dispatches to scenario runners. |
 | `MessageResponseTypes.OPTION` | `@carbon/ai-chat` | Welcome-message scenario picker. |

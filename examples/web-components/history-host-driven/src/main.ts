@@ -16,14 +16,14 @@
  * from a host button.
  *
  * APIs exercised:
- *   - `<cds-aichat-custom-element>`
+ *   - `<cds-aichat>`
  *   - `PublicConfig.messaging.customLoadHistory`
  *   - `ChatInstance.messaging.clearConversation` / `insertHistory`
  *
  * Start reading at: `injectHistory()` and the `Demo` element below.
  */
 
-import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
 import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -49,6 +49,8 @@ const config: PublicConfig = {
   // Open immediately so the rehydrated conversation is visible without an
   // extra click when the page loads.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 @customElement('my-app')
@@ -101,12 +103,13 @@ export class Demo extends LitElement {
             </button>`
           : ''
       }
-      <cds-aichat-custom-element
+      <cds-aichat
         class="chat-custom-element"
         .onBeforeRender=${this.onBeforeRender}
         .messaging=${config.messaging}
         .layout=${config.layout}
-        .openChatByDefault=${config.openChatByDefault}></cds-aichat-custom-element>
+        .openChatByDefault=${config.openChatByDefault}
+        .header=${config.header}></cds-aichat>
     `;
   }
 }

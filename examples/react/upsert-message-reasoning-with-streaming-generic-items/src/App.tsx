@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { Chat, PublicConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -26,11 +26,13 @@ const config: PublicConfig = {
   },
   // Skip the launcher so the demo lands directly on the chat surface.
   openChatByDefault: true,
+  // There's no launcher to reopen the chat, so hide the minimize button.
+  header: { hideMinimizeButton: true },
 };
 
 function App() {
   return (
-    <ChatCustomElement
+    <Chat
       className="chat-custom-element"
       {...config}
       renderUserDefinedResponse={renderUserDefinedResponse}
