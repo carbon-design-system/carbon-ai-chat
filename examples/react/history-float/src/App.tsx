@@ -18,8 +18,8 @@
  *
  * APIs exercised:
  *   - `ChatContainer`
- *   - `PublicConfig.history.isOn`
- *   - `PublicConfig.messaging.customLoadHistory`
+ *   - `ChatUIConfig.history.isOn`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
  *   - `renderWriteableElements.historyPanelElement`
  *
  * Start reading at: `App()` and the `loadChat` callback.

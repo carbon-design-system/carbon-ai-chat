@@ -14,7 +14,7 @@
  * Swap this for your real service handler in production.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  */
 

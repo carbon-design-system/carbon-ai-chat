@@ -16,9 +16,9 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.input.autocomplete`
  *   - `autocomplete.renderCustomList` for the dropdown body
  *
  * Start reading at: `App()` and the `renderCustomList` prop.

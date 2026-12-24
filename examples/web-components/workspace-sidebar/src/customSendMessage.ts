@@ -19,7 +19,7 @@
  * onMaximize callback.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.{TEXT, OPTION, PREVIEW_CARD, USER_DEFINED}`
  *   - `OptionItemPreference.BUTTON`
  *

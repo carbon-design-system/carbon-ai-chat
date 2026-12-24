@@ -20,7 +20,7 @@
  *   - `ChatCustomElement` styled with float-layout + launcher-layout CSS
  *   - `Launcher` (standalone launcher component)
  *   - `BusEventType.VIEW_CHANGE` for the open/closed phase machine
- *   - `PublicConfig.launcher.isOn` (disabled to use the standalone Launcher)
+ *   - `ChatUIConfig.launcher.isOn` (disabled to use the standalone Launcher)
  *
  * Start reading at: `App()` and the `VIEW_CHANGE` handler.
  */

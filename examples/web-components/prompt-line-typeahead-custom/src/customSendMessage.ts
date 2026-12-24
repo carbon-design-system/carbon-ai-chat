@@ -14,8 +14,8 @@
  * focus on the typeahead dropdown UI instead of backend wiring.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customSendMessage`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `customSendMessage` function below.

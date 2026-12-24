@@ -12,7 +12,7 @@
  * use renderChatContainer / waitForChatElement / openChat / closeChat /
  * sendUserMessage to drive the chat host element through its launcher and
  * input, with each helper bridging React's act(), Lit's updateComplete,
- * and PageObjectId-based queries inside the host's shadowRoot. Centralised
+ * and PageObjectID-based queries inside the host's shadowRoot. Centralised
  * so individual tests stay focused on the runner-level assertion.
  */
 

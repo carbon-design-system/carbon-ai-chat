@@ -26,7 +26,7 @@
  *   - `StructuredData`
  *   - `StructuredField`
  *   - `ExternalFileReference`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `mockOnFileUpload` function below.

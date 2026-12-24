@@ -16,9 +16,9 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.input.autocomplete`
  *   - `autocomplete.renderCustomList` for the dropdown body
  *
  * Start reading at: `./custom-suggestion-list.ts` and the `Demo` below.

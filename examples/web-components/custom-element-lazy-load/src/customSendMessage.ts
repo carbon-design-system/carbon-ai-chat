@@ -15,8 +15,8 @@
  * `instance.messaging.addMessageChunk` path, including stop-button cancellation.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customSendMessage`
- *   - `ChatInstance.messaging.addMessage` / `addMessageChunk`
+ *   - `ChatUIConfig.messaging.customSendMessage`
+ *   - `ChatUIInstance.messaging.addMessage` / `addMessageChunk`
  *   - `MessageResponseTypes.TEXT`, `StreamChunk`, `CustomSendMessageOptions.signal`
  *
  * Start reading at: the exported `customSendMessage` function near the bottom.

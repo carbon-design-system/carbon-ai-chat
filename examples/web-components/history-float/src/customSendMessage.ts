@@ -15,7 +15,7 @@
  * `addMessageChunk`, including stop/abort handling.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customSendMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
  *   - `instance.messaging.addMessage`
  *   - `instance.messaging.addMessageChunk`
  *   - `CustomSendMessageOptions.signal`
