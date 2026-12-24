@@ -22,7 +22,7 @@ Open the chat from the launcher's click handler with {@link ChatInstance.changeV
 
 ## Make it accessible
 
-Give the launcher an accessible name. On `cds-aichat-launcher`, set `closed-label`, or `closedLabel` in React. If you render your own button, move focus back to it when the chat closes.
+Give the launcher an accessible name. On `cds-aichat-launcher`, set `closed-label`, or `closedLabel` in React. When the chat closes, move focus back to your launcher yourself, in `onViewChange` once `mainWindow` turns `false`. Neither `cds-aichat-launcher` nor the chat does it for you.
 
 `cds-aichat-launcher` also shows an unread dot with `show-unread-indicator`, and a custom icon with `launcher-avatar-url`.
 

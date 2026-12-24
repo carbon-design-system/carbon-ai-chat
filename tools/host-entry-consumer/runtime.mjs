@@ -59,7 +59,6 @@ window.hostRenders = 0;
 const element = document.createElement(tag);
 element.style.cssText = 'display:block;inline-size:800px;block-size:700px';
 element.openChatByDefault = true;
-element.launcher = { isOn: false };
 element.messaging = { customSendMessage(message) { window.hostSends.push(message); } };
 element.onBeforeRender = instance => window.hostInstances.push(instance);
 element.onAfterRender = () => { window.hostRenders += 1; };

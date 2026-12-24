@@ -7,7 +7,6 @@ items:
     kind: element
     change: removed
     detection: silent
-    aliases: [launcher_open_chat]
   - key: launcher
     kind: config
     change: removed
@@ -54,6 +53,7 @@ items:
     kind: symbol
     change: removed
     detection: runtime
+    aliases: [launcher_open_chat]
 ---
 
 ### Who is affected
@@ -68,7 +68,7 @@ A TypeScript host that sets `launcher` in a config literal, or imports `Launcher
 2. Render a launcher of your own. The `cds-aichat-launcher` component from `@carbon/ai-chat-components` draws the same button; any button works.
 3. Import `@carbon/ai-chat/css/chat-launcher-layout.css` to place it where the old launcher sat. `--cds-aichat-launcher-position-bottom` and `--cds-aichat-launcher-position-right` still move it.
 4. Open the chat from your launcher's click handler with {@link ChatInstance.changeView}.
-5. Hide your launcher while the chat is open. Listen for the view change to know when. If you render your own button, move focus back to it when the chat closes.
+5. Hide your launcher while the chat is open. Listen for the view change to know when. When the chat closes, move focus back to your launcher: the built-in launcher took focus back, and neither `cds-aichat-launcher` nor the chat does.
 
 Give the launcher an accessible name: `closedLabel` in React, `closed-label` on the element. To show an unread dot or a custom icon, set `show-unread-indicator` or `launcher-avatar-url` on `cds-aichat-launcher`.
 

@@ -33,7 +33,7 @@ export interface ViewState {
  */
 export enum ViewType {
   /**
-   * The launcher view is used to open the main window.
+   * Closes the main window.
    *
    * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
    * {@link ChatInstance.changeView} with `{ mainWindow: false }`.

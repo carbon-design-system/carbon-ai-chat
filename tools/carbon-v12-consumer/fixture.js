@@ -69,7 +69,6 @@ async function mount() {
       chat.style.blockSize = '600px';
     }
     chat.openChatByDefault = true;
-    chat.launcher = { isOn: false };
     chat.messaging = {
       customSendMessage(message) {
         window.consumerState.sent.push(message);

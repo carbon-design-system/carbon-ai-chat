@@ -8,7 +8,7 @@ Code-split `Chat` with a `ChatShell` overlay that covers both bundle download an
 - Using a fixed `ChatShell` overlay (from `@carbon/ai-chat-components`) during both loading phases:
   1. while the bundle downloads (`Suspense` fallback is `null` because the overlay handles it),
   2. while `Chat` initializes (until `onAfterRender` fires).
-- Suppressing the built-in launcher and minimize button for a pure full-screen layout.
+- Hiding the minimize button for a pure full-screen layout.
 - Wiring a mock backend through `customSendMessage`.
 
 ## When to use this pattern
