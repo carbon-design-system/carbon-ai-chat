@@ -55,7 +55,7 @@ describe('hydration on first open', () => {
 
     // Both the hydrated view and the settled hydration promise guard a reopen.
     // Removing either guard alone leaves the same public behavior.
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     await changeView(instance, ViewType.MAIN_WINDOW);
     await pause();
     expect(ready.count()).toBe(1);
@@ -96,7 +96,7 @@ describe('restart and clear on a mounted chat', () => {
     const { instance, ready, sources } = await closedChat();
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(ready.count()).toBe(1));
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
 
     await act(() => instance.messaging.restartConversation());
     await pause();

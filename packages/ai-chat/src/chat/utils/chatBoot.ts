@@ -11,7 +11,6 @@ import dayjs from 'dayjs';
 import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
 import merge from 'lodash-es/merge.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import isEqual from 'lodash-es/isEqual.js';
 
 import { createChatSDK } from '../../sdk/createChatSDK.js';
 import { chatOf, claimOf, type ChatSDKHandle } from '../../sdk/handle.js';
@@ -41,7 +40,6 @@ import {
   ViewChangeReason,
   type BusEventUserDefinedResponse,
 } from '../../types/events/eventBusTypes.js';
-import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils.js';
 import { PublicConfig } from '../../types/config/PublicConfig.js';
 import { OnErrorType } from '../../types/config/ErrorConfig.js';
 import {
@@ -307,19 +305,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
       );
     },
 
-    updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {
-      consoleWarn(
-        'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
-      );
-      debugLog(
-        'Called instance.updateAssistantUnreadIndicatorVisibility',
-        isVisible
-      );
-      serviceManager.store.dispatch(
-        viewActions.setLauncherProperty('showUnreadIndicator', isVisible)
-      );
-    },
-
     changeView: async (
       newView: ViewType | Partial<ViewState>
     ): Promise<void> => {
@@ -332,7 +317,8 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         if (!viewTypeValues.includes(newView)) {
           consoleError(
             `You tried to change the view but the view you specified is not a valid view name. Please use` +
-              ` the valid view names; ${viewTypeValues.join(', ')}.`
+              ` the valid view names; ${viewTypeValues.join(', ')}. To close the main window, pass` +
+              ` { "mainWindow": false }.`
           );
           issueWithNewView = true;
         }
@@ -350,9 +336,8 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
       } else {
         consoleError(
           'You tried to change the view but the view you provided was not a string or an object. You can either change' +
-            ' to one of the supported views by providing a string, ex. "launcher" or "mainWindow". Or you can' +
-            ' change the state of multiple views by providing an object, ex. { "launcher": true, "mainWindow": false,' +
-            ' }. Please use one of these supported options.'
+            ' to one of the supported views by providing a string, ex. "mainWindow". Or you can change the state of' +
+            ' a view by providing an object, ex. { "mainWindow": false }. Please use one of these supported options.'
         );
         issueWithNewView = true;
       }
@@ -539,7 +524,8 @@ export async function performInitialViewChange(serviceManager: ServiceManager) {
   } else {
     const viewChangeReason = ViewChangeReason.WEB_CHAT_LOADED;
     const tryHydrating = false;
-    const forceViewChange = isEqual(targetViewState, VIEW_STATE_ALL_CLOSED);
+    // The chat already starts closed, so nothing differs. Force the change so hosts still get the view events at load.
+    const forceViewChange = true;
 
     await serviceManager.actions.changeView(
       targetViewState,

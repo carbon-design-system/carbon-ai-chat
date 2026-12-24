@@ -99,8 +99,8 @@ function closedViewEvent() {
   return {
     type: BusEventType.VIEW_CHANGE,
     reason: ViewChangeReason.CALLED_CHANGE_VIEW,
-    oldViewState: { mainWindow: true, launcher: false },
-    newViewState: { mainWindow: false, launcher: true },
+    oldViewState: { mainWindow: true },
+    newViewState: { mainWindow: false },
   } as never;
 }
 

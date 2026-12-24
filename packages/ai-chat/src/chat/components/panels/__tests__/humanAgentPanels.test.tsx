@@ -94,9 +94,7 @@ async function fixture(
       },
     })
   );
-  store.dispatch(
-    viewActions.setViewState({ mainWindow: true, launcher: false })
-  );
+  store.dispatch(viewActions.setViewState({ mainWindow: true }));
   const eventBus = new EventBus();
   const manager = withPublicState({
     store,

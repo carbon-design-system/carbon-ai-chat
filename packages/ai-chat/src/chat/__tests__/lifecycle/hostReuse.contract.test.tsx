@@ -294,7 +294,6 @@ describe('public host lifecycle', () => {
       expect(order).toEqual(['saved']);
       expect(values[0]).toMatchObject({
         hasSentNonWelcomeMessage: false,
-        showUnreadIndicator: false,
         humanAgentState: { isConnected: false },
       });
       await pause();

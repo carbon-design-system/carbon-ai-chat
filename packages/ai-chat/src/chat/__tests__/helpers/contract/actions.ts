@@ -35,16 +35,17 @@ export async function changeView(
   });
 }
 
-/**
- * Shows or hides the unread indicator: a public change that touches no
- * messaging field.
- */
-export async function showUnread(
-  instance: ChatInstance,
-  isVisible = true
-): Promise<void> {
+/** Steps the message loading counter: a public change that touches no saved field. */
+export async function increaseLoading(instance: ChatInstance): Promise<void> {
   await act(async () => {
-    instance.updateAssistantUnreadIndicatorVisibility(isVisible);
+    instance.updateIsMessageLoadingCounter('increase');
+  });
+}
+
+/** Resets the message loading counter, which changes nothing public when it's already 0. */
+export async function resetLoading(instance: ChatInstance): Promise<void> {
+  await act(async () => {
+    instance.updateIsMessageLoadingCounter('reset');
   });
 }
 

@@ -20,15 +20,10 @@ import {
   changeView,
   contractChat,
   contractSetup,
-  showUnread,
+  increaseLoading,
+  resetLoading,
+  textResponse,
 } from '../helpers/contract/index.js';
-
-/** A public change with a counter a test can step: the loading counter. */
-async function increaseLoading(instance: ChatInstance): Promise<void> {
-  await act(async () => {
-    instance.updateIsMessageLoadingCounter('increase');
-  });
-}
 
 // @covers instance.state instance.state.get
 describe('state.get', () => {
@@ -36,9 +31,9 @@ describe('state.get', () => {
 
   it('reflects a change made through a public action', async () => {
     const { instance } = await contractChat();
-    expect(instance.state.get().showUnreadIndicator).toBe(false);
-    await showUnread(instance);
-    expect(instance.state.get().showUnreadIndicator).toBe(true);
+    expect(instance.state.get().isMessageLoadingCounter).toBe(0);
+    await increaseLoading(instance);
+    expect(instance.state.get().isMessageLoadingCounter).toBe(1);
   });
 
   // Identity is the documented contract here: "The same object is returned
@@ -47,19 +42,19 @@ describe('state.get', () => {
     const { instance } = await contractChat();
     const first = instance.state.get();
     expect(instance.state.get()).toBe(first);
-    // Hiding an indicator that is already hidden changes no public field.
-    await showUnread(instance, false);
+    // Resetting a counter that is already 0 changes no public field.
+    await resetLoading(instance);
     expect(instance.state.get()).toBe(first);
-    await showUnread(instance);
+    await increaseLoading(instance);
     expect(instance.state.get()).not.toBe(first);
   });
 
   it('keeps an older snapshot at its old values after a change', async () => {
     const { instance } = await contractChat();
     const before = instance.state.get();
-    await showUnread(instance);
+    await changeView(instance, ViewType.MAIN_WINDOW);
     await increaseLoading(instance);
-    expect(before.showUnreadIndicator).toBe(false);
+    expect(before.viewState.mainWindow).toBe(false);
     expect(before.isMessageLoadingCounter).toBe(0);
   });
 
@@ -69,7 +64,6 @@ describe('state.get', () => {
       'wasLoadedFromBrowser',
       'version',
       'viewState',
-      'showUnreadIndicator',
       'hasSentNonWelcomeMessage',
       'disclaimersAccepted',
       'homeScreenState',
@@ -141,12 +135,13 @@ describe('snapshots are immutable', () => {
     const { instance } = await contractChat();
     const state = instance.state.get();
     expect(() => {
-      (state as { showUnreadIndicator: boolean }).showUnreadIndicator = true;
+      (state as { isMessageLoadingCounter: number }).isMessageLoadingCounter =
+        1;
     }).toThrow();
     expect(() => {
       (state.viewState as { mainWindow: boolean }).mainWindow = true;
     }).toThrow();
-    expect(state.showUnreadIndicator).toBe(false);
+    expect(state.isMessageLoadingCounter).toBe(0);
     expect(state.viewState.mainWindow).toBe(false);
     expect(instance.state.get().viewState.mainWindow).toBe(false);
   });
@@ -166,10 +161,9 @@ describe('getState (deprecated)', () => {
   it('reads the same values as state.get', async () => {
     const { instance } = await contractChat();
     expect(instance.getState()).toEqual(instance.state.get());
-    await showUnread(instance);
     await increaseLoading(instance);
     expect(instance.getState()).toEqual(instance.state.get());
-    expect(instance.getState().showUnreadIndicator).toBe(true);
+    expect(instance.getState().isMessageLoadingCounter).toBe(1);
   });
 });
 
@@ -182,29 +176,28 @@ describe('state.subscribe', () => {
     const listener = vi.fn();
     instance.state.subscribe(listener);
     expect(listener).not.toHaveBeenCalled();
-    await showUnread(instance);
+    await increaseLoading(instance);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledWith();
   });
 
   it('lets the listener read the new state through state.get', async () => {
     const { instance } = await contractChat();
-    const seen: boolean[] = [];
+    const seen: number[] = [];
     instance.state.subscribe(() => {
-      seen.push(instance.state.get().showUnreadIndicator);
+      seen.push(instance.state.get().isMessageLoadingCounter);
     });
-    await showUnread(instance);
-    await showUnread(instance, false);
-    expect(seen).toEqual([true, false]);
+    await increaseLoading(instance);
+    await increaseLoading(instance);
+    expect(seen).toEqual([1, 2]);
   });
 
   it('stops calling the listener after the returned function runs', async () => {
     const { instance } = await contractChat();
     const listener = vi.fn();
     const unsubscribe = instance.state.subscribe(listener);
-    await showUnread(instance);
+    await increaseLoading(instance);
     unsubscribe();
-    await showUnread(instance, false);
     await increaseLoading(instance);
     expect(listener).toHaveBeenCalledTimes(1);
   });
@@ -215,7 +208,7 @@ describe('state.subscribe', () => {
     const second = vi.fn();
     instance.state.subscribe(first);
     instance.state.subscribe(second);
-    await showUnread(instance);
+    await increaseLoading(instance);
     expect(first).toHaveBeenCalledTimes(1);
     expect(second).toHaveBeenCalledTimes(1);
   });
@@ -225,12 +218,12 @@ describe('state.subscribe', () => {
     const listener = vi.fn();
     const stopFirst = instance.state.subscribe(listener);
     instance.state.subscribe(listener);
-    await showUnread(instance);
+    await increaseLoading(instance);
     expect(listener).toHaveBeenCalledTimes(2);
     stopFirst();
     // Stopping the same subscription again changes nothing.
     stopFirst();
-    await showUnread(instance, false);
+    await increaseLoading(instance);
     expect(listener).toHaveBeenCalledTimes(3);
   });
 
@@ -240,8 +233,8 @@ describe('state.subscribe', () => {
     const { instance } = await contractChat();
     const listener = vi.fn();
     instance.state.subscribe(listener);
-    // The indicator is already hidden, so hiding it changes no public field.
-    await showUnread(instance, false);
+    // The counter is already 0, so resetting it changes no public field.
+    await resetLoading(instance);
     expect(listener).not.toHaveBeenCalled();
   });
 
@@ -254,9 +247,9 @@ describe('state.subscribe', () => {
       throw new Error('listener failed');
     });
     instance.state.subscribe(after);
-    await expect(showUnread(instance)).resolves.toBeUndefined();
+    await expect(increaseLoading(instance)).resolves.toBeUndefined();
     expect(after).toHaveBeenCalledTimes(1);
-    expect(instance.state.get().showUnreadIndicator).toBe(true);
+    expect(instance.state.get().isMessageLoadingCounter).toBe(1);
   });
 });
 
@@ -267,7 +260,7 @@ describe('state.select', () => {
   it('does not call the listener with the current value', async () => {
     const { instance } = await contractChat();
     const listener = vi.fn();
-    instance.state.select((state) => state.showUnreadIndicator, listener);
+    instance.state.select((state) => state.isMessageLoadingCounter, listener);
     expect(listener).not.toHaveBeenCalled();
   });
 
@@ -297,7 +290,7 @@ describe('state.select', () => {
   it('does not call the listener when another public field changes', async () => {
     const { instance } = await contractChat();
     const listener = vi.fn();
-    instance.state.select((state) => state.showUnreadIndicator, listener);
+    instance.state.select((state) => state.viewState.mainWindow, listener);
     await increaseLoading(instance);
     expect(listener).not.toHaveBeenCalled();
   });
@@ -308,11 +301,11 @@ describe('state.select', () => {
     const { instance } = await contractChat();
     const values: unknown[] = [];
     instance.state.select(
-      (state) => ({ counter: state.isMessageLoadingCounter }),
+      (state) => ({ isOpen: state.viewState.mainWindow }),
       (value) => values.push(value)
     );
-    await showUnread(instance);
-    expect(values).toEqual([{ counter: 0 }]);
+    await increaseLoading(instance);
+    expect(values).toEqual([{ isOpen: false }]);
   });
 
   it('compares with isEqual when one is given', async () => {
@@ -371,20 +364,19 @@ describe('state.select', () => {
 describe('readCarbonChatSession', () => {
   contractSetup();
 
-  it('returns null before a chat saves a session, then the latest saved view and indicator', async () => {
+  it('returns null before a chat saves a session, then the latest saved view and flags', async () => {
     expect(readCarbonChatSession()).toBeNull();
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
     });
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(readCarbonChatSession().viewState).toEqual({
-      launcher: false,
       mainWindow: true,
     });
-    await changeView(instance, ViewType.LAUNCHER);
-    await showUnread(instance);
+    await changeView(instance, { mainWindow: false });
+    await act(() => instance.messaging.addMessage(textResponse('Hi', 'r1')));
     const session = readCarbonChatSession();
-    expect(session.viewState).toEqual({ launcher: true, mainWindow: false });
-    expect(session.showUnreadIndicator).toBe(true);
+    expect(session.viewState).toEqual({ mainWindow: false });
+    expect(session.hasSentNonWelcomeMessage).toBe(true);
   });
 });

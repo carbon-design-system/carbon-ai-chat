@@ -54,7 +54,7 @@ const ANNOUNCE_MESSAGE = 'ANNOUNCE_MESSAGE';
 const ACCEPTED_DISCLAIMER = 'ACCEPTED_DISCLAIMER';
 const SET_HOME_SCREEN_IS_OPEN = 'SET_HOME_SCREEN_IS_OPEN';
 const TOGGLE_HOME_SCREEN = 'GO_BACK_TO_HOME';
-const SET_LAUNCHER_PROPERTY = 'SET_LAUNCHER_PROPERTY';
+const SET_SAVED_VIEW_PROPERTY = 'SET_SAVED_VIEW_PROPERTY';
 const OPEN_IFRAME_CONTENT = 'OPEN_IFRAME_CONTENT';
 const CLOSE_IFRAME_PANEL = 'CLOSE_IFRAME_PANEL';
 const SET_CONVERSATIONAL_SEARCH_CITATION_PANEL_IS_OPEN =
@@ -161,11 +161,11 @@ const viewActions = {
   /**
    * Sets the value of one of the properties of {@link PersistedState}.
    */
-  setLauncherProperty<TPropertyName extends keyof PersistedState>(
+  setSavedViewProperty<TPropertyName extends keyof PersistedState>(
     propertyName: TPropertyName,
     propertyValue: PersistedState[TPropertyName]
   ) {
-    return { type: SET_LAUNCHER_PROPERTY, propertyName, propertyValue };
+    return { type: SET_SAVED_VIEW_PROPERTY, propertyName, propertyValue };
   },
   /**
    * Sets the given message as the current accessibility announcement so that it will immediately be read by a
@@ -296,7 +296,7 @@ export {
   ACCEPTED_DISCLAIMER,
   SET_HOME_SCREEN_IS_OPEN,
   TOGGLE_HOME_SCREEN,
-  SET_LAUNCHER_PROPERTY,
+  SET_SAVED_VIEW_PROPERTY,
   OPEN_IFRAME_CONTENT,
   CLOSE_IFRAME_PANEL,
   SET_CONVERSATIONAL_SEARCH_CITATION_PANEL_IS_OPEN,

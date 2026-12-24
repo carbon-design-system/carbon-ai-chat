@@ -484,7 +484,7 @@ it('releases every shell resource and registration on each real detach and recon
   // Detach again while the close animation still holds its listener and
   // fallback timer.
   await act(async () => {
-    await f.instance.changeView({ mainWindow: false, launcher: true });
+    await f.instance.changeView({ mainWindow: false });
   });
   expect(tracker.active(second)).toEqual(
     expect.arrayContaining(['listener:animationend', 'timer'])
@@ -871,7 +871,7 @@ it('keeps close and reopen focus working after window state stops and starts aga
     f.view.connectWindowState();
   });
   await act(async () => {
-    await f.instance.changeView({ mainWindow: false, launcher: true });
+    await f.instance.changeView({ mainWindow: false });
   });
   await waitFor(() =>
     expect(widget.classList.contains('cds-aichat-float--close')).toBe(true)
@@ -881,7 +881,7 @@ it('keeps close and reopen focus working after window state stops and starts aga
   });
   expect(f.viewState.inputComponent.hasFocus()).toBe(false);
   await act(async () => {
-    await f.instance.changeView({ mainWindow: true, launcher: false });
+    await f.instance.changeView({ mainWindow: true });
   });
   await waitFor(() =>
     expect(widget.classList.contains('cds-aichat-float--close')).toBe(false)

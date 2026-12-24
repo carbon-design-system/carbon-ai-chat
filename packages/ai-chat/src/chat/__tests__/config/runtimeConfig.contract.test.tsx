@@ -493,7 +493,7 @@ describe('public runtime config consumers', () => {
       await waitFor(() =>
         expect(allByRole('region', `Session region ${after}`)).toHaveLength(1)
       );
-      await changeView(mount.instance, ViewType.LAUNCHER);
+      await changeView(mount.instance, { mainWindow: false });
       await waitFor(() =>
         expect(readCarbonChatSession(after)).toMatchObject({
           hasSentNonWelcomeMessage: true,

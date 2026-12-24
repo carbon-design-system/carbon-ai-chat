@@ -302,9 +302,7 @@ for (const framework of HOSTS) {
         .toBe(true);
 
       // Close the window it just focused: nothing in it can take focus now.
-      await act(() =>
-        instance.changeView({ mainWindow: false, launcher: true })
-      );
+      await act(() => instance.changeView({ mainWindow: false }));
       await expect
         .poll(() => instance.getState().viewState.mainWindow, FOCUS_WAIT)
         .toBe(false);

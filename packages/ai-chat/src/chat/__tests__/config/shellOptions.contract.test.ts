@@ -60,14 +60,12 @@ describe('namespace', () => {
 
     const south = await mount('south');
     expect(south.instance.getState().viewState).toEqual({
-      launcher: true,
       mainWindow: false,
     });
     south.unmount();
 
     const northAgain = await mount('north');
     expect(northAgain.instance.getState().viewState).toEqual({
-      launcher: false,
       mainWindow: true,
     });
   });

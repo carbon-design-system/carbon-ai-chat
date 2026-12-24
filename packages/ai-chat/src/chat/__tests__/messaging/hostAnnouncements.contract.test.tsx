@@ -27,13 +27,14 @@ import {
   fakeBackend,
   focusHostButton,
   focusIsInInput,
+  increaseLoading,
   inputField,
   mainPanelText,
   partialText,
   pause,
   pickFiles,
+  resetLoading,
   responseOf,
-  showUnread,
   textItem,
   textResponse,
 } from '../helpers/contract/index.js';
@@ -577,12 +578,12 @@ describe('public host announcement policy', () => {
     const { instance } = mount;
     try {
       await mount.rerender(props('Dedupe bot'));
-      await changeView(instance, ViewType.LAUNCHER);
+      await changeView(instance, { mainWindow: false });
       await waitFor(() => expect(log.count(closed)).toBe(1));
-      await showUnread(instance, true);
-      await showUnread(instance, false);
+      await increaseLoading(instance);
+      await resetLoading(instance);
       await mount.rerender(props('Renamed dedupe bot'));
-      await changeView(instance, ViewType.LAUNCHER);
+      await changeView(instance, { mainWindow: false });
       // The next real change is the positive barrier for any repeat.
       await changeView(instance, ViewType.MAIN_WINDOW);
       await waitFor(() => expect(log.count(opened)).toBe(1));

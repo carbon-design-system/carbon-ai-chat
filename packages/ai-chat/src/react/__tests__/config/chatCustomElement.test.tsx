@@ -153,7 +153,7 @@ describe('Chat prop forwarding', () => {
     holdClose = true;
     let closed: Promise<void>;
     act(() => {
-      closed = capturedInstance.changeView(ViewType.LAUNCHER);
+      closed = capturedInstance.changeView({ mainWindow: false });
     });
     await waitFor(() =>
       expect(onViewPreChange).toHaveBeenLastCalledWith(

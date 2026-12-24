@@ -241,7 +241,6 @@ export class DemoChatInstanceSwitcher extends LitElement {
   ];
   @state() accessor _inputVisible: boolean = true;
   @state() accessor _inputsDisabled: boolean = false;
-  @state() accessor _unreadIndicatorVisible: boolean = false;
 
   protected updated(changed: PropertyValues) {
     if (changed.has('chatInstance') || changed.has('chatMount')) {
@@ -249,15 +248,8 @@ export class DemoChatInstanceSwitcher extends LitElement {
       if (!nextInstance) {
         this._inputVisible = true;
         this._inputsDisabled = false;
-        this._unreadIndicatorVisible = false;
         this._isRestarting = false;
         return;
-      }
-
-      const publicState = nextInstance.getState?.();
-
-      if (publicState) {
-        this._unreadIndicatorVisible = Boolean(publicState.showUnreadIndicator);
       }
     }
   }
@@ -489,11 +481,9 @@ export class DemoChatInstanceSwitcher extends LitElement {
     });
   };
 
-  private _handleChangeViewLauncher = () => {
+  private _handleChangeViewClosed = () => {
     this._withInstance((instance) => {
-      // Keeps the deprecated `launcher` view field covered. The chat has no
-      // launcher of its own, so this only closes the main window.
-      void instance.changeView?.({ mainWindow: false, launcher: true });
+      void instance.changeView?.({ mainWindow: false });
     });
   };
 
@@ -567,7 +557,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
             @click=${this._handleChangeViewMainWindow}>
             Open chat window
           </cds-button>
-          <cds-button kind="secondary" @click=${this._handleChangeViewLauncher}>
+          <cds-button kind="secondary" @click=${this._handleChangeViewClosed}>
             Close chat window
           </cds-button>
         </div>

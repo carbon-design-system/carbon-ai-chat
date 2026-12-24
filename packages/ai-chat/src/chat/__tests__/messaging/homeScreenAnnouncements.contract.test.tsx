@@ -226,7 +226,7 @@ async function deliverClosed(
   closed: string
 ): Promise<void> {
   const before = log.count(closed, 'polite');
-  await changeView(instance, ViewType.LAUNCHER);
+  await changeView(instance, { mainWindow: false });
   await waitFor(() => expect(log.count(closed, 'polite')).toBe(before + 1));
 }
 

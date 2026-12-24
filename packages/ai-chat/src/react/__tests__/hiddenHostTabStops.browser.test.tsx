@@ -105,7 +105,7 @@ describe.each(['cds-aichat', 'Chat'] as const)(
       const { instance, element } = await boot(host);
       document.body.prepend(before);
       document.body.append(after);
-      await act(() => instance.changeView(ViewType.LAUNCHER));
+      await act(() => instance.changeView({ mainWindow: false }));
       await vi.waitFor(() =>
         expect(element.classList.contains(HIDDEN)).toBe(true)
       );
@@ -126,7 +126,7 @@ describe.each(['cds-aichat', 'Chat'] as const)(
       expect(deepActive()).toBe(after);
 
       // The closed class forces `display: block`; the attribute still wins.
-      await act(() => instance.changeView(ViewType.LAUNCHER));
+      await act(() => instance.changeView({ mainWindow: false }));
       await vi.waitFor(() =>
         expect(element.classList.contains(HIDDEN)).toBe(true)
       );

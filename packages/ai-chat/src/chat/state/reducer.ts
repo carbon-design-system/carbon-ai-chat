@@ -54,7 +54,7 @@ import {
   START_NEW_MOUNT,
   SET_PROMPT,
   SET_IS_BROWSER_PAGE_VISIBLE,
-  SET_LAUNCHER_PROPERTY,
+  SET_SAVED_VIEW_PROPERTY,
   SET_RESPONSE_PANEL_CONTENT,
   SET_RESPONSE_PANEL_IS_OPEN,
   SET_VIEW_CHANGING,
@@ -74,7 +74,6 @@ import {
   DEFAULT_IFRAME_PANEL_STATE,
   DEFAULT_WORKSPACE_PANEL_STATE,
   VIEW_STATE_ALL_CLOSED,
-  VIEW_STATE_LAUNCHER_OPEN,
 } from './defaults.js';
 import type { MountViewState } from './initialState.js';
 import { reactToItemWrites } from './messageItemFlags.js';
@@ -133,11 +132,9 @@ function handleViewStateChange(
   viewState: ViewState
 ): ViewPartitionState {
   // If the main window is opened and the page is visible, mark any unread messages as read.
-  let { showUnreadIndicator } = state.persistedToBrowserStorage;
   let { numUnreadMessages } = state;
   if (viewState.mainWindow && state.isBrowserPageVisible) {
     numUnreadMessages = 0;
-    showUnreadIndicator = false;
   }
 
   return {
@@ -146,8 +143,10 @@ function handleViewStateChange(
     announceMessage: calcAnnouncementForWidgetOpen(state, viewState),
     persistedToBrowserStorage: {
       ...state.persistedToBrowserStorage,
-      viewState,
-      showUnreadIndicator,
+      // An equal value keeps the stored object, so public state doesn't report a change.
+      viewState: isEqual(state.persistedToBrowserStorage.viewState, viewState)
+        ? state.persistedToBrowserStorage.viewState
+        : viewState,
     },
   };
 }
@@ -334,7 +333,7 @@ const viewReducers: Record<string, ViewReducer> = {
     );
   },
 
-  [SET_LAUNCHER_PROPERTY]: <TPropertyName extends keyof PersistedState>(
+  [SET_SAVED_VIEW_PROPERTY]: <TPropertyName extends keyof PersistedState>(
     state: ViewPartitionState,
     action: {
       propertyName: TPropertyName;
@@ -711,7 +710,7 @@ function reactToConversation(
           ...createDefaultViewPersistedState(),
           viewState: action.keepOpenState
             ? state.persistedToBrowserStorage.viewState
-            : VIEW_STATE_LAUNCHER_OPEN,
+            : VIEW_STATE_ALL_CLOSED,
         },
       };
     case conversationActions.UPDATE_PERSISTED_STATE:

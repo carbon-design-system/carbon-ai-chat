@@ -179,7 +179,7 @@ describe('default custom panel state', () => {
   it('stays open when the chat window closes and opens again', async () => {
     const { instance } = await mountOpen();
     await openPanel(instance);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect(instance.state.get().customPanels.default.isOpen).toBe(true);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(instance.state.get().customPanels.default.isOpen).toBe(true);
