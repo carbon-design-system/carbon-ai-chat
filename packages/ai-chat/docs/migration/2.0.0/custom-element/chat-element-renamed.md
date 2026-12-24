@@ -22,11 +22,11 @@ items:
 
 ### Who is affected
 
-Web component hosts that use `cds-aichat-custom-element`. The element is now `cds-aichat`. The old tag still works in 2.x. It's an alias of the same element, so it boots and acts the same. Each entry adds both tags, so old markup works with either entry.
+Web component hosts that use `cds-aichat-custom-element`. The element is now `cds-aichat`. The old tag still works, as a deprecated alias of the same element, so it boots and acts the same. Either chat entry, new or old, adds both tags, so old markup works with either one.
 
 `CdsAiChatCustomElementAttributes` is now another name for {@link CdsAiChatAttributes}. Your editor strikes it through, but it still compiles.
 
-The old entry and class module still load from `es/` in 2.x, and are deprecated:
+The old entry and class module still load from `es/`, and are deprecated:
 
 ```text
 @carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js

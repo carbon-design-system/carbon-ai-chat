@@ -17,7 +17,7 @@ items:
 
 ### Who is affected
 
-Hosts that put `cds-aichat-container` on the page to get the built-in floating window. It keeps working through 2.x, with the same layout. Nothing warns at runtime. Your editor strikes through `CdsAiChatContainerAttributes`.
+Hosts that put `cds-aichat-container` on the page to get the built-in floating window. It still works, with the same layout, and is deprecated. Nothing warns at runtime. Your editor strikes through `CdsAiChatContainerAttributes`.
 
 `cds-aichat` still renders `cds-aichat-container` inside its shadow root. Only its use as a page element is deprecated.
 
