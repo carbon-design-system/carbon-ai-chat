@@ -561,7 +561,7 @@ describe('input data while the first send waits for the history to load', () => 
     });
     await act(async () => {
       history.resolve([]);
-      await sent.catch(() => undefined);
+      await sent.catch((): undefined => undefined);
     });
     expect(instance.state.get().input.structuredData).toEqual({
       fields: [...hostData.fields, ...FILE_DATA.fields],
