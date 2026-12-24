@@ -19,6 +19,13 @@ import {
   focusElementAfterRepaint,
 } from '../focus-utils.js';
 
+/** Defines a test element once: the registry keeps it for the page's life. */
+function defineOnce(name: string, element: CustomElementConstructor) {
+  if (!customElements.get(name)) {
+    customElements.define(name, element);
+  }
+}
+
 describe('focus-utils', function () {
   describe('isElementInvisible', function () {
     it('should return false for visible elements', async () => {
@@ -214,14 +221,15 @@ describe('focus-utils', function () {
       expect(getDeepActiveElement()).to.equal(el);
     });
 
-    it('should return null when no element has focus', async () => {
-      // Blur any focused element
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-      const result = getDeepActiveElement();
-      // Result could be body or null depending on browser
-      expect(result === null || result === document.body).to.be.true;
+    it('returns the body when no element has focus', async () => {
+      const el = await fixture<HTMLButtonElement>(html`<button>Click</button>`);
+      el.focus();
+      expect(getDeepActiveElement()).to.equal(el);
+
+      el.blur();
+
+      // The browser moves focus to the body, so the result isn't null.
+      expect(getDeepActiveElement()).to.equal(document.body);
     });
 
     it('should traverse into shadow DOM to find focused element', async () => {
@@ -236,7 +244,7 @@ describe('focus-utils', function () {
           shadow.appendChild(button);
         }
       }
-      customElements.define('test-shadow-element', TestElement);
+      defineOnce('test-shadow-element', TestElement);
 
       const container = await fixture<HTMLDivElement>(html`
         <div>
@@ -268,7 +276,7 @@ describe('focus-utils', function () {
           shadow.appendChild(input);
         }
       }
-      customElements.define('test-inner-element', InnerElement);
+      defineOnce('test-inner-element', InnerElement);
 
       class OuterElement extends HTMLElement {
         constructor() {
@@ -278,7 +286,7 @@ describe('focus-utils', function () {
           shadow.appendChild(inner);
         }
       }
-      customElements.define('test-outer-element', OuterElement);
+      defineOnce('test-outer-element', OuterElement);
 
       const container = await fixture<HTMLDivElement>(html`
         <div>
@@ -311,7 +319,7 @@ describe('focus-utils', function () {
           shadow.appendChild(slot);
         }
       }
-      customElements.define('test-slot-element', SlotElement);
+      defineOnce('test-slot-element', SlotElement);
 
       const container = await fixture<HTMLDivElement>(html`
         <div>
@@ -453,7 +461,7 @@ describe('focus-utils', function () {
           shadow.appendChild(button);
         }
       }
-      customElements.define('focus-test-element', FocusTestElement);
+      defineOnce('focus-test-element', FocusTestElement);
 
       const container = await fixture<HTMLDivElement>(html`
         <div>
@@ -491,7 +499,7 @@ describe('focus-utils', function () {
           shadow.appendChild(input);
         }
       }
-      customElements.define('delegate-focus-element', DelegateElement);
+      defineOnce('delegate-focus-element', DelegateElement);
 
       const container = await fixture<HTMLDivElement>(html`
         <div>
