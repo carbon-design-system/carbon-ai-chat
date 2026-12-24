@@ -10,6 +10,7 @@
 import React, { type HTMLAttributes, useCallback, useState } from 'react';
 
 import { ChatElement } from '../web-components/cds-aichat/register.js';
+import { REACT_HOST_ATTRIBUTE } from '../web-components/shared/react-renderer.js';
 import type { ChatProps } from '../types/component/ChatContainer.js';
 import type { BusEventViewChange } from '../types/events/eventBusTypes.js';
 import { useChatHostElement } from './useChatHostElement.js';
@@ -55,11 +56,13 @@ function Chat(
     : className;
 
   // The element renders on a server too, so the host's box exists before
-  // hydration. The app mounts only in a browser.
+  // hydration. The app mounts only in a browser. The marker, the same on both,
+  // keeps server markup from booting before React hands over its renderer.
   return (
     <>
       {React.createElement(ChatElement.is, {
         ...domProps,
+        [REACT_HOST_ATTRIBUTE]: '',
         class: classes || undefined,
         id,
         ref: hostRef,

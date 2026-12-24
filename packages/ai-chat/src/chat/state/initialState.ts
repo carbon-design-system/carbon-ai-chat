@@ -86,7 +86,6 @@ function createInitialViewState(
     isMessageLoadingCounter: 0,
     isMessageLoadingText: undefined,
     isHydratingCounter: 0,
-    numUnreadMessages: 0,
 
     persistedToBrowserStorage,
   };
