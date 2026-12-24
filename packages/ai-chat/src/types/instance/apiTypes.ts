@@ -15,6 +15,8 @@
 export interface ViewState {
   /**
    * Whether the launcher is visible or not.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcher: boolean;
 
@@ -32,6 +34,11 @@ export interface ViewState {
 export enum ViewType {
   /**
    * The launcher view is used to open the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
+   * {@link ChatInstance.changeView} with `{ mainWindow: false }`. That call leaves `launcher` as it
+   * was, so it replaces this value only when `launcher.isOn` is `false`: with the built-in
+   * launcher on, it closes the window without showing the launcher.
    */
   LAUNCHER = 'launcher',
 
@@ -252,12 +259,7 @@ export interface DefaultCustomPanelConfigOptions {
   backButtonPosition?: 'start' | 'end';
 
   /**
-   * Shows the AI gradient background on your panel. Can be used with in concert with showFrame.
-   */
-  aiEnabled?: boolean;
-
-  /**
-   * Show a frame with the chat shell background instead of the gradient background for your panel content.
+   * Shows a frame with the chat shell background around the panel content.
    */
   showFrame?: boolean;
 

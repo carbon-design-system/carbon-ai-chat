@@ -83,12 +83,6 @@ class CDSAIChatPanel extends LitElement {
   showFrame = false;
 
   /**
-   * Shows the AI gradient background
-   */
-  @property({ type: Boolean, attribute: 'ai-enabled', reflect: true })
-  aiEnabled = false;
-
-  /**
    * Removes padding from the panel body
    */
   @property({ type: Boolean, attribute: 'body-no-padding', reflect: true })
@@ -211,7 +205,6 @@ class CDSAIChatPanel extends LitElement {
     this.classList.toggle('panel--with-frame', this.showFrame);
     this.classList.toggle('panel--full-width', this.fullWidth);
     this.classList.toggle('panel--no-scroll', this.noScroll);
-    this.classList.toggle('panel--ai-theme', this.aiEnabled);
     this.classList.toggle('panel--body--no-padding', this.bodyNoPadding);
     this.updateHostClasses();
     this.observeSlotContent();
@@ -241,10 +234,6 @@ class CDSAIChatPanel extends LitElement {
 
     if (changedProperties.has('fullWidth')) {
       this.classList.toggle('panel--full-width', this.fullWidth);
-    }
-
-    if (changedProperties.has('aiEnabled')) {
-      this.classList.toggle('panel--ai-theme', this.aiEnabled);
     }
 
     if (changedProperties.has('bodyNoPadding')) {

@@ -126,7 +126,6 @@ interface CustomPanelComposition {
   headerConfigOverride: Partial<HeaderConfig> | undefined;
   fullWidth: boolean;
   showFrame: boolean;
-  aiEnabled: boolean;
   showChatHeader: boolean;
   openFromSide: boolean;
   animationOnOpen: PanelOpenAnimation;
@@ -171,7 +170,6 @@ function deriveCustomPanelComposition(
     headerConfigOverride,
     fullWidth: Boolean(fields.fullWidth),
     showFrame: Boolean(fields.showFrame),
-    aiEnabled: Boolean(fields.aiEnabled),
     showChatHeader: Boolean(!isLegacy && fields.showChatHeader),
     openFromSide,
     animationOnOpen,
@@ -185,24 +183,20 @@ interface ResponsePanelComposition {
   title: string | undefined;
   fullWidth: boolean;
   showFrame: boolean;
-  aiEnabled: boolean;
   showChatHeader: boolean;
   showPanelHeader: boolean;
 }
 
 function deriveResponsePanelComposition(
-  state: PanelViewInputs['responsePanelState'],
-  aiEnabled: boolean
+  state: PanelViewInputs['responsePanelState']
 ): ResponsePanelComposition {
   const item = state.localMessageItem?.item as ButtonItem | undefined;
   const showFrame = item?.panel.show_frame;
-  const useAiEnabled = item?.panel.ai_enabled;
   const showChatHeader = item?.panel.show_header;
   return {
     title: item?.panel.title,
     fullWidth: Boolean(item?.panel.full_width),
     showFrame: showFrame === undefined ? true : showFrame,
-    aiEnabled: useAiEnabled === undefined ? aiEnabled : useAiEnabled,
     showChatHeader: showChatHeader === undefined ? true : showChatHeader,
     showPanelHeader: showChatHeader !== false,
   };
@@ -300,13 +294,19 @@ function createPanelTransitionCallbacks(
       }
       callbacks.onPanelCloseStart(event);
     },
-    onCloseEnd: () => {
+    onCloseEnd: (event?: Event) => {
       if (name === 'custom') {
         callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_CLOSE);
         callbacks.resetCustomPanelOptions();
       }
       callbacks.onPanelCloseEnd(isPanel);
-      if (name === 'response') {
+      // A panel a cover makes inert also slides out, but it stays open and
+      // shows again when the cover closes. Only a real close clears its
+      // content.
+      const stillOpen = Boolean(
+        (event?.currentTarget as { open?: boolean } | null)?.open
+      );
+      if (name === 'response' && !stillOpen) {
         callbacks.clearResponsePanelContent();
       }
       if (name === 'history') {
@@ -413,7 +413,6 @@ export type {
   ConfirmationPrompt,
 };
 export {
-  isLegacyCustomPanelOptions,
   deriveCustomPanelComposition,
   deriveResponsePanelComposition,
   deriveEndChatPrompt,
