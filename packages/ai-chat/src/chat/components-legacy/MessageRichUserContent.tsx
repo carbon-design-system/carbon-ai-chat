@@ -31,6 +31,7 @@ import {
 
 import { MarkdownWithDefaults } from '../components/helpers/MarkdownWithDefaults/MarkdownWithDefaults';
 import { InlineMarkdown } from '../components/helpers/InlineMarkdown/InlineMarkdown';
+import { getRawText } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/json-utils.js';
 import { renderTokenChip } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
 import {
   LIGHT_DOM_PORTAL_EVENT,
@@ -47,9 +48,6 @@ const INPUT_NODE_TYPE_ATTR = 'data-aichat-input-node-type';
 interface MessageRichUserContentProps {
   content: JSONContent;
   message: MessageRequest;
-
-  /** The message's text, read to tell a blank line from a line break. */
-  text: string | undefined;
 }
 
 const TEXTUAL_NODE_TYPES = new Set(['doc', 'paragraph', 'text', 'hardBreak']);
@@ -76,7 +74,6 @@ function customTokenSelectorOf(type: string | undefined) {
 export function MessageRichUserContent({
   content,
   message,
-  text,
 }: MessageRichUserContentProps) {
   const messageId = message.id ?? 'unknown';
   const topLevelChildren = content.content ?? [];
@@ -84,9 +81,12 @@ export function MessageRichUserContent({
   const allTextual = useMemo(() => isPureTextualDoc(content), [content]);
 
   if (allTextual) {
-    const flat = flattenTextualDoc(content, text);
     return (
-      <MarkdownWithDefaults text={flat} removeHTML overrideSanitize={true} />
+      <MarkdownWithDefaults
+        text={getRawText(content)}
+        removeHTML
+        overrideSanitize={true}
+      />
     );
   }
 
@@ -199,29 +199,6 @@ function isPureTextualDoc(content: JSONContent): boolean {
     }
   }
   return true;
-}
-
-/**
- * Joins a text-only doc's paragraphs into markdown. A typed draft starts a
- * paragraph at each blank line, but a 1.x draft saved in history has one per
- * line. The two docs can be equal, so a blank line goes between paragraphs only
- * when the message's `text` has one there too.
- */
-function flattenTextualDoc(
-  content: JSONContent,
-  text: string | undefined
-): string {
-  const blocks = content.content ?? [];
-  const lines: string[] = [];
-  for (const block of blocks) {
-    if (block.type === 'paragraph') {
-      lines.push(joinTextualInline(block.content ?? []));
-    } else if (block.type === 'text' && block.text) {
-      lines.push(block.text);
-    }
-  }
-  const spaced = lines.join('\n\n');
-  return text?.trim() === spaced.trim() ? spaced : lines.join('\n');
 }
 
 function joinTextualInline(nodes: JSONContent[]): string {

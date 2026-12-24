@@ -202,7 +202,6 @@ function MessageTypeComponent(props: MessageTypeComponentProps) {
             <MessageRichUserContent
               content={displayContent}
               message={originalMessage}
-              text={userText}
             />
           ) : (
             <MarkdownWithDefaults

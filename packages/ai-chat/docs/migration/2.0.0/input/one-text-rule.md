@@ -23,6 +23,10 @@ items:
     kind: symbol
     change: behavior
     detection: silent
+  - key: MessageInput.display_content
+    kind: symbol
+    change: behavior
+    detection: silent
 ---
 
 ### Who is affected
@@ -42,6 +46,7 @@ What changes:
 - `getRawText` joins paragraphs with two newlines, not one.
 - `textToDoc` starts a paragraph at each `"\n\n"` and turns each other `"\n"` into a line break. In 1.x it started a paragraph at every newline.
 - In the plain field, a newline the user types with Shift+Enter is a line break in `content`, not a new paragraph. A draft keeps its text when the rich editor loads.
+- The user's message bubble draws {@link MessageInput.display_content} by the same rule: a gap between two paragraphs, and a new line at a line break. In 1.x a text-only document drew each new paragraph on the next line, with no gap. If you build these documents yourself, use `textToDoc`, or put a `hardBreak` between lines.
 - Text the chat writes into the input, such as a restored draft, follows the same rule. Markup in that text stays as typed characters; it's never read as HTML.
 - A chosen token's text changes. If you compare the sent text or `rawValue` with `===`, a command such as `/Summarize` no longer matches. Match the item's `value` instead, and give each item the `value` you want sent. The space the chat adds after a token is part of the text too; trim the text before you compare it.
 

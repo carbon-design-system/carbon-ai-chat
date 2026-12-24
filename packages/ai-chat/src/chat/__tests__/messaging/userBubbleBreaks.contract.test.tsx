@@ -26,15 +26,14 @@ import {
   typeText,
 } from '../helpers/contract';
 
-/** A doc with one paragraph per line; an empty line is an empty paragraph. */
-function paragraphs(...lines: string[]): JSONContent {
+/** A doc with one paragraph for each of these texts. */
+function paragraphs(...texts: string[]): JSONContent {
   return {
     type: 'doc',
-    content: lines.map((text) =>
-      text
-        ? { type: 'paragraph', content: [{ type: 'text', text }] }
-        : { type: 'paragraph' }
-    ),
+    content: texts.map((text) => ({
+      type: 'paragraph',
+      content: [{ type: 'text', text }],
+    })),
   };
 }
 
@@ -127,61 +126,51 @@ describe('line breaks and blank lines in the user bubble', () => {
     expect(shownBreaks(await bubble())).toBe(GAP);
   });
 
+  it('keeps the blank line when an updateRequest changes only the text', async () => {
+    const { instance, backend } = await openChat();
+    await typeText(GAP);
+    await click(getByTestId(PageObjectId.INPUT_SEND));
+    await waitFor(() => expect(backend.requests).toHaveLength(1));
+    const { id } = backend.requests[0].request;
+    await act(() =>
+      instance.messaging.updateRequest(id, { input: { text: 'edited' } })
+    );
+
+    const stored = instance.state.get().messages.find((each) => each.id === id);
+    expect(stored).toMatchObject({ input: { text: 'edited' } });
+    expect(shownBreaks(await bubble())).toBe(GAP);
+  });
+
   it.each([
     {
-      name: 'line breaks in one paragraph',
-      text: GAP,
+      name: 'one line break in a paragraph',
+      doc: lineBreaks('Line one', 'Line two'),
+      shown: BREAK,
+    },
+    {
+      name: 'two line breaks in a paragraph',
       doc: lineBreaks('Line one', '', 'Line two'),
       shown: GAP,
     },
     {
-      name: 'paragraphs its text puts a blank line between',
-      text: GAP,
+      name: 'two paragraphs',
       doc: paragraphs('Line one', 'Line two'),
       shown: GAP,
     },
-    {
-      name: 'paragraphs with unrelated text',
-      text: 'other',
-      doc: paragraphs('Line one', 'Line two'),
-      shown: BREAK,
-    },
-  ])('draws a host message with $name', async ({ text, doc, shown }) => {
-    const { instance } = await openChat();
-    await act(() =>
-      instance.messaging.send({ input: { text, display_content: doc } })
-    );
+  ])('draws $name the same live and from history', async ({ doc, shown }) => {
+    // The bubble draws the document, so its breaks don't depend on the text.
+    const input = { text: 'other', display_content: doc };
+    const live = await openChat();
+    await act(() => live.instance.messaging.send({ input }));
     expect(shownBreaks(await bubble())).toBe(shown);
-  });
 
-  // 1.x saved a typed draft as one paragraph per line, with its text trimmed.
-  it.each([
-    {
-      name: 'a 1.x line break',
-      text: BREAK,
-      doc: paragraphs('Line one', 'Line two', ''),
-      shown: BREAK,
-    },
-    {
-      name: 'a 1.x blank line',
-      text: GAP,
-      doc: paragraphs('Line one', '', 'Line two'),
-      shown: GAP,
-    },
-    {
-      name: 'a blank line between two paragraphs',
-      text: GAP,
-      doc: paragraphs('Line one', 'Line two'),
-      shown: GAP,
-    },
-  ])('draws $name from saved history', async ({ text, doc, shown }) => {
-    const { instance } = await openChat();
+    await act(() => live.instance.messaging.restartConversation());
+    await waitFor(() =>
+      expect(live.instance.state.get().messages).toHaveLength(0)
+    );
     await act(() =>
-      instance.messaging.insertHistory([
-        {
-          message: { id: 'saved', input: { text, display_content: doc } },
-          time: '2024-01-01T00:00:00.000Z',
-        },
+      live.instance.messaging.insertHistory([
+        { message: { id: 'saved', input }, time: '2024-01-01T00:00:00.000Z' },
       ])
     );
     expect(shownBreaks(await bubble())).toBe(shown);
