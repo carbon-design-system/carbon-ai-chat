@@ -236,7 +236,6 @@ describe('<cds-aichat-prompt-line-shell>', () => {
     // Any subsequent render reconciles against the settled assignment.
     el.requestUpdate();
     await el.updateComplete;
-    await el.updateComplete;
     expect(hasMessageActions()).to.equal(false);
   });
 
