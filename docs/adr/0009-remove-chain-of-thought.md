@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-08
 feedback-by: 2026-12-18
 discussion:
@@ -259,4 +259,6 @@ These are what reasoning steps don't do that chain of thought does.
 
 ## Decision
 
-Not decided. Feedback by 2026-12-18 in the RFC discussion linked above. That window is shorter than the usual ten working days, by the maintainers' choice.
+Accepted on December 24, 2026, as proposed. 2.0.0 removes chain of thought, and reasoning steps show an agent's work.
+
+The feedback period ended on December 18 with no comments in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/3304). That window was shorter than the usual ten working days, by the maintainers' choice. Both open questions stay open. Neither blocks the removal.

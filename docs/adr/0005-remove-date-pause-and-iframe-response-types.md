@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-18
 feedback-by: 2026-12-16
 discussion: https://github.com/carbon-design-system/carbon-ai-chat/discussions/3052
@@ -139,7 +139,7 @@ Convert live and saved payloads to explicit `user_defined` items. After deletion
 | Payload source | Where to convert |
 | --- | --- |
 | Live responses | Your backend, where you produce the payload. A `pre:receive` handler sees only complete messages. With `upsertMessage`, it fires when a message reaches `COMPLETE`, after earlier streaming snapshots have drawn. |
-| Saved history | Your `customLoadHistory` handler, your code before `insertHistory`, or a `history:begin` handler. History loading does not fire `pre:receive`. |
+| Saved history | Your `customLoadHistory` handler, your code before `insertHistory`, or a `history:pre:load` handler, which replaces `history:begin` in 2.0.0. History loading does not fire `pre:receive`. |
 
 Remove overrides for these retired `LanguagePack` keys when upgrading.
 
@@ -298,4 +298,8 @@ TypeScript hosts also need to remove imports and enum references for the nine re
 
 ## Decision
 
-Not decided. Feedback by 2026-12-16. The RFC discussion opens after this proposal merges.
+Accepted on December 24, 2026, as proposed. 2.0.0 removes the `date`, `pause`, and `iframe` response types and their built-in behavior.
+
+1.x logs no warning when one of these types arrives, live or from history. It marks them deprecated in the types, and the migration guide covers the change. A backend that sends JSON gets no other signal, so its team needs to read the guide.
+
+The feedback period ended on December 16 with no objection in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/3052). The other open questions don't block the removals.
