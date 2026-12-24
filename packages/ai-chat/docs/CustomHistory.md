@@ -72,7 +72,7 @@ instance.on({
   type: BusEventType.HISTORY_PRE_LOAD,
   handler: (event: BusEventHistoryPreLoad) => {
     event.messages.forEach((message) => {
-      if ('input' in message && 'text' in message.input) {
+      if ('input' in message && 'text' in message.input && message.input.text) {
         message.input.text = redact(message.input.text);
       }
     });

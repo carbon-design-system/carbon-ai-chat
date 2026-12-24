@@ -950,7 +950,8 @@ export interface BusEventHistoryPreLoad extends BusEvent {
   /**
    * Set to `true` to add none of these messages. `insertHistory` resolves with nothing added, and
    * {@link BusEventType.HISTORY_LOAD} doesn't fire. On the chat's first load, the chat goes on as if no history came
-   * back, and sends the welcome request. You can set this after an `await`.
+   * back: it shows the home screen or sends the welcome request, as your config says. You can set this after an
+   * `await`.
    */
   cancel?: boolean;
 }

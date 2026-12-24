@@ -315,7 +315,7 @@ async function notesToMessages(
       copy.id = id;
     } else if (copy.id !== id) {
       throw new TypeError(
-        `A ${BusEventType.HISTORY_PRE_LOAD} handler changed the message id from "${id}" to "${copy.id}".`
+        `A ${BusEventType.HISTORY_PRE_LOAD} handler changed the message id from "${id}" to "${copy.id}", so the chat loaded none of the messages.`
       );
     }
   });

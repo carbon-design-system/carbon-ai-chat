@@ -45,7 +45,7 @@ A TypeScript host that names `BusEventType.HISTORY_BEGIN`, `BusEventHistoryBegin
 
 **`history:pre:load` replaces `history:begin`.** It fires before the restored messages enter the conversation. The chat waits for each handler, so a handler can `await` its own work first. Each message is a copy: edits show in the conversation, but never change the objects you passed in. The list itself is frozen, so you can't add or remove messages.
 
-- Set `cancel` to `true` to add none of the messages. `insertHistory` resolves with nothing added. On the first load, the chat acts as if no history came back, and sends the welcome request.
+- Set `cancel` to `true` to add none of the messages. `insertHistory` resolves with nothing added. On the first load, the chat goes on as if no history came back: it shows the home screen or sends the welcome request, as your config says.
 - A handler that throws fails the load. `insertHistory` rejects with the value you threw. On the first load, the chat reports a hydration error to `onError`.
 - Changing a message's `id` fails the load with a `TypeError`.
 
@@ -106,7 +106,11 @@ function redactHistory(instance: ChatInstance) {
     type: BusEventType.HISTORY_PRE_LOAD,
     handler: (event: BusEventHistoryPreLoad) => {
       event.messages.forEach((message) => {
-        if ('input' in message && 'text' in message.input) {
+        if (
+          'input' in message &&
+          'text' in message.input &&
+          message.input.text
+        ) {
           message.input.text = redact(message.input.text);
         }
       });

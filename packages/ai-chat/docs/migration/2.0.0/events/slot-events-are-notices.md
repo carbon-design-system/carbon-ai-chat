@@ -43,7 +43,7 @@ Most hosts get no warning. In strict-mode code, such as a module, a handler that
 
 ### What changed
 
-These five events tell you about a message or item the chat shows, so you can render into its slot. Your render functions and the DOM or React content you put in a slot still show, as before.
+These five events tell you about a message or item the chat shows. Four of them let you render into a slot; `messageItemCustom` reports a click on a custom-event button. Your render functions and the DOM or React content you put in a slot still show, as before.
 
 - **The data is read-only.** The message and item are frozen, so changing them changes nothing in the chat. In 1.x, the chat stored some of these edits. When the stored message isn't frozen, the event carries a frozen copy, so it doesn't match the stored object by identity. A chunk you pass to `addMessageChunk` is always copied first, so handlers can't change it either.
 - **The chat doesn't wait.** Every handler runs right away, and the chat goes on without waiting for a Promise a handler returns. In 1.x, a slow handler held back the items after it, and the call that added the message.
@@ -51,7 +51,7 @@ These five events tell you about a message or item the chat shows, so you can re
 
 `receive` still fires before the slot events of a message added with `addMessage` or a `final_response` chunk.
 
-`customRequestFooterSlot` now fires after `pre:send`. It carries the message as the user submitted it, without your `pre:send` edits.
+`customRequestFooterSlot` now fires after `pre:send`. It carries the message with your `pre:send` edits, the same one the bubble shows.
 
 ### What to do
 

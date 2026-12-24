@@ -248,6 +248,9 @@ export interface ChatInstanceMessaging extends ChatSDKInstanceMessaging {
    * {@link BusEventType.HISTORY_LOAD} once the messages are in the conversation. These messages fire no
    * "pre:receive" or "receive" events.
    *
+   * The chat writes its defaults onto each item's message, including a generated `id` when it has none. If a
+   * message is already frozen, the chat copies it first.
+   *
    * Resolves with nothing added when a `history:pre:load` handler cancels. Rejects with the value a handler throws,
    * or with a `TypeError` when a handler changes a message's `id`.
    */
