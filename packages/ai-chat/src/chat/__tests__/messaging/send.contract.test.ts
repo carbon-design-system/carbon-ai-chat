@@ -152,6 +152,62 @@ describeShared('send', (makeDriver) => {
     expect(ids(chat)).toEqual(['host-id']);
   });
 
+  it.each<[string, string | MessageRequest]>([
+    ['a string', 'hello'],
+    ['a request with no thread_id', { input: { text: 'hello' } }],
+  ])('gives %s the main thread_id, before pre:send', async (_case, message) => {
+    const chat = await makeDriver();
+    const seen: string[] = [];
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        seen.push(event.data.thread_id);
+      },
+    });
+    const { sent } = await startSend(chat, message);
+    expect(seen).toEqual(['main']);
+    expect(sent.request.thread_id).toBe('main');
+  });
+
+  it("keeps the host's thread_id when no response has a context", async () => {
+    const chat = await makeDriver();
+    const { sent } = await startSend(chat, {
+      input: { text: 'hello' },
+      thread_id: 'host-thread',
+    });
+    expect(sent.request.thread_id).toBe('host-thread');
+  });
+
+  it('sends on the main thread_id after a response with a context, unless a pre:send handler sets its own', async () => {
+    const chat = await makeDriver();
+    await act(() =>
+      chat.messaging.addMessage({
+        ...textResponse('Hi', 'r1'),
+        context: { turn: 1 },
+      })
+    );
+    const seen: string[] = [];
+    chat.on({
+      type: BusEventType.PRE_SEND,
+      handler: (event: BusEventPreSend) => {
+        seen.push(event.data.thread_id);
+        if (event.data.input.text === 'edited') {
+          event.data.thread_id = 'handler-thread';
+        }
+      },
+    });
+    const request = (text: string): MessageRequest => ({
+      input: { text },
+      thread_id: 'host-thread',
+    });
+    const first = await startSend(chat, request('plain'));
+    await finishSend(first);
+    const second = await startSend(chat, request('edited'));
+    expect(seen).toEqual(['main', 'main']);
+    expect(first.sent.request.thread_id).toBe('main');
+    expect(second.sent.request.thread_id).toBe('handler-thread');
+  });
+
   it("leaves the caller's message unfrozen and unchanged, and sends a frozen copy", async () => {
     const chat = await makeDriver();
     chat.on({
