@@ -407,7 +407,14 @@ class HumanAgentServiceImpl implements HumanAgentService {
         preStartChatPayload: event.preStartChatPayload,
       });
     } catch (error) {
-      await this.abandonFailedStart(error);
+      consoleError(
+        '[startChat] An error with the service desk occurred.',
+        error
+      );
+      // An end that came first clears the chat and fires the end event, and a chat started since keeps its state.
+      if (isCurrent()) {
+        await this.abandonFailedStart(error);
+      }
       throw error;
     }
   }
@@ -417,7 +424,6 @@ class HumanAgentServiceImpl implements HumanAgentService {
    * connecting.
    */
   private async abandonFailedStart(error: unknown) {
-    consoleError('[startChat] An error with the service desk occurred.', error);
     // If it failed to start, then stop connecting and clear the service desk.
     if (this.serviceDeskCallback) {
       await this.serviceDeskCallback.setErrorStatus({
@@ -437,6 +443,10 @@ class HumanAgentServiceImpl implements HumanAgentService {
    * `pre:endChat` handlers; that end then does nothing.
    */
   async endFailedConnection(messageToUser?: string) {
+    if (this.isTellingDesk) {
+      // The end under way clears the chat and fires the end event.
+      return;
+    }
     const { store } = this.serviceManager;
     const { isConnecting } = store.getState().humanAgentState;
     // Over before the error is added, so no end or second failure in that time ends the chat again.
@@ -539,6 +549,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
   /** An end past its `pre:endChat` handlers, telling the desk and clearing the chat. */
   private deskEnding: Promise<void> | null = null;
+
+  /** True while an end past its handlers tells the desk and adds its message, before it clears the chat. */
+  private isTellingDesk = false;
 
   /**
    * Changes when an end gets past its handlers, again when that end has cleared the chat, and when a connection fails.
@@ -894,18 +907,23 @@ class HumanAgentServiceImpl implements HumanAgentService {
     this.cancelHumanAgentJoinedTimer();
     this.closeScreenShareRequestPanel(ScreenShareState.CANCELLED);
 
-    await this.endServiceDeskChat(endedByHumanAgent, preEndChatPayload);
+    this.isTellingDesk = true;
+    try {
+      await this.endServiceDeskChat(endedByHumanAgent, preEndChatPayload);
 
-    if (isConnected && showHumanAgentLeftMessage) {
-      const { responseUserProfile } = this.persistedHumanAgentState();
-      await addHumanAgentStatusMessage(
-        agentEndChatMessageType,
-        responseUserProfile,
-        true,
-        wasSuspended,
-        this.serviceManager,
-        budget
-      );
+      if (isConnected && showHumanAgentLeftMessage) {
+        const { responseUserProfile } = this.persistedHumanAgentState();
+        await addHumanAgentStatusMessage(
+          agentEndChatMessageType,
+          responseUserProfile,
+          true,
+          wasSuspended,
+          this.serviceManager,
+          budget
+        );
+      }
+    } finally {
+      this.isTellingDesk = false;
     }
 
     // Again, for work the desk began while it was told, such as a last message.
