@@ -10,7 +10,6 @@
 import dayjs from 'dayjs';
 import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
 import merge from 'lodash-es/merge.js';
-import cloneDeep from 'lodash-es/cloneDeep.js';
 import isEqual from 'lodash-es/isEqual.js';
 
 import { createChatSDK } from '../../sdk/createChatSDK';
@@ -47,7 +46,6 @@ import { OnErrorType } from '../../types/config/ErrorConfig';
 import {
   ChatInstance,
   IncreaseOrDecrease,
-  SendOptions,
 } from '../../types/instance/ChatInstance';
 import {
   AddMessageOptions,
@@ -56,7 +54,6 @@ import {
 import { loadLocale } from '../../sdk/utils/languageUtils';
 import {
   Message,
-  MessageRequest,
   MessageResponse,
   StreamChunk,
 } from '../../types/messaging/Messages';
@@ -74,7 +71,7 @@ import { createMountViewState } from '../state/initialState';
  * the rest of the boot pipeline free from null checks for optional config
  * branches. Callers can override any of these via the incoming partial config.
  */
-export const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
+const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
   assistantName: 'watsonx',
   openChatByDefault: false,
   shouldTakeFocusIfOpensAutomatically: true,
@@ -282,11 +279,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
   const instance: ChatInstance = {
     ...conversation,
 
-    send: (message: MessageRequest | string, options?: SendOptions) => {
-      debugLog('Called instance.send', message, options);
-      return instance.messaging.send(message, options);
-    },
-
     doAutoScroll: (options: AutoScrollOptions = {}) => {
       debugLog('Called instance.doAutoScroll', options);
       serviceManager.view.current?.instance.doAutoScroll(options);
@@ -312,7 +304,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {
       consoleWarn(
-        'instance.updateAssistantUnreadIndicatorVisibility is deprecated. Use launcher.showUnreadIndicator to configure this behavior.'
+        'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
       );
       debugLog(
         'Called instance.updateAssistantUnreadIndicatorVisibility',
@@ -368,11 +360,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     input: {
-      updateRawValue: (updater: (previous: string) => string) => {
-        debugLog('Called instance.input.updateRawValue');
-        serviceManager.actions.updateRawInputValue(updater);
-      },
-
       updateStructuredData: (updater) => {
         debugLog('Called instance.input.updateStructuredData');
         serviceManager.actions.updateStructuredData(updater);
@@ -388,8 +375,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         return serviceManager.actions.ensureInputEditor();
       },
     },
-
-    getState: serviceManager.publicStateService.getLive,
 
     writeableElements: createWriteableElements(),
 
@@ -417,14 +402,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     customPanels: createCustomPanelManager(serviceManager),
 
-    restartConversation: async () => {
-      debugLog('Called instance.restartConversation');
-      consoleWarn(
-        'instance.restartConversation is deprecated. Use instance.messaging.restartConversation instead.'
-      );
-      return instance.messaging.restartConversation();
-    },
-
     updateIsMessageLoadingCounter(
       direction: IncreaseOrDecrease,
       message?: string
@@ -447,10 +424,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         options: AddMessageOptions = {}
       ) => {
         debugLog('Called instance.messaging.addMessage', message, options);
-        // The chat writes its defaults onto the message, which a frozen one can't take.
-        if (Object.isFrozen(message)) {
-          message = cloneDeep(message);
-        }
         if (
           serviceManager.messageCoordinator.isRequestFromPreviousConversation(
             message.request_id
@@ -477,6 +450,11 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
           consoleError('Error in addMessageChunk', error);
           throw error;
         }
+      },
+
+      updateRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.updateRequest', requestID, edit);
+        serviceManager.messageCoordinator.updateRequest(requestID, edit);
       },
 
       ...conversation.messaging,

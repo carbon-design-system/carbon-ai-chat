@@ -258,9 +258,10 @@ export interface ChatSDKInstanceMessaging {
    * After the user stops a request, a STREAMING upsert of its response still updates the
    * message, but the stop button doesn't show again.
    *
-   * If the returned message has no `id`, Carbon AI Chat assigns `messageID`. The
-   * cancellation contract for outbound messages is unchanged — see
-   * {@link CustomSendMessageOptions}.
+   * The chat copies the message the updater returns, unless it's the `previous` message the
+   * chat passed in. An object you keep and return stays as it was. If the returned message has
+   * no `id`, Carbon AI Chat gives its copy `messageID`. The cancellation contract for outbound
+   * messages is unchanged — see {@link CustomSendMessageOptions}.
    *
    * @param messageID The stable identifier the chat uses to track this message across
    *   subsequent upserts.
@@ -275,8 +276,9 @@ export interface ChatSDKInstanceMessaging {
    *   and the message isn't stored.
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
-   *   `false` indefinitely. The host is responsible for sending a terminal write, or for
-   *   calling `cancelCurrentMessageRequest` (or restarting the conversation) to settle it.
+   *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
+   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts

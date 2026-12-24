@@ -102,6 +102,7 @@ import {
   BusEventType,
 } from '../../../types/events/eventBusTypes';
 import { JSONContent } from '@tiptap/core';
+import { adoptHostMessage } from '../../utils/history1xWarnings';
 
 /**
  * The amount of time to wait when a message is sent to the service desk before displaying a warning if the service
@@ -1575,7 +1576,7 @@ class ServiceDeskCallbackImpl<
     const messageResponse =
       typeof message === 'string'
         ? createMessageResponseForText(message)
-        : message;
+        : adoptHostMessage(this.serviceManager, message);
     addDefaultsToMessage(messageResponse);
     if (messageResponse.output?.generic?.length) {
       messageResponse.output.generic.forEach((messageItem) => {

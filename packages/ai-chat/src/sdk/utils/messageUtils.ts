@@ -10,17 +10,13 @@
 import cloneDeep from 'lodash-es/cloneDeep.js';
 import { DeepPartial } from '../../types/utilities/DeepPartial';
 
-import {
-  ConversationAppConfig,
-  ConversationState,
-} from '../../types/state/ConversationState';
+import { ConversationAppConfig } from '../../types/state/ConversationState';
 import { FileUpload } from '../../types/config/ServiceDeskConfig';
 import {
   LocalMessageItem,
   MessageErrorState,
 } from '../../types/messaging/LocalMessageItem';
 import { FileStatusValue } from './constants';
-import { findLastWithMap } from './lang/arrayUtils';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import type { JSONContent } from '@tiptap/core';
 import {
@@ -31,7 +27,6 @@ import {
   CarouselItem,
   CompleteItemChunk,
   ConnectToHumanAgentItem,
-  DateItem,
   EventInput,
   FinalResponseChunk,
   GenericItem,
@@ -56,8 +51,6 @@ import {
   UserDefinedItem,
   WithBodyAndFooter,
 } from '../../types/messaging/Messages';
-
-const THREAD_ID_MAIN = 'main';
 
 /**
  * Node types in a display-content doc that are structure alone. Anything else is a
@@ -136,14 +129,6 @@ function isResponse(message: unknown): message is MessageResponse {
   return message && (message as MessageResponse).output !== undefined;
 }
 
-function isDateResponseType(
-  localMessage: LocalMessageItem
-): localMessage is LocalMessageItem<DateItem> {
-  return (
-    (localMessage?.item.response_type as string) === MessageResponseTypes.DATE
-  );
-}
-
 /**
  * Adds default values to the given MessageResponse.
  */
@@ -152,9 +137,6 @@ function addDefaultsToMessage<T extends MessageResponse | MessageRequest>(
 ): T {
   if (!fullMessage.id) {
     fullMessage.id = uuid();
-  }
-  if (!fullMessage.thread_id) {
-    fullMessage.thread_id = THREAD_ID_MAIN;
   }
   if (!fullMessage.history) {
     fullMessage.history = {};
@@ -371,7 +353,6 @@ function createMessageRequestForChoice(
 
   const messageRequest: MessageRequest = {
     id: uuid(),
-    thread_id: THREAD_ID_MAIN,
     input,
   };
   messageRequest.history = {
@@ -406,7 +387,6 @@ function createMessageRequestForButtonItemOption(
 
   const messageRequest: MessageRequest = {
     id: uuid(),
-    thread_id: THREAD_ID_MAIN,
     input,
   };
 
@@ -435,7 +415,6 @@ function createWelcomeRequest(): MessageRequest {
       silent: true,
       is_welcome_request: true,
     },
-    thread_id: THREAD_ID_MAIN,
   });
 }
 
@@ -487,27 +466,11 @@ function createMessageRequestForFileUpload(upload: FileUpload): MessageRequest {
   });
 }
 
-function createMessageRequestForDate(
-  inputString: string,
-  userString: string,
-  relatedResponseID: string
-) {
-  const messageRequest = createMessageRequestForText(inputString);
-
-  messageRequest.history = {
-    label: userString,
-    related_message_id: relatedResponseID,
-  };
-
-  return messageRequest;
-}
-
 /**
  * Generates a {@link MessageResponse} for the given text message sent to the user.
  */
 function createMessageResponseForText(
   text: string,
-  threadID: string = THREAD_ID_MAIN,
   responseType = MessageResponseTypes.TEXT,
   context?: unknown
 ): MessageResponse {
@@ -517,7 +480,6 @@ function createMessageResponseForText(
   };
   const messageResponse: MessageResponse = {
     id: uuid(),
-    thread_id: threadID,
     output: {
       generic: [textItem],
     },
@@ -618,7 +580,6 @@ function renderAsUserDefinedMessage(
     case MessageResponseTypes.IFRAME:
     case MessageResponseTypes.VIDEO:
     case MessageResponseTypes.AUDIO:
-    case MessageResponseTypes.DATE:
     case MessageResponseTypes.CONVERSATIONAL_SEARCH:
     case MessageResponseTypes.INLINE_ERROR:
     case MessageResponseTypes.CARD:
@@ -734,21 +695,6 @@ function streamItemID(messageID: string, item: DeepPartial<GenericItem>) {
  */
 function getMediaDimensions(item: MediaItem) {
   return item.dimensions;
-}
-
-/**
- * Returns the last response message from the bot (excludes agent messages) that has a context object on it.
- */
-function getLastAssistantResponseWithContext(state: ConversationState) {
-  const messageIDs = state.assistantMessageState.messageIDs || [];
-  return findLastWithMap(
-    messageIDs,
-    state.allMessagesByID,
-    (message) =>
-      isResponse(message) &&
-      !hasLiveHumanAgentMessage(message) &&
-      Boolean(message.context)
-  ) as MessageResponse;
 }
 
 /**
@@ -879,19 +825,16 @@ export {
   hasRequestBubbleContent,
   getRequestFooterSlotName,
   hasRequestFooter,
-  isTextItem,
   isTyping,
   isPause,
   isHiddenOutputItem,
   isRequest,
   isEventRequest,
-  isDateResponseType,
   isOptionItem,
   createWelcomeRequest,
   createMessageRequestForChoice,
   createMessageRequestForText,
   createMessageResponseForText,
-  createMessageRequestForDate,
   isConnectToHumanAgent,
   renderAsUserDefinedMessage,
   hasServiceDesk,
@@ -913,10 +856,7 @@ export {
   isStreamFinalResponse,
   streamItemID,
   getMediaDimensions,
-  getLastAssistantResponseWithContext,
-  THREAD_ID_MAIN,
   isFullWidthUserDefined,
-  isSystemMessageItem,
   isStandaloneSystemMessage,
   getMessageIDForUserInput,
   getSpeakerName,

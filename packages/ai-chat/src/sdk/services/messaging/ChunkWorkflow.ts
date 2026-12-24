@@ -50,6 +50,8 @@ import {
 import { DeepPartial } from '../../../types/utilities/DeepPartial';
 import { OnErrorType } from '../../../types/config/ErrorConfig';
 import type { ServiceManager } from '../ServiceManager';
+import { warn1xHistory } from '../../utils/history1xWarnings';
+import { migrateItemFrom1x } from '../../schema/migrateHistoryFrom1x';
 
 interface RequestChunkErrors {
   restartGeneration: number;
@@ -388,7 +390,7 @@ class ChunkWorkflow {
 
       if (isCurrent()) {
         runCoreOperation(() =>
-          this.resetStopStreamingIfNeeded(isCompleteItem, chunk, messageID)
+          this.resetStopStreamingAtFinalResponse(chunk, messageID)
         );
       }
 
@@ -480,8 +482,12 @@ class ChunkWorkflow {
     if (!messageID) {
       return undefined;
     }
+    const migratedItem = migrateItemFrom1x(item);
+    if (migratedItem !== item) {
+      warn1xHistory(this.serviceManager, true);
+    }
     const { ownedItem, ownedChunk } =
-      this.incomingMessageService.prepareChunkValues(chunk, item);
+      this.incomingMessageService.prepareChunkValues(chunk, migratedItem);
     await this.serviceManager.messageCoordinator.upsertMessage(
       messageID,
       MessageState.STREAMING,
@@ -684,12 +690,16 @@ class ChunkWorkflow {
     };
   }
 
-  private resetStopStreamingIfNeeded(
-    isCompleteItem: boolean,
+  /**
+   * Ends the stop button's run for a chunk reply at its `final_response`. A
+   * `complete_item` ends one item while later items can still stream, so it
+   * leaves the button, and the reply's `cancellable: false` mark, as they are.
+   */
+  private resetStopStreamingAtFinalResponse(
     chunk: StreamChunk,
     messageID?: string
   ) {
-    if (isCompleteItem || isStreamFinalResponse(chunk)) {
+    if (isStreamFinalResponse(chunk)) {
       this.serviceManager.messageCoordinator.clearStreamingCancellation(
         messageID ??
           this.serviceManager.messageCoordinator.inboundStreaming

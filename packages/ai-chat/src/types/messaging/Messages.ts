@@ -33,9 +33,9 @@ import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon
  *
  * A request can carry fields of your own, such as an ID from your back-end. The chat never reads them. It keeps
  * them unchanged in event data, in {@link PublicConfigMessaging.customSendMessage}, in chat state, and on
- * messages you load from history. To set them with type checking, declare them on your own type that extends
- * this one. Messages the chat hands back are typed without your fields, so check that a field is there before
- * you use it.
+ * messages you load from history. Set them on the request like any declared field. When you read one back, its
+ * type is `unknown`, so narrow it before you use it, for example with `typeof`. To tell a request from a
+ * response, use {@link isMessageRequest} or {@link isMessageResponse}.
  *
  * @category Messaging
  * @category SDK
@@ -44,6 +44,9 @@ interface MessageRequest<TInputType extends BaseMessageInput = MessageInput> {
   /**
    * The unique identifier for this request object. This value may be assigned by the client when a request is
    * made but should be assigned by the service if one is not provided.
+   *
+   * Set it on each request you pass to the chat, such as in history. The chat fills in a missing one, but 3.0 will
+   * require it.
    */
   id?: string;
 
@@ -71,22 +74,14 @@ interface MessageRequest<TInputType extends BaseMessageInput = MessageInput> {
   context?: unknown;
 
   /**
-   * An ID for the thread this request belongs to. If you leave it out, the chat sets it to `"main"`. The chat
-   * doesn't use the value.
-   *
-   * @deprecated Removed in 2.0.0, and the chat stops setting it. Nothing replaces it, because the chat never used
-   * it. If you keep your own value here, you can go on setting it. From 2.0.0, the chat carries it like any field
-   * of your own, typed `unknown`.
+   * Reserved, so a request can't pass for a response. A request never has `output`.
    */
-  thread_id?: string;
+  output?: never;
 
   /**
-   * An ID for the parent of the thread this request belongs to. The chat doesn't set or use it.
-   *
-   * @deprecated Removed in 2.0.0. Nothing replaces it, because the chat never used it. If you keep your own value
-   * here, you can go on setting it. From 2.0.0, the chat carries it like any field of your own, typed `unknown`.
+   * A field of your own. The chat keeps it and never reads it.
    */
-  parent_thread_id?: string;
+  [key: string]: unknown;
 }
 
 /**
@@ -362,9 +357,10 @@ interface MessageInput extends BaseMessageInput {
  * in response to a previous message request.
  *
  * A response can carry fields of your own, such as an ID from your back-end. The chat never reads them. It keeps
- * them unchanged in event data, in chat state, and on messages you load from history. To set them with type
- * checking, declare them on your own type that extends this one. Messages the chat hands back are typed without
- * your fields, so check that a field is there before you use it.
+ * them unchanged in event data, in chat state, and on messages you load from history. Set them on the response
+ * like any declared field. When you read one back, its type is `unknown`, so narrow it before you use it, for
+ * example with `typeof`. To tell a response from a request, use {@link isMessageResponse} or
+ * {@link isMessageRequest}.
  *
  * @category Messaging
  * @category SDK
@@ -372,6 +368,9 @@ interface MessageInput extends BaseMessageInput {
 interface MessageResponse<TGenericType = GenericItem[]> {
   /**
    * A unique identifier for this response object.
+   *
+   * Set it on each response you add or load. The chat fills in a missing one, and a development build warns, but
+   * 3.0 will require it.
    */
   id?: string;
 
@@ -395,16 +394,6 @@ interface MessageResponse<TGenericType = GenericItem[]> {
   context?: unknown;
 
   /**
-   * An ID for the thread this response belongs to. If you leave it out, the chat sets it to `"main"`. The chat
-   * doesn't use the value.
-   *
-   * @deprecated Removed in 2.0.0, and the chat stops setting it. Nothing replaces it, because the chat never used
-   * it. If you keep your own value here, you can go on setting it. From 2.0.0, the chat carries it like any field
-   * of your own, typed `unknown`.
-   */
-  thread_id?: string;
-
-  /**
    * Used to store private state information about the message.
    *
    * @internal
@@ -420,6 +409,17 @@ interface MessageResponse<TGenericType = GenericItem[]> {
    * Options for the {@link MessageResponse}. This includes metadata about the user or assistant sending this response.
    */
   message_options?: MessageResponseOptions;
+
+  /**
+   * Reserved, so a response can't pass for a request. A response never has `input`, because the chat treats a
+   * message with `input` as a request.
+   */
+  input?: never;
+
+  /**
+   * A field of your own. The chat keeps it and never reads it.
+   */
+  [key: string]: unknown;
 }
 
 /**
@@ -488,11 +488,6 @@ enum MessageResponseTypes {
    * Displays an audio clip to the user using an audio player.
    */
   AUDIO = 'audio',
-
-  /**
-   * Asks the user to provide a date. This may result in a date picker being presented to the user.
-   */
-  DATE = 'date',
 
   /**
    * Displays a general error message to the user and include developer info to be logged and to debug.
@@ -712,15 +707,26 @@ export interface ItemStreamingMetadata {
  * {@link ChainOfThoughtStep.status}. An icon reflecting this status is rendered
  * in the chain-of-thought view; when omitted, the UI assumes success.
  *
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
+ * on 1.x. Until it has one, put the status in the step's `title` or `content`.
+ *
  * @category Messaging
  * @category SDK
  */
 export const ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
+/**
+ * @deprecated Removed in 2.0.0, with {@link ChainOfThoughtStep}. A {@link ReasoningStep} has no status
+ * on 1.x. Until it has one, put the status in the step's `title` or `content`.
+ */
 export type ChainOfThoughtStepStatus = _ChainOfThoughtStepStatus;
 
 /**
  * A chain of thought step is meant to show tool calls and other steps made by your agent
  * to reach its final answer.
+ *
+ * @deprecated Removed in 2.0.0, with {@link MessageResponseOptions.chain_of_thought}. Send each step as a
+ * {@link ReasoningStep} in {@link MessageResponseOptions.reasoning} instead. Its `title` and markdown
+ * `content` can hold the tool name, input, and output.
  *
  * @category Messaging
  * @category SDK
@@ -981,7 +987,6 @@ type GenericItem<TUserDefinedType = Record<string, unknown>> =
   | IFrameItem<TUserDefinedType>
   | VideoItem<TUserDefinedType>
   | AudioItem<TUserDefinedType>
-  | DateItem<TUserDefinedType>
   | InlineErrorItem<TUserDefinedType>
   | CardItem<TUserDefinedType>
   | CarouselItem<TUserDefinedType>
@@ -1128,19 +1133,7 @@ interface TextItem<
  * @category Messaging
  * @category SDK
  */
-export type SystemMessageVariant =
-  | 'default'
-  | 'divider'
-  /**
-   * @deprecated Renders the same as `'divider'` (a divider above the text). Use `'divider'`
-   * instead. Will be removed in the next major version.
-   */
-  | 'date'
-  /**
-   * @deprecated Renders the same as `'divider'` (a divider above the text). Use `'divider'`
-   * instead. Will be removed in the next major version.
-   */
-  | 'agent';
+export type SystemMessageVariant = 'default' | 'divider';
 
 /**
  * A system message item that can be returned in a message response. System messages are used for
@@ -1168,7 +1161,7 @@ interface SystemMessageItem<
   /**
    * How the system line is presented when the message renders as a **standalone** system line
    * (response contains only system items): default helper text, or a divider above the text
-   * (`'divider'`, and the deprecated `'agent'` and `'date'`). When system items render **inline**
+   * (`'divider'`). When system items render **inline**
    * inside a bubble, `variant` is ignored and the default inline style is used.
    * @default 'default'
    */
@@ -2105,16 +2098,6 @@ interface GridItem<TUserDefinedType = Record<string, unknown>>
 }
 
 /**
- * This is the response item that represents a request for a date which should prompt the client to use a date picker or
- * similar control to provide a date. There are currently no additional properties of the response.
- *
- * @category Messaging
- * @category SDK
- */
-type DateItem<TUserDefinedType = Record<string, unknown>> =
-  BaseGenericItem<TUserDefinedType>;
-
-/**
  * @category Messaging
  */
 interface Chunk {
@@ -2283,6 +2266,10 @@ interface MessageResponseOptions {
    *
    * Reasoning steps can include that kind of detail depending on your use case, but is meant more for user friendly
    * content than debugging technical internal content.
+   *
+   * @deprecated Removed in 2.0.0, with the chain-of-thought view. Show tool calls and other agent steps as
+   * {@link MessageResponseOptions.reasoning} steps instead. A {@link ReasoningStep} takes markdown or
+   * response items as its `content`, so it can hold a tool's input and output.
    */
   chain_of_thought?: ChainOfThoughtStep[];
 }
@@ -2528,6 +2515,9 @@ interface FinalResponseChunk {
   /**
    * The final message response. If this response contains items that were streamed,
    * those items should include {@link ItemStreamingMetadata.id} to avoid remounts.
+   *
+   * The chat copies this message before it adds its defaults, then freezes the copy. Your
+   * object stays as it was and isn't frozen. To know the message's ID, set `id` yourself.
    */
   final_response: MessageResponse;
 }
@@ -2646,7 +2636,6 @@ export {
   ConnectToHumanAgentItemTransferInfo,
   ConversationalSearchItem,
   ConversationalSearchItemCitation,
-  DateItem,
   EventInput,
   EventInputData,
   FinalResponseChunk,
