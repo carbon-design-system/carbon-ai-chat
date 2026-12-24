@@ -8,28 +8,28 @@
  */
 
 /**
- * Single source of truth for the {@link PublicConfig} fields that the
+ * Single source of truth for the {@link ChatUIConfig} fields that the
  * `cds-aichat-container` and `cds-aichat-custom-element` web components expose
  * as flattened top-level attributes/properties.
  *
  * Both components build their Lit reactive properties and reconstruct a
  * `PublicConfig` from this one table, so every config field is declared in
- * exactly one place. Adding a field to {@link PublicConfig} requires adding a
+ * exactly one place. Adding a field to {@link ChatUIConfig} requires adding a
  * single entry here — the compile-time guard at the bottom of this file fails
  * the build until that happens.
  */
 
 import type { ComplexAttributeConverter, PropertyDeclaration } from 'lit';
 
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 
 /**
- * A single flattened-config field: a {@link PublicConfig} key plus the exact
+ * A single flattened-config field: a {@link ChatUIConfig} key plus the exact
  * Lit property options used to expose it on the web components.
  */
 export interface FlattenedConfigFieldEntry {
-  /** The {@link PublicConfig} key this entry maps to. */
-  readonly name: keyof PublicConfig;
+  /** The {@link ChatUIConfig} key this entry maps to. */
+  readonly name: keyof ChatUIConfig;
   /** The Lit property declaration options for this field. */
   readonly options: PropertyDeclaration;
   /**
@@ -58,7 +58,7 @@ const aiEnabledConverter: ComplexAttributeConverter<boolean | undefined> = {
 };
 
 /**
- * Every {@link PublicConfig} field exposed as a flattened attribute/property
+ * Every {@link ChatUIConfig} field exposed as a flattened attribute/property
  * on the web components, with the exact Lit property options for each.
  *
  * `as const satisfies` keeps the `name` values as string literals (required by
@@ -145,18 +145,18 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
 
 /**
  * The shape consumed by {@link resolveFlattenedConfig}: any flattened
- * {@link PublicConfig} field, plus the base `config` object and the synthetic
+ * {@link ChatUIConfig} field, plus the base `config` object and the synthetic
  * `aiDisabled` opt-out. Both web components structurally satisfy this.
  */
-export interface FlattenedConfigSource extends Partial<PublicConfig> {
+export interface FlattenedConfigSource extends Partial<ChatUIConfig> {
   /** Base config object; flattened fields override individual keys on it. */
-  config?: PublicConfig;
+  config?: ChatUIConfig;
   /** Synthetic opt-out attribute; when true it forces `aiEnabled` to false. */
   aiDisabled?: boolean;
 }
 
 /**
- * Builds a {@link PublicConfig} from a flattened source by layering each
+ * Builds a {@link ChatUIConfig} from a flattened source by layering each
  * defined flattened field over the base `config` object.
  *
  * Pure and DOM-free so it can be unit tested directly.
@@ -166,8 +166,8 @@ export interface FlattenedConfigSource extends Partial<PublicConfig> {
  */
 export function resolveFlattenedConfig(
   source: FlattenedConfigSource
-): PublicConfig {
-  const resolved: PublicConfig = { ...(source.config ?? {}) };
+): ChatUIConfig {
+  const resolved: ChatUIConfig = { ...(source.config ?? {}) };
 
   for (const field of FLATTENED_PUBLIC_CONFIG_FIELDS) {
     // aiEnabled is resolved together with aiDisabled below.
@@ -196,7 +196,7 @@ export function resolveFlattenedConfig(
  *
  * `_AssertTableCoversPublicConfig` fails to compile unless the set of field
  * names in {@link FLATTENED_PUBLIC_CONFIG_FIELDS} is exactly `keyof
- * PublicConfig`. Adding a field to {@link PublicConfig} without adding it to
+ * PublicConfig`. Adding a field to {@link ChatUIConfig} without adding it to
  * the table — or vice versa — breaks the build here.
  */
 type Equals<A, B> =
@@ -210,5 +210,5 @@ type FlattenedFieldName =
 // The `_` prefix matches the lint config's varsIgnorePattern; this alias only
 // exists to be type-checked.
 type _AssertTableCoversPublicConfig = Expect<
-  Equals<FlattenedFieldName, keyof PublicConfig>
+  Equals<FlattenedFieldName, keyof ChatUIConfig>
 >;

@@ -19,8 +19,8 @@
  *   - `<cds-aichat-custom-element>` (custom element)
  *   - `WriteableElementName.CUSTOM_HEADER`
  *   - `onBeforeRender` callback + `instance.writeableElements`
- *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.layout.showFrame`, `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `onBeforeRender` handler in `Demo.render()`.
  */
@@ -28,8 +28,8 @@
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
 import {
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   WriteableElementName,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -37,7 +37,7 @@ import { customElement } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // route outbound messages through a client-side mock so this example runs
     // without a back end; see `./customSendMessage.ts`.
@@ -63,7 +63,7 @@ export class Demo extends LitElement {
 
   // Called before the React tree first renders; write to writeableElements here
   // so the custom header is present on the very first paint — no flash.
-  private onBeforeRender = (instance: ChatInstance) => {
+  private onBeforeRender = (instance: ChatUIInstance) => {
     const node = instance.writeableElements[WriteableElementName.CUSTOM_HEADER];
 
     // Build a simple header bar

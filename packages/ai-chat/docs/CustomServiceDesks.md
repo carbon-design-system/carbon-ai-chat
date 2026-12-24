@@ -67,7 +67,7 @@ React (stable via useCallback):
 
 ```tsx
 const myFactory = useCallback(
-  (params: ServiceDeskFactoryParameters) => new MyServiceDesk(params),
+  (params: ServiceDeskFactoryOptions) => new MyServiceDesk(params),
   []
 );
 
@@ -79,9 +79,8 @@ Web Components / Lit (stable class field):
 ```ts
 @customElement('my-app')
 export class MyApp extends LitElement {
-  private readonly serviceDeskFactory = (
-    params: ServiceDeskFactoryParameters
-  ) => new MyServiceDesk(params);
+  private readonly serviceDeskFactory = (params: ServiceDeskFactoryOptions) =>
+    new MyServiceDesk(params);
   render() {
     return html`<cds-aichat-container
       .serviceDeskFactory=${this.serviceDeskFactory} />`;
@@ -99,11 +98,11 @@ Carbon AI Chat also provides a callback API so the service desk can talk back. F
 
 ### Communicating from the Carbon AI Chat to your service desk
 
-The `serviceDeskFactory` config property expects a factory function that returns an object of functions or a class and receives {@link ServiceDeskFactoryParameters}. Carbon AI Chat calls the returned class or functions as needed to communicate with your integration.
+The `serviceDeskFactory` config property expects a factory function that returns an object of functions or a class and receives {@link ServiceDeskFactoryOptions}. Carbon AI Chat calls the returned class or functions as needed to communicate with your integration.
 
 ### Communicating from your service desk to the Carbon AI Chat
 
-The factory receives a callback object in {@link ServiceDeskFactoryParameters}. These callbacks are the functions you call inside your service desk code to communicate information back to the Carbon AI Chat.
+The factory receives a callback object in {@link ServiceDeskFactoryOptions}. These callbacks are the functions you call inside your service desk code to communicate information back to the Carbon AI Chat.
 
 ### Interaction flow
 

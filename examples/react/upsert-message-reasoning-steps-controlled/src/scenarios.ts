@@ -30,7 +30,7 @@
  * Start reading at: `runControlledReasoningScenario()`.
  */
 
-import type { ChatInstance } from '@carbon/ai-chat';
+import type { ChatUIInstance } from '@carbon/ai-chat';
 import {
   MessageResponseTypes,
   MessageState,
@@ -129,7 +129,7 @@ function buildSnapshot(
 }
 
 async function pushMessageOptions(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   messageOptions: MessageResponseOptions,
   signal?: AbortSignal
@@ -147,7 +147,7 @@ async function pushMessageOptions(
 }
 
 async function streamText(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   responseID: string,
   text: string,
   signal?: AbortSignal,
@@ -181,7 +181,7 @@ async function streamText(
 }
 
 export async function runControlledReasoningScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   signal?: AbortSignal
 ) {
   if (signal?.aborted) {

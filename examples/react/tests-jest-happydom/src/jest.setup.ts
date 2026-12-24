@@ -20,7 +20,7 @@
  *
  * Why happy-dom (vs jsdom): happy-dom implements custom elements and shadow
  * DOM faithfully enough that Lit components actually upgrade and render,
- * which is what makes PageObjectId-based shadow-DOM queries work here;
+ * which is what makes PageObjectID-based shadow-DOM queries work here;
  * jsdom's shadow-DOM support is partial and wouldn't run those paths.
  *
  * Start reading at: the beforeAll that calls loadAllLazyDeps -- that single

@@ -21,8 +21,8 @@ import { createElement, type ComponentType } from 'react';
 import { ChatContainer, ChatCustomElement } from '@carbon/ai-chat';
 import ContainerHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 import CustomElementHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
-import type { ChatInstance, PublicConfig } from '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
-import type { ChatInstance as OuterInstance, PublicConfig as OuterConfig } from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import type { ChatUIInstance, ChatUIConfig } from '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
+import type { ChatUIInstance as OuterInstance, ChatUIConfig as OuterConfig } from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import { inlineMarkdownStyles } from '@carbon/ai-chat-components/es/components/markdown/index.js';
 const containerConstructor: CustomElementConstructor = ContainerHost;
 const outerConstructor: CustomElementConstructor = CustomElementHost;
@@ -47,9 +47,9 @@ container.aiEnabled = 'yes';
 // @ts-expect-error Both hosts retain their config field types.
 outer.openChatByDefault = 'yes';
 // Host paths still publish the root types they resolved to before.
-const hostConfig: PublicConfig = { openChatByDefault: true };
+const hostConfig: ChatUIConfig = { openChatByDefault: true };
 const outerConfig: OuterConfig = hostConfig;
-type HostInstances = [ChatInstance, OuterInstance];
+type HostInstances = [ChatUIInstance, OuterInstance];
 // The package publishes inline Markdown styles as a resolvable CSSResult.
 const regularStyles: CSSResult = inlineMarkdownStyles;
 type IsAny<T> = 0 extends 1 & T ? true : false;

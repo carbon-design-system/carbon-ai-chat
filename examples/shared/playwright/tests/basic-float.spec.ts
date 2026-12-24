@@ -18,29 +18,29 @@
  * focus return to the launcher is recorded as a fixme.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await page.getByTestId(PageObjectID.LAUNCHER).click();
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('opens from the launcher with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('closes and reopens from the launcher by keyboard', async ({ page }) => {
   await page.getByRole('button', { name: /close|minimi/i }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeHidden();
+  const launcher = page.getByTestId(PageObjectID.LAUNCHER);
   // Focus does not return to the launcher on close (see the fixme below).
   await launcher.focus();
   await page.keyboard.press('Enter');
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 // Observed: focus falls to <body> on close, although the built-in launcher
@@ -51,20 +51,20 @@ test.fixme('returns focus to the launcher when the chat closes', async ({
 }) => {
   await page.getByRole('button', { name: /close|minimi/i }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
-  await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeFocused();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeHidden();
+  await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeFocused();
 });
 
 test('settles one streamed mock reply and clears the prompt', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('stream request');
   await expect(input).toHaveValue('stream request');
   await page.getByRole('button', { name: /send/i }).click();
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('Vel congue semper, rhoncus tempus nisl nam.', {
         exact: false,
       })
@@ -74,9 +74,9 @@ test('settles one streamed mock reply and clears the prompt', async ({
 });
 
 test('stops a streamed reply and marks it stopped', async ({ page }) => {
-  await page.getByTestId(PageObjectId.INPUT).fill('stream request');
+  await page.getByTestId(PageObjectID.INPUT).fill('stream request');
   await page.getByRole('button', { name: /send/i }).click();
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(
     panel.getByText('Lorem ipsum odor amet', { exact: false })
   ).toBeVisible();
