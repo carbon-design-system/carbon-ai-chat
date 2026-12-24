@@ -541,11 +541,11 @@ class HumanAgentServiceImpl implements HumanAgentService {
   private deskEnding: Promise<void> | null = null;
 
   /**
-   * Counts the chat's ends, a failed connection included. An end reads it before it waits, for another end or for its
-   * `pre:endChat` handlers, and doesn't end the chat if it changed meanwhile: something else ended the chat first, and a
-   * chat started since isn't the one it was asked to end.
+   * Changes when an end gets past its handlers, again when that end has cleared the chat, and when a connection fails.
+   * Work that waits, such as an end, a start, or a message, reads it first and stops if it changed meanwhile: its chat
+   * ended, and a chat started since isn't the one it was for.
    */
-  private endCount = 0;
+  endCount = 0;
 
   /** A destroy's end; an end asked for meanwhile waits for it instead. */
   private endingOnDestroy: Promise<void> | null = null;
@@ -908,6 +908,8 @@ class HumanAgentServiceImpl implements HumanAgentService {
       );
     }
 
+    // Again, for work the desk began while it was told, such as a last message.
+    this.endCount += 1;
     this.chatStarted = false;
     this.isHumanAgentTyping = false;
     this.clearUploadingFiles();
@@ -1829,6 +1831,7 @@ class ServiceDeskCallbackImpl<
 
     // Handlers can edit the message and the profile before the message shows, except the message's ID.
     const { id } = messageResponse;
+    const { endCount } = this.service;
     const preReceiveEvent: BusEventHumanAgentPreReceive = {
       type: BusEventType.HUMAN_AGENT_PRE_RECEIVE,
       data: messageResponse,
@@ -1836,12 +1839,14 @@ class ServiceDeskCallbackImpl<
     };
     const outcome = await serviceManager.eventBus.gate(
       preReceiveEvent,
-      serviceManager.instance
+      serviceManager.instance,
+      () => this.service.endCount === endCount
     );
     if (outcome.kind === 'failed') {
       throw outcome.error;
     }
     if (outcome.kind === 'canceled') {
+      // A handler canceled it, or its chat ended while the handlers ran.
       return;
     }
     keepMessageID(messageResponse, id, BusEventType.HUMAN_AGENT_PRE_RECEIVE);
