@@ -17,7 +17,7 @@ If your own code uses Carbon web components, upgrade it to Carbon v12 too. Carbo
 
 ### What to do
 
-Set `@carbon/web-components` to the range that `@carbon/ai-chat` lists under `peerDependencies`, then reinstall.
+Set `@carbon/web-components` to the range that `@carbon/ai-chat` lists under `peerDependencies`, then reinstall. The range below is an example, so copy the one in your installed version.
 
 ### Before (1.x)
 
@@ -32,12 +32,11 @@ Set `@carbon/web-components` to the range that `@carbon/ai-chat` lists under `pe
 
 ### After (2.0)
 
-```jsonc
+```json
 {
   "dependencies": {
     "@carbon/ai-chat": "^2.0.0",
-    // Copy the range from @carbon/ai-chat's peerDependencies.
-    "@carbon/web-components": "^3.0.0-alpha.19",
-  },
+    "@carbon/web-components": "^3.0.0-beta.14"
+  }
 }
 ```

@@ -54,7 +54,7 @@ const conversationActions = {
   HA_SET_IS_CONNECTING,
   /**
    * The service desk asked to share the user's screen, or the request ended:
-   * `{ showRequest }`. Only a chat with a view gets a request.
+   * `{ showRequest }`. Dispatched only while a view is mounted.
    */
   HA_SET_SHOW_SCREEN_SHARE_REQUEST,
   /** Saved state went back to its defaults: `{ keepOpenState }`. */
