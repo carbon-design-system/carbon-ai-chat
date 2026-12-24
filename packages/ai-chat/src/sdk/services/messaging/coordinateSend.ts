@@ -69,7 +69,7 @@ async function coordinateSend(
   presentation?.requestComposerFocus();
 
   // Clear any currently active response while awaiting the next one (even before hydration).
-  serviceManager.store.dispatch(actions.setActiveResponseId(null));
+  serviceManager.store.dispatch(actions.setActiveResponseID(null));
 
   presentation?.closeHomeScreenIfOpen();
   presentation?.closeResponsePanelIfOpen();

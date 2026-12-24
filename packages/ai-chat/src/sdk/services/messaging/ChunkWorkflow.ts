@@ -338,7 +338,7 @@ class ChunkWorkflow {
       }
       if (messageID) {
         runCoreOperation(() =>
-          store.dispatch(actions.setActiveResponseId(messageID))
+          store.dispatch(actions.setActiveResponseID(messageID))
         );
       }
 

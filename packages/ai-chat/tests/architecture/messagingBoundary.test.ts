@@ -255,7 +255,7 @@ const transcriptWrites = new Set([
   'endMessageStreaming',
   'messageSetOptionSelected',
   'setConversationLifecycle',
-  'setActiveResponseId',
+  'setActiveResponseID',
   'setMessageUIProperty',
   'setMessageResponseHistoryProperty',
   'setMessageUIStateInternalProperty',

@@ -152,7 +152,7 @@ class HistoryWorkflow {
       lastMessage && isResponse(lastMessage) ? lastMessage.id : null;
 
     this.serviceManager.store.dispatch(
-      actions.setActiveResponseId(activeResponseID)
+      actions.setActiveResponseID(activeResponseID)
     );
     await this.serviceManager.messageCoordinator.createElementsForUserDefinedResponses(
       history.messageHistory
@@ -181,7 +181,7 @@ class HistoryWorkflow {
       ? history.messageHistory.allMessagesByID[lastId]
       : null;
     serviceManager.store.dispatch(
-      actions.setActiveResponseId(
+      actions.setActiveResponseID(
         lastMessage && isResponse(lastMessage) ? lastMessage.id : null
       )
     );
