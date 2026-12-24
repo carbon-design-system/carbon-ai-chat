@@ -1,0 +1,70 @@
+name: Install Playwright browsers
+description: >-
+  Installs Playwright browsers and their OS packages, caching both. Apt downloads from the runner's Ubuntu mirror can stall for minutes per package, so a cache hit reuses the .deb files and apt only downloads packages Ubuntu has updated since. Run it after `npm ci`; it reads the installed Playwright version.
+
+inputs:
+  browsers:
+    description: Space-separated Playwright browsers to install, such as `chromium firefox webkit`.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # 👇 .deb files only fit the Ubuntu release they came from, so the key carries the image too
+    - name: Compute Playwright cache key
+      id: key
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        version=$(node -p "require('playwright-core/package.json').version")
+        echo "key=playwright-${RUNNER_OS}-${ImageOS:-unknown}-${RUNNER_ARCH}-${version}-${BROWSERS// /-}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Playwright cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: cache
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/.cache/playwright-apt-archives
+        key: ${{ steps.key.outputs.key }}
+
+    - name: Seed apt with cached packages
+      if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: |
+        shopt -s nullglob
+        debs=("$HOME"/.cache/playwright-apt-archives/*.deb)
+        if (( ${#debs[@]} )); then sudo cp "${debs[@]}" /var/cache/apt/archives/; fi
+
+    - name: Keep downloaded apt packages
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-downloaded-packages
+
+    # 👇 On a hit the browsers are already present, so this only runs apt, which reuses the seeded .deb files
+    - name: Install browsers and OS dependencies
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: npx playwright install --with-deps $BROWSERS
+
+    - name: Collect apt packages for the cache
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        shopt -s nullglob
+        mkdir -p "$HOME/.cache/playwright-apt-archives"
+        debs=(/var/cache/apt/archives/*.deb)
+        if (( ${#debs[@]} )); then cp "${debs[@]}" "$HOME/.cache/playwright-apt-archives/"; fi
+
+    # 👇 Saves now, not at job end, so a failing test run still fills the cache.
+    # Merge queue refs are short-lived, so their entries would never be read again.
+    - name: Save Playwright cache
+      if: steps.cache.outputs.cache-hit != 'true' && github.event_name != 'merge_group'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/.cache/playwright-apt-archives
+        key: ${{ steps.key.outputs.key }}
