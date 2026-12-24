@@ -57,12 +57,9 @@ test('forwards negative feedback details submitted by keyboard', async ({
   const dislike = page.getByLabel('I dislike this response', { exact: true });
   await dislike.focus();
   await dislike.press('Enter');
-  // show_negative_details opens the details form instead of submitting. Its
-  // text area has no accessible name, so its placeholder tells it from the
-  // prompt; the role query skips the hidden positive-details form.
-  const details = page
-    .getByRole('textbox')
-    .and(page.getByPlaceholder('Add a comment', { exact: true }));
+  // show_negative_details opens the details form instead of submitting. The
+  // role query skips the hidden positive-details form.
+  const details = page.getByRole('textbox', { name: 'Comment', exact: true });
   await details.focus();
   await page.keyboard.type('Missing a source link');
   const submit = page.getByRole('button', { name: 'Submit', exact: true });
