@@ -389,8 +389,9 @@ export enum ErrorType {
 
   /**
    * This is used to indicate the state of errors that can happen any time during a chat where the service desk
-   * implementation has lost a connection to the back-end. If this error occurs while the user is waiting for an
-   * agent to join, it will be treated as a {@link ErrorType.CONNECTING} error instead.
+   * implementation has lost a connection to the back-end. If this error occurs while the user is waiting for the
+   * first agent to join, it will be treated as a {@link ErrorType.CONNECTING} error instead, even if a transfer has
+   * already named an agent.
    */
   DISCONNECTED = 2,
 
@@ -439,8 +440,9 @@ export interface ConnectingErrorInfo extends BaseErrorInfo {
 
 /**
  * This is used to indicate the state of errors that can happen any time during a chat where the service desk
- * implementation has lost a connection to the back-end. If this error occurs while the user is waiting for an
- * agent to join, it will be treated as a {@link ErrorType.CONNECTING} error instead.
+ * implementation has lost a connection to the back-end. If this error occurs while the user is waiting for the
+ * first agent to join, it will be treated as a {@link ErrorType.CONNECTING} error instead, even if a transfer has
+ * already named an agent.
  *
  * @category Service desk
  * @category SDK

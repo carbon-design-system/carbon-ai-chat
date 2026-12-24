@@ -43,7 +43,7 @@ import type { ChatSDKHandle } from './handle';
  * | Ended after a failed reconnect | `isConnected` turns from `true` to `false` after the chat loads. `isReconnecting` turns `true` first only when the desk can reconnect. No `human_agent:endChat` fires. |
  * | The assistant returned | Nothing. What follows an end is up to you. |
  * | Screen share | Your `serviceDesk.onScreenShareRequest` callback, its `signal`, your answer, and `isScreenSharing`. With no callback, the chat declines and tells the desk. |
- * | Disconnected and reconnected | `state.get().isReadonly` is `true` while the desk reports a lost connection. |
+ * | Disconnected and reconnected | `state.get().isReadonly` is `true` while the desk reports a lost connection. If no agent has joined yet, the chat ends instead, as in "Can't connect", or as in "A transfer that can't connect" once the desk has named one. |
  * | Can't connect | `isConnecting` turns `false` without `isConnected`, and `human_agent:endChat` fires with `requestCancelled: true`. When the desk's `startChat` throws, `serviceDesk.startConversation()` rejects with that error; a connecting error the desk reports later, or a join timeout, doesn't reject it. When a `human_agent:pre:startChat` handler throws, `isConnecting` never turns `true` and `requestCancelled` is `false`. |
  * | No agent joined | The same as "Can't connect", once `serviceDesk.agentJoinTimeoutSeconds` passes. |
  * | The desk's own text: a connecting error's `messageToUser`, or a sent file's `errorMessage` | Nothing is added. Your desk wrote the text, so you have it. |

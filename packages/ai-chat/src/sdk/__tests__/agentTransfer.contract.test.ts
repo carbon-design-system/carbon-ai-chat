@@ -11,12 +11,18 @@ import {
   createChatSDK,
   type ChatSDKConfig,
   type ChatSDKHandle,
+  type ChatSDKHandlers,
 } from '../index';
 import {
   ErrorType,
   type ServiceDesk,
   type ServiceDeskCallback,
+  type ServiceDeskErrorInfo,
 } from '../../types/config/ServiceDeskConfig';
+import {
+  BusEventType,
+  type BusEventHumanAgentEndChat,
+} from '../../types/events/eventBusTypes';
 import {
   NOTE_AGENT,
   NOTE_TRANSFER_AGENT,
@@ -59,6 +65,11 @@ function record(sdk: ChatSDKHandle) {
   });
   return { seen, unsubscribe };
 }
+
+const LOST_CONNECTION: ServiceDeskErrorInfo = {
+  type: ErrorType.DISCONNECTED,
+  isDisconnected: true,
+};
 
 const humanAgent = (sdk: ChatSDKHandle) => sdk.state.get().humanAgent;
 
@@ -331,6 +342,102 @@ describe('SDK agent transfer', () => {
       error.mockRestore();
     }
   });
+
+  it('a connection lost after a named transfer, before anyone joins, ends the agent chat', async () => {
+    const desk = transferDesk();
+    const saved: Connection[] = [];
+    const ends: BusEventHumanAgentEndChat[] = [];
+    await withSDK(
+      async (sdk) => {
+        const ended: ChatSDKHandlers = {
+          type: BusEventType.HUMAN_AGENT_END_CHAT,
+          handler: (event: BusEventHumanAgentEndChat) => {
+            ends.push(event);
+          },
+        };
+        sdk.on(ended);
+        try {
+          await sdk.serviceDesk.startConversation();
+          await desk
+            .callback()
+            .beginTransferToAnotherAgent(NOTE_TRANSFER_AGENT);
+          expect(humanAgent(sdk).isConnected).toBe(true);
+          await desk.callback().setErrorStatus(LOST_CONNECTION);
+          const cleared = {
+            isConnected: false,
+            isTransferring: false,
+            responseUserProfile: null as null,
+          };
+          expect(humanAgent(sdk)).toMatchObject({
+            ...cleared,
+            isConnecting: false,
+          });
+          expect(sdk.state.get().isReadonly).toBe(false);
+          // A reload must not reconnect to an agent who never joined.
+          expect(saved[saved.length - 1]).toMatchObject(cleared);
+          expect(ends).toEqual([
+            {
+              type: BusEventType.HUMAN_AGENT_END_CHAT,
+              endedByHumanAgent: false,
+              requestCancelled: false,
+            },
+          ]);
+          // The user can ask for an agent again.
+          await sdk.serviceDesk.startConversation();
+          expect(humanAgent(sdk).isConnecting).toBe(true);
+        } finally {
+          sdk.off(ended);
+          await sdk.serviceDesk.endConversation();
+        }
+      },
+      () => undefined,
+      {
+        serviceDeskFactory: desk.factory,
+        humanAgentState: {
+          onStateChange: (state) => {
+            saved.push(state);
+          },
+        },
+      }
+    );
+  });
+
+  it.each([
+    ['with no transfer', async (): Promise<void> => undefined, NOTE_AGENT],
+    [
+      'during a transfer that names the next agent',
+      (callback: ServiceDeskCallback) =>
+        callback.beginTransferToAnotherAgent(NOTE_TRANSFER_AGENT),
+      NOTE_TRANSFER_AGENT,
+    ],
+    [
+      'after the named agent joins',
+      async (callback: ServiceDeskCallback) => {
+        await callback.beginTransferToAnotherAgent(NOTE_TRANSFER_AGENT);
+        await callback.agentJoined(NOTE_TRANSFER_AGENT);
+      },
+      NOTE_TRANSFER_AGENT,
+    ],
+  ])(
+    'a connection lost once an agent has joined can recover: %s',
+    async (_, arrange, profile) => {
+      await withAgent(async (sdk, callback) => {
+        await arrange(callback());
+        await callback().setErrorStatus(LOST_CONNECTION);
+        expect(sdk.state.get().isReadonly).toBe(true);
+        expect(humanAgent(sdk)).toMatchObject({
+          isConnected: true,
+          responseUserProfile: profile,
+        });
+        await callback().setErrorStatus({
+          type: ErrorType.DISCONNECTED,
+          isDisconnected: false,
+        });
+        expect(sdk.state.get().isReadonly).toBe(false);
+        expect(humanAgent(sdk).isConnected).toBe(true);
+      });
+    }
+  );
 
   it.each([
     ['names the next agent', NOTE_TRANSFER_AGENT],

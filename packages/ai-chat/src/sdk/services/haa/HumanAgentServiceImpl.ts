@@ -194,6 +194,13 @@ class HumanAgentServiceImpl implements HumanAgentService {
   chatStarted = false;
 
   /**
+   * True from a chat's start until its first agent joins. A transfer that names an agent sets `isConnected` before
+   * anyone joins, so the state alone can't tell the two apart. A chat restored after a reload leaves it `false`: the
+   * saved state doesn't say whether an agent had joined.
+   */
+  awaitingFirstAgent = false;
+
+  /**
    * True while {@link startChat} awaits its checks, before it sets {@link chatStarted}. A second
    * start in that window would pass the `chatStarted` guard.
    */
@@ -350,6 +357,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     try {
       this.chatStarted = true;
+      this.awaitingFirstAgent = true;
       this.isHumanAgentTyping = false;
       this.uploadingFiles.clear();
       this.serviceManager.store.dispatch(
@@ -1508,6 +1516,7 @@ class ServiceDeskCallbackImpl<
     }
 
     this.service.cancelHumanAgentJoinedTimer();
+    this.service.awaitingFirstAgent = false;
 
     // Update the store with the current agent's profile information.
     this.serviceManager.store.dispatch(setHumanAgentJoined(cloneDeep(profile)));
@@ -1763,10 +1772,15 @@ class ServiceDeskCallbackImpl<
       );
     }
 
+    // A transfer can name an agent before anyone joins. The state then reads connected, not connecting.
+    const isNamedOnly =
+      this.service.awaitingFirstAgent &&
+      this.persistedHumanAgentState().isConnected;
+
     // If the service desk reports a disconnected error while we're in the middle of connecting, then handle it as a
     // connecting error instead. This avoids us sending the user a message when we never actually connected.
     if (
-      isConnecting &&
+      (isConnecting || isNamedOnly) &&
       errorInfo.type === ErrorType.DISCONNECTED &&
       errorInfo.isDisconnected
     ) {
