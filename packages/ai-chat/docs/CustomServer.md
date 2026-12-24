@@ -42,8 +42,9 @@ The chat passes this function three parameters:
 The function must return a promise: mark it `async`, or return one. The chat uses that promise to:
 
 1. Set up a message queue, passing the next message to your function only after the current one completes.
-2. Show a loading indicator if the message takes a while to return (or to return its first chunk if streaming).
-3. Throw a visible error and pass an abort signal if the wait exceeds the `messaging.messageTimeoutSecs` timeout, which you set in your {@link PublicConfig} with {@link PublicConfigMessaging.messageTimeoutSecs | messageTimeoutSecs}. The default is 150 seconds. This timeout is deprecated, and 2.0.0 removes it. See [Time the request yourself](#time-the-request-yourself).
+2. Fail the turn if the promise rejects. The user's message shows as failed.
+
+The chat runs no timer on a turn. If your promise never settles, the turn stays `'submitted'` and later messages wait. To set a limit, [time the request yourself](#time-the-request-yourself). The chat also shows no loading indicator until you [ask for one](#message-loading-indicators).
 
 ## Delivering responses
 
@@ -95,16 +96,15 @@ Omitted or unknown request IDs keep the prior behavior; they do not provide this
 
 ## Time the request yourself
 
-> **Deprecated:** {@link PublicConfigMessaging.messageTimeoutSecs | messageTimeoutSecs} and {@link CancellationReason.TIMEOUT} are deprecated, and 2.0.0 removes them. On 1.x they work as before: by default, the chat cancels a send that gets no reply in 150 seconds. In 2.0.0 the chat runs no timer on a request.
+The chat never fails a turn because time passed. Your code owns the connection, so it can tell a slow backend from a dead one. If nothing answers, the turn stays `'submitted'` until your code or the user ends it.
 
-To switch now, set `messageTimeoutSecs` to `0` and time the request in `customSendMessage`. Combine the chat's abort signal with your own timeout, and pass both to `fetch`. A timeout rejects your promise, and the turn fails.
+To set a limit, combine the chat's abort signal with your own timeout, and pass both to `fetch`. A timeout rejects your promise, and the turn fails.
 
 ```typescript
 import type { MessageResponse, PublicConfig } from '@carbon/ai-chat';
 
 export const config: PublicConfig = {
   messaging: {
-    messageTimeoutSecs: 0, // Turns off the chat's own timer on 1.x.
     customSendMessage: async (request, options, instance) => {
       const result = await fetch('/api/chat', {
         method: 'POST',
@@ -126,7 +126,9 @@ export const config: PublicConfig = {
 };
 ```
 
-The chat's timer ends at the first message, chunk, or upsert. Yours covers the whole request, because reading the body also stops when the signal aborts. `AbortSignal.any` needs Safari 17.4 or Firefox 124 or later. For older browsers, abort your own `AbortController` from a timer and from the chat's signal.
+This limit covers the whole request, because reading the body also stops when the signal aborts. For a long stream, start your own timer instead, and clear it at the first chunk. `AbortSignal.any` needs Safari 17.4 or Firefox 124 or later. For older browsers, abort your own `AbortController` from a timer and from the chat's signal.
+
+If your code finds the failure somewhere else, such as a socket that closed, call {@link ChatInstanceMessaging.failTurn | failTurn}. To let users stop a turn that hasn't answered yet, set {@link PublicConfigMessaging.showStopButtonImmediately | showStopButtonImmediately}.
 
 ## Cancelling request (stop streaming)
 
@@ -222,7 +224,7 @@ async function protectStep(
 }
 ```
 
-For chunks, send a partial item with `cancellable: false`, then send one with `true` after the step. Keep the same item ID. Finalize the response as shown in step 3, including when the step fails. Disabling stop does not prevent a timeout or conversation restart.
+For chunks, send a partial item with `cancellable: false`, then send one with `true` after the step. Keep the same item ID. Finalize the response as shown in step 3, including when the step fails. Disabling stop does not prevent a conversation restart.
 
 ### 2. Listen for cancellation
 
@@ -230,7 +232,6 @@ The {@link CustomSendMessageOptions.signal | abort signal} fires when a message 
 
 - {@link CancellationReason.STOP_STREAMING} (`"Stop streaming"`) - the user clicked the stop streaming button
 - {@link CancellationReason.CONVERSATION_RESTARTED} (`"Conversation restarted"`) - the user restarted or cleared the conversation
-- {@link CancellationReason.TIMEOUT} (`"Request timeout"`) - the request exceeded the configured timeout. Deprecated, and 2.0.0 removes it with the timeout. See [Time the request yourself](#time-the-request-yourself).
 - {@link CancellationReason.CHAT_REMOVED} (`"Chat removed"`) - the chat was removed from the page. Its saved session stays, so the next chat on the page can resume the conversation. Don't end the conversation on your server for this reason.
 - {@link CancellationReason.TURN_FAILED} (`"Turn failed"`) - you marked the turn failed with {@link ChatInstanceMessaging.failTurn} while it was still running
 
@@ -246,7 +247,7 @@ async function customSendMessage(
 ) {
   let isCanceled = false;
 
-  // Listen to abort signal (handles stop button, restart/clear, timeout, removal, and failTurn)
+  // Listen to abort signal (handles stop button, restart/clear, removal, and failTurn)
   const abortHandler = () => {
     isCanceled = true;
     const reason = requestOptions.signal?.reason;
@@ -256,8 +257,6 @@ async function customSendMessage(
       console.log('User clicked stop streaming');
     } else if (reason === CancellationReason.CONVERSATION_RESTARTED) {
       console.log('Conversation was restarted/cleared');
-    } else if (reason === CancellationReason.TIMEOUT) {
-      console.log('Request timed out');
     } else if (reason === CancellationReason.CHAT_REMOVED) {
       console.log('Chat was removed; keep the conversation on the server');
     } else if (reason === CancellationReason.TURN_FAILED) {
@@ -359,9 +358,8 @@ await instance.messaging.upsertMessage(
 - The "stop streaming" button appears with `cancellable: true`. An explicit `false` disables it; see the rules above for mixed items.
 - Clicking the button fires the abort signal (with reason {@link CancellationReason.STOP_STREAMING}), but it does not stop your streaming on its own.
 - Listen for the abort signal and stop your streaming logic. After the stop button, deliver the final state. After restart or clear, skip it.
-- The abort signal also fires on conversation restarts and clears ({@link CancellationReason.CONVERSATION_RESTARTED}), on timeouts ({@link CancellationReason.TIMEOUT}), when the chat is removed from the page ({@link CancellationReason.CHAT_REMOVED}), and when you call {@link ChatInstanceMessaging.failTurn} on a running turn ({@link CancellationReason.TURN_FAILED}).
+- The abort signal also fires on conversation restarts and clears ({@link CancellationReason.CONVERSATION_RESTARTED}), when the chat is removed from the page ({@link CancellationReason.CHAT_REMOVED}), and when you call {@link ChatInstanceMessaging.failTurn} on a running turn ({@link CancellationReason.TURN_FAILED}).
 - With {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}, the button stays visible but disabled until a {@link FinalResponseChunk | final response chunk} arrives. With {@link ChatInstanceMessaging.upsertMessage | upsertMessage}, it hides when the message reaches {@link MessageState.COMPLETE | complete} (or {@link MessageState.ERROR | error}).
-- If a {@link CancellationReason.TIMEOUT | timeout} cancels the message, the UI marks it as errored. The timeout is deprecated; see [Time the request yourself](#time-the-request-yourself).
 
 ### Show the button for work outside a request
 
@@ -404,11 +402,54 @@ To send your own welcome message, set {@link PublicConfigMessaging.skipWelcome |
 
 ## Message loading indicators
 
-By default, the chat shows a loading indicator if no chunk or message arrives before your {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs | loading-indicator timeout} expires. The default is 4 seconds. To turn off this auto-show, set {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs | that timeout} to 0.
+The chat shows no loading indicator while it waits for a reply. Drive it with {@link ChatInstance.updateIsMessageLoadingCounter | updateIsMessageLoadingCounter}. Call it with `"increase"` when the send starts. Call it with `"decrease"` at the first content, or when the request fails.
 
-> **Deprecated:** {@link PublicConfigMessaging.messageLoadingIndicatorTimeoutSecs | messageLoadingIndicatorTimeoutSecs} is deprecated, and 2.0.0 removes it. On 1.x it works as before. In 2.0.0 the chat no longer shows the loading indicator on its own.
+```typescript
+import { MessageState } from '@carbon/ai-chat';
+import type { MessageResponse, PublicConfig } from '@carbon/ai-chat';
 
-To drive the indicator yourself, set the timeout to 0. Then call {@link ChatInstance.updateIsMessageLoadingCounter | updateIsMessageLoadingCounter} with `"increase"` when your work starts and `"decrease"` when it ends. Do the same if your message streams slowly, has many thinking steps, or makes long-running API calls. If you show your own loading UI, read `instance.state.get().status` instead. It's `'submitted'` while the chat waits for a reply.
+// Your own parser. Yields the whole message so far, each time it grows.
+declare function readReply(
+  result: Response
+): AsyncIterable<{ id: string; state: MessageState; message: MessageResponse }>;
+
+export const config: PublicConfig = {
+  messaging: {
+    customSendMessage: async (request, options, instance) => {
+      let isLoading = true;
+      instance.updateIsMessageLoadingCounter('increase');
+      const stopLoading = () => {
+        if (isLoading) {
+          isLoading = false;
+          instance.updateIsMessageLoadingCounter('decrease');
+        }
+      };
+
+      try {
+        const result = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(request),
+          signal: options.signal,
+        });
+        for await (const { id, state, message } of readReply(result)) {
+          stopLoading(); // The first content is here.
+          await instance.messaging.upsertMessage(id, state, () => ({
+            ...message,
+            request_id: request.id,
+          }));
+        }
+      } finally {
+        stopLoading(); // The request failed, was stopped, or had no content.
+      }
+    },
+  },
+};
+```
+
+Do the same around any slow step, such as a tool call or a long run of thinking steps. Pass text as the second argument to say what's happening. A restart or a clear sets the counter back to 0.
+
+If you show your own loading UI, read `instance.state.get().status` instead. It's `'submitted'` while the chat waits for a reply.
 
 ## Related
 
