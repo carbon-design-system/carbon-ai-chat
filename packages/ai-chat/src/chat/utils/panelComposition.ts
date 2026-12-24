@@ -27,7 +27,8 @@ import type {
 import type { ButtonItem } from '../../types/messaging/Messages';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import { ScreenShareState } from '../../types/config/ServiceDeskConfig';
-import { focusOnFirstFocusableElement } from './domUtils';
+import { composedContains } from '@carbon/ai-chat-components/es/globals/utils/focus-utils.js';
+import { focusOnFirstFocusableElement, getDeepActiveElement } from './domUtils';
 
 type PanelName =
   | 'error'
@@ -276,6 +277,20 @@ function deriveScreenSharePrompt(
   };
 }
 
+/**
+ * Whether opening `panel` left focus with nowhere to be: on the page body, or
+ * on something in the chat that the panel now covers. False when focus is in
+ * the panel already, or on a control elsewhere on the page.
+ */
+function lostFocusToPanel(panel: Element): boolean {
+  const active = getDeepActiveElement();
+  if (!active || composedContains(active, panel)) {
+    return true;
+  }
+  const chat = (panel.getRootNode() as ShadowRoot).host;
+  return composedContains(chat, active) && !composedContains(panel, active);
+}
+
 function createPanelTransitionCallbacks(
   name: Exclude<PanelName, 'error' | 'screenShare' | 'endChat'>,
   callbacks: PanelCompositionCallbacks
@@ -292,7 +307,13 @@ function createPanelTransitionCallbacks(
       if (name === 'custom') {
         callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_OPEN);
       }
-      callbacks.onPanelOpenEnd(event);
+      // A page can open history from its own button, which keeps focus.
+      if (
+        name !== 'history' ||
+        lostFocusToPanel(event.currentTarget as Element)
+      ) {
+        callbacks.onPanelOpenEnd(event);
+      }
     },
     onCloseStart: (event: CustomEvent) => {
       if (name === 'custom') {

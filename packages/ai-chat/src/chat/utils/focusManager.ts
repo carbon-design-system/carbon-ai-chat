@@ -19,11 +19,13 @@ export interface FocusManagerOptions {
   viewSourcePanelIsOpen: boolean;
   customPanelIsOpen: boolean;
   responsePanelIsOpen: boolean;
+  historyPanelIsOpen: boolean;
   disclaimer: HTMLElement | null;
   iframePanel: HasRequestFocus | null;
   viewSourcePanel: HasRequestFocus | null;
   customPanel: HasRequestFocus | null;
   responsePanel: HasRequestFocus | null;
+  historyPanel: HasRequestFocus | null;
   input: HasRequestFocus | null;
 }
 
@@ -52,6 +54,8 @@ export function requestFocus(options: FocusManagerOptions): boolean {
       target = options.customPanel;
     } else if (options.responsePanelIsOpen) {
       target = options.responsePanel;
+    } else if (options.historyPanelIsOpen) {
+      target = options.historyPanel;
     } else {
       target = options.input;
     }
