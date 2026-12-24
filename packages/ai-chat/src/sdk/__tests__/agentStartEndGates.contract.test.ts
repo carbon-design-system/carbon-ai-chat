@@ -1272,6 +1272,37 @@ describe('SDK user ends that another end waits for', () => {
   });
 });
 
+describe('SDK user ends that wait for another user end', () => {
+  it('keeps a chat a human_agent:endChat handler starts, when a second end waited for the one that fired it', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      await desk.join(sdk);
+      let next: Promise<void> | undefined;
+      const restart: ChatSDKHandlers = {
+        type: BusEventType.HUMAN_AGENT_END_CHAT,
+        handler: () => {
+          next ??= desk.join(sdk);
+        },
+      };
+      sdk.on(restart);
+      try {
+        const ends = [
+          sdk.serviceDesk.endConversation(),
+          sdk.serviceDesk.endConversation(),
+        ];
+        await bounded(Promise.all(ends), 'Both ends');
+        expect(next).toBeDefined();
+        await bounded(next, 'Next chat');
+        expect(desk.endCalls).toHaveLength(1);
+        expect(sdk.state.get().humanAgent.isConnected).toBe(true);
+      } finally {
+        sdk.off(restart);
+        await sdk.serviceDesk.endConversation();
+      }
+    });
+  });
+});
+
 describe('SDK user ends still waiting when the connection fails', () => {
   const agent = {
     id: 'gate-agent',

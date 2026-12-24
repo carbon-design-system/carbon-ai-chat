@@ -536,8 +536,9 @@ class HumanAgentServiceImpl implements HumanAgentService {
   private deskEnding: Promise<void> | null = null;
 
   /**
-   * Counts the chat's ends. An end reads it before its `pre:endChat` handlers and doesn't end the chat if it
-   * changed while they ran: another end got there first, and a chat started since isn't the one it was asked to end.
+   * Counts the chat's ends, a failed connection included. An end reads it before it waits, for another end or for its
+   * `pre:endChat` handlers, and doesn't end the chat if it changed meanwhile: something else ended the chat first, and a
+   * chat started since isn't the one it was asked to end.
    */
   private endCount = 0;
 
@@ -609,7 +610,12 @@ class HumanAgentServiceImpl implements HumanAgentService {
     showHumanAgentLeftMessage = true,
     showAssistantReturnMessage = true
   ): Promise<void> {
-    return this.trackEnd(() => {
+    const { endCount } = this;
+    return this.trackEnd(async () => {
+      if (this.endCount !== endCount) {
+        // The end this one waited for ended the chat, and a chat started since isn't the one it was asked to end.
+        return undefined;
+      }
       const budget = createOpenCleanupBudget();
       this.userEndBudget = budget;
       const ending = this.runEndChat(
@@ -734,7 +740,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
         return;
       }
       if (this.endCount !== endCount) {
-        // An end no handler can stop got there while the handlers ran.
+        // An end no handler can stop, or a failed connection, got there while the handlers ran.
         await this.deskEnding?.catch(ignoreError);
         return;
       }
