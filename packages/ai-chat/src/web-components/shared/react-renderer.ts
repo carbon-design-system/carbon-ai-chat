@@ -38,6 +38,14 @@ interface ChatRenderer {
   mount(target: HTMLElement): ChatRenderMount;
 }
 
+/**
+ * Marks a `cds-aichat` that the React `Chat` renders, on the server as well as
+ * in a browser. Server markup upgrades as soon as the element is defined,
+ * before React hydrates and supplies its renderer, so a marked element waits
+ * for that renderer instead of booting with the default one.
+ */
+const REACT_HOST_ATTRIBUTE = 'data-cds-aichat-react-host';
+
 let defaultRenderer: ChatRenderer | undefined;
 const defaultRendererReady = resolvablePromise<ChatRenderer>();
 
@@ -58,6 +66,11 @@ function whenDefaultRenderer(): Promise<ChatRenderer> {
   return defaultRendererReady;
 }
 
-export { getDefaultRenderer, installDefaultRenderer, whenDefaultRenderer };
+export {
+  getDefaultRenderer,
+  installDefaultRenderer,
+  REACT_HOST_ATTRIBUTE,
+  whenDefaultRenderer,
+};
 /** @internal */
 export type { ChatRenderer, ChatRenderMount };
