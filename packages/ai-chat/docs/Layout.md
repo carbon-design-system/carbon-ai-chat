@@ -12,7 +12,7 @@ Render the chat with {@link Chat} in React, or with the `cds-aichat` element in 
 
 The floating window is the same element with the [float layout classes](#floating-layout) on it. Your page adds a launcher button in the corner, and the window opens when a user clicks it. You switch the classes as the chat opens and closes, so you own the timing and the launcher.
 
-> **Deprecated:** {@link ChatContainer} and `cds-aichat-container` still render the built-in floating window, and 2.x keeps them working. Move to {@link Chat} or `cds-aichat` and follow [Floating layout](#floating-layout).
+> **Deprecated:** {@link ChatContainer} and `cds-aichat-container` still render the built-in floating window, but they are deprecated. Move to {@link Chat} or `cds-aichat` and follow [Floating layout](#floating-layout).
 
 For more, see the [React](./React.md) and [web components](./WebComponent.md) guides.
 

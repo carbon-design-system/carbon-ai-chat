@@ -6,7 +6,7 @@ title: Using as a web component
 
 Render the chat with the `cds-aichat` element ({@link CdsAiChatAttributes}). You size and place it with your own CSS: a sidebar, full-screen mode, content nested in your UI, or a [floating window](#float-layout).
 
-> **Deprecated:** {@link CdsAiChatContainerAttributes | cds-aichat-container} still renders the built-in floating window, and 2.x keeps it working. Move to `cds-aichat` and follow [Floating layout](./Layout.md#floating-layout). The `cds-aichat-custom-element` tag is an alias of `cds-aichat`, and 2.x keeps it working too.
+> **Deprecated:** {@link CdsAiChatContainerAttributes | cds-aichat-container} still renders the built-in floating window, but it is deprecated. Move to `cds-aichat` and follow [Floating layout](./Layout.md#floating-layout). The `cds-aichat-custom-element` tag is a deprecated alias of `cds-aichat`; use `cds-aichat`.
 
 You get the {@link ChatInstance} from {@link CdsAiChatAttributes.onBeforeRender}, which you need before any slotted content.
 
