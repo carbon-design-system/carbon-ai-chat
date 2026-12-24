@@ -15,6 +15,7 @@ import {
   ButtonItemType,
   MessageResponseTypes,
   PageObjectId,
+  ViewType,
   type BusEventPreSend,
   type ChatInstance,
   type HistoryItem,
@@ -22,6 +23,7 @@ import {
 } from '../../../aiChatEntry';
 import {
   byRole,
+  changeView,
   click,
   contractChat,
   contractSetup,
@@ -29,10 +31,12 @@ import {
   fakeBackend,
   getByTestId,
   inputField,
+  isDisabled,
   mainPanelText,
   pause,
   recordEvents,
   responseOf,
+  shownText,
   typeText,
 } from '../helpers/contract';
 
@@ -625,6 +629,162 @@ describe('input data while the first send waits for the history to load', () => 
     expect(backend.requests[1].request.input.structured_data).toBeUndefined();
     expect(instance.state.get().input.structuredData).toBeUndefined();
     expect(instance.state.get().pendingUploads).toEqual([]);
+  });
+});
+
+// @covers config.upload state.pendingUploads instance.messaging.send instance.messaging.removeFile
+describe('files a late-rejected send gives back past upload.maxFiles', () => {
+  contractSetup();
+
+  const strings = {
+    input_buttonLabel: 'Owned send',
+    fileSharing_uploadErrorTitle: 'Owned file error',
+    fileSharing_tooManyFiles: 'Owned limit of {maxFiles} file',
+    fileSharing_removeButtonTitleWithName: 'Owned remove {filename}',
+  };
+  const LIMIT_ERROR = 'Owned limit of 1 file';
+  const LIMIT_ANNOUNCEMENT = 'Owned file error. Owned limit of 1 file';
+  const FIRST_DATA: StructuredData = {
+    fields: [{ id: 'file', value: 'first' }],
+  };
+  const SECOND_DATA: StructuredData = {
+    fields: [{ id: 'file', value: 'second' }],
+  };
+
+  /**
+   * A chat with `upload.maxFiles` at 1 whose first send took one file and then rejected late: a second file
+   * started uploading during the history load. The input ends up holding both files, past the limit.
+   */
+  async function overLimitChat() {
+    const backend = fakeBackend({ autoResolve: true });
+    const history = deferred<HistoryItem[]>();
+    const customLoadHistory = vi.fn(() => history.promise);
+    const secondUpload = deferred<StructuredData>();
+    let uploads = 0;
+    const mount = await contractChat({
+      strings,
+      messaging: {
+        customSendMessage: backend.customSendMessage,
+        customLoadHistory,
+      },
+      upload: {
+        isOn: true,
+        maxFiles: 1,
+        onFileUpload: () => {
+          uploads += 1;
+          return uploads === 1
+            ? Promise.resolve(FIRST_DATA)
+            : secondUpload.promise;
+        },
+      },
+    });
+    const { instance } = mount;
+    await act(async () => {
+      await instance.messaging.addFile(
+        new File(['owned'], 'first.txt', { type: 'text/plain' })
+      );
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(false)
+    );
+    let sent: Promise<void>;
+    await act(async () => {
+      sent = instance.messaging.send('first');
+    });
+    await waitFor(() => expect(customLoadHistory).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      void instance.messaging.addFile(
+        new File(['late'], 'second.txt', { type: 'text/plain' })
+      );
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(true)
+    );
+    await act(async () => {
+      history.resolve([]);
+      await sent.catch((): undefined => undefined);
+    });
+    await act(async () => {
+      secondUpload.resolve(SECOND_DATA);
+    });
+    await waitFor(() =>
+      expect(instance.state.get().hasInFlightUploads).toBe(false)
+    );
+    return { mount, instance, backend };
+  }
+
+  it('keeps every file, shows the limit error, and blocks the send', async () => {
+    const { mount, instance, backend } = await overLimitChat();
+    try {
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      expect(
+        instance.state.get().pendingUploads.map(({ file }) => file.name)
+      ).toEqual(['first.txt', 'second.txt']);
+      await waitFor(() => expect(shownText(mount.host)).toContain(LIMIT_ERROR));
+      const send = getByTestId(PageObjectId.INPUT_SEND);
+      expect(isDisabled(send)).toBe(true);
+      await typeText('blocked');
+      await click(send);
+      await act(async () => {
+        inputField().dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+          })
+        );
+      });
+      await pause(DELIVERY_WINDOW);
+      let rejection: unknown;
+      await act(async () => {
+        rejection = await instance.messaging
+          .send('from the host')
+          .catch((error: unknown) => error);
+      });
+      expect(rejection).toBeInstanceOf(Error);
+      expect(backend.requests).toHaveLength(0);
+      expect(instance.state.get().pendingUploads).toHaveLength(2);
+    } finally {
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('clears the error and sends once the user removes a file', async () => {
+    const { mount, instance, backend } = await overLimitChat();
+    try {
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await waitFor(() => expect(shownText(mount.host)).toContain(LIMIT_ERROR));
+      await click(byRole('button', 'Owned remove first.txt'));
+      await waitFor(() =>
+        expect(isDisabled(getByTestId(PageObjectId.INPUT_SEND))).toBe(false)
+      );
+      expect(shownText(mount.host)).not.toContain(LIMIT_ERROR);
+      await click(getByTestId(PageObjectId.INPUT_SEND));
+      await waitFor(() => expect(backend.requests).toHaveLength(1));
+      expect(backend.requests[0].request.input.structured_data).toEqual(
+        SECOND_DATA
+      );
+      expect(instance.state.get().pendingUploads).toEqual([]);
+    } finally {
+      await act(async () => mount.unmount());
+    }
+  });
+
+  it('announces the limit error to screen readers', async () => {
+    const { mount, instance } = await overLimitChat();
+    try {
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await waitFor(() =>
+        expect(
+          liveRegions()
+            .map((region) => region.textContent ?? '')
+            .join(' ')
+        ).toContain(LIMIT_ANNOUNCEMENT)
+      );
+    } finally {
+      await act(async () => mount.unmount());
+    }
   });
 });
 

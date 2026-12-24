@@ -351,7 +351,8 @@ class ChatInput extends NativeChatView {
     const present =
       this.inputProps.isInputVisible &&
       (this.overMaxLength ||
-        (!this.hasUploadErrors && this.inputProps.error !== undefined));
+        (!this.hasUploadErrors &&
+          (this.overFileLimit || this.inputProps.error !== undefined)));
     if (!present) {
       this.resetError();
     } else if (!this.errorPresent) {
@@ -519,12 +520,18 @@ class ChatInput extends NativeChatView {
   private get hasUploadErrors() {
     return (this.inputProps.uploadErrors?.length ?? 0) > 0;
   }
+  /** Whether the input holds more files than it may send, as after a failed send gives its files back. */
+  private get overFileLimit() {
+    const { maxFiles, pendingUploads } = this.inputProps;
+    return maxFiles !== undefined && (pendingUploads?.length ?? 0) > maxFiles;
+  }
   private get disableSend() {
     return (
       this.inputProps.disableSend ||
       this.configDisableSend ||
       this.overMaxLength ||
       this.hasUploadErrors ||
+      this.overFileLimit ||
       this.inputProps.error !== undefined ||
       hasInFlightUpload(this.inputProps.pendingUploads)
     );
@@ -713,6 +720,20 @@ class ChatInput extends NativeChatView {
         title,
         description,
         collapsible: true,
+        live: true,
+        announcement: `${title}. ${description}`,
+      };
+    }
+    if (this.overFileLimit) {
+      const title = this.languagePack.fileSharing_uploadErrorTitle;
+      const description = this.intl.formatMessage(
+        { id: 'fileSharing_tooManyFiles' },
+        { maxFiles: props.maxFiles }
+      );
+      return {
+        title,
+        description,
+        collapsible: false,
         live: true,
         announcement: `${title}. ${description}`,
       };
@@ -964,7 +985,7 @@ class ChatInput extends NativeChatView {
       html`<cds-aichat-prompt-line-shell
         .rounded=${props.rounded}
         .expanded=${this.expanded}
-        .hasError=${props.error !== undefined || this.hasUploadErrors || this.overMaxLength}
+        .hasError=${props.error !== undefined || this.hasUploadErrors || this.overMaxLength || this.overFileLimit}
         .disabled=${props.disableInput}
         exportparts="prompt-container">
         ${this.renderPrompt(current)} ${this.renderAutocomplete(current)}
