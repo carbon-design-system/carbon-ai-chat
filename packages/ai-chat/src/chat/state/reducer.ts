@@ -52,7 +52,6 @@ import {
   SET_INITIAL_VIEW_CHANGE_COMPLETE,
   START_NEW_MOUNT,
   SET_PROMPT,
-  SET_IS_BROWSER_PAGE_VISIBLE,
   SET_SAVED_VIEW_PROPERTY,
   SET_RESPONSE_PANEL_CONTENT,
   SET_RESPONSE_PANEL_IS_OPEN,
@@ -204,16 +203,6 @@ const viewReducers: Record<string, ViewReducer> = {
       0
     ),
   }),
-
-  [SET_IS_BROWSER_PAGE_VISIBLE]: (
-    state: ViewPartitionState,
-    action: { isVisible: boolean }
-  ) => {
-    return {
-      ...state,
-      isBrowserPageVisible: action.isVisible,
-    };
-  },
 
   [UPDATE_CATASTROPHIC_ERROR_PANEL]: (
     state: ViewPartitionState,

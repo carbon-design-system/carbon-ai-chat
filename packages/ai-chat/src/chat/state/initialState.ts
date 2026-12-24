@@ -75,7 +75,6 @@ function createInitialViewState(
       : config.openChatByDefault
         ? VIEW_STATE_MAIN_WINDOW_OPEN
         : VIEW_STATE_ALL_CLOSED,
-    isBrowserPageVisible: true,
     prompt: null,
     messageItemFlags: {},
 
