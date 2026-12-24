@@ -150,6 +150,11 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   }
 
   /**
+   * `true` when a rename ends while focus is in the rename input.
+   */
+  private _focusRowAfterRename = false;
+
+  /**
    * MutationObserver to watch for changes to parent panel's always-show-actions attribute
    */
   private _parentObserver?: MutationObserver;
@@ -252,10 +257,12 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   };
 
   /**
-   * Restore focus before rendering a disabled button can drop it to the body.
+   * Restore focus before a render drops it to the body, from a disabled action
+   * or from the rename input.
    */
   willUpdate(changedProperties: Map<string, any>) {
     super.willUpdate(changedProperties);
+    this._noteRenameEnd(changedProperties);
     const menu = this.overflowMenu as (HTMLElement & { open: boolean }) | null;
     if (!changedProperties.has('actions') || !menu?.open) {
       return;
@@ -289,11 +296,33 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   }
 
   /**
+   * Removing the rename input drops focus to the body, so the row takes it
+   * back. A rename that ends because focus moved away leaves focus alone.
+   */
+  private _noteRenameEnd(changedProperties: Map<string, any>) {
+    if (
+      changedProperties.get('rename') === true &&
+      !this.rename &&
+      this.matches(':focus-within')
+    ) {
+      this._focusRowAfterRename = true;
+    }
+  }
+
+  /**
    * Handler for menu item keydown event
    *
    * * @param event The event.
    */
   private _handleMenuItemKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      // Carbon closes the menu and then focuses the trigger, but the trigger
+      // hides once the menu closes unless focus is already in this row. Focus
+      // it now, while the open menu keeps it visible.
+      this.overflowMenu?.focus();
+      return;
+    }
+
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (!this._handleMenuItemClick(event)) {
@@ -306,53 +335,57 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
       return;
     }
 
-    // Handle arrow keys
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       event.stopPropagation();
-
-      const direction = event.key === 'ArrowDown' ? 1 : -1;
-
-      // Find the menu body - the event target is the menu item
-      const target = event.target as HTMLElement;
-      const menuBody = target.closest('cds-overflow-menu-body');
-
-      if (!menuBody) {
-        return;
-      }
-
-      const menuItems = Array.from(
-        menuBody.querySelectorAll('cds-overflow-menu-item:not([disabled])')
-      ) as HTMLElement[];
-
-      if (menuItems.length === 0) {
-        return;
-      }
-
-      const currentIndex = menuItems.findIndex(
-        (item) =>
-          item.contains(document.activeElement) ||
-          item === document.activeElement ||
-          item.matches(':focus-within')
-      );
-
-      let nextIndex: number;
-      if (currentIndex === -1) {
-        // No item focused, focus first or last
-        nextIndex = direction === 1 ? 0 : menuItems.length - 1;
-      } else {
-        // Navigate to next/previous with wrapping
-        nextIndex = currentIndex + direction;
-        if (nextIndex < 0) {
-          nextIndex = menuItems.length - 1;
-        } else if (nextIndex >= menuItems.length) {
-          nextIndex = 0;
-        }
-      }
-
-      menuItems[nextIndex]?.focus();
+      this._focusAdjacentMenuItem(event, event.key === 'ArrowDown' ? 1 : -1);
     }
   };
+
+  /**
+   * Moves focus to the next or previous enabled menu item, wrapping at the
+   * ends.
+   */
+  private _focusAdjacentMenuItem(event: KeyboardEvent, direction: 1 | -1) {
+    // Find the menu body - the event target is the menu item
+    const target = event.target as HTMLElement;
+    const menuBody = target.closest('cds-overflow-menu-body');
+
+    if (!menuBody) {
+      return;
+    }
+
+    const menuItems = Array.from(
+      menuBody.querySelectorAll('cds-overflow-menu-item:not([disabled])')
+    ) as HTMLElement[];
+
+    if (menuItems.length === 0) {
+      return;
+    }
+
+    const currentIndex = menuItems.findIndex(
+      (item) =>
+        item.contains(document.activeElement) ||
+        item === document.activeElement ||
+        item.matches(':focus-within')
+    );
+
+    let nextIndex: number;
+    if (currentIndex === -1) {
+      // No item focused, focus first or last
+      nextIndex = direction === 1 ? 0 : menuItems.length - 1;
+    } else {
+      // Navigate to next/previous with wrapping
+      nextIndex = currentIndex + direction;
+      if (nextIndex < 0) {
+        nextIndex = menuItems.length - 1;
+      } else if (nextIndex >= menuItems.length) {
+        nextIndex = 0;
+      }
+    }
+
+    menuItems[nextIndex]?.focus();
+  }
 
   @HostListener('click')
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
@@ -402,6 +435,11 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
 
   connectedCallback() {
     super.connectedCallback();
+
+    // The parent menu slots this host straight into a <ul>.
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'listitem');
+    }
 
     // Inherit show-actions from parent panel if not explicitly set on this item
     const parentPanel = this.closest(`${prefix}-history-panel`);
@@ -467,6 +505,13 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   updated(changedProperties: Map<string, any>) {
     super.updated(changedProperties);
 
+    if (this._focusRowAfterRename) {
+      this._focusRowAfterRename = false;
+      this.shadowRoot
+        ?.querySelector<HTMLElement>('button.cds--side-nav__link')
+        ?.focus();
+    }
+
     if (this.input) {
       this.input.addEventListener('history-panel-item-input-cancel', () => {
         this.rename = false;
@@ -505,42 +550,44 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
       ${
         !rename
           ? html` <button class="${classes}">
-              <span part="name" class="cds--side-nav__link-text">
-                ${name}
-              </span>
-              <slot name="actions">
-                <cds-overflow-menu
-                  align="top-right"
-                  size="sm"
-                  .index=${Math.max(
-                    1,
-                    actions.findIndex((action) => !action.disabled) + 1
-                  )}
-                  @click=${adjustMenuPosition}
-                  @keydown=${handleMenuTriggerKeyDown}>
-                  ${iconLoader(OverflowMenuVertical16, {
-                    class: `${prefix}--overflow-menu__icon`,
-                    slot: 'icon',
-                  })}
-                  <span slot="tooltip-content">${overflowMenuLabel}</span>
-                  <cds-overflow-menu-body flipped>
-                    ${repeat(
-                      actions,
-                      (action) => action.text,
-                      (action) =>
-                        html`<cds-overflow-menu-item
-                          ?danger=${action.delete}
-                          ?divider=${action.divider}
-                          ?disabled=${action.disabled}
-                          @click=${handleMenuItemClick}
-                          @keydown=${handleMenuItemKeyDown}
-                          >${action.text}${action.icon}</cds-overflow-menu-item
-                        >`
+                <span part="name" class="cds--side-nav__link-text">
+                  ${name}
+                </span>
+              </button>
+              <div class="${prefix}--history-panel-item__actions">
+                <slot name="actions">
+                  <cds-overflow-menu
+                    align="top-right"
+                    size="sm"
+                    .index=${Math.max(
+                      1,
+                      actions.findIndex((action) => !action.disabled) + 1
                     )}
-                  </cds-overflow-menu-body>
-                </cds-overflow-menu>
-              </slot>
-            </button>`
+                    @click=${adjustMenuPosition}
+                    @keydown=${handleMenuTriggerKeyDown}>
+                    ${iconLoader(OverflowMenuVertical16, {
+                      class: `${prefix}--overflow-menu__icon`,
+                      slot: 'icon',
+                    })}
+                    <span slot="tooltip-content">${overflowMenuLabel}</span>
+                    <cds-overflow-menu-body flipped>
+                      ${repeat(
+                        actions,
+                        (action) => action.text,
+                        (action) =>
+                          html`<cds-overflow-menu-item
+                            ?danger=${action.delete}
+                            ?divider=${action.divider}
+                            ?disabled=${action.disabled}
+                            @click=${handleMenuItemClick}
+                            @keydown=${handleMenuItemKeyDown}
+                            >${action.text}${action.icon}</cds-overflow-menu-item
+                          >`
+                      )}
+                    </cds-overflow-menu-body>
+                  </cds-overflow-menu>
+                </slot>
+              </div>`
           : html`
               <cds-aichat-history-panel-item-input
                 value="${name}"
