@@ -10,7 +10,7 @@
 import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/dropdown/index.js';
 
-import { PublicConfig } from '@carbon/ai-chat';
+import { ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
@@ -30,7 +30,7 @@ export class DemoLifecycleSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   dropdownSelected = (event: Event) => {
     const customEvent = event as CustomEvent;

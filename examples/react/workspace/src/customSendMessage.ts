@@ -25,7 +25,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -36,7 +36,7 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 /**
  * Sends the inventory type selection options to the user.
  */
-function sendInventoryOptions(instance: ChatInstance) {
+function sendInventoryOptions(instance: ChatUIInstance) {
   // addMessage in response to user input replays the option menu when the input does not match a scripted branch.
   instance.messaging.addMessage({
     output: {
@@ -69,7 +69,7 @@ function sendInventoryOptions(instance: ChatInstance) {
 /**
  * Sends the excess inventory response with a preview card that opens the workspace panel.
  */
-function sendExcessInventoryResponse(instance: ChatInstance) {
+function sendExcessInventoryResponse(instance: ChatUIInstance) {
   // addMessage in response to user input emits a PREVIEW_CARD; clicking it triggers WORKSPACE_OPEN with type "inventory_report".
   instance.messaging.addMessage({
     output: {
@@ -96,7 +96,7 @@ function sendExcessInventoryResponse(instance: ChatInstance) {
 /**
  * Sends the current inventory response with a simple text message.
  */
-function sendCurrentInventoryResponse(instance: ChatInstance) {
+function sendCurrentInventoryResponse(instance: ChatUIInstance) {
   // addMessage in response to user input emits a PREVIEW_CARD whose additional_data.type "inventory_status" routes to the inventory_status writeable element.
   instance.messaging.addMessage({
     output: {
@@ -123,7 +123,7 @@ function sendCurrentInventoryResponse(instance: ChatInstance) {
 /**
  * Sends the outstanding orders response with a user-defined card that has a toolbar and maximize action.
  */
-function sendOutstandingOrdersResponse(instance: ChatInstance) {
+function sendOutstandingOrdersResponse(instance: ChatUIInstance) {
   // Replace with a real production implementation.
   const orders = [
     {
@@ -380,7 +380,7 @@ function sendOutstandingOrdersResponse(instance: ChatInstance) {
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Replace with a real production implementation.
   const userInput = request.input.text?.trim();

@@ -36,13 +36,12 @@ import { NativeChatView } from '../shared/NativeChatView';
 import type { InputFunctions, InputProps } from '../../utils/inputTypes';
 import type { AutocompleteContent } from '../../services/autocompleteContent';
 import type { ChatMountState } from '../../services/chatMountState';
-import { chatStore } from '../../services/attachChatView';
 import type { ToolbarAction } from '../../../types/config/HeaderConfig';
 import type { IntlShape } from '../../../sdk/utils/i18n';
 import type { LanguagePack } from '../../../types/config/LanguagePack';
 import { ChatWidthBreakpoint } from '../../../types/state/AppState';
 import { WriteableElementName } from '../../../types/instance/WriteableElements';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
 import actions from '../../../sdk/store/actions';
 import {
@@ -55,18 +54,16 @@ import {
   buildInputExtensions,
 } from '../../services/inputExtensions';
 import { resolvePromptLineMode } from './promptLineMode';
-import { createInputImperativeHandle } from '../../utils/inputImperativeHandle';
+import { createInputImperativeHandle } from './inputImperativeHandle';
 import {
   changeInputValue,
   mirrorInputValue,
   sendInputValue,
-} from '../../utils/inputValueSync';
-import { hasInFlightUpload, hasSendableInput } from '../../utils/sendableInput';
+} from './inputValueSync';
+import { hasInFlightUpload, hasSendableInput } from './sendableInput';
 import { restoreInputDraft } from '../../utils/restoreInputDraft';
 import { validateFileSelection } from '../../../sdk/utils/fileUploadValidation';
-import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
 import { consoleError } from '../../../sdk/utils/miscUtils';
-import { viewActions } from '../../state';
 
 const EMPTY_UPLOADS: FileUpload[] = [];
 /** The input's character limit when the config sets no `maxInputCharacters`. */
@@ -119,7 +116,6 @@ class ChatInput extends NativeChatView {
   private displayContent: JSONContent | null = null;
   private mirroredSlice = false;
   private trackedSlice?: boolean;
-  private hasAnnouncedShortcut = false;
   private stopPending = false;
   private listNavigated = false;
   private restored?: { prompt: PromptLineElement; agent: boolean };
@@ -291,7 +287,6 @@ class ChatInput extends NativeChatView {
     this.valueInitialized = false;
     this.displayContent = null;
     this.richLatched = false;
-    this.hasAnnouncedShortcut = false;
     this.stopPending = false;
     this.listNavigated = false;
     this.resetError();
@@ -604,19 +599,6 @@ class ChatInput extends NativeChatView {
         )
       );
     }
-    if (focused && !this.hasAnnouncedShortcut) {
-      const shortcut = chatStore(this.serviceManager).getState().view
-        .derivedConfig.keyboardShortcuts.messageFocusToggle;
-      if (shortcut.isOn) {
-        store.dispatch(
-          viewActions.announceMessage({
-            messageID: 'input_keyboardShortcutAnnouncement',
-            messageValues: { key: formatShortcutForDisplay(shortcut) },
-          })
-        );
-        this.hasAnnouncedShortcut = true;
-      }
-    }
   }
 
   private readonly removeFile = (event: CustomEvent<{ fileId: string }>) => {
@@ -803,7 +785,7 @@ class ChatInput extends NativeChatView {
       .disabled=${props.disableInput}
       .placeholder=${props.placeholder || (props.disableInput ? undefined : pack.input_placeholder) || ''}
       aria-label=${pack.input_ariaLabel}
-      .testId=${PageObjectId.INPUT}
+      .testId=${PageObjectID.INPUT}
       @cds-aichat-prompt-change=${this.change}
       @cds-aichat-prompt-focus=${(event: Event) => {
         if (current() && event.currentTarget === this.prompt) {
@@ -876,7 +858,7 @@ class ChatInput extends NativeChatView {
         .isStopStreamingButtonDisabled=${props.isStopStreamingButtonDisabled || this.stopPending}
         .buttonLabel=${pack.input_buttonLabel}
         .stopResponseLabel=${pack.input_stopResponse}
-        .testId=${PageObjectId.INPUT_SEND}
+        .testId=${PageObjectID.INPUT_SEND}
         @cds-aichat-input-send=${(event: Event) => {
           if (
             current() &&

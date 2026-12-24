@@ -39,14 +39,14 @@ const hosts = [
 const fields = `
   { name: 'aiEnabled', options: { attribute: 'ai-enabled', converter: aiEnabledConverter } },
   { name: 'assistantAvatarUrl', options: { type: String } },
-  { name: 'keyboardShortcuts', options: { type: Object } },
+  { name: 'homescreen', options: { type: Object } },
   { name: 'onError', options: { attribute: false } }
 `;
-const config = `export interface PublicConfig {
+const config = `export interface ChatUIConfig {
   /** Enables the AI theme. */
   aiEnabled?: boolean;
   assistantAvatarUrl?: string;
-  keyboardShortcuts?: Shortcuts;
+  homescreen?: HomeScreenConfig;
   onError?: (error: ErrorData) => void;
 }`;
 const configBase = `export interface ConfigBase<I = unknown> {
@@ -55,7 +55,7 @@ const configBase = `export interface ConfigBase<I = unknown> {
   dropped?: (instance: I) => void;
 }`;
 const base = `
-  import type { PublicConfig } from './config';
+  import type { ChatUIConfig } from './config';
   function buildFlattenedProperties() {
     const properties = {
       config: { attribute: false, type: Object },
@@ -65,11 +65,11 @@ const base = `
   }
   export class FlattenedConfigElement {
     /** Base settings. */
-    config?: PublicConfig;
+    config?: ChatUIConfig;
     aiDisabled?: boolean;
     public inheritedMember?: string;
     private cache?: object;
-    protected resolvedConfig?: PublicConfig;
+    protected resolvedConfig?: ChatUIConfig;
   }
 `;
 
@@ -323,12 +323,12 @@ test('derives property types and the exact special and synthetic attributes', ()
     assert.equal(members.get('aiEnabled').type.text, 'boolean');
     assert.equal(members.get('aiEnabled').description, 'Enables the AI theme.');
     assert.equal(members.get('assistantAvatarUrl').type.text, 'string');
-    assert.deepEqual(members.get('keyboardShortcuts').type, {
-      text: 'PublicConfig["keyboardShortcuts"]',
-      references: [{ name: 'PublicConfig', module: typeModule }],
+    assert.deepEqual(members.get('homescreen').type, {
+      text: 'ChatUIConfig["homescreen"]',
+      references: [{ name: 'ChatUIConfig', module: typeModule }],
     });
-    assert.equal(members.get('onError').type.text, 'PublicConfig["onError"]');
-    assert.equal(members.get('config').type.text, 'PublicConfig');
+    assert.equal(members.get('onError').type.text, 'ChatUIConfig["onError"]');
+    assert.equal(members.get('config').type.text, 'ChatUIConfig');
     assert.equal(members.get('aiDisabled').type.text, 'boolean');
     assert.deepEqual(
       declaration.attributes
@@ -340,7 +340,7 @@ test('derives property types and the exact special and synthetic attributes', ()
         { name: 'own-member', fieldName: 'ownMember' },
         { name: 'ai-enabled', fieldName: 'aiEnabled' },
         { name: 'assistantavatarurl', fieldName: 'assistantAvatarUrl' },
-        { name: 'keyboardshortcuts', fieldName: 'keyboardShortcuts' },
+        { name: 'homescreen', fieldName: 'homescreen' },
         { name: 'ai-disabled', fieldName: 'aiDisabled' },
       ]
     );
@@ -503,9 +503,9 @@ test('host interface overrides retain specialized types and table-owned attribut
   const overrides = Object.fromEntries(
     associatedHosts.map(({ attributesInterface }) => [
       attributesInterface.source,
-      `export interface ${attributesInterface.name} extends PublicConfig {
-      /** Host-specific shortcut support. */
-      keyboardShortcuts?: HostShortcuts;
+      `export interface ${attributesInterface.name} extends ChatUIConfig {
+      /** Host-specific home screen support. */
+      homescreen?: HostHomeScreenConfig;
       onError?: HostErrorHandler;
       assistantAvatarUrl?: number;
     }`,
@@ -518,13 +518,13 @@ test('host interface overrides retain specialized types and table-owned attribut
       declaration.members.map((member) => [member.name, member])
     );
     const name = associatedHosts[index].attributesInterface.name;
-    assert.deepEqual(members.get('keyboardShortcuts').type, {
-      text: `${name}["keyboardShortcuts"]`,
+    assert.deepEqual(members.get('homescreen').type, {
+      text: `${name}["homescreen"]`,
       references: [{ name, module: typeModule }],
     });
     assert.equal(
-      members.get('keyboardShortcuts').description,
-      'Host-specific shortcut support.'
+      members.get('homescreen').description,
+      'Host-specific home screen support.'
     );
     assert.equal(members.get('onError').type.text, `${name}["onError"]`);
     assert.equal(members.get('assistantAvatarUrl').type.text, 'number');
@@ -541,8 +541,8 @@ test('host interface overrides retain specialized types and table-owned attribut
     assert.ok(
       declaration.attributes.some(
         (attribute) =>
-          attribute.name === 'keyboardshortcuts' &&
-          attribute.fieldName === 'keyboardShortcuts'
+          attribute.name === 'homescreen' &&
+          attribute.fieldName === 'homescreen'
       )
     );
     assert.equal(
@@ -595,7 +595,7 @@ for (const [label, expression] of [
   });
 }
 
-test('fails when a PublicConfig field is missing from the table', () => {
+test('fails when a ChatUIConfig field is missing from the table', () => {
   assert.throws(
     () =>
       manifest({
@@ -608,7 +608,7 @@ test('fails when a PublicConfig field is missing from the table', () => {
   );
 });
 
-test('fails when the table names a field absent from PublicConfig', () => {
+test('fails when the table names a field absent from ChatUIConfig', () => {
   assert.throws(
     () =>
       manifest({
@@ -631,14 +631,14 @@ test('fails when synthetic property declarations and options disagree', () => {
   );
 });
 
-test('reads fields PublicConfig inherits from a config base, minus omitted keys', () => {
+test('reads fields ChatUIConfig inherits from a config base, minus omitted keys', () => {
   const result = manifest({
     [tablePath]: `export const FLATTENED_PUBLIC_CONFIG_FIELDS = [${fields},
       { name: 'baseOnly', options: { type: String } }
     ] as const satisfies readonly Entry[];`,
     [publicConfigPath]: config.replace(
-      'export interface PublicConfig {',
-      "export interface PublicConfig extends Omit<ConfigBase<Instance>, 'dropped'> {"
+      'export interface ChatUIConfig {',
+      "export interface ChatUIConfig extends Omit<ConfigBase<Instance>, 'dropped'> {"
     ),
   });
   const declaration = result.modules[0].declarations[0];
@@ -656,26 +656,26 @@ test('reads fields PublicConfig inherits from a config base, minus omitted keys'
   );
 });
 
-test('fails when PublicConfig extends a type that is not a config base', () => {
+test('fails when ChatUIConfig extends a type that is not a config base', () => {
   assert.throws(
     () =>
       manifest({
         [publicConfigPath]: config.replace(
-          'export interface PublicConfig {',
-          'export interface PublicConfig extends Other {'
+          'export interface ChatUIConfig {',
+          'export interface ChatUIConfig extends Other {'
         ),
       }),
     /inheritance needs explicit analyzer support/
   );
 });
 
-test('fails when PublicConfig omits a key its config base lacks', () => {
+test('fails when ChatUIConfig omits a key its config base lacks', () => {
   assert.throws(
     () =>
       manifest({
         [publicConfigPath]: config.replace(
-          'export interface PublicConfig {',
-          "export interface PublicConfig extends Omit<ConfigBase, 'absent'> {"
+          'export interface ChatUIConfig {',
+          "export interface ChatUIConfig extends Omit<ConfigBase, 'absent'> {"
         ),
       }),
     /omits "absent"/
@@ -714,7 +714,7 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     },
     [],
     hosts,
-    [{ name: 'ChatSDKConfig', source: sdkConfigPath }]
+    [{ name: 'ChatConfig', source: sdkConfigPath }]
   );
   const declaration = result.modules[0].declarations[0];
   const names = new Set(declaration.members.map((member) => member.name));
@@ -727,9 +727,9 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     )
     .statements.find(
       (node) =>
-        ts.isInterfaceDeclaration(node) && node.name.text === 'PublicConfig'
+        ts.isInterfaceDeclaration(node) && node.name.text === 'ChatUIConfig'
     );
-  const sdkConfigInterface = ts
+  const sharedConfigInterface = ts
     .createSourceFile(
       sdkConfigPath,
       sdkConfigSource,
@@ -738,21 +738,18 @@ test('reads all current source fields without loading a DOM-dependent host', () 
     )
     .statements.find(
       (node) =>
-        ts.isInterfaceDeclaration(node) && node.name.text === 'ChatSDKConfig'
+        ts.isInterfaceDeclaration(node) && node.name.text === 'ChatConfig'
     );
   assert.ok(configInterface.members.length > 0);
-  assert.ok(sdkConfigInterface.members.length > 0);
+  assert.ok(sharedConfigInterface.members.length > 0);
   for (const field of [
     ...configInterface.members,
-    ...sdkConfigInterface.members,
+    ...sharedConfigInterface.members,
   ]) {
-    if (field.name.text === 'humanAgentState') {
-      // PublicConfig omits it; persistedState saves the connection instead.
-      assert.equal(names.has(field.name.text), false);
-    } else {
-      assert.ok(names.has(field.name.text), field.name.text);
-    }
+    assert.ok(names.has(field.name.text), field.name.text);
   }
+  // Only the SDK config has it; persistedState saves the connection instead.
+  assert.equal(names.has('humanAgentState'), false);
   for (const name of [
     'onError',
     'serviceDeskFactory',

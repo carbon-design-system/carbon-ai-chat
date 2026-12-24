@@ -13,11 +13,11 @@
 
 import { FileUpload } from '../../types/config/ServiceDeskConfig';
 import { FileStatusValue, WA_CONSOLE_PREFIX } from './constants';
-import { OnErrorData, OnErrorType } from '../../types/config/ErrorConfig';
+import { ChatUIErrorData, ErrorType } from '../../types/config/ErrorConfig';
 
 /**
  * A global flag to indicate if we want to show debug messages in the browser console. This is generally set from
- * {@link PublicConfig.debug}.
+ * {@link ChatUIConfig.debug}.
  */
 let enableDebugLog = false;
 
@@ -69,7 +69,7 @@ function consoleWarn(message: string, ...args: any[]) {
 
 /**
  * Sets a global flag to indicate if we want to show debug messages in the browser console. This is generally set from
- * {@link PublicConfig.debug}.
+ * {@link ChatUIConfig.debug}.
  */
 function setEnableDebugLog(debug: boolean) {
   enableDebugLog = debug;
@@ -91,16 +91,16 @@ interface RenderErrorInfo {
 }
 
 /**
- * Returns a {@link OnErrorData} that represents an error that occurred while rendering a component.
+ * Returns a {@link ChatUIErrorData} that represents an error that occurred while rendering a component.
  */
 function createDidCatchErrorData(
   component: string,
   error: Error,
   errorInfo: RenderErrorInfo,
   isCatastrophicError?: boolean
-): OnErrorData {
+): ChatUIErrorData {
   return {
-    errorType: OnErrorType.RENDER,
+    errorType: ErrorType.RENDER,
     message: `${component}.componentDidCatch`,
     otherData: {
       error,
@@ -129,7 +129,10 @@ function isValidForUpload(upload: FileUpload) {
 /**
  * Calls the given onError function.
  */
-function callOnError(onError: (data: OnErrorData) => void, data: OnErrorData) {
+function callOnError(
+  onError: (data: ChatUIErrorData) => void,
+  data: ChatUIErrorData
+) {
   if (onError) {
     try {
       onError(data);

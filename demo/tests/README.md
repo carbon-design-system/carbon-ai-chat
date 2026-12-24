@@ -40,7 +40,7 @@ await window.setChatConfig({
 
 ```typescript
 import { test, expect } from '@playwright/test';
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import {
   prepareDemoPage,
   destroyChatSession,
@@ -74,10 +74,10 @@ test('updates header', async ({ page }) => {
 
   // Open the chat interface and wait for it to be ready
   await openChatWindow(page);
-  await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+  await waitForChatReady(page, { panelTestId: PageObjectID.MAIN_PANEL });
 
   // Verify the header title was updated
-  await expect(page.getByTestId(PageObjectId.HEADER_TITLE)).toContainText(
+  await expect(page.getByTestId(PageObjectID.HEADER_TITLE)).toContainText(
     'Carbon AI Chat'
   );
 
@@ -95,4 +95,4 @@ test('updates header', async ({ page }) => {
 - `destroyChatSession(page)` clears any existing widget between tests to prevent state leaks
 - `waitForSetChatConfigApplied(page)` waits for React state updates after `setChatConfig` calls (avoids arbitrary timeouts)
 - `openChatWindow(page)` keeps calling `changeView` until the main window opens (handles async view state changes)
-- `waitForChatReady(page, { panelTestId })` waits for hydration spinner to disappear and specified panel to appear; pass `PageObjectId.DISCLAIMER_PANEL` when a disclaimer overlays the chat or `null` when the chat should stay closed
+- `waitForChatReady(page, { panelTestId })` waits for hydration spinner to disappear and specified panel to appear; pass `PageObjectID.DISCLAIMER_PANEL` when a disclaimer overlays the chat or `null` when the chat should stay closed

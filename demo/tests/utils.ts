@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { BusEventType, PageObjectId, ViewType } from '@carbon/ai-chat/server';
+import { BusEventType, PageObjectID, ViewType } from '@carbon/ai-chat/server';
 import type { Locator, Page } from '@playwright/test';
 import * as aChecker from 'accessibility-checker';
 
@@ -298,7 +298,7 @@ export const destroyChatSession = async (page: Page) => {
  * This is useful for fullscreen layouts where the chat may start closed.
  */
 export const openChatViaLauncher = async (page: Page) => {
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
+  const launcher = page.getByTestId(PageObjectID.LAUNCHER);
   if (await launcher.isVisible({ timeout: 1000 }).catch(() => false)) {
     await launcher.click();
   }
@@ -342,17 +342,17 @@ interface WaitForChatReadyOptions {
    * Panel test id to wait for after hydration completes. Provide `null` when no specific panel visibility is
    * required (for example when the chat is expected to remain closed).
    */
-  panelTestId?: PageObjectId | null;
+  panelTestId?: PageObjectID | null;
 }
 
 export const waitForChatReady = async (
   page: Page,
   {
     timeout = 30_000,
-    panelTestId = PageObjectId.MAIN_PANEL,
+    panelTestId = PageObjectID.MAIN_PANEL,
   }: WaitForChatReadyOptions = {}
 ) => {
-  const hydratingPanel = page.getByTestId(PageObjectId.HYDRATING_PANEL);
+  const hydratingPanel = page.getByTestId(PageObjectID.HYDRATING_PANEL);
   try {
     await hydratingPanel.waitFor({ state: 'hidden', timeout });
   } catch (error) {

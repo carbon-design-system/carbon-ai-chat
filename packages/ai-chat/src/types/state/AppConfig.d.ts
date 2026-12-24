@@ -7,13 +7,12 @@
  *  @license
  */
 
-import { PublicConfig } from '../config/PublicConfig';
+import { ChatUIConfig } from '../config/PublicConfig';
 import { HeaderConfig } from '../config/HeaderConfig';
 import { LayoutConfig } from '../config/LayoutConfig';
 import { ThemeState } from './ThemeState';
 import ObjectMap from '../utilities/ObjectMap';
 import { LauncherConfig } from '../config/LauncherConfig';
-import { ChatShortcutConfig } from '../config/ShortcutConfig';
 
 /**
  * The prebuilt chat's `config` slice: the host's whole public config. The
@@ -23,7 +22,7 @@ interface AppConfig {
   /**
    * The original set of public configuration data provided by the user.
    */
-  public: PublicConfig;
+  public: ChatUIConfig;
 }
 
 /**
@@ -56,15 +55,6 @@ interface DerivedConfig {
    * Passed launcher config merged with defaults.
    */
   launcher: LauncherConfig;
-
-  /**
-   * Passed keyboard shortcuts merged with defaults, field by field. The single source of
-   * truth for whether a shortcut is active — every consumer reads the resolved value from
-   * here rather than defaulting the raw public config itself.
-   */
-  keyboardShortcuts: {
-    messageFocusToggle: Required<ChatShortcutConfig>;
-  };
 }
 
 export { AppConfig, DerivedConfig };

@@ -6,7 +6,7 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` that hosts the chat 
 
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` to reuse the library's sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`).
 - Mounting `<cds-aichat-custom-element>` inside a host element positioned as a fixed 360px sidebar by those classes.
-- Toggling the chat open and closed from a host header button via `ChatInstance.changeView`.
+- Toggling the chat open and closed from a host header button via `ChatUIInstance.changeView`.
 - Driving the slide-in and slide-out animation with the `VIEW_CHANGE` and `VIEW_PRE_CHANGE` bus events so the chat only unmounts after the CSS transition completes.
 - Using `layout.corners: CornersType.SQUARE` so the chat sits flush inside the sidebar chrome.
 - Wiring a mock backend through `customSendMessage`.
@@ -22,10 +22,10 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` that hosts the chat 
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to the view-change bus events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to the view-change bus events. |
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |
-| `ChatInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
+| `ChatUIInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
 | `ViewType` | enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
 | `layout.corners` | property | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | property | Opens the chat on mount. |
