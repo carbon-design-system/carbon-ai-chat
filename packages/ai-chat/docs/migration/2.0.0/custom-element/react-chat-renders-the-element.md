@@ -21,7 +21,7 @@ items:
 
 ### Who is affected
 
-React hosts that use `ChatCustomElement`. It is now {@link Chat}, and its props are {@link ChatProps}. The old names still work in 2.x as aliases, and your editor strikes them through.
+React hosts that use `ChatCustomElement`. It is now {@link Chat}, and its props are {@link ChatProps}. The old names still work, as deprecated aliases, and your editor strikes them through.
 
 The DOM changed for both names. In 1.x, the component rendered a `div` with your `className` and `id`, and put `cds-aichat-container` inside it. Now it renders `<cds-aichat>` with your `className` and `id`, and no `div`.
 

@@ -777,8 +777,7 @@ interface ChatProps extends Omit<PublicConfig, 'markdown'> {
  *
  * @deprecated Use {@link ChatProps} with {@link Chat}, and apply the float
  * layout classes yourself, as
- * [Floating layout](../../../docs/Layout.md#floating-layout) shows. 2.x keeps
- * `ChatContainer` working.
+ * [Floating layout](../../../docs/Layout.md#floating-layout) shows.
  * @category React
  */
 interface ChatContainerProps extends Omit<
