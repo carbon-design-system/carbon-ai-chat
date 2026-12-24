@@ -263,6 +263,8 @@ jobs:
         run: npm run validate:skills
       - name: Test guidance validators
         run: npm run test:guidance
+      - name: Test the upgrade codemods
+        run: npm run test --workspace=@carbon/ai-chat-upgrade
       - name: Test example E2E scaffolding
         run: npm run test:example-e2e-scaffold
       - name: Verify example READMEs
