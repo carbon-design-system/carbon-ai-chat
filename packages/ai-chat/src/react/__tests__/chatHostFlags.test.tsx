@@ -47,7 +47,7 @@ describe('Chat host flags on cds-aichat', () => {
     await waitFor(() => expect(innerContainer()).not.toBeNull());
     expect(innerContainer().hostRendersCustomRequestFooter).toBe(false);
 
-    const renderCustomRequestFooter = () => null;
+    const renderCustomRequestFooter = (): null => null;
     await act(async () => {
       view.rerender(
         <Chat
