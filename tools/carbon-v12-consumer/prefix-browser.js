@@ -141,7 +141,6 @@ function createToolbar(prefix, label, state) {
   toolbar.actions = Array.from({ length: 8 }, (_, index) => ({
     text: `${label} action ${index}`,
     icon: Close16,
-    testId: `${label}-action-${index}`,
     onClick() {
       state.actions += 1;
     },
@@ -159,7 +158,6 @@ function createHeader(prefix, label, state) {
   header.navigationOverflowItems = [
     {
       text: `${label} header action`,
-      testId: `${label}-header-action`,
       onClick() {
         state.headerActions += 1;
       },

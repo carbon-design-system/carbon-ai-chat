@@ -193,7 +193,7 @@ async function exerciseComponents(page, label, prefix) {
   await exerciseMenu(
     page,
     toolbar.locator(`${prefix}-overflow-menu`),
-    toolbar.locator(`[data-testid="${label}-action-7"]`),
+    toolbar.locator(`${prefix}-menu-item[label="${label} action 7"]`),
     label,
     'actions'
   );
@@ -201,7 +201,7 @@ async function exerciseComponents(page, label, prefix) {
   await exerciseMenu(
     page,
     header.locator(`${prefix}-overflow-menu`),
-    header.locator(`[data-testid="${label}-header-action"]`),
+    header.locator(`${prefix}-menu-item[label="${label} header action"]`),
     label,
     'headerActions'
   );
