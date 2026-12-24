@@ -73,6 +73,18 @@ test('settles one streamed mock reply and clears the prompt', async ({
   await expect(input).toHaveValue('');
 });
 
+test('shows the loading indicator until the reply starts', async ({ page }) => {
+  await page.getByTestId(PageObjectId.INPUT).fill('stream request');
+  await page.getByRole('button', { name: /send/i }).click();
+  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const loading = panel.getByText('Thinking...', { exact: true });
+  await expect(loading).toBeVisible();
+  await expect(
+    panel.getByText('Lorem ipsum odor amet', { exact: false })
+  ).toBeVisible();
+  await expect(loading).toHaveCount(0);
+});
+
 test('stops a streamed reply and marks it stopped', async ({ page }) => {
   await page.getByTestId(PageObjectId.INPUT).fill('stream request');
   await page.getByRole('button', { name: /send/i }).click();

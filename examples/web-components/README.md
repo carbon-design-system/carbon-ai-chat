@@ -110,6 +110,7 @@ Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-containe
 | `messaging.customSendMessage` | property | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | method | Streams partial / complete / final chunks back to the UI. |
+| `instance.updateIsMessageLoadingCounter` | method | Shows the loading indicator until the reply starts. |
 
 </details>
 

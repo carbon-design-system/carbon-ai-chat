@@ -6,6 +6,7 @@ Minimal React example of the float / launcher layout: mounts `ChatContainer` wit
 
 - Mounting `ChatContainer` with a `PublicConfig` object defined outside the component to avoid re-mount churn.
 - Implementing a mock backend via `customSendMessage` that streams a response one word at a time using `addMessageChunk`.
+- Showing the loading indicator from the send until the reply starts.
 
 ## When to use this pattern
 
@@ -21,6 +22,7 @@ Minimal React example of the float / launcher layout: mounts `ChatContainer` wit
 | `messaging.customSendMessage` | config prop | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | instance method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | instance method | Streams partial / complete / final chunks back to the UI. |
+| `instance.updateIsMessageLoadingCounter` | instance method | Shows the loading indicator until the reply starts. |
 
 ## Run it
 
