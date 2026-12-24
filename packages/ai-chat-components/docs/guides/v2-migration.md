@@ -311,7 +311,7 @@ The citation card and the markdown code block are drawn with Carbon's `cds-card`
 - A markdown code block sits in `cds-card` > `cds-card-body is-flush`. CSS that targeted `cds-aichat-card` around it no longer matches.
 - `cds-aichat-citation-card` keeps its own title link or button, so its accessible name is still the title. A click anywhere on the card activates it.
 
-The prebuilt chat in `@carbon/ai-chat` moves its other cards to Carbon's card too. An expandable citation and an image choice are now Carbon's clickable card. Carbon's card names its button from the card's `aria-label`, so an expandable citation is named by its title (its text when it has none), and an image choice by its title, alt text, or description. An image choice has no selected state and no `aria-pressed`. Text choice buttons keep theirs.
+The prebuilt chat in `@carbon/ai-chat` moves its other cards to Carbon's card too. An expandable citation and an image choice are now Carbon's clickable card. Carbon's card names its button from the card's `aria-label`, so an expandable citation is named by its title (its text when it has none), and an image choice by its title, alt text, or description. An image button that opens a panel uses the panel's title when it has no label or alt text. An image choice has no selected state and no `aria-pressed`. Text choice buttons keep theirs.
 
 ## Deprecations at a glance
 
