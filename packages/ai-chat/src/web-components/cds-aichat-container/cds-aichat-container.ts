@@ -199,9 +199,9 @@ class ChatContainer extends FlattenedConfigElement {
 
   /**
    * True when the host supplies {@link renderer} itself, as the React `Chat`
-   * does once it hydrates. Until it arrives the chat waits, rather than booting
-   * with the default renderer and the empty config of markup React has not
-   * reached yet.
+   * does after it renders or hydrates. Until it arrives the chat waits, rather
+   * than booting with the default renderer and the empty config of markup
+   * React has not reached yet.
    *
    * @internal
    */

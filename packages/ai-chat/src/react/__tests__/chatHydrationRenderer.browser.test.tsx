@@ -69,7 +69,7 @@ it('boots server markup with React renderer, not the default one', async () => {
 
   const root = await act(async () => hydrateRoot(container, chat));
   await vi.waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 10000,
+    timeout: 8000,
   });
   expect(defaultMount).not.toHaveBeenCalled();
   expect(before).toHaveBeenCalledTimes(1);
@@ -102,7 +102,7 @@ it('boots a client-rendered Chat with React renderer, as before', async () => {
     )
   );
   await vi.waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 10000,
+    timeout: 8000,
   });
   expect(defaultMount).not.toHaveBeenCalled();
   await act(async () => root.unmount());
