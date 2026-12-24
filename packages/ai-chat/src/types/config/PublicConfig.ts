@@ -190,7 +190,8 @@ export interface ChatUIConfig extends ChatConfig<ChatUIInstance> {
    * Sets the chat into a read-only mode, such as for displaying old
    * conversations. It disables the prompt line and the buttons and cards in
    * messages, and `instance.messaging.send(...)` rejects. Change it at any
-   * time. Doesn't apply to the human-agent input.
+   * time. It has no effect while the chat is connecting or connected to a
+   * human agent.
    */
   isReadonly?: boolean;
 

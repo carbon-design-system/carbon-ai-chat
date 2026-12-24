@@ -25,7 +25,7 @@ Pick the config that matches what you need, and change it when you need to. The 
 
 The 1.x deprecation warning pointed at `isDisabled`. If you already moved to it, nothing changes in 2.0.
 
-- Neither applies to the human-agent input, as in 1.x.
+- While the chat is connecting or connected to a human agent, the chat ignores both settings, as in 1.x.
 - In 1.x, `updateInputIsDisabled(false)` could turn off a configured `isReadonly`. Set `isReadonly` to false instead. This also turns message buttons back on.
 
 ### Before (1.x)
@@ -45,7 +45,9 @@ instance.updateInputIsDisabled(true);
 ```
 
 ```ts
-// Web component: stop only the prompt line, or freeze the chat.
+// Web component: stop only the prompt line.
 chatElement.promptLine = { ...chatElement.promptLine, isDisabled: true };
+
+// Or freeze the chat, as 1.x did.
 chatElement.isReadonly = true;
 ```
