@@ -89,8 +89,8 @@ describe('server-side imports of the built package', () => {
       before: [],
       after: ['customElements'],
       container: '',
-      customElement: '<cds-aichat></cds-aichat>',
-      chat: '<cds-aichat class="my-chat" id="support"></cds-aichat>',
+      customElement: '<cds-aichat data-cds-aichat-react-host=""></cds-aichat>',
+      chat: '<cds-aichat data-cds-aichat-react-host="" class="my-chat" id="support"></cds-aichat>',
     });
   }, 70000);
 

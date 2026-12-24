@@ -123,7 +123,7 @@ it('hydrates the server markup of Chat without a mismatch', async () => {
   document.body.appendChild(container);
   const serverElement = container.firstElementChild;
   expect(serverElement.outerHTML).toBe(
-    '<cds-aichat class="my-chat" id="support"></cds-aichat>'
+    '<cds-aichat data-cds-aichat-react-host="" class="my-chat" id="support"></cds-aichat>'
   );
 
   const root = await act(async () => hydrateRoot(container, chat));

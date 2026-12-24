@@ -198,6 +198,16 @@ class ChatContainer extends FlattenedConfigElement {
   hostRendersCustomRequestFooter = false;
 
   /**
+   * True when the host supplies {@link renderer} itself, as the React `Chat`
+   * does after it renders or hydrates. Until it arrives the chat waits, rather
+   * than booting with the default renderer and the empty config of markup
+   * React has not reached yet.
+   *
+   * @internal
+   */
+  awaitsHostRenderer = false;
+
+  /**
    * Where the chat puts the content it renders for the host: render-callback
    * output, writeable elements, and editor content. An outer chat element
    * sets it so that content lands in the outer element's light DOM. Without
@@ -551,6 +561,10 @@ class ChatContainer extends FlattenedConfigElement {
 
   private startMount() {
     if (!this.isConnected) {
+      return;
+    }
+    if (!this.renderer && this.awaitsHostRenderer) {
+      // Setting the renderer updates this element, which starts the mount.
       return;
     }
     const renderer = this.renderer ?? getDefaultRenderer();

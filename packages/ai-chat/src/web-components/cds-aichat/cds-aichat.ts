@@ -28,7 +28,10 @@ import type {
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
 } from '../../types/component/ChatContainer.js';
-import type { ChatRenderer } from '../shared/react-renderer.js';
+import {
+  type ChatRenderer,
+  REACT_HOST_ATTRIBUTE,
+} from '../shared/react-renderer.js';
 
 /**
  * cds-aichat renders a cds-aichat-container in its shadow root and hands it this element to fill, so
@@ -455,6 +458,7 @@ class ChatElement extends FlattenedConfigElement {
         .renderCustomRequestFooter=${this.renderCustomRequestFooter}
         .renderUserDefinedInputNode=${this.renderUserDefinedInputNode}
         .renderer=${this.renderer}
+        .awaitsHostRenderer=${this.hasAttribute(REACT_HOST_ATTRIBUTE)}
         .hostRendersCustomPromptLine=${this.hostRendersCustomPromptLine}
         .hostRendersCustomRequestFooter=${this.hostRendersCustomRequestFooter}
         exportparts="prompt-container"></cds-aichat-container>
