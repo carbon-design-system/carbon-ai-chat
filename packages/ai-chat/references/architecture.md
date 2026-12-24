@@ -37,7 +37,7 @@ Chat (React) ─── renders ───→ cds-aichat (Lit)   ← host sizes it
 
 ## When to work in each layer
 
-Private native views in `src/chat/components/` render in light DOM inside the existing container shadow root. `NativeChatView` selects store and view-state values. It releases subscriptions on detach and sends render errors to the existing callback. Native owners now cover the home screen, header, launcher, input, and panels. React still wraps retained content. Consumer content stays in its existing tree.
+Private native views in `src/chat/components/` render in light DOM inside the existing container shadow root. `NativeChatView` selects store and view-state values. It releases subscriptions on detach and sends render errors to the existing callback. Native owners now cover the home screen, header, input, and panels. React still wraps retained content. Consumer content stays in its existing tree.
 
 `NativePanels` composes panel frames and their direct slots in light DOM, as the shell's direct `slot="panels"` child. The existing `PanelManager` owns rank, reactivation, and opener focus. Built-in loading, hydration, disclaimer, iframe, error, and confirmation bodies are native. Messages, response bodies and footers, citations, configured markdown, inline errors, and consumer content stay in the existing React tree through stable portal targets.
 

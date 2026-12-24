@@ -10,5 +10,8 @@
 @use 'header/imports' as header;
 @use 'panels/imports' as panels;
 @use 'homeScreen/imports' as homescreen;
-@use 'launcher/imports' as launcher;
+// Loads Carbon's utilities before the other modules that use them. Sass emits a module's CSS where it's
+// first loaded, and rules of equal specificity cascade by order, so this keeps Carbon's utility rules ahead of
+// the chat's own.
+@use '@carbon/styles/scss/utilities';
 @use 'shell/imports' as shell;

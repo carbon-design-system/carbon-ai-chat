@@ -85,7 +85,7 @@ Switch the classes from two methods:
 - {@link ChatProps.onViewPreChange | onViewPreChange} runs before the view changes, and the chat waits for the promise it returns. When the chat is about to close, add `--closing` and resolve once the animation ends. The chat keeps its contents in place until then.
 - {@link ChatProps.onViewChange | onViewChange} runs after the view changes. Add `--opening` when the chat opens, and `--close` once it has closed. Passing it also stops the element from sizing itself to 0x0 while the chat is closed.
 
-Use these methods in place of the {@link BusEventType.VIEW_PRE_CHANGE | VIEW_PRE_CHANGE} and {@link BusEventType.VIEW_CHANGE | VIEW_CHANGE} bus events. Set `launcher: { isOn: false }`, so that only your launcher shows.
+Use these methods in place of the {@link BusEventType.VIEW_PRE_CHANGE | VIEW_PRE_CHANGE} and {@link BusEventType.VIEW_CHANGE | VIEW_CHANGE} bus events. The chat draws no launcher of its own, so your page renders one.
 
 In React:
 
@@ -111,8 +111,6 @@ const FLOAT_CLASSES: Record<FloatPhase, string> = {
   open: 'cds-aichat-float--open',
   closing: 'cds-aichat-float--open cds-aichat-float--closing',
 };
-
-const launcher = { isOn: false };
 
 function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -161,7 +159,6 @@ function FloatingChat() {
     <>
       <Chat
         className={FLOAT_CLASSES[phase]}
-        launcher={launcher}
         onAfterRender={setInstance}
         onViewPreChange={onViewPreChange}
         onViewChange={onViewChange}
@@ -210,8 +207,6 @@ const FLOAT_CLASSES: Record<FloatPhase, string> = {
   open: 'cds-aichat-float--open',
   closing: 'cds-aichat-float--open cds-aichat-float--closing',
 };
-
-const launcher = { isOn: false };
 
 function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -273,7 +268,6 @@ export class FloatingChat extends LitElement {
     return html`
       <cds-aichat
         class=${FLOAT_CLASSES[this.phase]}
-        .launcher=${launcher}
         .onAfterRender=${this.onAfterRender}
         .onViewPreChange=${this.onViewPreChange}
         .onViewChange=${this.onViewChange}
@@ -326,7 +320,7 @@ The window is 380px wide by default. To keep a narrow screen from scrolling side
 
 ### Add a launcher
 
-Your page renders the button that opens the window. The snippets above use the `cds-aichat-launcher` component and its stylesheet. [Launcher](./Launcher.md) covers its tokens. To use your own button instead, open the chat from it with `instance.changeView(ViewType.MAIN_WINDOW)` and hide it while the window is open, as the snippets do with `cds-aichat-launcher--hidden`.
+Your page renders the button that opens the window. The snippets above use the `cds-aichat-launcher` component and its stylesheet. [Launcher](./Launcher.md) covers its position tokens. To use your own button instead, open the chat from it with `instance.changeView(ViewType.MAIN_WINDOW)` and hide it while the window is open, as the snippets do with `cds-aichat-launcher--hidden`.
 
 ## Rounded corners
 
@@ -457,7 +451,7 @@ Or let the system apply rounding for you with `data-rounded`. Render this into a
 
 ## Related
 
-- [Launcher](./Launcher.md) — configure or replace the launcher and style its tokens.
+- [Launcher](./Launcher.md) — render your own launcher, place it, and style it.
 - [Header](./Header.md) — title, buttons, menus, and the AI label in the header bar.
 - [Home screen](./Homescreen.md) — the optional landing view with greeting and starter prompts.
 - [Theming](./Theming.md) — set colors, typography, and the Carbon theme that these layout tokens build on.

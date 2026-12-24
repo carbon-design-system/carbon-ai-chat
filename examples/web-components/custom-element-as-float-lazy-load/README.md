@@ -9,7 +9,7 @@ Floating-widget replica of `<cds-aichat>` whose bundle is dynamically imported o
 - Checking `readCarbonChatSession()` on page load to auto-mount the chat if it was open in the previous session.
 - Driving open/close state with a `FloatPhase` machine plus `animationend` for entrance/exit animations.
 - Overlaying `<cds-aichat-shell>` during load, then unmounting it once `onAfterRender` resolves and `changeView(ViewType.MAIN_WINDOW)` completes.
-- Suppressing the built-in launcher with `launcher: { isOn: false }` so the `<cds-aichat-launcher>` is the only launcher.
+- Rendering a `<cds-aichat-launcher>` as the launcher.
 - Disabling Shadow DOM on the outer Lit element so float-layout global CSS applies.
 
 ## When to use this pattern
@@ -29,7 +29,6 @@ Floating-widget replica of `<cds-aichat>` whose bundle is dynamically imported o
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies float-layout classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies launcher classes. |
 | `messaging.customSendMessage` | property | Mock backend. |
-| `launcher.isOn` | property | Disabled so the host's launcher is the only launcher. |
 | `onAfterRender` | property | Fires when chat is fully initialized; drops the shell overlay. |
 | `onViewChange` | property | Drives phase transitions on open/close. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Forces the chat into the main window after mount. |

@@ -425,7 +425,6 @@ class ChatShell extends NativeChatView {
       this.widget?.querySelector(
         ':scope > [slot="messages"] > cds-aichat-home-screen'
       ),
-      this.container?.querySelector(':scope > cds-aichat-launcher-view'),
     ].filter((child): child is LitElement =>
       Boolean(child && 'updateComplete' in child)
     );

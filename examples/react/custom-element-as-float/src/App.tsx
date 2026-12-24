@@ -20,7 +20,6 @@
  *   - `Chat` styled with float-layout + launcher-layout CSS
  *   - `Launcher` (standalone launcher component)
  *   - `BusEventType.VIEW_CHANGE` for the open/closed phase machine
- *   - `PublicConfig.launcher.isOn` (disabled to use the standalone Launcher)
  *
  * Start reading at: `App()` and the `VIEW_CHANGE` handler.
  */
@@ -48,8 +47,6 @@ const config: PublicConfig = {
   messaging: {
     customSendMessage,
   },
-  // Suppress the built-in launcher — our standalone Launcher acts as the launcher.
-  launcher: { isOn: false },
 };
 
 function App() {

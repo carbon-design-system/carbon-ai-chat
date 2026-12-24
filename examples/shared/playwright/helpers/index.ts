@@ -56,15 +56,30 @@ export async function openExample(page: Page) {
 }
 
 /**
- * Asserts the chat's built-in launcher isn't on the page. Examples open the
- * chat from their own controls, or keep it open, so the built-in launcher
- * can go without breaking them. The shared `page` fixture runs this at the
- * end of every test; call it after closing the chat too.
+ * Asserts the chat draws no launcher of its own. Examples open the chat from
+ * their own controls, or keep it open. The shared `page` fixture runs this at
+ * the end of every test; call it after closing the chat too.
  */
 export async function expectNoBuiltInLauncher(page: Page) {
-  // CSS locators pierce open shadow roots, so this finds the launcher
-  // inside the chat's shadow DOM.
-  await expect(page.locator('cds-aichat-launcher-view')).toHaveCount(0);
+  // Match the tag by suffix, so a prefixed build such as the Angular
+  // example's `acme-` copy is checked too. Walk open shadow roots, where the
+  // chat renders its views.
+  const found = await page.evaluate(() => {
+    const names: string[] = [];
+    const visit = (root: Document | ShadowRoot) => {
+      for (const element of Array.from(root.querySelectorAll('*'))) {
+        if (element.localName.endsWith('-aichat-launcher-view')) {
+          names.push(element.localName);
+        }
+        if (element.shadowRoot) {
+          visit(element.shadowRoot);
+        }
+      }
+    };
+    visit(document);
+    return names;
+  });
+  expect(found).toEqual([]);
 }
 
 export async function waitForChatReady(page: Page, inputTestId: string) {

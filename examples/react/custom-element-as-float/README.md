@@ -5,7 +5,7 @@
 ## What this example shows
 
 - Importing `@carbon/ai-chat/css/chat-float-layout.css` and `chat-launcher-layout.css` to reuse the library's float classes (`cds-aichat-float--open`, `--opening`, `--closing`, `--close`, `cds-aichat-launcher`, `--hidden`).
-- Suppressing the built-in launcher with `launcher.isOn: false` and rendering the standalone `Launcher` from `@carbon/ai-chat-components`.
+- Rendering the standalone `Launcher` from `@carbon/ai-chat-components` as the launcher.
 - Driving open/close state through a `phase` state machine and `onAnimationEnd` / `onViewChange` handlers.
 - Calling `instance.changeView(ViewType.MAIN_WINDOW)` to open the chat.
 - Handling `prefers-reduced-motion` by advancing the phase immediately when no animation will fire.
@@ -28,7 +28,6 @@
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Provides `cds-aichat-float--*` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Provides `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | config prop | Mock backend. |
-| `launcher.isOn` | config prop | Disabled so the host's launcher drives opening. |
 | `className` | component prop | Applies float phase classes to the host. |
 | `onAfterRender` | component prop | Captures the chat instance; gates launcher rendering. |
 | `onAnimationEnd` | component prop | Advances the phase when open/close animations finish. |

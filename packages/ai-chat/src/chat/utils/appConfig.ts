@@ -9,7 +9,7 @@
 
 /**
  * Builds the values the prebuilt chat derives from its `PublicConfig`: header,
- * layout, launcher, and shortcut defaults, CSS overrides, and the theme. They
+ * layout, and shortcut defaults, CSS overrides, and the theme. They
  * live in the view partition, under `view.derivedConfig`; the conversation
  * never sees them.
  */
@@ -29,10 +29,6 @@ import {
   HeaderConfig,
   MinimizeButtonIconType,
 } from '../../types/config/HeaderConfig.js';
-import {
-  LauncherConfig,
-  TIME_TO_ENTRANCE_ANIMATION_START,
-} from '../../types/config/LauncherConfig.js';
 import { LayoutConfig } from '../../types/config/LayoutConfig.js';
 import { ChatShortcutConfig } from '../../types/config/ShortcutConfig.js';
 import { validateCustomProperties } from './styleUtils.js';
@@ -46,21 +42,6 @@ const DEFAULT_HEADER: HeaderConfig = {
 };
 
 deepFreeze(DEFAULT_HEADER);
-
-const DEFAULT_LAUNCHER: LauncherConfig = {
-  isOn: true,
-  mobile: {
-    isOn: false,
-    title: '',
-    timeToExpand: TIME_TO_ENTRANCE_ANIMATION_START,
-  },
-  desktop: {
-    isOn: false,
-    title: '',
-    timeToExpand: TIME_TO_ENTRANCE_ANIMATION_START,
-  },
-};
-deepFreeze(DEFAULT_LAUNCHER);
 
 /**
  * Defaults for the message focus toggle shortcut, merged field by field with whatever the
@@ -135,7 +116,6 @@ function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
     {
       header: DEFAULT_HEADER,
       layout: DEFAULT_LAYOUT_STATE,
-      launcher: DEFAULT_LAUNCHER,
       // `mergeDefaultsDeep` skips undefined sources, so an explicit `isOn: false` survives.
       keyboardShortcuts: {
         messageFocusToggle: DEFAULT_MESSAGE_FOCUS_TOGGLE_SHORTCUT,
@@ -144,7 +124,6 @@ function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
     {
       header: publicConfig.header,
       layout: publicConfig.layout,
-      launcher: publicConfig.launcher,
       keyboardShortcuts: publicConfig.keyboardShortcuts,
     }
   );
@@ -154,7 +133,6 @@ function createDerivedConfig(publicConfig: PublicConfig): DerivedConfig {
     themeWithDefaults,
     header: derived.header,
     layout: derived.layout,
-    launcher: derived.launcher,
     // The defaults above always supply `messageFocusToggle` and its `isOn`; the merge
     // helper's return type can't express that.
     keyboardShortcuts:

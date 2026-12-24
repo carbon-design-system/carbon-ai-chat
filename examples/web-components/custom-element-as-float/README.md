@@ -5,7 +5,7 @@ The floating layout pattern: `<cds-aichat>` with the shipped float and launcher 
 ## What this example shows
 
 - Importing `chat-float-layout.css` and `chat-launcher-layout.css` from `@carbon/ai-chat` to drive positioning and entrance/exit animations.
-- Suppressing the built-in launcher with `launcher: { isOn: false }` and rendering a standalone `<cds-aichat-launcher>` instead.
+- Rendering a standalone `<cds-aichat-launcher>` as the launcher.
 - Driving open/close state through a local `FloatPhase` machine and `animationend` events so the host element is never collapsed to 0×0.
 - Calling `instance.changeView(ViewType.MAIN_WINDOW)` on launcher click.
 - Using the `onViewChange` prop to intercept the chat's default hide behavior and trigger the closing animation.
@@ -25,7 +25,6 @@ The floating layout pattern: `<cds-aichat>` with the shipped float and launcher 
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies `cds-aichat-float--{open,opening,close,closing}` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
-| `launcher.isOn` | property | Disabled (`false`) so the host's launcher is the only launcher. |
 | `onAfterRender` | property | Captures `ChatInstance` and marks the chat ready. |
 | `onViewChange` | property | Suppresses default hide behavior and drives phase transitions. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Opens the chat on launcher click. |

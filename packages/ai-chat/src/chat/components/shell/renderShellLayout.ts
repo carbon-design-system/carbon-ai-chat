@@ -88,7 +88,6 @@ export interface ShellLayoutInputs {
     | 'inputActions'
   >;
   writeables: ShellWriteableElementsOptions;
-  showLauncher: boolean;
 }
 
 export interface ShellLayoutTargets {
@@ -259,7 +258,6 @@ export function renderShellLayout(
           ${failed ? nothing : renderNormalRegions(layout, refs, messages)}
         </cds-aichat-shell>
       </cds-layer>
-      ${layout.showLauncher ? html`<cds-aichat-launcher-view></cds-aichat-launcher-view>` : nothing}
     </div>
   `;
 }

@@ -210,7 +210,6 @@ function render() {
   root = createRoot(mount);
   flushSync(() => root.render(React.createElement(Host, {
     openChatByDefault: true,
-    launcher: { isOn: false },
     style: { width: '600px', height: '600px' },
     messaging: { customSendMessage(message) { state.sent.push(message); } },
     onAfterRender() { state.ready = true; },

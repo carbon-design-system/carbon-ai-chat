@@ -22,7 +22,6 @@ import {
   contractSetup,
   getByTestId,
   imagesNamed,
-  pause,
   shownText,
   textResponse,
 } from '../helpers/contract/index.js';
@@ -167,22 +166,5 @@ describe('assistant avatar', () => {
     expect(imagesNamed(STRINGS.agent_ariaGenericAssistantAvatar)).toEqual([]);
     // The reply itself still shows.
     expect(shownText(getByTestId(PageObjectId.MAIN_PANEL))).toContain('Hi');
-  });
-});
-
-// @covers config.launcher config.launcher.mobile
-describe('launcher.mobile on a desktop', () => {
-  contractSetup();
-
-  it('is ignored: a mobile call to action never expands the launcher', async () => {
-    const { instance } = await contractChat({
-      messaging: { skipWelcome: true },
-      launcher: { mobile: { isOn: true, timeToExpand: 10 } },
-    });
-    await pause(100);
-    expect(instance.getState().launcherIsExpanded).toBe(false);
-    expect(
-      instance.getState().launcherShouldStartCallToActionCounterIfEnabled
-    ).toBe(true);
   });
 });

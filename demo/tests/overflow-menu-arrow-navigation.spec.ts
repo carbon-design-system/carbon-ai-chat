@@ -233,7 +233,6 @@ for (const framework of ['react', 'web-component'] as const) {
           title: 'Test Chat',
           menuOptions: [{ text: 'Help', handler: () => {} }],
         },
-        launcher: { isOn: false },
         openChatByDefault: true,
       });
     });

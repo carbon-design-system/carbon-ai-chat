@@ -20,7 +20,6 @@
  *   - `<cds-aichat>` styled with float-layout + launcher CSS
  *   - `<cds-aichat-launcher>` (standalone launcher component)
  *   - `BusEventType.VIEW_CHANGE` for the open/closed phase machine
- *   - `PublicConfig.launcher.isOn` (disabled to use the standalone launcher)
  *
  * Start reading at: the `Demo` element below and the `VIEW_CHANGE` handler.
  */
@@ -49,8 +48,6 @@ const config: PublicConfig = {
     // with no back-end. Replace with a real production implementation.
     customSendMessage,
   },
-  // Suppress the built-in launcher — our standalone cds-aichat-launcher acts as the launcher.
-  launcher: { isOn: false },
 };
 
 @customElement('my-app')
@@ -161,7 +158,6 @@ export class Demo extends LitElement {
       <cds-aichat
         class=${this._getFloatClass()}
         .messaging=${config.messaging}
-        .launcher=${config.launcher}
         .onAfterRender=${this._onAfterRender}
         .onViewChange=${this._onViewChange}
         @animationend=${this._onAnimationEnd}></cds-aichat>

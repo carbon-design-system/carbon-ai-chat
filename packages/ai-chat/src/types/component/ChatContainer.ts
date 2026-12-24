@@ -649,8 +649,7 @@ interface ChatProps extends Omit<PublicConfig, 'markdown'> {
    *
    * Without an `onViewChange` prop, the element also gets the
    * `cds-aichat--hidden` class while the chat is closed, which sizes it to
-   * 0x0. The chat hides everything inside it except the built-in launcher,
-   * if you use it, which stays visible in its fixed position.
+   * 0x0. The chat hides everything inside it.
    */
   className: string;
 
@@ -722,7 +721,7 @@ interface ChatProps extends Omit<PublicConfig, 'markdown'> {
    *
    * Without this prop, the element gets the `cds-aichat--hidden` class while the chat is closed, which sizes it to
    * 0x0. Pass it to size and hide the element yourself. Either way, the chat hides its own contents while closed,
-   * except the built-in launcher if you use it, so they leave no invisible keyboard stops.
+   * so they leave no invisible keyboard stops.
    *
    * The chat reads this prop once, at mount, so a later change to it is ignored. It also runs at mount, for the
    * chat's move to its first view.

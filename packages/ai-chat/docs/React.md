@@ -34,6 +34,8 @@ yarn add @carbon/ai-chat
 
 Render this component in your application and pass the Carbon AI Chat configuration as individual props. Give it a `className` that sizes it.
 
+The chat starts closed unless you set {@link PublicConfig.openChatByDefault | openChatByDefault}, and a closed chat shows nothing until your page opens it. This full-page chat starts open and hides its minimize button, since nothing on the page would reopen it.
+
 ```tsx
 import React from 'react';
 import { Chat } from '@carbon/ai-chat';
@@ -44,6 +46,8 @@ function App() {
   return (
     <Chat
       className="MyChat"
+      openChatByDefault
+      header={{ hideMinimizeButton: true }}
       // ... other config properties as individual props
     />
   );
@@ -81,6 +85,8 @@ function App() {
   return (
     <Chat
       className="MyCustomElement"
+      // The chat starts closed unless you set this.
+      openChatByDefault
       messaging={chatOptions.messaging}
       // ... other config properties
     />

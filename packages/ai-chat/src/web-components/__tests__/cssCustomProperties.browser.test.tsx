@@ -8,19 +8,21 @@
  */
 
 /**
- * A `--cds-aichat-*` token a host page sets reaches the painted chat. The
- * launcher button reads `var(--cds-aichat-launcher-color-background, …)`, and
- * the value has to inherit through two shadow boundaries: the chat's render
- * root and the button's own shadow root. Only a real browser computes that.
+ * A `--cds-aichat-*` token a host page sets reaches the painted chat. Each
+ * message row reads `var(--cds-aichat-messages-max-width, …)` in its own
+ * shadow root, and the value has to inherit through the chat's render root to
+ * get there. Only a real browser computes that.
  */
 
 import React from 'react';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
+import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
 import '../cds-aichat-container/index.js';
 import { ChatContainer } from '../../react/ChatContainer.js';
+import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type { PublicConfig } from '../../types/config/PublicConfig.js';
-import { PageObjectId } from '../../testing/PageObjectId.js';
+import { MessageResponseTypes } from '../../types/messaging/Messages.js';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -28,56 +30,52 @@ import {
 } from '../../chat/__tests__/helpers/chat.js';
 import { untilCalled, untilDom } from '../../chat/__tests__/helpers/waits.js';
 
-// A distinctive color that is not any Carbon default, so a match is
-// unambiguous.
-const OVERRIDE = 'rgb(255, 0, 255)';
-const TOKEN = '--cds-aichat-launcher-color-background';
+// A width that is not the default, so a match is unambiguous.
+const OVERRIDE = '301px';
+const TOKEN = '--cds-aichat-messages-max-width';
 
-// The float layout renders the launcher.
 const config = (): PublicConfig => ({
   ...createBaseConfig(),
-  openChatByDefault: false,
+  openChatByDefault: true,
+  messaging: { skipWelcome: true },
 });
 
-async function bootReact() {
+async function bootReact(): Promise<ChatInstance> {
   const after = vi.fn();
-  render(<ChatContainer {...config()} onAfterRender={after} />);
+  let instance: ChatInstance;
+  render(
+    <ChatContainer
+      {...config()}
+      onBeforeRender={(chat) => {
+        instance = chat;
+      }}
+      onAfterRender={after}
+    />
+  );
   await untilCalled(after);
+  return instance;
 }
 
-async function bootElement() {
+async function bootElement(): Promise<ChatInstance> {
   const after = vi.fn();
+  let instance: ChatInstance;
   const element = document.createElement('cds-aichat-container');
   element.config = config();
-  element.onBeforeRender = (): void => undefined;
+  element.onBeforeRender = (chat): void => {
+    instance = chat;
+  };
   element.onAfterRender = after;
   document.body.appendChild(element);
   await untilCalled(after);
+  return instance;
 }
 
-/** The launcher, wherever the host's shadow roots put it. */
-function findLauncher(root: ParentNode = document): HTMLElement | null {
-  const direct = root.querySelector<HTMLElement>(
-    `[data-testid="${PageObjectId.LAUNCHER}"]`
-  );
-  if (direct) {
-    return direct;
-  }
-  for (const element of root.querySelectorAll('*')) {
-    const found = element.shadowRoot && findLauncher(element.shadowRoot);
-    if (found) {
-      return found;
-    }
-  }
-  return null;
-}
-
-/** The painted background of the launcher button's inner `part`. */
-function launcherBackground(launcher: HTMLElement): string | null {
-  const root = launcher.shadowRoot;
-  const button =
-    root?.querySelector('[part~="button"]') ?? root?.querySelector('button');
-  return button ? getComputedStyle(button).backgroundColor : null;
+/** A message row, wherever the host's shadow roots put it. */
+function findMessageRow(): HTMLElement | null {
+  return deepQuerySelector(
+    document.body,
+    'cds-aichat-message-item-shell'
+  ) as HTMLElement | null;
 }
 
 beforeEach(() => {
@@ -99,27 +97,28 @@ it.each([
 ] as const)(
   'a host-page CSS custom property overrides a --cds-aichat-* token in the running chat (%s)',
   async (_name, boot) => {
-    await boot();
-    let launcher: HTMLElement;
+    const instance = await boot();
+    await act(() =>
+      instance.messaging.addMessage({
+        id: 'token-probe',
+        output: {
+          generic: [{ response_type: MessageResponseTypes.TEXT, text: 'Hi' }],
+        },
+      })
+    );
+    let row: HTMLElement;
     await untilDom(document.body, () => {
-      launcher = findLauncher();
-      expect(launcher).not.toBeNull();
-      expect(launcherBackground(launcher)).not.toBeNull();
+      row = findMessageRow();
+      expect(row).not.toBeNull();
     });
-    const box = launcher.getBoundingClientRect();
-    expect(box.width).toBeGreaterThan(0);
-    expect(box.height).toBeGreaterThan(0);
 
-    // Baseline: the launcher paints the built-in default (Carbon
-    // button-primary), not the override color.
-    const before = launcherBackground(launcher);
-    expect(before).not.toBe(OVERRIDE);
-    expect(before).not.toBe('rgba(0, 0, 0, 0)');
+    // Baseline: the row uses the built-in default, not the override.
+    expect(getComputedStyle(row).maxWidth).not.toBe(OVERRIDE);
 
     // The DOM equivalent of a page stylesheet rule
-    // `:root { --cds-aichat-launcher-color-background: … }`.
+    // `:root { --cds-aichat-messages-max-width: … }`.
     document.documentElement.style.setProperty(TOKEN, OVERRIDE);
 
-    await expect.poll(() => launcherBackground(launcher)).toBe(OVERRIDE);
+    await expect.poll(() => getComputedStyle(row).maxWidth).toBe(OVERRIDE);
   }
 );

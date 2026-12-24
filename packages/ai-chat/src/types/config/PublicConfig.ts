@@ -15,7 +15,6 @@ import type {
 } from './ServiceDeskConfig.js';
 import type { ChatInstance } from '../instance/ChatInstance.js';
 import type { ChatSDKConfig } from './ChatSDKConfig.js';
-import { LauncherConfig } from './LauncherConfig.js';
 import { PersistedStateConfig } from './PersistedStateConfig.js';
 import { DeepPartial } from '../utilities/DeepPartial.js';
 import type { MarkdownItPlugin as _MarkdownItPlugin } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
@@ -231,15 +230,6 @@ export interface PublicConfig extends Omit<
    * an icon, but the user won't be forced to go back to the homescreen (unlike turning on the disclaimer mid-chat).
    */
   homescreen?: HomeScreenConfig;
-
-  /**
-   * Configuration for the built-in launcher.
-   *
-   * @deprecated Removed in 2.0.0, with the built-in launcher. Use your own launcher instead: set `isOn` to `false`,
-   * render the `cds-aichat-launcher` component or your own button, and open the chat with
-   * {@link ChatInstance.changeView}.
-   */
-  launcher?: LauncherConfig;
 
   /**
    * Configuration for the main input field on the chat.

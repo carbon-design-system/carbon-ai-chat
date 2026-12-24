@@ -40,9 +40,6 @@ function restoreViewPersistedState(
     ...defaults,
     ...saved,
     viewState: { ...VIEW_STATE_ALL_CLOSED },
-    // We only bother to show this on initial page load, so if we are getting something from session storage,
-    // we set it to false.
-    launcherShouldStartCallToActionCounterIfEnabled: false,
     disclaimersAccepted: {
       ...defaults.disclaimersAccepted,
       ...saved.disclaimersAccepted,
@@ -67,10 +64,6 @@ function createInitialViewState(
   const persistedToBrowserStorage = saved
     ? restoreViewPersistedState(saved)
     : createDefaultViewPersistedState();
-  if (typeof config.launcher?.showUnreadIndicator === 'boolean') {
-    persistedToBrowserStorage.showUnreadIndicator =
-      config.launcher.showUnreadIndicator;
-  }
 
   return {
     catastrophicErrorType: undefined,
@@ -94,7 +87,6 @@ function createInitialViewState(
     isMessageLoadingCounter: 0,
     isMessageLoadingText: undefined,
     isHydratingCounter: 0,
-    numUnreadMessages: 0,
 
     persistedToBrowserStorage,
   };

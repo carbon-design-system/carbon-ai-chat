@@ -8,12 +8,9 @@
  */
 
 /**
- * A minimized chat on a host-placed element sizes the element to 0x0. With the
- * default `launcher` config, the built-in launcher stays on screen, since it
- * is fixed-position, and it is the one tab stop the chat leaves: Tab from a
- * page button before the chat reaches the launcher, then the button after.
- * With the launcher off, Tab skips the chat. The `hidden` attribute hides
- * the element whether the chat is open or closed. Nothing invisible takes
+ * A minimized chat on a host-placed element sizes the element to 0x0, and
+ * Tab skips the chat. The `hidden` attribute hides the element whether the
+ * chat is open or closed. Nothing invisible takes
  * focus.
  * Only a real browser computes styles and moves focus.
  */
@@ -21,14 +18,12 @@
 import React from 'react';
 import { act, render } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
-import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
 
 import '../../web-components/cds-aichat/index.js';
 import { Chat } from '../Chat.js';
 import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type { PublicConfig } from '../../types/config/PublicConfig.js';
 import { ViewType } from '../../types/instance/apiTypes.js';
-import { PageObjectId } from '../../testing/PageObjectId.js';
 import {
   createBaseConfig,
   setupAfterEach,
@@ -47,18 +42,6 @@ function deepActive(): Element | null {
   return active;
 }
 
-/** Whether `node` is `ancestor` or inside it, across shadow roots. */
-function composedContains(ancestor: Element, node: Node | null): boolean {
-  let current = node;
-  while (current) {
-    if (current === ancestor) {
-      return true;
-    }
-    current = current.parentNode ?? (current as ShadowRoot).host ?? null;
-  }
-  return false;
-}
-
 /** Boots a chat open on `cds-aichat` or React `Chat`, sized by page CSS. */
 async function boot(
   host: 'cds-aichat' | 'Chat',
@@ -66,7 +49,6 @@ async function boot(
 ) {
   let instance: ChatInstance;
   const ready = vi.fn();
-  // The default launcher config, which shows the built-in launcher.
   const config = {
     ...createBaseConfig(),
     openChatByDefault: true,
@@ -119,37 +101,8 @@ describe.each(['cds-aichat', 'Chat'] as const)(
       setupAfterEach();
     });
 
-    it('keeps the built-in launcher visible as its one tab stop', async () => {
+    it('leaves no tab stop while the chat is closed', async () => {
       const { instance, element } = await boot(host);
-      document.body.prepend(before);
-      document.body.append(after);
-      await act(() => instance.changeView(ViewType.LAUNCHER));
-      await vi.waitFor(() =>
-        expect(element.classList.contains(HIDDEN)).toBe(true)
-      );
-      expect(element.getBoundingClientRect().width).toBe(0);
-
-      const launcher = await vi.waitFor(() => {
-        const found = deepQuerySelector(
-          element.shadowRoot,
-          `[data-testid="${PageObjectId.LAUNCHER}"]`
-        ) as HTMLElement | null;
-        expect(found?.getBoundingClientRect().width).toBeGreaterThan(0);
-        return found;
-      });
-      expect(launcher.checkVisibility({ visibilityProperty: true })).toBe(true);
-
-      before.focus();
-      await userEvent.keyboard('{Tab}');
-      expect(composedContains(launcher, deepActive())).toBe(true);
-      await userEvent.keyboard('{Tab}');
-      expect(deepActive()).toBe(after);
-    });
-
-    it('leaves no tab stop with the launcher off', async () => {
-      const { instance, element } = await boot(host, {
-        launcher: { isOn: false },
-      });
       document.body.prepend(before);
       document.body.append(after);
       await act(() => instance.changeView(ViewType.LAUNCHER));
@@ -163,9 +116,7 @@ describe.each(['cds-aichat', 'Chat'] as const)(
     });
 
     it('hides the element with the hidden attribute, open or closed', async () => {
-      const { instance, element } = await boot(host, {
-        launcher: { isOn: false },
-      });
+      const { instance, element } = await boot(host);
       document.body.prepend(before);
       document.body.append(after);
       element.hidden = true;

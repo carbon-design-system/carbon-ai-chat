@@ -26,7 +26,6 @@ import { ErrorBody } from './panels/native/ErrorBody.js';
 import IFrameBody from './panels/native/IFrameBody.js';
 import NativePanels from './panels/NativePanels.js';
 import HomeScreenView from './homeScreen/home-screen.js';
-import LauncherView from './launcher/launcher.js';
 import ChatShell from './shell/ChatShell.js';
 
 [
@@ -42,6 +41,5 @@ import ChatShell from './shell/ChatShell.js';
   IFrameBody,
   NativePanels,
   HomeScreenView,
-  LauncherView,
   ChatShell,
 ].forEach((view) => defineCustomElement(view));

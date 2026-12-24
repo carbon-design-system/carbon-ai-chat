@@ -32,6 +32,8 @@ yarn add @carbon/ai-chat
 
 Render the component, give it a class that sizes it, and pass your configuration as props.
 
+The chat starts closed unless you set {@link PublicConfig.openChatByDefault | openChatByDefault}, and a closed chat shows nothing until your page opens it. This full-page chat starts open and hides its minimize button, since nothing on the page would reopen it.
+
 ```typescript
 import '@carbon/ai-chat/es/web-components/cds-aichat/index.js';
 
@@ -49,7 +51,11 @@ export class MyApp extends LitElement {
   render() {
     return html`<cds-aichat
       class="fullscreen"
-      .header=${{ title: 'My Assistant' }} />`;
+      .openChatByDefault=${true}
+      .header=${{
+        title: 'My Assistant',
+        hideMinimizeButton: true,
+      }}></cds-aichat>`;
   }
 }
 ```
@@ -85,8 +91,11 @@ export class MyApp extends LitElement {
       class="fullscreen"
       .debug=${true}
       .aiEnabled=${true}
-      .header=${{ title: 'My Assistant' }}
-      .launcher=${{ isOn: true }} />`;
+      .openChatByDefault=${true}
+      .header=${{
+        title: 'My Assistant',
+        hideMinimizeButton: true,
+      }}></cds-aichat>`;
   }
 }
 ```

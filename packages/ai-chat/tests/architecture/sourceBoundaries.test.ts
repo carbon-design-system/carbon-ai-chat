@@ -165,7 +165,6 @@ const chatServices = [
   'humanAgentCallbacks.ts',
   'inputCallbacks.ts',
   'inputExtensions.ts',
-  'launcherState.ts',
   'lightDomHosts.ts',
   'loadingCounters.ts',
   'windowOpenState.ts',

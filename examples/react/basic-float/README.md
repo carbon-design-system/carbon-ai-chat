@@ -7,7 +7,6 @@ Minimal React example of the float / launcher layout: `Chat` in a floating windo
 - Mounting `Chat` with a `PublicConfig` object defined outside the component to avoid re-mount churn.
 - Placing the chat with the `cds-aichat-float--*` classes from `chat-float-layout.css`, switched from `onViewPreChange`, `onViewChange`, and `animationend`.
 - Rendering your own `Launcher` once the chat has rendered, opening the chat with `instance.changeView`, and hiding the launcher while the window is open.
-- Turning off the chat's own launcher with `launcher.isOn: false`.
 - Implementing a mock backend via `customSendMessage` that streams a response one word at a time using `addMessageChunk`.
 
 ## When to use this pattern
@@ -26,7 +25,6 @@ Minimal React example of the float / launcher layout: `Chat` in a floating windo
 | `onViewPreChange` | component prop | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
 | `onViewChange` | component prop | Switches the float classes once the chat has opened or closed. |
 | `instance.changeView` | instance method | Opens the chat from the launcher. |
-| `launcher.isOn` | config prop | Turns off the chat's own launcher. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `Chat`. |
 | `messaging.customSendMessage` | config prop | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | instance method | Emits non-streaming responses (the welcome message). |

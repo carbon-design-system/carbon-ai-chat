@@ -65,12 +65,10 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
   it('calls onBeforeRender before the chat draws anything, then onAfterRender once it has, each once with the same instance', async () => {
     const calls: string[] = [];
     const before = vi.fn(() => {
-      calls.push(
-        `before, launcher drawn: ${!!byTestId(PageObjectId.LAUNCHER)}`
-      );
+      calls.push(`before, chat drawn: ${!!byTestId(PageObjectId.MAIN_PANEL)}`);
     });
     const after = vi.fn(() => {
-      calls.push(`after, launcher drawn: ${!!byTestId(PageObjectId.LAUNCHER)}`);
+      calls.push(`after, chat drawn: ${!!byTestId(PageObjectId.MAIN_PANEL)}`);
     });
     const element = build(tag, {
       onBeforeRender: before,
@@ -79,8 +77,8 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
     await connect(element);
     await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
     expect(calls).toEqual([
-      'before, launcher drawn: false',
-      'after, launcher drawn: true',
+      'before, chat drawn: false',
+      'after, chat drawn: true',
     ]);
     const [handed] = before.mock.calls[0] as unknown as [ChatInstance];
     expect(after.mock.calls[0]).toEqual([handed]);
@@ -96,12 +94,12 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
     );
     await pause(100);
     expect(after).not.toHaveBeenCalled();
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+    expect(byTestId(PageObjectId.MAIN_PANEL)).toBeNull();
     await act(async () => {
       gate.resolve();
     });
     await waitFor(() => expect(after).toHaveBeenCalledTimes(1));
-    expect(byTestId(PageObjectId.LAUNCHER)).not.toBeNull();
+    expect(byTestId(PageObjectId.MAIN_PANEL)).not.toBeNull();
   });
 
   // @covers element.cds-aichat-container.onBeforeRender element.cds-aichat-custom-element.onBeforeRender
@@ -129,7 +127,7 @@ describe.each(ELEMENT_TAGS)('onBeforeRender and onAfterRender on %s', (tag) => {
       await pause(100);
       expect(before).toHaveBeenCalledTimes(1);
       expect(after).not.toHaveBeenCalled();
-      expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
+      expect(byTestId(PageObjectId.MAIN_PANEL)).toBeNull();
     } finally {
       error.mockRestore();
     }

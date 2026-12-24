@@ -1377,6 +1377,8 @@ export interface BusEventHeaderMenuClick extends BusEvent {
 export enum MainWindowOpenReason {
   /**
    * Indicates the user clicked on our built-in launcher button that opened the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. The chat no longer sends it.
    */
   DEFAULT_LAUNCHER = 'default_launcher',
 

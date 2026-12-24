@@ -113,7 +113,6 @@ Minimal Lit example of the float / launcher layout: `<cds-aichat>` in a floating
 | `onViewPreChange` | property | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
 | `onViewChange` | property | Switches the float classes once the chat has opened or closed. |
 | `instance.changeView` | method | Opens the chat from the launcher. |
-| `launcher.isOn` | property | Turns off the chat's own launcher. |
 | `messaging.customSendMessage` | property | Mock backend that streams a response. |
 | `instance.messaging.addMessage` | method | Emits non-streaming responses (the welcome message). |
 | `instance.messaging.addMessageChunk` | method | Streams partial / complete / final chunks back to the UI. |
@@ -157,7 +156,6 @@ The floating layout pattern: `<cds-aichat>` with the shipped float and launcher 
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies `cds-aichat-float--{open,opening,close,closing}` classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies `cds-aichat-launcher` / `--hidden` classes. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |
-| `launcher.isOn` | property | Disabled (`false`) so the host's launcher is the only launcher. |
 | `onAfterRender` | property | Captures `ChatInstance` and marks the chat ready. |
 | `onViewChange` | property | Suppresses default hide behavior and drives phase transitions. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Opens the chat on launcher click. |
@@ -185,7 +183,6 @@ Floating-widget replica of `<cds-aichat>` whose bundle is dynamically imported o
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies float-layout classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies launcher classes. |
 | `messaging.customSendMessage` | property | Mock backend. |
-| `launcher.isOn` | property | Disabled so the host's launcher is the only launcher. |
 | `onAfterRender` | property | Fires when chat is fully initialized; drops the shell overlay. |
 | `onViewChange` | property | Drives phase transitions on open/close. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Forces the chat into the main window after mount. |
@@ -212,7 +209,6 @@ Dynamically imports the `cds-aichat` bundle and uses `<cds-aichat-shell>` as a c
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.showFrame` | property | Disables the built-in frame. |
 | `openChatByDefault` | property | Opens the main window on mount. |
-| `launcher.isOn` | property | Disabled to keep the surface fullscreen. |
 | `header.hideMinimizeButton` | property | Hides the minimize control for the fullscreen surface. |
 | `onAfterRender` | property | Fires when chat is ready so the shell can be unmounted. |
 | `ai-enabled` | attribute | Enables AI styling on `<cds-aichat-shell>`. |
@@ -308,7 +304,9 @@ Runs the float chat in an Angular 22 app beside `carbon-components-angular`, fro
 | Symbol | Kind | Role in this example |
 | --- | --- | --- |
 | `create-ai-chat-prefixed-build` | command | Writes the `acme` copy of the chat to `vendor/ai-chat-acme/`. |
-| `<acme-aichat-container>` | custom element | Mounts the float chat under the `acme` prefix. |
+| `<acme-aichat>` | custom element | Mounts the float chat under the `acme` prefix, placed by `chat-float-layout.css`. |
+| `<acme-aichat-launcher>` | custom element | The component's own launcher, placed by `chat-launcher-layout.css`. |
+| `instance.changeView` | method | Opens the chat from the launcher. |
 | `messaging.customSendMessage` | property | Mock backend that answers each message. |
 | `instance.messaging.addMessage` | method | Adds the welcome message and each reply. |
 | `CUSTOM_ELEMENTS_SCHEMA` | Angular schema | Lets the template use the chat's custom element. |

@@ -81,8 +81,6 @@ const config: PublicConfig = {
   },
   // Open the chat eagerly so the embedded sidebar layout is visible on first load.
   openChatByDefault: true,
-  // The header button reopens the chat, so turn off the chat's own launcher.
-  launcher: { isOn: false },
 };
 
 function App() {

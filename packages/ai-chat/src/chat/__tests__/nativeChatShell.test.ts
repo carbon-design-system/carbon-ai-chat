@@ -410,41 +410,18 @@ describe('native shell failure surface', () => {
   });
 });
 
-describe('native shell launcher placement', () => {
-  const launcherOf = (view: ChatShell) =>
-    view.querySelector('cds-aichat-launcher-view');
-  const showLauncher = async (instance: ChatInstance) => {
-    await act(() => instance.changeView(ViewType.LAUNCHER));
-  };
-
-  it('renders the launcher as a direct child of the container while the chat is closed', async () => {
+describe('native shell while the chat is closed', () => {
+  it('hides the window and draws no launcher of its own', async () => {
     const f = await boot({ openChatByDefault: false });
-    await showLauncher(f.instance);
-    const launcher = launcherOf(f.view);
-    expect(launcher).not.toBeNull();
-    expect(launcher.parentElement.getAttribute('role')).toBe('region');
-    expect(launcher.parentElement.parentElement).toBe(f.view);
-  });
-
-  it('keeps the launcher after a shell render failure so a closed chat can still open', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const onError = vi.fn();
-    const f = await boot({ openChatByDefault: false, onError });
-    await showLauncher(f.instance);
-    expect(launcherOf(f.view)).not.toBeNull();
-    vi.spyOn(f.view as any, 'renderView').mockImplementationOnce(() => {
-      throw new Error('Native shell failed');
-    });
-    act(() => {
-      f.view.requestUpdate();
-    });
-    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
-    await f.view.updateComplete;
+    await act(() => f.instance.changeView(ViewType.LAUNCHER));
+    await waitFor(() =>
+      expect(
+        f.view.querySelector('.cds-aichat--widget__layer--hidden')
+      ).not.toBeNull()
+    );
+    expect(f.view.querySelector('cds-aichat-launcher-view')).toBeNull();
     expect(
-      f.view.querySelector('.cds-aichat--shell-messages-target')
+      f.view.querySelector('[data-testid="launcher_open_chat"]')
     ).toBeNull();
-    const launcher = launcherOf(f.view);
-    expect(launcher).not.toBeNull();
-    expect(launcher.parentElement.getAttribute('role')).toBe('region');
   });
 });

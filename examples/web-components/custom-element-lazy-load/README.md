@@ -6,7 +6,7 @@ Dynamically imports the `cds-aichat` bundle and uses `<cds-aichat-shell>` as a c
 
 - Lazy-loading the `cds-aichat` bundle via `await import(...)` on `connectedCallback`.
 - Rendering `<cds-aichat-shell>` as a visual placeholder while the bundle loads and until `onAfterRender` fires.
-- Mounting the chat fullscreen with `layout.showFrame: false`, `openChatByDefault: true`, `launcher.isOn: false`, and `header.hideMinimizeButton: true`.
+- Mounting the chat fullscreen with `layout.showFrame: false`, `openChatByDefault: true`, and `header.hideMinimizeButton: true`.
 - Disabling Shadow DOM on the outer Lit element so global CSS classes on the host apply.
 
 ## When to use this pattern
@@ -23,7 +23,6 @@ Dynamically imports the `cds-aichat` bundle and uses `<cds-aichat-shell>` as a c
 | `messaging.customSendMessage` | property | Mock backend. |
 | `layout.showFrame` | property | Disables the built-in frame. |
 | `openChatByDefault` | property | Opens the main window on mount. |
-| `launcher.isOn` | property | Disabled to keep the surface fullscreen. |
 | `header.hideMinimizeButton` | property | Hides the minimize control for the fullscreen surface. |
 | `onAfterRender` | property | Fires when chat is ready so the shell can be unmounted. |
 | `ai-enabled` | attribute | Enables AI styling on `<cds-aichat-shell>`. |

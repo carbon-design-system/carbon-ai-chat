@@ -13,76 +13,27 @@ import { waitFor } from '@testing-library/react';
 import {
   BusEventType,
   BusEventViewChange,
-  BusEventViewPreChange,
-  ChatInstance,
   PageObjectId,
-  PublicConfig,
   ViewChangeReason,
   ViewType,
 } from '../../../aiChatEntry.js';
 import {
-  byTestId,
   changeView,
   click,
   contractChat,
   contractSetup,
   fakeBackend,
   getByTestId,
-  pause,
   recordEvents,
   showUnread,
 } from '../helpers/contract/index.js';
 
 const VIEW_EVENTS = [BusEventType.VIEW_PRE_CHANGE, BusEventType.VIEW_CHANGE];
 
-/** The two call-to-action fields a host reads. */
-function callToAction(instance: ChatInstance) {
-  const state = instance.getState();
-  return {
-    expanded: state.launcherIsExpanded,
-    counter: state.launcherShouldStartCallToActionCounterIfEnabled,
-  };
-}
-
 // @covers state.viewState.launcher state.viewState.mainWindow
-// @covers event.view:pre:change event.view:change config.launcher.isOn
+// @covers event.view:pre:change event.view:change
 describe('launcher', () => {
   contractSetup();
-
-  it('opens the main window when clicked, with LAUNCHER_CLICKED', async () => {
-    const backend = fakeBackend({ autoResolve: true });
-    const { instance } = await contractChat({
-      messaging: { customSendMessage: backend.customSendMessage },
-    });
-    const events = recordEvents(instance, VIEW_EVENTS);
-    await click(getByTestId(PageObjectId.LAUNCHER));
-    await waitFor(() =>
-      expect(instance.getState().viewState).toEqual({
-        launcher: false,
-        mainWindow: true,
-      })
-    );
-    expect(events.types()).toEqual([
-      BusEventType.VIEW_PRE_CHANGE,
-      BusEventType.VIEW_CHANGE,
-    ]);
-    for (const event of events.events as BusEventViewPreChange[]) {
-      expect(event.reason).toBe(ViewChangeReason.LAUNCHER_CLICKED);
-      expect(event.oldViewState).toEqual({ launcher: true, mainWindow: false });
-      expect(event.newViewState).toEqual({ launcher: false, mainWindow: true });
-    }
-  });
-
-  it('is drawn only while viewState.launcher is true', async () => {
-    const { instance } = await contractChat({
-      messaging: { skipWelcome: true },
-    });
-    expect(byTestId(PageObjectId.LAUNCHER)).not.toBeNull();
-    await changeView(instance, ViewType.MAIN_WINDOW);
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
-    await changeView(instance, ViewType.LAUNCHER);
-    expect(byTestId(PageObjectId.LAUNCHER)).not.toBeNull();
-  });
 
   // MAIN-NOTES M26 (2.0.0): the emitted literal differs from the enum value.
   it('comes back from the header close button, with the snake_case reason', async () => {
@@ -112,28 +63,15 @@ describe('launcher', () => {
     }
   });
 
-  it('is not drawn when launcher.isOn is false, though viewState.launcher is true', async () => {
-    const { instance } = await contractChat({
-      messaging: { skipWelcome: true },
-      launcher: { isOn: false },
-    });
-    expect(instance.getState().viewState).toEqual({
-      launcher: true,
-      mainWindow: false,
-    });
-    expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
-  });
-
   it.each([
     ['ViewType.LAUNCHER', ViewType.LAUNCHER],
     ['{ mainWindow: false }', { mainWindow: false }],
   ] as const)(
-    'closes the main window with changeView(%s) when launcher.isOn is false, and opens it again',
+    'closes the main window with changeView(%s), and opens it again',
     async (_title, close) => {
       const { instance } = await contractChat({
         openChatByDefault: true,
         messaging: { skipWelcome: true },
-        launcher: { isOn: false },
       });
       await waitFor(() =>
         expect(instance.getState().viewState.mainWindow).toBe(true)
@@ -144,7 +82,6 @@ describe('launcher', () => {
       const [closed] = events.events as BusEventViewChange[];
       expect(closed.oldViewState.mainWindow).toBe(true);
       expect(closed.newViewState.mainWindow).toBe(false);
-      expect(byTestId(PageObjectId.LAUNCHER)).toBeNull();
       await changeView(instance, ViewType.MAIN_WINDOW);
       expect(instance.getState().viewState.mainWindow).toBe(true);
       expect(events.events).toHaveLength(2);
@@ -152,89 +89,7 @@ describe('launcher', () => {
   );
 });
 
-/** A desktop call to action that expands after `timeToExpand` ms. */
-function desktopCallToAction(timeToExpand: number): Partial<PublicConfig> {
-  return {
-    messaging: { skipWelcome: true },
-    launcher: { desktop: { isOn: true, timeToExpand } },
-  };
-}
-
-// @covers state.launcherIsExpanded
-// @covers state.launcherShouldStartCallToActionCounterIfEnabled
-// @covers config.launcher.desktop
-describe('launcher call to action', () => {
-  contractSetup();
-
-  it('starts not expanded, with the counter flag set', async () => {
-    const { instance } = await contractChat({
-      messaging: { skipWelcome: true },
-    });
-    expect(callToAction(instance)).toEqual({ expanded: false, counter: true });
-  });
-
-  it('does not expand on its own when no call to action is on', async () => {
-    const { instance } = await contractChat({
-      messaging: { skipWelcome: true },
-    });
-    await pause(100);
-    expect(callToAction(instance)).toEqual({ expanded: false, counter: true });
-  });
-
-  it('does not expand before desktop.timeToExpand', async () => {
-    const { instance } = await contractChat(desktopCallToAction(60_000));
-    await pause(100);
-    expect(callToAction(instance)).toEqual({ expanded: false, counter: true });
-  });
-
-  it('expands after desktop.timeToExpand and clears the counter flag', async () => {
-    const { instance } = await contractChat(desktopCallToAction(10));
-    await waitFor(() =>
-      expect(callToAction(instance)).toEqual({ expanded: true, counter: false })
-    );
-  });
-
-  it('collapses when the launcher is clicked', async () => {
-    const { instance } = await contractChat(desktopCallToAction(10));
-    await waitFor(() => expect(callToAction(instance).expanded).toBe(true));
-    await click(getByTestId(PageObjectId.LAUNCHER));
-    await waitFor(() =>
-      expect(callToAction(instance)).toEqual({
-        expanded: false,
-        counter: false,
-      })
-    );
-    expect(instance.getState().viewState.mainWindow).toBe(true);
-  });
-
-  it('stays expanded when changeView opens the main window', async () => {
-    const { instance } = await contractChat(desktopCallToAction(10));
-    await waitFor(() => expect(callToAction(instance).expanded).toBe(true));
-    await changeView(instance, ViewType.MAIN_WINDOW);
-    await pause(50);
-    // `main` differs from the launcher's own docs (MAIN-NOTES M27): its
-    // "collapse when the main window opens some other way" effect never runs
-    // here, because ViewType.MAIN_WINDOW hides the launcher, which unmounts
-    // before the effect can see the open window.
-    expect(callToAction(instance)).toEqual({ expanded: true, counter: false });
-  });
-
-  it('resets both flags to false on a remount in the same session', async () => {
-    const first = await contractChat(desktopCallToAction(10));
-    await waitFor(() =>
-      expect(callToAction(first.instance)).toEqual({
-        expanded: true,
-        counter: false,
-      })
-    );
-    first.unmount();
-    const { instance } = await contractChat(desktopCallToAction(10));
-    await pause(100);
-    expect(callToAction(instance)).toEqual({ expanded: false, counter: false });
-  });
-});
-
-// @covers state.showUnreadIndicator config.launcher.showUnreadIndicator
+// @covers state.showUnreadIndicator
 // @covers instance.updateAssistantUnreadIndicatorVisibility
 describe('unread indicator', () => {
   contractSetup();
@@ -248,22 +103,15 @@ describe('unread indicator', () => {
     consoleWarn.mockRestore();
   });
 
-  async function mount(showUnreadIndicator?: boolean) {
+  async function mount() {
     return contractChat({
       messaging: { skipWelcome: true },
-      launcher:
-        showUnreadIndicator === undefined ? undefined : { showUnreadIndicator },
     });
   }
 
   it('is false by default', async () => {
     const { instance } = await mount();
     expect(instance.getState().showUnreadIndicator).toBe(false);
-  });
-
-  it('starts as launcher.showUnreadIndicator says', async () => {
-    const { instance } = await mount(true);
-    expect(instance.getState().showUnreadIndicator).toBe(true);
   });
 
   it('follows updateAssistantUnreadIndicatorVisibility', async () => {
@@ -287,7 +135,8 @@ describe('unread indicator', () => {
   });
 
   it('clears when the main window opens', async () => {
-    const { instance } = await mount(true);
+    const { instance } = await mount();
+    await showUnread(instance);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(instance.getState().showUnreadIndicator).toBe(false);
   });
@@ -298,20 +147,6 @@ describe('unread indicator', () => {
     await showUnread(instance);
     expect(instance.getState().showUnreadIndicator).toBe(true);
     await changeView(instance, ViewType.LAUNCHER);
-    expect(instance.getState().showUnreadIndicator).toBe(true);
-  });
-
-  it('follows a new launcher.showUnreadIndicator on rerender', async () => {
-    const { instance, rerender } = await mount(true);
-    await rerender({
-      messaging: { skipWelcome: true },
-      launcher: { showUnreadIndicator: false },
-    });
-    expect(instance.getState().showUnreadIndicator).toBe(false);
-    await rerender({
-      messaging: { skipWelcome: true },
-      launcher: { showUnreadIndicator: true },
-    });
     expect(instance.getState().showUnreadIndicator).toBe(true);
   });
 });

@@ -4,75 +4,55 @@ title: Launcher
 
 ## Overview
 
-The launcher is the corner button that welcomes users and opens the chat. Configure it through the {@link PublicConfig.launcher | launcher config}, supply your own button in its place, or leave it out of the layout entirely.
+The launcher is the button that opens the chat. The chat doesn't draw one: your page renders it and opens the chat when a user clicks it. A chat that's open by default and never closes, such as a full-screen chat, needs no launcher.
 
-The launcher is optional. Turn it off with `launcher.isOn: false` and open the chat directly with {@link PublicConfig.openChatByDefault | openChatByDefault} — the common setup for embedded layouts with no launcher.
+## Render a launcher
 
-> **Deprecated:** 2.0.0 removes the built-in launcher and its {@link PublicConfig.launcher | launcher config}. That includes `showUnreadIndicator`, `mobile`, `desktop`, and `avatarUrlOverride`. On 1.x they work as before. Set `launcher.isOn` to `false` and use your own launcher instead: render the `cds-aichat-launcher` component or your own button. Open the chat with `instance.changeView(ViewType.MAIN_WINDOW)` and close it with `instance.changeView({ mainWindow: false })`. The component's `show-unread-indicator` and `launcher-avatar-url` attributes cover the unread dot and the icon.
-
-## Configure the launcher
-
-Pass a {@link LauncherConfig | launcher config} on the {@link PublicConfig.launcher | launcher} property. Show or hide the launcher with {@link LauncherConfig.isOn | isOn}. Force the unread dot on with {@link LauncherConfig.showUnreadIndicator | showUnreadIndicator}. Set a different icon for each device with {@link LauncherConfig.desktop | desktop} and {@link LauncherConfig.mobile | mobile}.
-
-```ts
-import type { PublicConfig } from '@carbon/ai-chat';
-
-const config: PublicConfig = {
-  launcher: {
-    isOn: true,
-    showUnreadIndicator: true,
-  },
-};
-```
-
-## Provide your own launcher
-
-To render your own launcher in place of the built-in one, import the launcher stylesheet and render the `cds-aichat-launcher` component, or your own button:
+Render the `cds-aichat-launcher` component from `@carbon/ai-chat-components`, or a button of your own. Import the launcher stylesheet to place it in the corner where the floating window opens:
 
 ```css
 @import '@carbon/ai-chat/css/chat-launcher-layout.css';
 ```
 
-React to the chat opening and closing with the {@link ChatProps.onViewChange | onViewChange} and {@link ChatProps.onViewPreChange | onViewPreChange} methods, and prefer them over the matching {@link BusEventType.VIEW_CHANGE | VIEW_CHANGE} and {@link BusEventType.VIEW_PRE_CHANGE | VIEW_PRE_CHANGE} bus events. [Floating layout](./Layout.md#floating-layout) shows the full pattern, and the float examples run it: [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic-float) and [web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/basic-float).
+The stylesheet positions an element with the `cds-aichat-launcher` class. Add `cds-aichat-launcher--hidden` while the chat is open.
 
-## Launcher layout tokens
+Open the chat from the launcher's click handler with {@link ChatInstance.changeView}. Hide the launcher while the chat is open, and show it again when the chat closes. Learn when it opens and closes from the {@link ChatProps.onViewChange | onViewChange} and {@link ChatProps.onViewPreChange | onViewPreChange} methods. Prefer them over the matching {@link BusEventType.VIEW_CHANGE | VIEW_CHANGE} and {@link BusEventType.VIEW_PRE_CHANGE | VIEW_PRE_CHANGE} bus events.
+
+[Floating layout](./Layout.md#floating-layout) shows the full pattern. The float examples run it: [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic-float) and [web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/basic-float).
+
+## Make it accessible
+
+Give the launcher an accessible name. On `cds-aichat-launcher`, set `closed-label`, or `closedLabel` in React. When the chat closes, move focus back to your launcher yourself, in `onViewChange` once `mainWindow` turns `false`. Neither `cds-aichat-launcher` nor the chat does it for you.
+
+`cds-aichat-launcher` also shows an unread dot with `show-unread-indicator`, and a custom icon with `launcher-avatar-url`.
+
+## Position tokens
+
+The launcher stylesheet reads two tokens. Set them in CSS on your page or on an ancestor of the launcher:
 
 | Token | Default | Description |
 | --- | --- | --- |
-| `--cds-aichat-launcher-default-size` | `56px` | Default launcher button size |
 | `--cds-aichat-launcher-position-bottom` | `48px` | Distance from the bottom of the viewport |
 | `--cds-aichat-launcher-position-right` | `32px` | Distance from the right of the viewport |
-| `--cds-aichat-launcher-extended-width` | `280px` | Extended launcher width |
 
-## Launcher color tokens
+```css
+:root {
+  --cds-aichat-launcher-position-bottom: 24px;
+}
+```
 
-> **Deprecated:** The `--cds-aichat-launcher-*` and `--cds-aichat-unread-indicator-*` properties are deprecated, and 2.0.0 removes them. Style your own launcher instead. `--cds-aichat-launcher-position-bottom` and `--cds-aichat-launcher-position-right` stay, because `css/chat-launcher-layout.css` reads them.
+## Style the launcher
 
-The defaults are Carbon theme tokens, so they vary from one theme to another.
+`cds-aichat-launcher` takes its colors from Carbon's button tokens, such as `--cds-button-primary`. Set them on the launcher or on a parent:
 
-| Token | Default | Description |
-| --- | --- | --- |
-| `--cds-aichat-launcher-color-background` | `$button-primary` | Launcher button background |
-| `--cds-aichat-launcher-color-avatar` | `$text-on-color` | Launcher avatar/icon color |
-| `--cds-aichat-launcher-color-background-hover` | `$button-primary-hover` | Launcher hover state |
-| `--cds-aichat-launcher-color-background-active` | `$button-primary-active` | Launcher active state |
-| `--cds-aichat-launcher-color-focus-border` | `$text-on-color` | Launcher focus border |
-| `--cds-aichat-launcher-mobile-color-text` | `$text-on-color` | Launcher text on mobile |
-| `--cds-aichat-launcher-expanded-message-color-text` | `$text-on-color` | Expanded message text |
-| `--cds-aichat-launcher-expanded-message-color-background` | `$button-primary` | Expanded message background |
-| `--cds-aichat-launcher-expanded-message-color-background-hover` | `$button-primary-hover` | Expanded message hover |
-| `--cds-aichat-launcher-expanded-message-color-background-active` | `$button-primary-active` | Expanded message active |
-| `--cds-aichat-launcher-expanded-message-color-focus-border` | `$text-on-color` | Expanded message focus border |
-
-## Unread indicator tokens
-
-| Token | Default | Description |
-| --- | --- | --- |
-| `--cds-aichat-unread-indicator-color-background` | `$support-error` | Unread badge background |
-| `--cds-aichat-unread-indicator-color-text` | `$text-on-color` | Unread badge text |
+```css
+cds-aichat-launcher {
+  --cds-button-primary: #0f62fe;
+}
+```
 
 ## Related
 
-- [Layout](./Layout.md) — layout modes, sizing tokens, the floating layout, and corner rounding.
-- [Theming](./Theming.md) — set the Carbon theme and override colors that these launcher tokens build on.
-- [UI customization](./Customization.md) — the hub for tailoring the chat UI.
+- [Layout](./Layout.md): layout modes, sizing tokens, the floating layout, and corner rounding.
+- [Theming](./Theming.md): set the Carbon theme that the launcher's colors build on.
+- [UI customization](./Customization.md): the hub for tailoring the chat UI.

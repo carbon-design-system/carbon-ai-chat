@@ -27,7 +27,6 @@ export function mountHost({ prefix, label, suffix }) {
   chat.id = `${label}-chat`;
   chat.style.cssText = 'inline-size:600px;block-size:700px;display:block;';
   chat.openChatByDefault = true;
-  chat.launcher = { isOn: false };
   chat.messaging = {
     customSendMessage(message) {
       state.sent.push(message);
