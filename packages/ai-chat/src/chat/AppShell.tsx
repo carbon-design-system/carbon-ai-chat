@@ -20,36 +20,41 @@ import { createPortal } from 'react-dom';
 import { transformReactIconToCarbonIcon } from '@carbon/ai-chat-components/es/react/utils/iconTransform.js';
 import NativeChatShell, {
   type ShellLayoutTargets,
-} from './components/shell/ChatShell';
-import type { ShellContentState, ShellOptions } from './utils/shellLifecycle';
-import type { PanelContentParts } from './components/panels/PanelContentAdapter';
-import { useNativeInputConfig } from './hooks/useNativeInputConfig';
-import { useWriteableElementPresence } from './hooks/useWriteableElementPresence';
-import { useChatMountStateInstance } from './hooks/useChatMountState';
-import { useIntl } from './hooks/useIntl';
-import { useSelector } from './hooks/useSelector';
-import { selectLoadedLocale } from '../sdk/store/selectors';
-import { useAppShellPanels } from './AppShellPanels';
-import AppShellErrorBoundary from './AppShellErrorBoundary';
+} from './components/shell/ChatShell.js';
+import type {
+  ShellContentState,
+  ShellOptions,
+} from './utils/shellLifecycle.js';
+import type { PanelContentParts } from './components/panels/PanelContentAdapter.js';
+import { useNativeInputConfig } from './hooks/useNativeInputConfig.js';
+import { useWriteableElementPresence } from './hooks/useWriteableElementPresence.js';
+import { useChatMountStateInstance } from './hooks/useChatMountState.js';
+import { useIntl } from './hooks/useIntl.js';
+import { useSelector } from './hooks/useSelector.js';
+import { selectLoadedLocale } from '../sdk/store/selectors.js';
+import { useAppShellPanels } from './AppShellPanels.js';
+import AppShellErrorBoundary from './AppShellErrorBoundary.js';
 import MessagesComponent, {
   type MessagesComponentClass,
-} from './components-legacy/MessagesComponent';
-import { createDidCatchErrorData } from '../sdk/utils/miscUtils';
-import { useDrawnMessageItems } from './hooks/useDrawnMessageItems';
-import { usePublicChatState } from './hooks/usePublicChatState';
-import { topLevelMessageItems } from './utils/drawnMessageItems';
-import type { AppState } from '../types/state/AppState';
-import type { ExtensionHosts } from './services/extensionHosts';
-import type { HasServiceManager } from './hocs/withServiceManager';
-import { WriteableElementName } from '../types/instance/WriteableElements';
-import { writeableElementsOf } from './utils/writeableElements';
-import './components/register';
+} from './components-legacy/MessagesComponent.js';
+import { createDidCatchErrorData } from '../sdk/utils/miscUtils.js';
+import { useDrawnMessageItems } from './hooks/useDrawnMessageItems.js';
+import { usePublicChatState } from './hooks/usePublicChatState.js';
+import { topLevelMessageItems } from './utils/drawnMessageItems.js';
+import type { AppState } from '../types/state/AppState.js';
+import type { ExtensionHosts } from './services/extensionHosts.js';
+import type { HasServiceManager } from './hocs/withServiceManager.js';
+import { WriteableElementName } from '../types/instance/WriteableElements.js';
+import { writeableElementsOf } from './utils/writeableElements.js';
+import './components/register.js';
+
+const nativeShellEvents = {};
 
 const NativeShell = createComponent({
   tagName: NativeChatShell.is,
   elementClass: NativeChatShell,
   react: React,
-  events: {},
+  events: nativeShellEvents,
 });
 
 const ConfiguredNativeShell = React.forwardRef<
@@ -180,6 +185,9 @@ function AppShell({
   const [targets, setTargets] = useState<ShellLayoutTargets>();
   const [content, setContent] = useState<ShellContentState>();
   const shellRef = useRef<NativeChatShell | null>(null);
+  // The last attached shell. Unlike shellRef it survives the ref detach that
+  // runs before an effect cleanup, and it follows a remounted shell.
+  const windowShellRef = useRef<NativeChatShell | null>(null);
   const messagesRef = useRef<MessagesComponentClass | null>(null);
   const active = useRef(true);
   const releaseInitialCommit = useRef<() => void>(undefined);
@@ -209,7 +217,17 @@ function AppShell({
       shellRef.current?.setContentConnected(false);
     }
     shellRef.current = shell;
+    if (shell) {
+      windowShellRef.current = shell;
+    }
     shell?.setContentConnected(true);
+  }, []);
+  // Window state lives with React's passive effects. A Suspense hide keeps
+  // them, so a reveal takes no focus; an Activity hide, a StrictMode replay or
+  // an unmount stops it, and the next show takes hydration focus again.
+  useEffect(() => {
+    windowShellRef.current?.connectWindowState();
+    return () => windowShellRef.current?.disconnectWindowState();
   }, []);
   useLayoutEffect(() => {
     active.current = true;

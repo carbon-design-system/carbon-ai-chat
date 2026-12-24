@@ -9,11 +9,11 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import type { MessageItem } from '../../types/instance/ChatSDKState';
+import type { MessageItem } from '../../types/instance/ChatSDKState.js';
 import {
   type LocalMessageItem,
   MessageErrorState,
-} from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/LocalMessageItem.js';
 import {
   type GenericItem,
   HumanAgentMessageType,
@@ -21,10 +21,11 @@ import {
   type MessageRequest,
   type MessageResponse,
   MessageResponseTypes,
-} from '../../types/messaging/Messages';
-import type { HumanAgentsOnlineStatus } from '../../types/config/ServiceDeskConfig';
-import type ObjectMap from '../../types/utilities/ObjectMap';
-import type { AppStateMessages } from '../../types/state/ChatMessagesState';
+} from '../../types/messaging/Messages.js';
+import type { HumanAgentsOnlineStatus } from '../../types/config/ServiceDeskConfig.js';
+import type ObjectMap from '../../types/utilities/ObjectMap.js';
+import { reportScan } from './messageScans.js';
+import type { AppStateMessages } from '../../types/state/ChatMessagesState.js';
 import {
   getRequestBubbleText,
   isConnectToHumanAgent,
@@ -33,13 +34,16 @@ import {
   isPause,
   isRequest,
   isResponse,
-} from './messageUtils';
+} from './messageUtils.js';
 import {
   type MessageSlices,
   changedMessageIDs,
   localIDsByMessage,
-} from './messageChanges';
-import { type MessageProjectionObserver, publicItemOf } from './publicMessages';
+} from './messageChanges.js';
+import {
+  type MessageProjectionObserver,
+  publicItemOf,
+} from './publicMessages.js';
 
 type Kind = MessageItem['kind'];
 type Status = MessageItem['status'];
@@ -382,7 +386,7 @@ function planGroups(
  * Plans every entry the list draws, in its order: each top-level local item of a message that's in
  * `messageIDs`, then the items nested in it, depth first.
  */
-export function planMessageItems(
+function planMessageItems(
   messageIDs: readonly string[],
   allMessagesByID: ObjectMap<Message>,
   allMessageItemsByID: ObjectMap<LocalMessageItem>,
@@ -392,8 +396,30 @@ export function planMessageItems(
     messageIDs,
     allMessagesByID,
     allMessageItemsByID,
-    localMessageIDs,
+    localMessageIDs: plannedLocalIDs(
+      messageIDs,
+      allMessageItemsByID,
+      localMessageIDs
+    ),
   }).flatMap(({ plans }) => plans);
+}
+
+/**
+ * The local IDs to plan for `messageIDs`: for one message, its own top-level IDs from the list's
+ * index, in list order, so planning it doesn't walk the transcript. Otherwise, the whole list.
+ */
+function plannedLocalIDs(
+  messageIDs: readonly string[],
+  allMessageItemsByID: ObjectMap<LocalMessageItem>,
+  localMessageIDs: readonly string[]
+): readonly string[] {
+  if (messageIDs.length !== 1) {
+    return localMessageIDs;
+  }
+  const index = localIDsByMessage(localMessageIDs, allMessageItemsByID);
+  const localIDs = index ? (index.get(messageIDs[0]) ?? []) : localMessageIDs;
+  reportScan('plan one message', localIDs.length);
+  return localIDs;
 }
 
 /**

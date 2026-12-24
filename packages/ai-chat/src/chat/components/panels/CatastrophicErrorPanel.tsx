@@ -15,19 +15,19 @@ import React, {
   useState,
 } from 'react';
 import { createComponent } from '@lit/react';
-import { MarkdownWithDefaults } from '../helpers/MarkdownWithDefaults/MarkdownWithDefaults';
-import { PanelBodyContentAdapter } from './PanelBodyContentAdapter';
+import { MarkdownWithDefaults } from '../helpers/MarkdownWithDefaults/MarkdownWithDefaults.js';
+import { PanelBodyContentAdapter } from './PanelBodyContentAdapter.js';
 import {
   ErrorBody,
   type CatastrophicErrorPanelProps,
-} from './native/ErrorBody';
+} from './native/ErrorBody.js';
 import {
   isSamePanelContent,
   type PanelBodyContentDetail,
   type PanelBodyContentReadyEvent,
-} from './native/panelBodyContent';
-import { useChatMountStateInstance } from '../../hooks/useChatMountState';
-import { consoleError } from '../../../sdk/utils/miscUtils';
+} from './native/panelBodyContent.js';
+import { useChatMountStateInstance } from '../../hooks/useChatMountState.js';
+import { consoleError } from '../../../sdk/utils/miscUtils.js';
 
 const nativeErrorBodyEvents = { onPanelContentReady: 'panel-content-ready' };
 

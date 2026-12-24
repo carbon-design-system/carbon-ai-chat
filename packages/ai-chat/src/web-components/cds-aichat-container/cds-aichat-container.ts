@@ -16,52 +16,58 @@ import { property, state } from 'lit/decorators.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import { createMarkdownPluginHostController } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/plugin-host-container.js';
 import { preloadPromptLineRich } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/prompt-line-rich-loader.js';
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { PublicConfig } from '../../types/config/PublicConfig.js';
 
-import { FlattenedConfigElement } from '../shared/FlattenedConfigElement';
+import { FlattenedConfigElement } from '../shared/FlattenedConfigElement.js';
 
-import { isChatContentOffer } from '../shared/pluginHostOffers';
+import { isChatContentOffer } from '../shared/pluginHostOffers.js';
 
 import {
   getDefaultRenderer,
   whenDefaultRenderer,
-} from '../shared/react-renderer';
+} from '../shared/react-renderer.js';
 
-import type { ChatRenderer, ChatRenderMount } from '../shared/react-renderer';
+import type {
+  ChatRenderer,
+  ChatRenderMount,
+} from '../shared/react-renderer.js';
 
-import { chatMountStateContext } from '../shared/chat-mount-state-context';
+import { chatMountStateContext } from '../shared/chat-mount-state-context.js';
 
-import { ChatInstance } from '../../types/instance/ChatInstance';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
 
-import type { TypeAndHandler } from '../../types/instance/EventHandlers';
+import type { TypeAndHandler } from '../../types/instance/EventHandlers.js';
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
-import type { MountView } from '../../chat/utils/attachMountView';
-import type { ChatSDKHandle } from '../../sdk/handle';
+import type { MountView } from '../../chat/utils/attachMountView.js';
+import type { ChatSDKHandle } from '../../sdk/handle.js';
 
-import type { AppliedConfig } from '../../chat/utils/appConfigUpdates';
+import type { AppliedConfig } from '../../chat/utils/appConfigUpdates.js';
 
-import type { ChatAppEntryProps } from '../../chat/ChatAppEntry';
+import type { ChatAppEntryProps } from '../../chat/ChatAppEntry.js';
 
-import { resolvablePromise } from '../../sdk/utils/resolvablePromise';
+import { resolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 
-import type { ResolvablePromise } from '../../sdk/utils/resolvablePromise';
+import type { ResolvablePromise } from '../../sdk/utils/resolvablePromise.js';
 
-import { resolvePromptLineMode } from '../../chat/components/input/promptLineMode';
+import { resolvePromptLineMode } from '../../chat/components/input/promptLineMode.js';
 
-import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildExtensionsLoader';
+import { preloadBuildCarbonExtensions } from '../../chat/components/input/buildExtensionsLoader.js';
 
-import { consoleError } from '../../sdk/utils/miscUtils';
+import { consoleError } from '../../sdk/utils/miscUtils.js';
 
-import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots';
-import { placeHosts } from '../../chat/utils/placeHosts';
+import { inputNodeIdentity } from '../../chat/utils/inputNodeSlots.js';
+import {
+  lightDomPlacement,
+  type HostPlacement,
+} from '../../chat/utils/placeHosts.js';
 
 import {
   BusEventType,
   BusEventViewChange,
   BusEventViewPreChange,
-} from '../../types/events/eventBusTypes';
+} from '../../types/events/eventBusTypes.js';
 
 import type {
   RenderCustomMessageFooter,
@@ -73,15 +79,11 @@ import type {
   WCRenderUserDefinedResponse,
   WCRenderUserDefinedInputNode,
   RenderUserDefinedInputNode,
-} from '../../types/component/ChatContainer';
+} from '../../types/component/ChatContainer.js';
 
 import type { ComponentType, ReactNode } from 'react';
 
-import { viewActions } from '../../chat/state';
-
-// The prefix build rewrites lowercase tag text; derive uppercase after that
-// rewrite so comparisons still match the registered host.
-const OUTER_CHAT_TAG_NAME = 'cds-aichat-custom-element'.toUpperCase();
+import { viewActions } from '../../chat/state/index.js';
 
 /** Everything one mount holds, from startup until it detaches. */
 interface MountState {
@@ -120,11 +122,11 @@ interface MountState {
 export const bootModuleLoader = {
   loadBootModules: () =>
     Promise.all([
-      import('../../chat/utils/chatBoot'),
-      import('../../chat/utils/appConfigUpdates'),
-      import('../../chat/ChatAppEntry'),
-      import('../../chat/utils/customPromptLine'),
-      import('../../chat/utils/attachMountView'),
+      import('../../chat/utils/chatBoot.js'),
+      import('../../chat/utils/appConfigUpdates.js'),
+      import('../../chat/ChatAppEntry.js'),
+      import('../../chat/utils/customPromptLine.js'),
+      import('../../chat/utils/attachMountView.js'),
     ]),
 };
 
@@ -135,7 +137,8 @@ export const bootModuleLoader = {
  * Content the host slots in — user_defined responses, custom footers,
  * writeable elements, markdown plugin output — stays in this element's light
  * DOM, where page CSS reaches it, and the app's own `<slot>` elements pick it
- * up from the same shadow root.
+ * up from the same shadow root. Inside an outer chat element, that content
+ * goes in the outer element's light DOM instead.
  */
 class ChatContainer extends FlattenedConfigElement {
   static is = `${prefix}-aichat-container`;
@@ -187,6 +190,22 @@ class ChatContainer extends FlattenedConfigElement {
 
   /** @internal */
   hostRendersCustomRequestFooter = false;
+
+  /**
+   * Where the chat puts the content it renders for the host: render-callback
+   * output, writeable elements, and editor content. An outer chat element
+   * sets it so that content lands in the outer element's light DOM. Without
+   * it, content goes in this element's own light DOM. Set it before the
+   * element connects.
+   *
+   * @internal
+   */
+  hostPlacement?: HostPlacement;
+
+  /** The placement the current mount uses. */
+  private placement(): HostPlacement {
+    return this.hostPlacement ?? lightDomPlacement(this);
+  }
 
   /**
    * Called once per mount, after the {@link ChatInstance} is ready and before the chat renders.
@@ -251,8 +270,8 @@ class ChatContainer extends FlattenedConfigElement {
   /**
    * Optional callback to render user defined responses. When provided, the library manages all event listening,
    * slot tracking, streaming state, and element lifecycle. The callback receives the accumulated state and should
-   * return an HTMLElement or null. The output and writeable elements use this container's light DOM. Page CSS
-   * reaches them when the container is on the page; the standalone custom element nests it in a shadow root.
+   * return an HTMLElement or null. The output and writeable elements go in this element's light DOM, where page
+   * CSS reaches them.
    *
    * When this property is not set, the existing event + manual slot approach continues to work.
    */
@@ -310,25 +329,21 @@ class ChatContainer extends FlattenedConfigElement {
   private _mountHandlers: TypeAndHandler[] = [];
 
   /**
-   * True when an outer chat element (cds-aichat-custom-element) further up
-   * the composed path will catch the host-mount event. When true, this
-   * element only forwards the slot through its render template and lets the
-   * outer element create the page-level host. When false, this element is
-   * outermost and must create the host itself.
+   * True when the outer chat element that set `hostPlacement` is further up
+   * the composed path, so it catches the host-mount event and creates the
+   * page-level host, with the slot that forwards it here. When false, this
+   * element is outermost and must create the host itself. Asking for the
+   * placement's element, not a tag name, covers every tag the outer element
+   * is registered under, prefixed or not.
    */
   private hasOuterChatHandler(event: Event): boolean {
-    const path = event.composedPath();
-    const myIndex = path.indexOf(this);
-    if (myIndex < 0) {
+    const outer = this.hostPlacement?.element;
+    if (!outer || outer === this) {
       return false;
     }
-    for (let i = myIndex + 1; i < path.length; i++) {
-      const node = path[i] as Element;
-      if (node?.tagName === OUTER_CHAT_TAG_NAME) {
-        return true;
-      }
-    }
-    return false;
+    const path = event.composedPath();
+    const myIndex = path.indexOf(this);
+    return myIndex >= 0 && path.indexOf(outer) > myIndex;
   }
 
   /**
@@ -350,7 +365,7 @@ class ChatContainer extends FlattenedConfigElement {
     ownsOffer: (event) => isChatContentOffer(event, this),
     shouldDefer: (event) =>
       !isChatContentOffer(event, this) || this.hasOuterChatHandler(event),
-    placeHost: (host) => placeHosts(this, [host]),
+    placeHost: (host) => this.placement().place([host]),
   });
 
   connectedCallback() {
@@ -444,10 +459,11 @@ class ChatContainer extends FlattenedConfigElement {
     this._instance?.off(this._mountHandlers);
     this._mountHandlers = [];
 
+    const placement = this.placement();
     Object.values(this._instance?.writeableElements ?? {}).forEach(
       (element) => {
-        if (element?.parentNode === this) {
-          element.remove();
+        if (element) {
+          placement.release(element);
         }
       }
     );
@@ -504,7 +520,7 @@ class ChatContainer extends FlattenedConfigElement {
         unattached.push(element);
       }
     });
-    placeHosts(this, unattached);
+    this.placement().place(unattached);
   }
 
   /**
@@ -622,6 +638,7 @@ class ChatContainer extends FlattenedConfigElement {
       state.view = attachMountView({
         serviceManager,
         chatElement: this,
+        placement: this.placement(),
         renderTarget: this.renderTarget,
         customHostElement: this.element,
         isRequestFooterEnabled: () =>
@@ -743,7 +760,7 @@ class ChatContainer extends FlattenedConfigElement {
  * has already reported if anyone is left to tell.
  */
 async function bootMountChat(
-  chatBoot: typeof import('../../chat/utils/chatBoot'),
+  chatBoot: typeof import('../../chat/utils/chatBoot.js'),
   publicConfig: PublicConfig,
   state: MountState,
   isCurrent: () => boolean,

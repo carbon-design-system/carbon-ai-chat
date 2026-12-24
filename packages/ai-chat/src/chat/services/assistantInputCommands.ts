@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ServiceManager } from '../../sdk/services/ServiceManager';
+import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 
 function requestStopFromInput(
   serviceManager: ServiceManager,

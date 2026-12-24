@@ -9,9 +9,9 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import type { PublicStateFieldDefinition } from '../../sdk/store/extendPublicState';
-import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
-import type { AppState } from '../../types/state/AppState';
+import type { PublicStateFieldDefinition } from '../../sdk/store/extendPublicState.js';
+import { deepFreeze } from '../../sdk/utils/lang/objectUtils.js';
+import type { AppState } from '../../types/state/AppState.js';
 
 function freezeClone<T>(value: T): T {
   return deepFreeze(cloneDeep(value));

@@ -92,6 +92,45 @@ function resolvedVersion(name) {
   return version;
 }
 
+// The chat publishes its modules in a root es folder with a declaration
+// beside each compiled module, as the components package does.
+function assertChatLayout(paths) {
+  assert.ok(paths.includes('es/aiChatEntry.js'));
+  assert.deepEqual(
+    paths.filter((path) => path.startsWith('dist/')),
+    [],
+    '@carbon/ai-chat: the tarball must not contain the dist folder.'
+  );
+  const packed = new Set(paths);
+  assert.deepEqual(
+    paths.filter(
+      (path) =>
+        path.startsWith('es/') &&
+        path.endsWith('.js') &&
+        !/\.(?:scss|css|json)\.js$/.test(path) &&
+        !packed.has(path.replace(/\.js$/, '.d.ts'))
+    ),
+    [],
+    '@carbon/ai-chat: each compiled module must ship its declaration.'
+  );
+  for (const declaration of [
+    'es/types/utilities/DeepPartial.d.ts',
+    'es/chat/components-legacy/MessageTypeComponentProps.d.ts',
+  ]) {
+    assert.ok(
+      packed.has(declaration),
+      `@carbon/ai-chat: missing ${declaration}.`
+    );
+  }
+  assert.deepEqual(
+    paths.filter((path) =>
+      /(?:^|\/)(?:global|untypedModules|versionedModules)\.d\.ts$/.test(path)
+    ),
+    [],
+    '@carbon/ai-chat: ambient source declarations must not ship.'
+  );
+}
+
 const dependencies = Object.fromEntries(
   [
     '@carbon/web-components',
@@ -123,6 +162,9 @@ for (const [name, directory] of [
     [],
     `${name}: the tarball must not contain test files.`
   );
+  if (name === '@carbon/ai-chat') {
+    assertChatLayout(packed.files.map(({ path }) => path));
+  }
   const legacyOutput = join(
     repository,
     'packages',

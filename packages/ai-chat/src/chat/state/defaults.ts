@@ -7,27 +7,27 @@
  *  @license
  */
 
-import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
+import { deepFreeze } from '../../sdk/utils/lang/objectUtils.js';
 import {
   CornersType,
   DEFAULT_CUSTOM_PANEL_ID,
   WORKSPACE_CUSTOM_PANEL_ID,
-} from '../../sdk/utils/constants';
-import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
+} from '../../sdk/utils/constants.js';
+import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils.js';
 import {
   DefaultCustomPanelConfigOptions,
   PanelConfigOptionsByType,
   PanelType,
   ViewState,
   WorkspaceCustomPanelConfigOptions,
-} from '../../types/instance/apiTypes';
-import type { CustomPanelState } from '../../types/state/panels/CustomPanelState';
-import type { WorkspacePanelState } from '../../types/state/panels/WorkspacePanelState';
-import type { HistoryPanelState } from '../../types/state/panels/HistoryPanelState';
-import type { IFramePanelState } from '../../types/state/panels/IFramePanelState';
-import type { ViewSourcePanelState } from '../../types/state/panels/ViewSourcePanelState';
-import type { MessagePanelState } from '../../types/state/panels/MessagePanelState';
-import type { ThemeState } from '../../types/state/ThemeState';
+} from '../../types/instance/apiTypes.js';
+import type { CustomPanelState } from '../../types/state/panels/CustomPanelState.js';
+import type { WorkspacePanelState } from '../../types/state/panels/WorkspacePanelState.js';
+import type { HistoryPanelState } from '../../types/state/panels/HistoryPanelState.js';
+import type { IFramePanelState } from '../../types/state/panels/IFramePanelState.js';
+import type { ViewSourcePanelState } from '../../types/state/panels/ViewSourcePanelState.js';
+import type { MessagePanelState } from '../../types/state/panels/MessagePanelState.js';
+import type { ThemeState } from '../../types/state/ThemeState.js';
 
 /** The theme before the host's config applies: rounded corners, AI on, no Carbon theme. */
 const DEFAULT_THEME_STATE: ThemeState = {

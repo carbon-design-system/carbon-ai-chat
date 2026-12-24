@@ -11,9 +11,9 @@
  * Miscellaneous utilities that don't fit anywhere else.
  */
 
-import { FileUpload } from '../../types/config/ServiceDeskConfig';
-import { FileStatusValue, WA_CONSOLE_PREFIX } from './constants';
-import { OnErrorData, OnErrorType } from '../../types/config/ErrorConfig';
+import { FileUpload } from '../../types/config/ServiceDeskConfig.js';
+import { FileStatusValue, WA_CONSOLE_PREFIX } from './constants.js';
+import { OnErrorData, OnErrorType } from '../../types/config/ErrorConfig.js';
 
 /**
  * A global flag to indicate if we want to show debug messages in the browser console. This is generally set from

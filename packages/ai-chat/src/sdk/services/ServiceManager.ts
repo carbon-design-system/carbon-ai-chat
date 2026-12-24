@@ -9,30 +9,30 @@
 
 import cloneDeep from 'lodash-es/cloneDeep.js';
 
-import { closeStore, type AppStore } from '../store/appStore';
-import { humanAgentStateConfig } from '../store/humanAgentStatePersistence';
-import { toPersistableState } from '../store/persistenceUtils';
-import { DEFAULT_PERSISTED_TO_BROWSER } from '../store/reducerUtils';
-import { resolveOrTimeout } from '../utils/lang/promiseUtils';
-import { consoleError } from '../utils/miscUtils';
-import { IntlShape } from '../utils/i18n';
+import { closeStore, type AppStore } from '../store/appStore.js';
+import { humanAgentStateConfig } from '../store/humanAgentStatePersistence.js';
+import { toPersistableState } from '../store/persistenceUtils.js';
+import { DEFAULT_PERSISTED_TO_BROWSER } from '../store/reducerUtils.js';
+import { resolveOrTimeout } from '../utils/lang/promiseUtils.js';
+import { consoleError } from '../utils/miscUtils.js';
+import { IntlShape } from '../utils/i18n.js';
 
-import { EventBus } from '../events/EventBus';
-import { ConversationState } from '../../types/state/ConversationState';
-import { HumanAgentService } from './haa/HumanAgentService';
-import { HistoryService } from './HistoryService';
-import { NamespaceService } from './NamespaceService';
-import { UserSessionStorageService } from './UserSessionStorageService';
-import { ChatInstance } from '../../types/instance/ChatInstance';
-import { BusEvent } from '../../types/events/eventBusTypes';
-import { ChatInstanceService } from './ChatInstanceService';
-import { HydrationService } from './HydrationService';
-import { InputActionsService } from './InputActionsService';
-import { PublicStateService } from './PublicStateService';
-import { MessageCoordinator } from './messaging/MessageCoordinator';
-import { SlotEventService } from './messaging/presentation/SlotEventService';
-import { StreamAnnouncerService } from './messaging/presentation/StreamAnnouncerService';
-import { ViewConnection } from './viewBindings';
+import { EventBus } from '../events/EventBus.js';
+import { ConversationState } from '../../types/state/ConversationState.js';
+import { HumanAgentService } from './haa/HumanAgentService.js';
+import { HistoryService } from './HistoryService.js';
+import { NamespaceService } from './NamespaceService.js';
+import { UserSessionStorageService } from './UserSessionStorageService.js';
+import { ChatInstance } from '../../types/instance/ChatInstance.js';
+import { BusEvent } from '../../types/events/eventBusTypes.js';
+import { ChatInstanceService } from './ChatInstanceService.js';
+import { HydrationService } from './HydrationService.js';
+import { InputActionsService } from './InputActionsService.js';
+import { PublicStateService } from './PublicStateService.js';
+import { MessageCoordinator } from './messaging/MessageCoordinator.js';
+import { SlotEventService } from './messaging/presentation/SlotEventService.js';
+import { StreamAnnouncerService } from './messaging/presentation/StreamAnnouncerService.js';
+import { ViewConnection } from './viewBindings.js';
 
 interface UserDefinedElementRegistryItem {
   slotName: string;

@@ -13,14 +13,14 @@ import ChatButton, {
 } from '@carbon/ai-chat-components/es/react/chat-button.js';
 import cx from 'classnames';
 import React, { useCallback, useEffect, useRef } from 'react';
-import { useSelector } from '../../../hooks/useSelector';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { consoleError } from '../../../../sdk/utils/miscUtils.js';
 
-import { ButtonItem } from '../../../../types/messaging/Messages';
-import { AppState } from '../../../../types/state/AppState';
-import { HasClassName } from '../../../../types/utilities/HasClassName';
-import { Image } from '../../../components-legacy/responseTypes/image/Image';
-import Button, { BUTTON_KIND, BUTTON_SIZE } from '../../carbon/Button';
+import { ButtonItem } from '../../../../types/messaging/Messages.js';
+import { AppState } from '../../../../types/state/AppState.js';
+import { HasClassName } from '../../../../types/utilities/HasClassName.js';
+import { Image } from '../../../components-legacy/responseTypes/image/Image.js';
+import Button, { BUTTON_KIND, BUTTON_SIZE } from '../../carbon/Button.js';
 
 interface BaseButtonComponentProps extends HasClassName {
   /**

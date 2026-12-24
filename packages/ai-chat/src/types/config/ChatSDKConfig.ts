@@ -7,18 +7,18 @@
  *  @license
  */
 
-import type { ChatSDKInstance } from '../instance/ChatSDKInstance';
-import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState';
-import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging';
-import type { ErrorData } from './ChatSDKErrorData';
-import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig';
-import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig';
-import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig';
-import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig';
+import type { ChatSDKInstance } from '../instance/ChatSDKInstance.js';
+import type { PersistedHumanAgentState } from '../state/PersistedHumanAgentState.js';
+import type { ChatSDKConfigMessaging } from './ChatSDKConfigMessaging.js';
+import type { ErrorData } from './ChatSDKErrorData.js';
+import type { ChatSDKLifecycleConfig } from './ChatSDKLifecycleConfig.js';
+import type { ChatSDKPersistedStateConfig } from './ChatSDKPersistedStateConfig.js';
+import type { ChatSDKServiceDeskConfig } from './ChatSDKServiceDeskConfig.js';
+import type { ChatSDKUploadConfig } from './ChatSDKUploadConfig.js';
 import type {
   ServiceDesk,
   ServiceDeskFactoryParameters,
-} from './ServiceDeskConfig';
+} from './ServiceDeskConfig.js';
 
 /**
  * The configuration of a conversation with no interface. A setting belongs here when the conversation
@@ -64,7 +64,10 @@ export interface ChatSDKConfig<I extends ChatSDKInstance = ChatSDKInstance> {
 
   /**
    * Separates this chat from other chats on the same page. It is added to everything that must be
-   * unique, such as session keys. Must be 30 characters or fewer.
+   * unique, such as session keys. Must be 64 characters or fewer.
+   *
+   * 1.x doesn't check the length. In 2.0.0 a longer namespace is truncated to 64 characters, with a
+   * console warning.
    */
   namespace?: string;
 

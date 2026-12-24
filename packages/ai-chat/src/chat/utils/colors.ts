@@ -11,7 +11,7 @@
  * A set of utilities for manipulating colors.
  */
 
-import { consoleError } from '../../sdk/utils/miscUtils';
+import { consoleError } from '../../sdk/utils/miscUtils.js';
 
 /**
  * Converts the given color string into an array with the red, green and blue components

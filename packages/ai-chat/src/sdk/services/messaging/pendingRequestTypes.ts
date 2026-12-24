@@ -7,10 +7,10 @@
  *  @license
  */
 
-import type { MessageRequest } from '../../../types/messaging/Messages';
-import type { MessageSendSource } from '../../../types/events/eventBusTypes';
-import type { SendOptions } from '../../../types/instance/ChatInstance';
-import type { ResolvablePromise } from '../../utils/resolvablePromise';
+import type { MessageRequest } from '../../../types/messaging/Messages.js';
+import type { MessageSendSource } from '../../../types/events/eventBusTypes.js';
+import type { SendOptions } from '../../../types/instance/ChatInstance.js';
+import type { ResolvablePromise } from '../../utils/resolvablePromise.js';
 
 /**
  * Extra data about a message response that we want included in the track event when the response is received.
@@ -56,6 +56,12 @@ export interface PendingMessageRequest extends SendMessageRequest {
    * The ID of the {@link LocalMessageItem} created from the current request.
    */
   localMessageID: string;
+
+  /**
+   * The text the request's bubble shows, read before `pre:send` handlers run. Set when the request
+   * leaves the queue; `messaging.updateRequest` refreshes it while those handlers run.
+   */
+  originalUserText?: string;
 
   /**
    * The time the message started the send process. This occurs after the message was in the queue and is now the

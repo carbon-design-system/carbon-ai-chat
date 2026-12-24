@@ -7,12 +7,12 @@
  *  @license
  */
 
-import { inputItemData } from './inputItemData';
-import { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
+import { inputItemData } from './inputItemData.js';
+import { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
 import {
   MessageRequest,
   MessageResponseTypes,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 
 /**

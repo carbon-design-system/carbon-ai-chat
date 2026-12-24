@@ -12,10 +12,10 @@
  * of CSS variables into CSS and properly injecting default Carbon colors into CSS variables.
  */
 
-import { ThemeState } from '../../types/state/ThemeState';
-import ObjectMap from '../../types/utilities/ObjectMap';
-import { WA_CONSOLE_PREFIX } from '../../sdk/utils/constants';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
+import { ThemeState } from '../../types/state/ThemeState.js';
+import ObjectMap from '../../types/utilities/ObjectMap.js';
+import { WA_CONSOLE_PREFIX } from '../../sdk/utils/constants.js';
+import { CarbonTheme } from '../../types/config/CarbonTheme.js';
 
 enum CarbonThemeClassNames {
   WHITE = 'cds--white',

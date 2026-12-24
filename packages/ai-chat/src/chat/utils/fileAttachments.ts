@@ -12,7 +12,7 @@ import type {
   InlineFile,
   StructuredData,
   StructuredField,
-} from '../../types/messaging/Messages';
+} from '../../types/messaging/Messages.js';
 
 /**
  * A file attached to a sent message, reduced to the fields the chat renders.

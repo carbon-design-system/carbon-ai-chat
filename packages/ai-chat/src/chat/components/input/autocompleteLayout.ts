@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { ChatWidthBreakpoint } from '../../../types/state/AppState';
+import { ChatWidthBreakpoint } from '../../../types/state/AppState.js';
 
 /** The share of the chat's height the autocomplete list may fill. */
 const AUTOCOMPLETE_MAX_HEIGHT_RATIO = 0.4;

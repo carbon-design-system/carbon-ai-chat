@@ -11,20 +11,20 @@ import Card from '@carbon/ai-chat-components/es/react/card.js';
 import cx from 'classnames';
 import React from 'react';
 
-import { useSelector } from '../../../hooks/useSelector';
-import { useServiceManager } from '../../../hooks/useServiceManager';
-import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
-import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus';
-import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem';
-import { THROW_ERROR } from '../../../../sdk/utils/constants';
-import { BodyMessageComponents } from '../message/BodyMessageComponents';
-import { FooterButtonComponents } from '../button/FooterButtonComponents';
+import { useSelector } from '../../../hooks/useSelector.js';
+import { useServiceManager } from '../../../hooks/useServiceManager.js';
+import { selectInputIsReadonly } from '../../../../sdk/store/selectors.js';
+import { HasRequestFocus } from '../../../../types/utilities/HasRequestFocus.js';
+import { LocalMessageItem } from '../../../../types/messaging/LocalMessageItem.js';
+import { THROW_ERROR } from '../../../../sdk/utils/constants.js';
+import { BodyMessageComponents } from '../message/BodyMessageComponents.js';
+import { FooterButtonComponents } from '../button/FooterButtonComponents.js';
 import {
   CardItem,
   MessageResponse,
   WidthOptions,
-} from '../../../../types/messaging/Messages';
-import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps';
+} from '../../../../types/messaging/Messages.js';
+import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps.js';
 
 interface CardItemComponentProps extends HasRequestFocus {
   localMessageItem: LocalMessageItem;

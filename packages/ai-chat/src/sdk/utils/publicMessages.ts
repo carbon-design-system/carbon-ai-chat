@@ -14,7 +14,7 @@ import isEqual from 'lodash-es/isEqual.js';
 import type {
   LocalMessageItem,
   LocalMessageItemStreamingState,
-} from '../../types/messaging/LocalMessageItem';
+} from '../../types/messaging/LocalMessageItem.js';
 import {
   GenericItem,
   TextItem,
@@ -22,21 +22,21 @@ import {
   Message,
   MessageResponse,
   MessageResponseTypes,
-} from '../../types/messaging/Messages';
-import type ObjectMap from '../../types/utilities/ObjectMap';
-import { deepFreezeCopy } from './lang/objectUtils';
+} from '../../types/messaging/Messages.js';
+import type ObjectMap from '../../types/utilities/ObjectMap.js';
+import { deepFreezeCopy } from './lang/objectUtils.js';
 import {
   isHiddenOutputItem,
   isPause,
   isResponse,
   streamItemID,
-} from './messageUtils';
+} from './messageUtils.js';
 import {
   type MessageSlices,
   changedMessageIDs,
   localIDsByMessage,
-} from './messageChanges';
-import { deriveStreamingItemText } from './streamingUtils';
+} from './messageChanges.js';
+import { deriveStreamingItemText } from './streamingUtils.js';
 
 interface CachedMessage {
   sources: readonly unknown[];

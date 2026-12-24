@@ -11,7 +11,7 @@ import {
   CancellationReason,
   MessageState,
   UpsertMessageUpdater,
-} from '../../../types/config/MessagingConfig';
+} from '../../../types/config/MessagingConfig.js';
 import {
   GenericItem,
   Message,
@@ -20,32 +20,32 @@ import {
   MessageResponseTypes,
   PauseItem,
   TextItem,
-} from '../../../types/messaging/Messages';
+} from '../../../types/messaging/Messages.js';
 import {
   BusEventPreReceive,
   BusEventReceive,
   BusEventType,
-} from '../../../types/events/eventBusTypes';
+} from '../../../types/events/eventBusTypes.js';
 import {
   LocalMessageItem,
   MessageErrorState,
-} from '../../../types/messaging/LocalMessageItem';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+} from '../../../types/messaging/LocalMessageItem.js';
+import { OnErrorType } from '../../../types/config/ErrorConfig.js';
 import isEqual from 'lodash-es/isEqual.js';
 import cloneDeep from 'lodash-es/cloneDeep.js';
-import type { UpsertStamp } from './incomingWriteTypes';
-import { IncomingMessageService } from './inbound/IncomingMessageService';
-import actions from '../../store/actions';
+import type { UpsertStamp } from './incomingWriteTypes.js';
+import { IncomingMessageService } from './inbound/IncomingMessageService.js';
+import actions from '../../store/actions.js';
 import {
   captureMessageEvent,
   eventLocalItems,
-} from '../../utils/messageEventOwnership';
-import type { MessageWriteOptions } from '../../store/messageWriteTypes';
+} from '../../utils/messageEventOwnership.js';
+import type { MessageWriteOptions } from '../../store/messageWriteTypes.js';
 import {
   createLocalMessageItemsForNestedMessageItems,
   findDrawIssues,
   outputItemToLocalItem,
-} from '../../schema/outputItemToLocalItem';
+} from '../../schema/outputItemToLocalItem.js';
 import {
   addDefaultsToMessage,
   hasLiveHumanAgentMessage,
@@ -55,10 +55,14 @@ import {
   isItemStillStreaming,
   isRequest,
   streamItemID,
-} from '../../utils/messageUtils';
-import { consoleError } from '../../utils/miscUtils';
-import { hasDisplayableContentForItem } from '../../utils/streamingUtils';
-import { ServiceManager } from '../ServiceManager';
+} from '../../utils/messageUtils.js';
+import { consoleError } from '../../utils/miscUtils.js';
+import {
+  messageLocalItemIDs,
+  topLevelLocalIDsOf,
+} from '../../utils/messageScans.js';
+import { hasDisplayableContentForItem } from '../../utils/streamingUtils.js';
+import { ServiceManager } from '../ServiceManager.js';
 
 /**
  * Whether `next` is the same version of `previous` with only its native upsert error mark
@@ -479,10 +483,7 @@ class UpsertWorkflow {
     const originalLocalIDs =
       holdFromIndex === Infinity
         ? []
-        : previousState.assistantMessageState.localMessageIDs.filter(
-            (id) =>
-              previousState.allMessageItemsByID[id]?.fullMessageID === messageID
-          );
+        : [...topLevelLocalIDsOf(previousState, messageID, 'pause filter')];
     // Marked before the copy, so the slot events' message keeps the mark too.
     this.keepTurnFailureMark(messageID, result);
     const ownedResult = this.incomingMessageService.copyNativeMessage(result);
@@ -1044,13 +1045,14 @@ class UpsertWorkflow {
   ): Map<string, LocalMessageItem> {
     const refs = new Map<string, LocalMessageItem>();
     const stateBefore = this.serviceManager.store.getState();
-    for (const [localID, localItem] of Object.entries(
-      stateBefore.allMessageItemsByID
-    )) {
-      if (localItem && localItem.fullMessageID === messageID) {
-        refs.set(localID, localItem);
+    messageLocalItemIDs(stateBefore, messageID, 'snapshot refs').forEach(
+      (localID) => {
+        const localItem = stateBefore.allMessageItemsByID[localID];
+        if (localItem && localItem.fullMessageID === messageID) {
+          refs.set(localID, localItem);
+        }
       }
-    }
+    );
     return refs;
   }
 
@@ -1072,7 +1074,11 @@ class UpsertWorkflow {
       return;
     }
     const state = this.serviceManager.store.getState();
-    for (const localID of state.assistantMessageState.localMessageIDs) {
+    for (const localID of topLevelLocalIDsOf(
+      state,
+      messageID,
+      'undrawable report'
+    )) {
       const localItem = state.allMessageItemsByID[localID];
       if (
         localItem?.fullMessageID !== messageID ||
@@ -1127,10 +1133,14 @@ class UpsertWorkflow {
     if (!ownsMessage()) {
       return undefined;
     }
-    const localItems = Object.fromEntries(
-      Object.entries(state.allMessageItemsByID).filter(
-        ([, item]) => item.fullMessageID === messageID
-      )
+    const localItems: Record<string, LocalMessageItem> = {};
+    messageLocalItemIDs(state, messageID, 'event capture').forEach(
+      (localID) => {
+        const item = state.allMessageItemsByID[localID];
+        if (item?.fullMessageID === messageID) {
+          localItems[localID] = item;
+        }
+      }
     );
     result.ui_state_internal = {
       ...result.ui_state_internal,
@@ -1278,7 +1288,7 @@ class UpsertWorkflow {
     toIndex: number
   ): FanOutEntry[] {
     const state = this.serviceManager.store.getState();
-    const shownLocalItems = state.assistantMessageState.localMessageIDs
+    const shownLocalItems = topLevelLocalIDsOf(state, messageID, 'fan-out')
       .map((id) => state.allMessageItemsByID[id])
       .filter((localItem) => localItem?.fullMessageID === messageID);
     let shownIndex = 0;

@@ -7,9 +7,9 @@
  *  @license
  */
 
-import { FileStatusValue } from '../../types/config/ServiceDeskConfig';
-import { WriteableElementName } from '../../types/instance/WriteableElements';
-import { CornersType } from '../../types/config/CornersType';
+import { FileStatusValue } from '../../types/config/ServiceDeskConfig.js';
+import { WriteableElementName } from '../../types/instance/WriteableElements.js';
+import { CornersType } from '../../types/config/CornersType.js';
 
 // Prefix used to distinguish console logs omitted from our code
 const WA_CONSOLE_PREFIX = '[Chat]';

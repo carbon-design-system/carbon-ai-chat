@@ -23,17 +23,17 @@ const publicConfigPath = 'fixture/config.ts';
 const configBasePath = 'fixture/configBase.ts';
 const fixtureBases = [{ name: 'ConfigBase', source: configBasePath }];
 const basePath = 'fixture/base.ts';
-const typeModule = 'dist/types/aiChatEntry.d.ts';
+const typeModule = 'es/aiChatEntry.d.ts';
 const hosts = [
   {
     name: 'First',
     source: 'fixture/first.ts',
-    module: 'dist/es/first/index.js',
+    module: 'es/first/index.js',
   },
   {
     name: 'Second',
     source: 'fixture/second.ts',
-    module: 'dist/es/second/index.js',
+    module: 'es/second/index.js',
   },
 ];
 const fields = `
@@ -192,7 +192,7 @@ test('publishes both hosts with inherited fields and keeps their own callbacks',
 
 const splitHosts = hosts.map((host, index) => ({
   ...host,
-  module: `dist/es/${host.name.toLowerCase()}/${host.name.toLowerCase()}.js`,
+  module: `es/${host.name.toLowerCase()}/${host.name.toLowerCase()}.js`,
   barrel: {
     source: `fixture/${host.name.toLowerCase()}-index.ts`,
     module: host.module,

@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { CarbonTheme } from '../config/CarbonTheme';
-import type { CornersType } from '../config/CornersType';
+import type { CarbonTheme } from '../config/CarbonTheme.js';
+import type { CornersType } from '../config/CornersType.js';
 
 /**
  * The theme state.

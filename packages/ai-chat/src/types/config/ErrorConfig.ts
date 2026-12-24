@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { ErrorData } from './ChatSDKErrorData';
+import type { ErrorData } from './ChatSDKErrorData.js';
 
 /**
  * The different categories of errors that the system can record. These values are published for end user consumption.

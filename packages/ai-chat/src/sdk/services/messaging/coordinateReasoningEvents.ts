@@ -7,11 +7,14 @@
  *  @license
  */
 
-import type { Message, GenericItem } from '../../../types/messaging/Messages';
-import { MessageResponseTypes } from '../../../types/messaging/Messages';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import { isResponse } from '../../utils/messageUtils';
-import { synthesizeReasoningLocalMessageItem } from '../../utils/reasoningContent';
+import type {
+  Message,
+  GenericItem,
+} from '../../../types/messaging/Messages.js';
+import { MessageResponseTypes } from '../../../types/messaging/Messages.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
+import { isResponse } from '../../utils/messageUtils.js';
+import { synthesizeReasoningLocalMessageItem } from '../../utils/reasoningContent.js';
 
 export function coordinateReasoningEvents(
   session: Set<string>,

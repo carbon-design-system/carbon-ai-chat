@@ -7,13 +7,13 @@
  *  @license
  */
 
-import type { AppStore } from '../../sdk/store/appStore';
-import { CarbonTheme } from '../../types/config/CarbonTheme';
-import type { AppState } from '../../types/state/AppState';
-import { ThemeState } from '../../types/state/ThemeState';
-import { getCSSVariableValue, isColorLighterThan } from '../utils/colors';
-import { consoleError } from '../../sdk/utils/miscUtils';
-import { viewActions } from '../state';
+import type { AppStore } from '../../sdk/store/appStore.js';
+import { CarbonTheme } from '../../types/config/CarbonTheme.js';
+import type { AppState } from '../../types/state/AppState.js';
+import { ThemeState } from '../../types/state/ThemeState.js';
+import { getCSSVariableValue, isColorLighterThan } from '../utils/colors.js';
+import { consoleError } from '../../sdk/utils/miscUtils.js';
+import { viewActions } from '../state/index.js';
 
 enum CARBON_BG_HEX {
   WHITE = '#ffffff',

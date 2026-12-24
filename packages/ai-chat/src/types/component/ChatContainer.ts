@@ -28,22 +28,22 @@ import type {
   TokenTree as _TokenTree,
 } from '@carbon/ai-chat-components/es/components/aichat-markdown/index.js';
 import type { TableCellData as _TableCellData } from '@carbon/ai-chat-components/es/components/aichat-markdown/utils/table-helpers.js';
-import { type ChatInstance } from '../instance/ChatInstance';
-import { WriteableElements } from '../instance/WriteableElements';
+import { type ChatInstance } from '../instance/ChatInstance.js';
+import { WriteableElements } from '../instance/WriteableElements.js';
 import {
   GenericItem,
   Message,
   MessageRequest,
   MessageResponse,
-} from '../messaging/Messages';
-import { PublicConfig, PublicConfigMarkdown } from '../config/PublicConfig';
-import { DeepPartial } from '../utilities/DeepPartial';
+} from '../messaging/Messages.js';
+import { PublicConfig, PublicConfigMarkdown } from '../config/PublicConfig.js';
+import { DeepPartial } from '../utilities/DeepPartial.js';
 import {
   BusEventViewChange,
   BusEventViewPreChange,
-} from '../events/eventBusTypes';
+} from '../events/eventBusTypes.js';
 import type { JSONContent } from '@tiptap/core';
-import { MessageState } from '../config/MessagingConfig';
+import { MessageState } from '../config/MessagingConfig.js';
 
 /**
  * The user_defined message object passed into the renderUserDefinedResponse property on the main chat components.
@@ -725,8 +725,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
   renderCustomRequestFooter?: RenderCustomRequestFooter;
 
   /**
-   * Renders a user-defined response in page DOM, where page CSS reaches it. Both React hosts use this placement.
-   * The standalone custom element keeps this callback's output inside its shadow root.
+   * Renders a user-defined response in page DOM, where page CSS reaches it. Every host uses this placement.
    */
   renderUserDefinedResponse?: RenderUserDefinedResponse;
 
@@ -743,8 +742,7 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
   renderUserDefinedInputNode?: RenderUserDefinedInputNode;
 
   /**
-   * Renders a writeable element in page DOM. Both React hosts use this placement. The standalone custom element
-   * keeps its instance's writeable elements inside its shadow root.
+   * Renders a writeable element in page DOM. Every host uses this placement.
    */
   renderWriteableElements?: RenderWriteableElementResponse;
 

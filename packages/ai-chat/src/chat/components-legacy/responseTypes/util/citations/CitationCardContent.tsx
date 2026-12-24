@@ -9,17 +9,17 @@
 
 import Link16 from '@carbon/icons/es/link/16.js';
 import Maximize16 from '@carbon/icons/es/maximize/16.js';
-import { carbonIconToReact } from '../../../../utils/carbonIcon';
+import { carbonIconToReact } from '../../../../utils/carbonIcon.js';
 import React, { useLayoutEffect, useRef } from 'react';
 
-import { useSelector } from '../../../../hooks/useSelector';
-import { useWindowSize } from '../../../../hooks/useWindowSize';
-import { shallowEqual } from '../../../../../sdk/store/appStore';
+import { useSelector } from '../../../../hooks/useSelector.js';
+import { useWindowSize } from '../../../../hooks/useWindowSize.js';
+import { shallowEqual } from '../../../../../sdk/store/appStore.js';
 import {
   ConversationalSearchItemCitation,
   SearchResult,
-} from '../../../../../types/messaging/Messages';
-import { AppState } from '../../../../../types/state/AppState';
+} from '../../../../../types/messaging/Messages.js';
+import { AppState } from '../../../../../types/state/AppState.js';
 
 enum CitationType {
   /**

@@ -7,7 +7,7 @@
  *  @license
  */
 
-import type { OnErrorType } from './ErrorConfig';
+import type { OnErrorType } from './ErrorConfig.js';
 
 /**
  * Describes an error in a conversation with no interface. {@link OnErrorData} extends it with the

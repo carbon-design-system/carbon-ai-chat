@@ -7,8 +7,8 @@
  *  @license
  */
 
-import type { DeepPartial } from '../../../../types/utilities/DeepPartial';
-import type { ResponseUserProfile } from '../../../../types/messaging/Messages';
+import type { DeepPartial } from '../../../../types/utilities/DeepPartial.js';
+import type { ResponseUserProfile } from '../../../../types/messaging/Messages.js';
 
 interface StreamAnnouncementCapabilities {
   announceStreamStart(

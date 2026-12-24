@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as sass from 'sass';
 import ts from 'typescript';
 import { componentEntries } from './entry-paths.mjs';
@@ -47,6 +47,10 @@ import ContainerHost from '@carbon/ai-chat/es/web-components/cds-aichat-containe
 import CustomElementHost from '@carbon/ai-chat/es/web-components/cds-aichat-custom-element/index.js';
 import OriginalContainerHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 import OriginalCustomElementHost from '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
+import type { PublicConfig as DeepConfig } from '@carbon/ai-chat/es/types/config/PublicConfig.js';
+import type { PublicConfig as OriginalDeepConfig } from '@carbon/ai-chat/dist/es/types/config/PublicConfig.js';
+import { selectShouldSanitizeHTML } from '@carbon/ai-chat/es/chat/utils/shouldSanitizeHTML.js';
+import { selectShouldSanitizeHTML as originalSelectShouldSanitizeHTML } from '@carbon/ai-chat/dist/es/chat/utils/shouldSanitizeHTML.js';
 
 const canonical: typeof CardElement = CanonicalCard;
 const reactBarrelCard: typeof Card = ReactBarrelCard;
@@ -127,8 +131,21 @@ const reactAsHost: typeof ContainerHost = ChatRoot.ChatContainer;
 const aggregateAsReact: ComponentType<any> = AggregateCard;
 // @ts-expect-error Host instance properties retain their Boolean contract.
 outer.aiEnabled = 'yes';
+// Deep imports carry types that reach through the module's relative imports.
+const deepHeader: DeepConfig['header'] = { title: 'Deep' };
+const originalDeepHeader: OriginalDeepConfig['header'] = deepHeader;
+// @ts-expect-error A deep type-only module keeps its imported field types.
+const invalidDeepHeader: DeepConfig['header'] = { title: 1 };
+// @ts-expect-error The dist alias resolves the same declaration.
+const invalidOriginalDeepHeader: OriginalDeepConfig['header'] = { title: 1 };
+const sanitizes: boolean = selectShouldSanitizeHTML({ config: { public: {} } } as Parameters<typeof selectShouldSanitizeHTML>[0]);
+const sameSelector: typeof selectShouldSanitizeHTML = originalSelectShouldSanitizeHTML;
+// @ts-expect-error A deep runtime module keeps its imported parameter types.
+selectShouldSanitizeHTML(1);
+// @ts-expect-error The dist alias resolves the same declaration.
+originalSelectShouldSanitizeHTML(1);
 
-export { reactBarrelCard, reactBarrelAutocomplete, reactBarrelHistoryShell, toolbarProps, componentPackageName, canonical, barrel, pureContainer, pureOuter, card, aggregateCard, audio, transcript, wrappers, constructor, registered, defaultPrefix, namedPrefixType, defaultPrefixType, componentSchema, chatSchema, rootApi, esApi, entryApi, serverApi, containerConstructor, outerConstructor, oldContainer, oldOuter, container, outer, containerTag, outerTag };
+export { reactBarrelCard, reactBarrelAutocomplete, reactBarrelHistoryShell, toolbarProps, componentPackageName, canonical, barrel, pureContainer, pureOuter, card, aggregateCard, audio, transcript, wrappers, constructor, registered, defaultPrefix, namedPrefixType, defaultPrefixType, componentSchema, chatSchema, rootApi, esApi, entryApi, serverApi, containerConstructor, outerConstructor, oldContainer, oldOuter, container, outer, containerTag, outerTag, deepHeader, originalDeepHeader, sanitizes, sameSelector };
 `;
 
 async function assertPackageAliases(consumer) {
@@ -172,61 +189,77 @@ async function assertPackageAliases(consumer) {
     await realpath(join(chatRoot, 'package.json')),
     'The chat package must export its package.json, as Carbon does.'
   );
-  assert.deepEqual(chat.exports['./es'], chat.exports['.']);
-  assert.deepEqual(chat.exports['./es/aiChatEntry.js'], chat.exports['.']);
-  assert.deepEqual(
-    chat.exports['./es/serverEntry.js'],
-    chat.exports['./server']
-  );
-  assert.equal(chat.exports['./es/*'], './dist/es/*');
-  assert.equal(chat.exports['./dist/es/*'], './dist/es/*');
-  const hostSpecifiers = [
-    'cds-aichat-container',
-    'cds-aichat-custom-element',
-  ].flatMap((host) => [
-    `@carbon/ai-chat/es/web-components/${host}/index.js`,
-    `@carbon/ai-chat/dist/es/web-components/${host}/index.js`,
+  // Every module resolves through one wildcard per folder; no entry exists
+  // only to supply types.
+  assert.deepEqual(Object.keys(chat.exports).sort(), [
+    '.',
+    './css/*',
+    './custom-elements.json',
+    './dist/es/*',
+    './es',
+    './es/*',
+    './package.json',
+    './scss/*',
+    './server',
   ]);
-  const hostUrls = JSON.parse(
+  assert.deepEqual(chat.exports['./es'], chat.exports['.']);
+  for (const folder of ['es', 'scss', 'css']) {
+    assert.equal(chat.exports[`./${folder}/*`], `./${folder}/*`);
+  }
+  assert.equal(chat.exports['./dist/es/*'], './es/*');
+  const chunk = (await readdir(join(chatRoot, 'es'), { recursive: true }))
+    .map((name) => name.replaceAll('\\', '/'))
+    .find((name) => name.startsWith('chat/') && name.endsWith('.js'));
+  assert.ok(
+    chunk,
+    'The packed app must contain a runtime chunk for the wildcard alias proof.'
+  );
+  // Each public specifier must reach the module the 1.x layout published, now
+  // under the root folder of the same name.
+  const expected = {
+    '@carbon/ai-chat': 'es/aiChatEntry.js',
+    '@carbon/ai-chat/es': 'es/aiChatEntry.js',
+    '@carbon/ai-chat/es/aiChatEntry.js': 'es/aiChatEntry.js',
+    '@carbon/ai-chat/server': 'es/serverEntry.js',
+    '@carbon/ai-chat/es/serverEntry.js': 'es/serverEntry.js',
+    [`@carbon/ai-chat/es/${chunk}`]: `es/${chunk}`,
+    [`@carbon/ai-chat/dist/es/${chunk}`]: `es/${chunk}`,
+    '@carbon/ai-chat/scss/_chat-theme.scss': 'scss/_chat-theme.scss',
+    '@carbon/ai-chat/css/chat-float-layout.css': 'css/chat-float-layout.css',
+  };
+  for (const host of ['cds-aichat-container', 'cds-aichat-custom-element']) {
+    for (const module of ['index.js', `${host}.js`]) {
+      for (const tree of ['es', 'dist/es']) {
+        expected[`@carbon/ai-chat/${tree}/web-components/${host}/${module}`] =
+          `es/web-components/${host}/${module}`;
+      }
+    }
+  }
+  const specifiers = Object.keys(expected);
+  const urls = JSON.parse(
     execFileSync(
       process.execPath,
       [
         '--input-type=module',
         '--eval',
-        `process.stdout.write(JSON.stringify(${JSON.stringify(hostSpecifiers)}.map((specifier) => import.meta.resolve(specifier))));`,
+        `process.stdout.write(JSON.stringify(${JSON.stringify(specifiers)}.map((specifier) => import.meta.resolve(specifier))));`,
       ],
       { cwd: consumer, encoding: 'utf8' }
     )
   );
-  for (const host of ['cds-aichat-container', 'cds-aichat-custom-element']) {
-    const alias = `./es/web-components/${host}/index.js`;
-    const original = `./dist/es/web-components/${host}/index.js`;
-    assert.deepEqual(chat.exports[alias], chat.exports[original]);
-    assert.equal(
-      chat.exports[alias].types,
-      `./dist/types/web-components/${host}/index.d.ts`
-    );
-    assert.equal(
-      hostUrls[hostSpecifiers.indexOf(`@carbon/ai-chat/${alias.slice(2)}`)],
-      hostUrls[hostSpecifiers.indexOf(`@carbon/ai-chat/${original.slice(2)}`)]
-    );
-  }
-  const chunk = (await readdir(join(chatRoot, 'dist/es'), { recursive: true }))
-    .map((name) => name.replaceAll('\\', '/'))
-    .find(
-      (name) =>
-        name.endsWith('.js') &&
-        !Object.hasOwn(chat.exports, `./es/${name}`) &&
-        !Object.hasOwn(chat.exports, `./dist/es/${name}`)
-    );
-  assert.ok(
-    chunk,
-    'The packed app must contain a runtime chunk for the wildcard alias proof.'
+  const installedChat = await realpath(chatRoot);
+  const resolved = Object.fromEntries(
+    await Promise.all(
+      specifiers.map(async (specifier, index) => [
+        specifier,
+        relative(
+          installedChat,
+          await realpath(fileURLToPath(urls[index]))
+        ).replaceAll('\\', '/'),
+      ])
+    )
   );
-  assert.equal(
-    await realpath(require.resolve(`@carbon/ai-chat/es/${chunk}`)),
-    await realpath(require.resolve(`@carbon/ai-chat/dist/es/${chunk}`))
-  );
+  assert.deepEqual(resolved, expected);
   const settings = await import(
     pathToFileURL(
       require.resolve('@carbon/ai-chat-components/es/globals/settings.js')
@@ -241,7 +274,7 @@ async function assertPackageAliases(consumer) {
         componentBareRoot: false,
         prefix: settings.prefix,
         wildcardChunk: chunk,
-        hostAliases: true,
+        resolved,
       },
       null,
       2
@@ -380,7 +413,7 @@ async function compileConsumerScss(consumer) {
   const require = createRequire(join(consumer, 'package.json'));
   for (const [name, target] of [
     ['@carbon/ai-chat-components', './scss/*'],
-    ['@carbon/ai-chat', './dist/scss/*'],
+    ['@carbon/ai-chat', './scss/*'],
   ]) {
     const packageJson = JSON.parse(
       await readFile(
@@ -400,14 +433,12 @@ async function compileConsumerScss(consumer) {
     '@carbon/ai-chat-components/scss/_tokens-component.scss',
     '@carbon/ai-chat/scss/_chat-theme.scss',
   ].map((specifier) => ({ specifier, path: require.resolve(specifier) }));
-  const theme = partials
-    .find((partial) => partial.specifier.startsWith('@carbon/ai-chat/'))
-    .path.replaceAll('\\', '/');
+  // A root scss folder lets a Sass load path reach the chat's partials.
   const source = `
 @use '@carbon/ai-chat-components/scss/utilities' as utilities;
 @use '@carbon/ai-chat-components/scss/tokens-layout' as layout;
 @use '@carbon/ai-chat-components/scss/tokens-component' as component;
-@use ${JSON.stringify(theme)} as chat;
+@use '@carbon/ai-chat/scss/chat-theme' as chat;
 .packed-resolution {
   --consumer-prefix: #{utilities.$prefix};
   inline-size: layout.$messages-max-width;

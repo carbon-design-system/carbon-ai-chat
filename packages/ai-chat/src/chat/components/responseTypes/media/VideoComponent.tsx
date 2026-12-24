@@ -9,9 +9,9 @@
 
 import React from 'react';
 
-import { HasBaseHeight } from '../../../../types/utilities/HasBaseHeight';
-import { MediaPlayer, MediaPlayerContentConfig } from './MediaPlayer';
-import { MessageResponseTypes } from '../../../../types/messaging/Messages';
+import { HasBaseHeight } from '../../../../types/utilities/HasBaseHeight.js';
+import { MediaPlayer, MediaPlayerContentConfig } from './MediaPlayer.js';
+import { MessageResponseTypes } from '../../../../types/messaging/Messages.js';
 
 type VideoComponentConfig = HasBaseHeight;
 

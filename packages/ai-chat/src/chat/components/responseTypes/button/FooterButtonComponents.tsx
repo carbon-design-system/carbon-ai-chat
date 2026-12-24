@@ -9,9 +9,9 @@
 
 import cx from 'classnames';
 import React from 'react';
-import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems';
+import { useNestedMessageItems } from '../../../hooks/useDrawnMessageItems.js';
 
-import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps';
+import { MessageTypeComponentProps } from '../../../components-legacy/MessageTypeComponentProps.js';
 
 interface FooterButtonComponentsProps extends MessageTypeComponentProps {
   renderMessageComponent: (

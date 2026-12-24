@@ -8,13 +8,13 @@
  */
 
 import isEqual from 'lodash-es/isEqual.js';
-import actions from '../../store/actions';
+import actions from '../../store/actions.js';
 import type {
   MessageWriteOptions,
   ReceivedLocalItems,
-} from '../../store/messageWriteTypes';
-import { deepFreeze } from '../../utils/lang/objectUtils';
-import { consoleError } from '../../utils/miscUtils';
+} from '../../store/messageWriteTypes.js';
+import { deepFreeze } from '../../utils/lang/objectUtils.js';
+import { consoleError } from '../../utils/miscUtils.js';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import {
   createMessageResponseForText,
@@ -24,30 +24,30 @@ import {
   isPause,
   isHiddenOutputItem,
   streamItemID,
-} from '../../utils/messageUtils';
+} from '../../utils/messageUtils.js';
 import {
   BusEventType,
   type BusEventPreReceive,
-} from '../../../types/events/eventBusTypes';
+} from '../../../types/events/eventBusTypes.js';
 import {
   MessageResponseTypes,
   type MessageRequest,
   type MessageResponse,
   type PauseItem,
-} from '../../../types/messaging/Messages';
-import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+} from '../../../types/messaging/Messages.js';
+import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem.js';
+import { OnErrorType } from '../../../types/config/ErrorConfig.js';
 import {
   MessageState,
   type UpsertMessageUpdater,
-} from '../../../types/config/MessagingConfig';
-import type { ServiceManager } from '../ServiceManager';
-import type { UpsertStamp } from './incomingWriteTypes';
-import { IncomingMessageService } from './inbound/IncomingMessageService';
+} from '../../../types/config/MessagingConfig.js';
+import type { ServiceManager } from '../ServiceManager.js';
+import type { UpsertStamp } from './incomingWriteTypes.js';
+import { IncomingMessageService } from './inbound/IncomingMessageService.js';
 import {
   outputItemToLocalItem,
   createLocalMessageItemsForNestedMessageItems,
-} from '../../schema/outputItemToLocalItem';
+} from '../../schema/outputItemToLocalItem.js';
 
 class FullResponseWorkflow {
   private processedAgentItems = new Map<string, Set<string>>();

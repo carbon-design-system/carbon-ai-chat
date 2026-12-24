@@ -16,20 +16,27 @@
  * upsert built that the chat can't draw is marked with what it's missing.
  */
 
-import { findDrawIssues } from '../../sdk/schema/outputItemToLocalItem';
-import { conversationActions } from '../../sdk/store/conversationActions';
-import { SET_MESSAGE_ITEM_ANNOUNCED } from './actions';
-import { isResponse } from '../../sdk/utils/messageUtils';
+import { findDrawIssues } from '../../sdk/schema/outputItemToLocalItem.js';
+import { conversationActions } from '../../sdk/store/conversationActions.js';
+import { SET_MESSAGE_ITEM_ANNOUNCED } from './actions.js';
+import { isResponse } from '../../sdk/utils/messageUtils.js';
+import {
+  reportScan,
+  topLevelLocalIDsOf,
+} from '../../sdk/utils/messageScans.js';
 import {
   itemIDsByLocalID,
   planStateMessageItems,
   type ItemPlan,
-} from '../../sdk/utils/publicMessageItems';
-import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem';
-import type { Message, MessageRequest } from '../../types/messaging/Messages';
-import type { ConversationState } from '../../types/state/AppState';
-import type { ViewPartitionState } from '../../types/state/ViewPartitionState';
-import type ObjectMap from '../../types/utilities/ObjectMap';
+} from '../../sdk/utils/publicMessageItems.js';
+import type { LocalMessageItem } from '../../types/messaging/LocalMessageItem.js';
+import type {
+  Message,
+  MessageRequest,
+} from '../../types/messaging/Messages.js';
+import type { ConversationState } from '../../types/state/AppState.js';
+import type { ViewPartitionState } from '../../types/state/ViewPartitionState.js';
+import type ObjectMap from '../../types/utilities/ObjectMap.js';
 
 type ItemFlags = ViewPartitionState['messageItemFlags'];
 
@@ -72,11 +79,43 @@ function withoutItems(flags: ItemFlags, itemIDs: readonly string[]) {
   return next;
 }
 
+/** Each flags object's flagged item IDs by message, built once per object. */
+const flaggedByMessage = new WeakMap<
+  ItemFlags,
+  ReadonlyMap<string, readonly string[]>
+>();
+
+/**
+ * The flagged item IDs of each message, built once per flags object. A stream whose items have no
+ * flags yet leaves the flags as they are, so it builds this once. A write that changes the flags,
+ * such as one rebuilding an item that was already announced, builds it again on the next write.
+ */
+function flaggedIndexOf(flags: ItemFlags) {
+  let index = flaggedByMessage.get(flags);
+  if (!index) {
+    const built = new Map<string, string[]>();
+    const itemIDs = Object.keys(flags);
+    reportScan('flagged items', itemIDs.length);
+    itemIDs.forEach((itemID) => {
+      const { messageID } = flags[itemID];
+      const ids = built.get(messageID) ?? [];
+      ids.push(itemID);
+      built.set(messageID, ids);
+    });
+    index = built;
+    flaggedByMessage.set(flags, index);
+  }
+  return index;
+}
+
 /** The item IDs that have flags and belong to one of `messageIDs`. */
 function flaggedItemsOf(flags: ItemFlags, messageIDs: ReadonlySet<string>) {
-  return Object.keys(flags).filter((itemID) =>
-    messageIDs.has(flags[itemID].messageID)
-  );
+  const index = flaggedIndexOf(flags);
+  const itemIDs = [...messageIDs].flatMap((messageID) => [
+    ...(index.get(messageID) ?? []),
+  ]);
+  reportScan('flagged items', itemIDs.length);
+  return itemIDs;
 }
 
 /** The message and the public item ID of the item a local item draws, if it's drawn. */
@@ -290,19 +329,21 @@ function markUndrawableCopies(
   }
   const messageID = action.message.id;
   const missingByLocalID = new Map<string, string[]>();
-  after.assistantMessageState.localMessageIDs.forEach((localID) => {
-    const local = after.allMessageItemsByID[localID];
-    if (
-      local?.fullMessageID !== messageID ||
-      before.allMessageItemsByID[localID] === local
-    ) {
-      return;
+  topLevelLocalIDsOf(after, messageID, 'undrawable copies').forEach(
+    (localID) => {
+      const local = after.allMessageItemsByID[localID];
+      if (
+        local?.fullMessageID !== messageID ||
+        before.allMessageItemsByID[localID] === local
+      ) {
+        return;
+      }
+      const missing = findDrawIssues(local.item);
+      if (missing.length) {
+        missingByLocalID.set(localID, missing);
+      }
     }
-    const missing = findDrawIssues(local.item);
-    if (missing.length) {
-      missingByLocalID.set(localID, missing);
-    }
-  });
+  );
   if (!missingByLocalID.size) {
     return flags;
   }
