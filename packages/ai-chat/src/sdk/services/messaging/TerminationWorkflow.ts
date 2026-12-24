@@ -651,6 +651,26 @@ class TerminationWorkflow {
   }
 
   /**
+   * Shows the stop streaming button for a new request. When another in-flight stream is in a part
+   * it can't interrupt, the button's metadata latch is set before the button shows, so public
+   * `canStop` never reads `true` between the writes.
+   */
+  public showStopStreamingButton() {
+    const { store } = this.serviceManager;
+    const { isVisible, isMetadataDisabled } =
+      store.getState().assistantInputState.stopStreamingButtonState;
+    const metadataDisabled = this.nonCancellableResponseIDs.size > 0;
+    if (Boolean(isMetadataDisabled) !== metadataDisabled) {
+      store.dispatch(
+        actions.setStopStreamingButtonMetadataDisabled(metadataDisabled)
+      );
+    }
+    if (!isVisible) {
+      store.dispatch(actions.setStopStreamingButtonVisible(true));
+    }
+  }
+
+  /**
    * Drops the message's `cancellable: false` mark, and re-enables the stop button when no other
    * message holds one. A caller that also hides the button hides it first: clearing the mark while
    * the button is up makes public `canStop` read `true` for one update.
