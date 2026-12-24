@@ -32,6 +32,7 @@ import {
   contractSetup,
   getByTestId,
   isShownWithin,
+  pause,
   recordEvents,
   responseOf,
   shownText,
@@ -247,5 +248,36 @@ describe('the error panel’s retry button', () => {
     await waitFor(() => expect(panelCount()).toBe(1));
     await act(() => instance.messaging.restartConversation());
     await waitFor(() => expect(panelCount()).toBe(0));
+  });
+
+  it('keeps the panel and logs the error once when a pre:restartConversation handler throws on Retry', async () => {
+    const instance = await openChat();
+    await update(instance, { isOpen: true });
+    await waitFor(() => expect(retryCount()).toBe(1));
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const error = new Error('pre:restartConversation handler failed');
+    instance.on({
+      type: BusEventType.PRE_RESTART_CONVERSATION,
+      handler: () => {
+        throw error;
+      },
+    });
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    try {
+      await click(byRole('button', STRINGS.buttons_retry));
+      // A short wait for the rejected restart to settle and, if nothing caught it, to surface.
+      await pause();
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off('unhandledRejection', unhandled);
+    }
+    expect(
+      consoleError.mock.calls.filter((call) => call.includes(error))
+    ).toHaveLength(1);
+    expect(panelCount()).toBe(1);
+    expect(retryCount()).toBe(1);
   });
 });
