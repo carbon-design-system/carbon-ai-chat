@@ -48,7 +48,7 @@ Type the options as {@link DefaultCustomPanelConfigOptions}. `title`, `hideBackB
 | `onClickClose`, `disableDefaultCloseAction` | Closing the chat fires {@link BusEventType.VIEW_PRE_CHANGE \| view:pre:change}. Set `cancel` there to keep the chat open, and run your follow-up in {@link BusEventType.VIEW_CHANGE \| view:change}. |
 | `onClickRestart` | Listen for {@link BusEventType.PRE_RESTART_CONVERSATION \| pre:restartConversation} or {@link BusEventType.RESTART_CONVERSATION \| restartConversation}. |
 | `onClickBack` | The back button closes the panel, which fires {@link BusEventType.CUSTOM_PANEL_CLOSE \| customPanel:close}. That event also fires when your code closes the panel. |
-| `hidePanelHeader` | See the panels topic. |
+| `hidePanelHeader` | Keep it. The default panel still hides its header when it's set. |
 
 ### Before (1.x)
 
