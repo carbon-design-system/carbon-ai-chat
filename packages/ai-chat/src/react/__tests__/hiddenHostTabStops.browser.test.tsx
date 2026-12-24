@@ -23,7 +23,6 @@ import '../../web-components/cds-aichat/index.js';
 import { Chat } from '../Chat.js';
 import type { ChatInstance } from '../../types/instance/ChatInstance.js';
 import type { PublicConfig } from '../../types/config/PublicConfig.js';
-import { ViewType } from '../../types/instance/apiTypes.js';
 import {
   createBaseConfig,
   setupAfterEach,

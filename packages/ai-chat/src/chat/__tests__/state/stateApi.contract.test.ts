@@ -10,7 +10,6 @@
 import { act } from '@testing-library/react';
 
 import {
-  ChatInstance,
   PanelType,
   PublicChatState,
   ViewType,

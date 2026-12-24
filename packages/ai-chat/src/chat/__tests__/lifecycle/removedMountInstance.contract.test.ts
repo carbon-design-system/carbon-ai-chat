@@ -13,7 +13,6 @@ import {
   BusEventType,
   type ChatInstance,
   type PublicConfig,
-  ViewType,
 } from '../../../aiChatEntry.js';
 import {
   type ContractElementTag,

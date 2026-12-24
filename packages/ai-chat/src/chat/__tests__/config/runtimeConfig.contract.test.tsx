@@ -17,7 +17,6 @@ import {
   PageObjectId,
   type SuggestionItem,
   UserType,
-  ViewType,
   type KeyboardShortcuts,
   type PublicConfig,
   type ServiceDesk,

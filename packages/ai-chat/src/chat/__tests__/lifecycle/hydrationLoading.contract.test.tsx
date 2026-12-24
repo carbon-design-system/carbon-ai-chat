@@ -8,7 +8,7 @@
  */
 
 import { act, waitFor } from '@testing-library/react';
-import { PageObjectId, ViewType } from '../../../aiChatEntry.js';
+import { PageObjectId } from '../../../aiChatEntry.js';
 import {
   advance,
   allByRole,
