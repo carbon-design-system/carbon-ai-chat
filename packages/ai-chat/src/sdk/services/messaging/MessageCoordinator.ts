@@ -590,8 +590,9 @@ class MessageCoordinator {
    * queue, just before `customSendMessage`. Resolves when `customSendMessage`
    * completes, when the turn is stopped, or when a `pre:send` handler cancels;
    * rejects when `customSendMessage` throws, when a `pre:send` handler fails,
-   * when the send path fails terminally, or when a file upload is still in
-   * progress.
+   * when the send path fails terminally, when a file upload is still in
+   * progress, or when the input holds more files than `upload.maxFiles` (the
+   * welcome request excepted).
    *
    * @param message The message to send.
    * @param source The source of the message.
