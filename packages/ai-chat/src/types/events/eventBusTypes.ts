@@ -536,6 +536,10 @@ export interface BusEventSend extends BusEvent {
  * waits at most 5 seconds for that call itself. If the message's handlers haven't settled when the time runs out, the
  * message shows as the chat wrote it, without their edits, and the chat ends.
  *
+ * When the user or your code ends the chat, the handlers for the message that says so have no time limit. But if the
+ * agent ends the chat, the conversation restarts, or the chat is destroyed while they run, they get at most 5 seconds
+ * from then. After that, the message goes on without their edits, and the chat ends.
+ *
  * @category Service desk
  * @category SDK
  */
@@ -1346,6 +1350,10 @@ export interface BusEventHumanAgentPreStartChat<
  * waits at most 5 seconds for all the handlers together. A payload set after that isn't used. When the agent ends the
  * chat, the same 5 seconds also cover the {@link BusEventType.HUMAN_AGENT_PRE_RECEIVE} handlers for the message that
  * says so.
+ *
+ * An end the user or your code asks for has no time limit, so a handler can wait for the user to answer. But if the
+ * chat must end the agent chat while that end runs, that end's handlers get at most 5 seconds from then. After that,
+ * the agent chat ends anyway.
  *
  * @category Service desk
  * @category SDK

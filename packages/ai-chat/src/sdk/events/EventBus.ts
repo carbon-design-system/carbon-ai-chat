@@ -95,6 +95,35 @@ function startCleanupBudget(): CleanupBudget {
   };
 }
 
+/**
+ * A {@link CleanupBudget} for work that may take any time until a cleanup waits on it. It runs out only when a budget
+ * passed to `limitTo` does.
+ */
+interface OpenCleanupBudget extends CleanupBudget {
+  /** Holds the work to the time `budget` has left. */
+  limitTo(budget: CleanupBudget): void;
+}
+
+/** Creates an {@link OpenCleanupBudget} with no limit yet. It has no timer of its own. */
+function createOpenCleanupBudget(): OpenCleanupBudget {
+  let spentNow = false;
+  let spend: () => void;
+  const spent = new Promise<void>((resolve) => {
+    spend = () => {
+      spentNow = true;
+      resolve();
+    };
+  });
+  return {
+    spent,
+    isSpent: () => spentNow,
+    stop: noop,
+    limitTo: (budget) => {
+      budget.spent.then(spend);
+    },
+  };
+}
+
 interface QueuedFire {
   /** Settles, never rejecting, once this fire is over. */
   done: Promise<void>;
@@ -599,5 +628,5 @@ function logEvent(message: string, busEvent: BusEvent) {
   }
 }
 
-export { EventBus, startCleanupBudget };
-export type { CleanupBudget };
+export { EventBus, createOpenCleanupBudget, startCleanupBudget };
+export type { CleanupBudget, OpenCleanupBudget };

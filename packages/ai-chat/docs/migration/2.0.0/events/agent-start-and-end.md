@@ -62,6 +62,8 @@ When the agent ends the chat, when the conversation restarts, and when the chat 
 
 When the agent ends the chat, those 5 seconds also cover the `human_agent:pre:receive` handlers for the message that says the agent ended the chat. The time your service desk's `endChat` takes comes out of what those handlers get, and the chat waits at most 5 seconds for `endChat` itself. If those handlers haven't settled when the time runs out, the message shows as the chat wrote it, without their edits, and the chat ends. In 1.x, a `human_agent:pre:receive` handler that never settled kept the chat from ending.
 
+An end the user or your code asks for has no time limit of its own, so a handler can wait for the user to answer. But the agent, a restart, or destroy may need to end the chat while that end still runs. From then, its `human_agent:pre:endChat` handlers and the `human_agent:pre:receive` handlers for its message get at most 5 seconds in all. Then the agent chat ends without them, so a restart never waits forever.
+
 **`human_agent:endChat` and `human_agent:areAnyAgentsOnline` are notices.** The chat doesn't wait for a Promise a handler returns. A handler that throws is logged, and the other handlers still run.
 
 ### What to do
@@ -69,7 +71,7 @@ When the agent ends the chat, those 5 seconds also cover the `human_agent:pre:re
 - Replace `cancelStartChat` and `cancelEndChat` with `cancel`.
 - Expect `human_agent:endChat` with `requestCancelled` set to `true` when a start stops, for a cancel or an error.
 - Don't count on a handler to keep an agent chat going when the agent ends it, or on a restart. Set your payload quickly, within 5 seconds.
-- Settle `human_agent:pre:receive` handlers quickly too. When the agent ends the chat, the message that says so shares those 5 seconds.
+- Settle `human_agent:pre:receive` handlers quickly too. When the agent ends the chat, the message that says so shares those 5 seconds. So does the message for an end by the user or your code, once the agent, a restart, or destroy needs the chat to end.
 - Pass your own data to the desk in `preStartChatPayload`, not in `message`.
 - Move work the chat must wait for out of `human_agent:endChat`, into `human_agent:pre:endChat`.
 

@@ -101,7 +101,8 @@ interface HumanAgentService {
   /**
    * Ends a live agent chat for a restart. No handler can cancel it: `pre:endChat` can set the
    * payload for the desk, and the chat waits at most 5 seconds for its handlers. No "agent left" or
-   * "assistant returned" message shows.
+   * "assistant returned" message shows. When an end from {@link endChat} is already running, it waits
+   * for that one, whose handlers then get at most 5 seconds.
    */
   endChatForRestart(): Promise<void>;
 
