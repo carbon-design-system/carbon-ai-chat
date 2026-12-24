@@ -78,12 +78,11 @@ async function applyConversationConfig(
   }
 
   // The prebuilt chat's view steps that read the new config run here, before
-  // the namespace moves the saved session.
+  // the namespace changes.
   afterReplace?.();
 
-  // The namespace is baked into the session-storage key, which
-  // UserSessionStorageService reads from `serviceManager.namespace` on each
-  // access, so the session follows the new namespace.
+  // The namespace sets the chat's DOM ids and region label, which read it
+  // from `serviceManager.namespace`.
   if (previous.namespace !== nextPublic.namespace) {
     serviceManager.namespace = new NamespaceService(nextPublic.namespace);
   }

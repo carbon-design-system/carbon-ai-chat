@@ -21,7 +21,6 @@ function createDefaultViewPersistedState(): ViewPersistedState {
       isHomeScreenOpen: false,
       showBackToAssistant: false,
     },
-    wasLoadedFromBrowser: false,
     version: VERSION,
     viewState: { ...VIEW_STATE_ALL_CLOSED },
     showUnreadIndicator: false,
@@ -30,8 +29,13 @@ function createDefaultViewPersistedState(): ViewPersistedState {
   };
 }
 
-/** The view half of a saved session: everything the conversation doesn't save. */
-function viewHalfOf(saved: PersistedState): ViewPersistedState {
+/**
+ * The view half of a saved session, whole or partial: everything the
+ * conversation doesn't save.
+ */
+function viewHalfOf<T extends Partial<PersistedState>>(
+  saved: T
+): Omit<T, 'humanAgentState' | 'hasSentNonWelcomeMessage'> {
   const {
     humanAgentState: _humanAgentState,
     hasSentNonWelcomeMessage: _hasSentNonWelcomeMessage,
@@ -41,8 +45,8 @@ function viewHalfOf(saved: PersistedState): ViewPersistedState {
 }
 
 /**
- * Joins the two halves back into the saved session the host and session
- * storage see. The wire shape and key order stay as they were.
+ * Joins the two halves back into the saved session the host sees. The wire
+ * shape and key order stay as they were.
  */
 function joinPersistedState(
   conversation: ConversationPersistedState,
@@ -53,7 +57,6 @@ function joinPersistedState(
     homeScreenState: view.homeScreenState,
     humanAgentState: conversation.humanAgentState,
     hasSentNonWelcomeMessage: conversation.hasSentNonWelcomeMessage,
-    wasLoadedFromBrowser: view.wasLoadedFromBrowser,
     version: view.version,
     viewState: view.viewState,
     showUnreadIndicator: view.showUnreadIndicator,

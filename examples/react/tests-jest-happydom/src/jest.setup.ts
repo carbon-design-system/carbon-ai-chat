@@ -121,10 +121,8 @@ beforeEach(() => {
     disconnect: jest.fn(),
   }));
 
-  // The chat persists viewState (open vs. launcher) into sessionStorage,
-  // so a test that opens the chat would leave the next test starting in
-  // the open state instead of with the launcher visible. Clear both
-  // storages between tests so each spec gets a clean default config.
+  // The chat writes no browser storage. Clear both storages between tests
+  // anyway, so one spec's own storage use can't reach the next.
   window.sessionStorage.clear();
   window.localStorage.clear();
 });

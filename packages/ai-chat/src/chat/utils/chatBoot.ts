@@ -37,7 +37,6 @@ import { renderAsUserDefinedMessage } from '../../sdk/utils/messageUtils';
 
 import {
   BusEventType,
-  MainWindowOpenReason,
   ViewChangeReason,
   type BusEventUserDefinedResponse,
 } from '../../types/events/eventBusTypes';
@@ -98,8 +97,8 @@ export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
 
 /**
  * Boots the prebuilt chat through `createChatSDK`, with what only the prebuilt
- * chat has: the view partition, session storage, the formatter's locale, and
- * the full {@link ChatInstance}. History waits for the main window to open.
+ * chat has: the view partition, the formatter's locale, and the full
+ * {@link ChatInstance}. History waits for the main window to open.
  *
  * With `lifecycle.reuseInstance` on, it takes a claim on the namespace: a chat
  * released there less than a grace window ago is adopted instead of booted
@@ -150,7 +149,6 @@ export async function bootPrebuiltChat(options: {
 
   const handle = await createChatSDK(undefined, {
     appConfig: { public: publicConfig },
-    sessionStorage: true,
     loadHistory: false,
     onServicesCreated: (serviceManager) => {
       chat = serviceManager;
@@ -312,7 +310,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {
       consoleWarn(
-        'instance.updateAssistantUnreadIndicatorVisibility is deprecated. Use launcher.showUnreadIndicator to configure this behavior.'
+        'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
       );
       debugLog(
         'Called instance.updateAssistantUnreadIndicatorVisibility',
@@ -479,6 +477,11 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         }
       },
 
+      updateRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.updateRequest', requestID, edit);
+        serviceManager.messageCoordinator.updateRequest(requestID, edit);
+      },
+
       ...conversation.messaging,
     },
 
@@ -520,19 +523,13 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
  */
 export async function performInitialViewChange(serviceManager: ServiceManager) {
   nameSlotsMissedWithoutView(serviceManager);
-  const initialState = chatStore(serviceManager).getState();
-  const { wasLoadedFromBrowser } = initialState.view.persistedToBrowserStorage;
-  const { targetViewState } = initialState.view;
-  const { openChatByDefault } = initialState.config.public;
+  const { targetViewState, targetOpenReason } =
+    chatStore(serviceManager).getState().view;
 
   if (targetViewState.mainWindow) {
-    let mainWindowOpenReason = MainWindowOpenReason.SESSION_HISTORY;
-    if (openChatByDefault && !wasLoadedFromBrowser) {
-      mainWindowOpenReason = MainWindowOpenReason.OPEN_BY_DEFAULT;
-    }
     await serviceManager.actions.changeView(targetViewState, {
       viewChangeReason: ViewChangeReason.WEB_CHAT_LOADED,
-      mainWindowOpenReason,
+      mainWindowOpenReason: targetOpenReason,
     });
   } else {
     const viewChangeReason = ViewChangeReason.WEB_CHAT_LOADED;

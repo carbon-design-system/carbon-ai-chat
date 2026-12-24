@@ -10,6 +10,8 @@
 import type { PublicConfig } from '../../types/config/PublicConfig';
 import type { DerivedConfig } from '../../types/state/AppConfig';
 import { createDerivedConfig } from '../utils/appConfig';
+import { MainWindowOpenReason } from '../../types/events/eventBusTypes';
+import type { ViewState } from '../../types/instance/apiTypes';
 import type {
   ViewPartitionState,
   ViewPersistedState,
@@ -28,20 +30,22 @@ import {
 import { createDefaultViewPersistedState } from './persisted';
 
 /**
- * Restores the saved view half over the defaults. The saved window state
- * becomes the target the chat opens to, and the stored one starts closed until
- * that change runs.
+ * Restores the saved view half over the defaults: each field the saved value
+ * gives wins, and the defaults fill the rest. The window state the chat opens
+ * to is the target (see {@link chooseInitialTarget}); the stored one starts
+ * closed until that change runs.
  */
 function restoreViewPersistedState(
-  saved: ViewPersistedState
+  saved: Partial<ViewPersistedState>
 ): ViewPersistedState {
   const defaults = createDefaultViewPersistedState();
   return {
     ...defaults,
     ...saved,
     viewState: { ...VIEW_STATE_ALL_CLOSED },
-    // We only bother to show this on initial page load, so if we are getting something from session storage,
-    // we set it to false.
+    // A restored session never restores an expanded launcher or a pending call
+    // to action.
+    launcherIsExpanded: false,
     launcherShouldStartCallToActionCounterIfEnabled: false,
     disclaimersAccepted: {
       ...defaults.disclaimersAccepted,
@@ -54,6 +58,32 @@ function restoreViewPersistedState(
   };
 }
 
+/** The view half of a saved session: only the fields the saved value gives. */
+type SavedViewHalf = Partial<ViewPersistedState>;
+
+/**
+ * The view the first view change opens to, and why the main window opens. A
+ * saved view wins; otherwise openChatByDefault opens the main window;
+ * otherwise the launcher shows.
+ */
+function chooseInitialTarget(
+  config: PublicConfig,
+  saved: SavedViewHalf | null
+): { view: ViewState; openReason?: MainWindowOpenReason } {
+  if (saved?.viewState !== undefined) {
+    return {
+      view: saved.viewState,
+      openReason: MainWindowOpenReason.INITIAL_STATE,
+    };
+  }
+  return config.openChatByDefault
+    ? {
+        view: VIEW_STATE_MAIN_WINDOW_OPEN,
+        openReason: MainWindowOpenReason.OPEN_BY_DEFAULT,
+      }
+    : { view: VIEW_STATE_LAUNCHER_OPEN };
+}
+
 /**
  * The view partition's first value, from the host's config and the saved view
  * half, if a session was saved. Boot passes the values it already derived from
@@ -61,12 +91,13 @@ function restoreViewPersistedState(
  */
 function createInitialViewState(
   config: PublicConfig,
-  saved: ViewPersistedState | null,
+  saved: SavedViewHalf | null,
   derivedConfig: DerivedConfig = createDerivedConfig(config)
 ): ViewPartitionState {
   const persistedToBrowserStorage = saved
     ? restoreViewPersistedState(saved)
     : createDefaultViewPersistedState();
+  const target = chooseInitialTarget(config, saved);
   if (typeof config.launcher?.showUnreadIndicator === 'boolean') {
     persistedToBrowserStorage.showUnreadIndicator =
       config.launcher.showUnreadIndicator;
@@ -77,12 +108,8 @@ function createInitialViewState(
     catastrophicErrorPanelState: undefined,
     ...createMountViewState(config),
     initialViewChangeComplete: false,
-    // A saved session reopens where it was. Otherwise, openChatByDefault opens the main window on first load.
-    targetViewState: saved
-      ? saved.viewState
-      : config.openChatByDefault
-        ? VIEW_STATE_MAIN_WINDOW_OPEN
-        : VIEW_STATE_LAUNCHER_OPEN,
+    targetViewState: target.view,
+    targetOpenReason: target.openReason,
     isBrowserPageVisible: true,
     prompt: null,
     messageItemFlags: {},
@@ -147,4 +174,5 @@ function createMountViewState(config: PublicConfig): MountViewState {
 }
 
 export { createInitialViewState, createMountViewState };
+export type { SavedViewHalf };
 export type { MountViewState };

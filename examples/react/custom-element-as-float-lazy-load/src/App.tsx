@@ -13,15 +13,15 @@
  * Demonstrates: code-splitting `ChatCustomElement` so it is fetched on
  * first launcher click, with `<cds-aichat-shell>` (via `ChatShell`)
  * acting as a crossfade fallback covering both the network bundle
- * download and chat initialization. Uses `readCarbonChatSession` to
- * auto-mount when an existing session is found.
+ * download and chat initialization. Remembers in `sessionStorage` whether
+ * the chat was open, to auto-mount it after a reload.
  *
  * APIs exercised:
  *   - `React.lazy` + `Suspense` to defer the chat bundle
  *   - `ChatShell` (overlay during bundle + init)
  *   - `Launcher` (standalone launcher component)
  *   - `BusEventType.VIEW_CHANGE` (phase machine)
- *   - `readCarbonChatSession` for auto-mount
+ *   - `onViewChange`, to remember whether the chat was open for auto-mount
  *
  * Start reading at: `App()` and the lazy import below.
  */
@@ -34,7 +34,6 @@ import {
   ChatInstance,
   PublicConfig,
   ViewType,
-  readCarbonChatSession,
 } from '@carbon/ai-chat';
 import ChatShell from '@carbon/ai-chat-components/es/react/chat-shell.js';
 import Launcher from '@carbon/ai-chat-components/es/react/launcher.js';
@@ -44,10 +43,31 @@ import { createRoot } from 'react-dom/client';
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-// Check once at page load whether the chat was open in the previous session.
+// The chat keeps nothing across a reload, so the page remembers on its own
+// whether the chat was open, in its own sessionStorage key. On load it reads
+// the flag to decide whether to fetch and mount the chat at once.
+const WAS_OPEN_KEY = 'custom-element-as-float-lazy-load:was-open';
+
+function readWasOpen(): boolean {
+  try {
+    return window.sessionStorage.getItem(WAS_OPEN_KEY) === 'true';
+  } catch {
+    // Storage is blocked, as in some embedded frames: wait for a click.
+    return false;
+  }
+}
+
+function saveWasOpen(isOpen: boolean) {
+  try {
+    window.sessionStorage.setItem(WAS_OPEN_KEY, String(isOpen));
+  } catch {
+    // Storage is blocked: the next load waits for a click.
+  }
+}
+
+// Check once at page load whether the chat was open before the reload.
 // If so, auto-mount immediately (no launcher click required); otherwise wait.
-const previousSession = readCarbonChatSession();
-const chatWasPreviouslyOpen = previousSession?.viewState.mainWindow === true;
+const chatWasPreviouslyOpen = readWasOpen();
 
 // ChatCustomElement is code-split and only downloaded when the launcher is
 // first clicked. Until then, the page renders nothing but the launcher button.
@@ -128,8 +148,10 @@ function App() {
   function onViewChange(event: BusEventViewChange) {
     if (event.newViewState.mainWindow) {
       hasEverOpenedRef.current = true;
+      saveWasOpen(true);
       setPhase('opening');
     } else if (hasEverOpenedRef.current) {
+      saveWasOpen(false);
       setPhase('closing');
     }
   }

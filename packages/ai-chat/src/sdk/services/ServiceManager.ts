@@ -22,7 +22,6 @@ import { ConversationState } from '../../types/state/ConversationState';
 import { HumanAgentService } from './haa/HumanAgentService';
 import { HistoryService } from './HistoryService';
 import { NamespaceService } from './NamespaceService';
-import { UserSessionStorageService } from './UserSessionStorageService';
 import { ChatInstance } from '../../types/instance/ChatInstance';
 import { BusEvent } from '../../types/events/eventBusTypes';
 import { ChatInstanceService } from './ChatInstanceService';
@@ -137,12 +136,6 @@ class ServiceManager {
     new Map();
 
   /**
-   * A service to write and read items in browser storage related to the session. Only the
-   * prebuilt chat has one; a chat `createChatSDK` starts uses no storage.
-   */
-  userSessionStorageService: UserSessionStorageService | undefined;
-
-  /**
    * An object defining the namespace of this Carbon AI Chat and derived properties from that namespace name.
    */
   namespace: NamespaceService;
@@ -238,20 +231,14 @@ class ServiceManager {
   }
 
   /**
-   * Clears the namespace's saved session. Storage the host owns is out of
-   * reach, so its `onStateChange` gets the cleared value instead.
+   * Clears the saved session. The chat keeps no copy of its own; the host's
+   * storage is out of reach, so its `onStateChange` gets the cleared value.
    */
   private clearSavedState() {
     const { config } = this.store.getState();
     const { persistedState } = config.public;
     const cleared = cloneDeep(DEFAULT_PERSISTED_TO_BROWSER);
-    if (persistedState?.initialState || persistedState?.onStateChange) {
-      runStep(() =>
-        persistedState.onStateChange?.(toPersistableState(cleared))
-      );
-    } else {
-      runStep(() => this.userSessionStorageService?.clearSession());
-    }
+    runStep(() => persistedState?.onStateChange?.(toPersistableState(cleared)));
     runStep(() =>
       humanAgentStateConfig(config.public)?.onStateChange?.(
         cleared.humanAgentState
