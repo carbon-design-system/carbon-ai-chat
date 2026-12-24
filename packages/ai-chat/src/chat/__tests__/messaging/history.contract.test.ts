@@ -223,7 +223,7 @@ describeShared('insertHistory', (makeDriver) => {
     const events = recordEvents(chat, [BusEventType.HISTORY_LOAD]);
     const item = historyResponse('a1', 'original', T0);
     // A value the host keeps, shared with the stored copy.
-    const keep = () => undefined;
+    const keep = (): undefined => undefined;
     (firstText(item.message) as { onRender?: () => void }).onRender = keep;
     await act(() => chat.messaging.insertHistory([item]));
     const [load] = events.of<BusEventHistoryLoad>(BusEventType.HISTORY_LOAD);

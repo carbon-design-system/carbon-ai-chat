@@ -95,9 +95,10 @@ it('keeps insertion response and footer replays separate and restores scroll las
   } as unknown as ServiceManager;
   const work = new HistoryWorkflow(manager).insertHistory([]);
   await Promise.resolve();
+  // The scroll position is read after the load, as a history:pre:load handler can wait.
   expect(trace).toEqual([
-    'capture',
     'load',
+    'capture',
     'write',
     'complete:historical',
     'write',
