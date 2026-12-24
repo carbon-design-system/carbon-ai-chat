@@ -8,13 +8,15 @@
  */
 
 import type { PromptLineElement } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/index.js';
+// The pure helpers module: the prompt-line entry registers its elements.
+import { textToDoc } from '@carbon/ai-chat-components/es/components/aichat-prompt-line/tiptap/json-utils.js';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import {
   selectInputState,
   selectIsInputToHumanAgent,
 } from '../../sdk/store/selectors';
 import { hasCustomPromptLine } from './customPromptLine';
-import { isPlainTextDoc, literalTextToDoc } from '../../sdk/utils/inputContent';
+import { isPlainTextDoc } from '../../sdk/utils/inputContent';
 
 export async function restoreInputDraft(
   serviceManager: ServiceManager,
@@ -50,7 +52,7 @@ export async function restoreInputDraft(
     }
     promptLine.setContent(draft.content);
   } else {
-    promptLine.setContent(literalTextToDoc(draft.rawValue ?? ''));
+    promptLine.setContent(textToDoc(draft.rawValue ?? ''));
   }
   return true;
 }

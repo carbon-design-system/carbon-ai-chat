@@ -17,9 +17,9 @@ import TextNode from '@tiptap/extension-text';
 import { getRawText, textOffsetToDocPos, textToDoc } from '../json-utils.js';
 
 describe('textToDoc / getRawText round-trip', function () {
-  // textToDoc is documented as the inverse of getRawText for plain text:
-  // getRawText(textToDoc(s)) === s. Cover empty, single line, blank lines, and
-  // leading/trailing newlines so a regression in either direction is caught.
+  // getRawText(textToDoc(s)) === s for every string. Cover empty, single line,
+  // line breaks, paragraph breaks, odd runs of newlines, and leading/trailing
+  // newlines so a regression in either direction is caught.
   const cases = [
     '',
     'x',
@@ -30,6 +30,8 @@ describe('textToDoc / getRawText round-trip', function () {
     'a\n\n\nb',
     'a\n\n\n\nb',
     '\n\n',
+    '\n\ntrailing\n',
+    '\n\n\n\n',
     'line1\nline2\nline3',
   ];
   for (const value of cases) {
@@ -39,8 +41,8 @@ describe('textToDoc / getRawText round-trip', function () {
   }
 });
 
-describe('legacy paragraph-per-line breaks', function () {
-  it('joins paragraphs with one newline', () => {
+describe('one text rule', function () {
+  it('reads a paragraph boundary as two newlines', () => {
     expect(
       getRawText({
         type: 'doc',
@@ -49,7 +51,7 @@ describe('legacy paragraph-per-line breaks', function () {
           { type: 'paragraph', content: [{ type: 'text', text: 'two' }] },
         ],
       })
-    ).to.equal('one\ntwo');
+    ).to.equal('one\n\ntwo');
   });
 
   it('turns a hard break into one newline', () => {
@@ -70,41 +72,85 @@ describe('legacy paragraph-per-line breaks', function () {
     ).to.equal('one\ntwo');
   });
 
-  it('makes each newline start a paragraph, including an empty line', () => {
-    expect(textToDoc('one\ntwo\n\nthree')).to.deep.equal({
+  it('reads a token as its value, or its label when it has none', () => {
+    expect(
+      getRawText({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              {
+                type: 'mention',
+                attrs: { label: 'Alice', value: '@alice', trigger: '@' },
+              },
+              { type: 'text', text: ' ' },
+              { type: 'command', attrs: { label: 'Summarize', trigger: '/' } },
+            ],
+          },
+        ],
+      })
+    ).to.equal('@alice Summarize');
+  });
+
+  it('starts a paragraph at two newlines and a line break at one', () => {
+    expect(textToDoc('one\n\ntwo\nthree')).to.deep.equal({
       type: 'doc',
       content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'one' }] },
         {
           type: 'paragraph',
-          content: [{ type: 'text', text: 'one' }],
+          content: [
+            { type: 'text', text: 'two' },
+            { type: 'hardBreak' },
+            { type: 'text', text: 'three' },
+          ],
         },
-        { type: 'paragraph', content: [{ type: 'text', text: 'two' }] },
+      ],
+    });
+  });
+
+  it('keeps an empty paragraph for each extra pair of newlines', () => {
+    expect(textToDoc('a\n\n\n\nb')).to.deep.equal({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'a' }] },
         { type: 'paragraph' },
-        { type: 'paragraph', content: [{ type: 'text', text: 'three' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'b' }] },
       ],
     });
   });
 });
 
 describe('textOffsetToDocPos', function () {
-  // The formula encodes textToDoc's shape, so each case names the doc
+  // The mapping encodes textToDoc's shape, so each case names the doc
   // textToDoc builds for its text.
   it('offsets by one inside a single paragraph', () => {
     expect(textOffsetToDocPos('hello', 0)).to.equal(1);
     expect(textOffsetToDocPos('hello', 5)).to.equal(6);
   });
 
-  it('counts the extra position at every paragraph boundary', () => {
-    expect(textOffsetToDocPos('ab\ncd', 3)).to.equal(5);
-    expect(textOffsetToDocPos('a\n\nb', 3)).to.equal(6);
-    expect(textOffsetToDocPos('line1\nline2', 8)).to.equal(10);
+  it('offsets by one across line breaks and paragraph boundaries', () => {
+    // [p(ab, br, cd)]
+    expect(textOffsetToDocPos('ab\ncd', 3)).to.equal(4);
+    // [p(a)] [p(b)]
+    expect(textOffsetToDocPos('a\n\nb', 3)).to.equal(4);
+    // [p(line1, br, line2)]
+    expect(textOffsetToDocPos('line1\nline2', 8)).to.equal(9);
   });
 
-  it('keeps a blank-line caret inside its own empty paragraph', () => {
+  it('moves an offset between the two newlines of a boundary to the next paragraph', () => {
+    // [p(a)] [p(b)]
     expect(textOffsetToDocPos('a\n\nb', 2)).to.equal(4);
+    // [p(a)] [p()] [p(b)]
     expect(textOffsetToDocPos('a\n\n\n\nb', 2)).to.equal(4);
-    expect(textOffsetToDocPos('a\n\n\n\nb', 4)).to.equal(8);
-    expect(textOffsetToDocPos('a\n\n\nb', 3)).to.equal(6);
+    expect(textOffsetToDocPos('a\n\n\n\nb', 4)).to.equal(6);
+    // [p(a)] [p(br, b)]
+    expect(textOffsetToDocPos('a\n\n\nb', 2)).to.equal(4);
+  });
+
+  it('clamps an offset past the end', () => {
+    expect(textOffsetToDocPos('ab', 9)).to.equal(3);
   });
 
   describe('in an editor seeded with textToDoc', function () {
@@ -140,10 +186,12 @@ describe('textOffsetToDocPos', function () {
       ['hello', 5, 'helloX'],
       ['ab\ncd', 3, 'ab\nXcd'],
       ['a\n\nb', 1, 'aX\n\nb'],
-      ['a\n\nb', 2, 'a\nX\nb'],
+      ['a\n\nb', 2, 'a\n\nXb'],
       ['a\n\nb', 3, 'a\n\nXb'],
-      ['a\n\n\n\nb', 2, 'a\nX\n\n\nb'],
+      ['a\n\n\n\nb', 2, 'a\n\nX\n\nb'],
+      ['a\n\n\n\nb', 4, 'a\n\n\n\nXb'],
       ['a\n\n\nb', 3, 'a\n\nX\nb'],
+      ['a\n\n\nb', 4, 'a\n\n\nXb'],
     ];
     for (const [text, offset, typed] of cases) {
       it(`types into a paragraph at offset ${offset} of ${JSON.stringify(text)}`, () => {

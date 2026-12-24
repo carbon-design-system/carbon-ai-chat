@@ -27,8 +27,9 @@ export type { ConversationStatus, PublicChatHumanAgentState };
 export interface PublicInputState {
   /**
    * Raw text currently queued in the input before being sent to customSendMessage.
-   * In 1.x, the plain field joins paragraphs with one newline; the rich editor joins them with two.
-   * Both use one newline for a hard break. The deprecated raw updater uses the one-newline projection in both editors.
+   * In either editor it always equals {@link getRawText} of {@link PublicInputState.content}: a paragraph
+   * boundary is two newlines, a line break is one, and a mention or command is its
+   * {@link SuggestionItem.value}.
    */
   rawValue: string;
 
@@ -37,7 +38,9 @@ export interface PublicInputState {
    * change: user typing, paste, trigger-driven mentions/commands, host-pushed
    * `updateContent` writes, and any host-dispatched transactions. Always
    * consistent with `rawValue` (both derive from the same underlying
-   * document; no extra storage).
+   * document; no extra storage). The plain field builds it from its text
+   * with {@link textToDoc}: a blank line starts a paragraph, and any other
+   * newline is a `hardBreak`.
    *
    * Hosts persisting this value should serialize through `editor.getJSON()`
    * (canonical) rather than partial walks; the JSONContent shape is
@@ -51,9 +54,8 @@ export interface PublicInputState {
    * events; for hosts that prefer DOM events or the live editor handle,
    * those remain available (`(await instance.input.getEditor()).isFocused`).
    *
-   * Toggles in the same dispatch pass as the underlying focus event, so
-   * subscribing via {@link BusEventType.STATE_CHANGE} fires once per
-   * focus/blur transition.
+   * Toggles in the same dispatch pass as the underlying focus event, so a
+   * `state.select()` on `input.focused` fires once per focus or blur.
    */
   focused: boolean;
 
@@ -62,15 +64,6 @@ export interface PublicInputState {
    * into the next outgoing {@link MessageRequest} when the user sends a message via the UI.
    */
   structuredData?: StructuredData;
-
-  /**
-   * `true` while one or more file uploads initiated via {@link UploadConfig.onFileUpload} are still
-   * in progress.  The send button is disabled while this is `true`.
-   *
-   * @deprecated Read {@link ChatState.hasInFlightUploads} on the root of the state instead. It
-   * holds the same value. Version 2.0.0 removes this field.
-   */
-  hasInFlightUploads: boolean;
 }
 
 /**
@@ -114,7 +107,13 @@ export interface PublicWorkspaceCustomPanelState {
  * @category Instance
  */
 export interface PublicHistoryPanelState {
-  /** Indicates if the history panel is currently open. */
+  /**
+   * Indicates if the history panel is currently open.
+   *
+   * If the history panel shows inside the chat ({@link PublicHistoryPanelState.isMobile} is `true`), another
+   * panel that opens over it, such as the custom panel, closes it. This turns `false` and stays `false` after
+   * that panel closes. In 2.0.0, the history panel stays open under another panel.
+   */
   isOpen: boolean;
 
   /** Indicates if the history panel should open in chat panel. */
@@ -161,15 +160,6 @@ export type PublicChatState = Readonly<
        * Optional string to display next to the loading indicator.
        */
       isMessageLoadingText?: string;
-
-      /**
-       * Counter that indicates if the chat is hydrating and a full screen loading state should be displayed.
-       *
-       * @deprecated Read `status` as a {@link ConversationStatus} and check for `loading` to know when the chat itself is
-       * hydrating. `status` doesn't follow {@link ChatInstance.updateIsChatLoadingCounter}, so if you drive that counter,
-       * track its value yourself. Removed in 2.0.0.
-       */
-      isHydratingCounter: number;
 
       /**
        * State representing the main input surface.

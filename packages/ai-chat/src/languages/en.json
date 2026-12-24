@@ -189,8 +189,6 @@
   "iframe_ariaClickPreviewCard": "Click to open the web page panel and visit {source}.",
   "previewCard_viewDetails": "View details",
   "previewCard_viewing": "Viewing",
-  "datePicker_chooseDate": "Choose a date ({format})",
-  "datePicker_confirmDate": "Confirm date",
   "fileSharing_fileTooLarge": "The maximum file size allowed is {maxSize}.",
   "fileSharing_ariaAnnounceSuccess": "The file was uploaded successfully.",
   "fileSharing_fileIcon": "File icon",

@@ -10,11 +10,10 @@
 /**
  * Replace the composer with renderWriteableElements and CUSTOM_PROMPT_LINE.
  * Start at App, then Composer: send uses the host draft, while
- * STATE_CHANGE supplies the public loading and upload state. The host owns
+ * instance.state.select supplies the public loading and upload state. The host owns
  * labels, errors, keyboard behavior, busy state, and any upload integration.
  */
 import {
-  BusEventType,
   ChatCustomElement,
   type ChatInstance,
   type PublicConfig,
@@ -52,13 +51,8 @@ function Composer({ instance }: { instance: ChatInstance | null }) {
     if (!instance) {
       return;
     }
-    const update = () => setBlocked(isSendBlocked(instance.getState()));
-    const subscription = { type: BusEventType.STATE_CHANGE, handler: update };
-    update();
-    instance.on(subscription);
-    return () => {
-      instance.off(subscription);
-    };
+    setBlocked(isSendBlocked(instance.state.get()));
+    return instance.state.select(isSendBlocked, setBlocked);
   }, [instance]);
 
   async function send() {
@@ -66,7 +60,7 @@ function Composer({ instance }: { instance: ChatInstance | null }) {
       !instance ||
       sending.current ||
       !text.trim() ||
-      isSendBlocked(instance.getState())
+      isSendBlocked(instance.state.get())
     ) {
       return;
     }

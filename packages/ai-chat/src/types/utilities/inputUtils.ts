@@ -179,10 +179,10 @@ export const mapNodes = _mapNodes;
 export const findNodesByType = _findNodesByType;
 
 /**
- * Project a Tiptap `JSONContent` doc to the legacy plain-text string: text nodes contribute
- * their text, mention/command nodes contribute `attrs.value || attrs.label`,
- * paragraph boundaries and `hardBreak` nodes each contribute `"\n"`.
- * The rich editor's `rawValue` uses two newlines between paragraphs, so it can differ from this projection.
+ * Project a Tiptap `JSONContent` doc to plain text by the rule both input editors use for
+ * {@link PublicInputState.rawValue}: text nodes contribute their text, mention/command nodes
+ * contribute `attrs.value || attrs.label`, a boundary between two paragraphs contributes `"\n\n"`,
+ * and a `hardBreak` node contributes `"\n"`.
  *
  * @function
  * @category Utilities
@@ -190,13 +190,11 @@ export const findNodesByType = _findNodesByType;
 export const getRawText = _getRawText;
 
 /**
- * Build a Tiptap `JSONContent` doc with one paragraph per line, including empty lines.
- * The inverse of {@link getRawText} for plain text, so
- * `getRawText(textToDoc(s)) === s`. Useful when migrating from the deprecated
- * {@link ChatInstanceInput.updateRawValue} to
- * {@link ChatInstanceInput.updateContent}:
+ * Build a Tiptap `JSONContent` doc from plain text, the inverse of {@link getRawText}: each `"\n\n"`
+ * starts a paragraph, and each remaining `"\n"` becomes a `hardBreak`. So
+ * `getRawText(textToDoc(s)) === s` for every string. Pair it with {@link getRawText} to edit
+ * plain text through {@link ChatInstanceInput.updateContent}:
  * `updateContent((prev) => textToDoc(updater(getRawText(prev))))`.
- * In a rich editor, each paragraph boundary reads as two newlines in `rawValue`.
  *
  * @function
  * @category Utilities

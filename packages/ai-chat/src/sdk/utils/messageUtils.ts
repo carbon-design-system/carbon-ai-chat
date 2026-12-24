@@ -31,7 +31,6 @@ import {
   CarouselItem,
   CompleteItemChunk,
   ConnectToHumanAgentItem,
-  DateItem,
   EventInput,
   FinalResponseChunk,
   GenericItem,
@@ -134,14 +133,6 @@ function findSelectedChoiceIndex(
  */
 function isResponse(message: unknown): message is MessageResponse {
   return message && (message as MessageResponse).output !== undefined;
-}
-
-function isDateResponseType(
-  localMessage: LocalMessageItem
-): localMessage is LocalMessageItem<DateItem> {
-  return (
-    (localMessage?.item.response_type as string) === MessageResponseTypes.DATE
-  );
 }
 
 /**
@@ -289,7 +280,7 @@ function hasRequestBubbleContent(
   originalMessage: MessageRequest
 ): boolean {
   return Boolean(
-    getRequestBubbleText(localMessageItem, originalMessage) ||
+    getRequestBubbleText(localMessageItem, originalMessage)?.trim() ||
     hasRenderableDisplayContent(originalMessage.input?.display_content)
   );
 }
@@ -459,7 +450,6 @@ function createMessageRequestForText(
   // We'll clone it and add in the history value which stores the user-visible label in the history store.
   return addDefaultsToMessage<MessageRequest>({
     input: {
-      // The assistant will choke if we send it text with line breaks in it, so we have to remove them first.
       text,
       message_type: MessageInputType.TEXT,
       ...(hasRenderableDisplayContent(displayContent)
@@ -485,21 +475,6 @@ function createMessageRequestForFileUpload(upload: FileUpload): MessageRequest {
       file_upload_status: FileStatusValue.UPLOADING,
     },
   });
-}
-
-function createMessageRequestForDate(
-  inputString: string,
-  userString: string,
-  relatedResponseID: string
-) {
-  const messageRequest = createMessageRequestForText(inputString);
-
-  messageRequest.history = {
-    label: userString,
-    related_message_id: relatedResponseID,
-  };
-
-  return messageRequest;
 }
 
 /**
@@ -618,7 +593,6 @@ function renderAsUserDefinedMessage(
     case MessageResponseTypes.IFRAME:
     case MessageResponseTypes.VIDEO:
     case MessageResponseTypes.AUDIO:
-    case MessageResponseTypes.DATE:
     case MessageResponseTypes.CONVERSATIONAL_SEARCH:
     case MessageResponseTypes.INLINE_ERROR:
     case MessageResponseTypes.CARD:
@@ -879,19 +853,16 @@ export {
   hasRequestBubbleContent,
   getRequestFooterSlotName,
   hasRequestFooter,
-  isTextItem,
   isTyping,
   isPause,
   isHiddenOutputItem,
   isRequest,
   isEventRequest,
-  isDateResponseType,
   isOptionItem,
   createWelcomeRequest,
   createMessageRequestForChoice,
   createMessageRequestForText,
   createMessageResponseForText,
-  createMessageRequestForDate,
   isConnectToHumanAgent,
   renderAsUserDefinedMessage,
   hasServiceDesk,
@@ -916,7 +887,6 @@ export {
   getLastAssistantResponseWithContext,
   THREAD_ID_MAIN,
   isFullWidthUserDefined,
-  isSystemMessageItem,
   isStandaloneSystemMessage,
   getMessageIDForUserInput,
   getSpeakerName,
