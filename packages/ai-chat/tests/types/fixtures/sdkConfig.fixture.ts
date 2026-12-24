@@ -8,7 +8,7 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. Every line must compile, and every
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. Every line must compile, and every
  * `@ts-expect-error` must fail to. The spec also reads the `*Probe` aliases to check that
  * `PublicConfig` is not assignable to `ChatSDKConfig`.
  */
@@ -56,6 +56,7 @@ export const sdkMessagingFields: Record<keyof ChatSDKConfigMessaging, true> = {
   messageTimeoutSecs: true,
   customSendMessage: true,
   customLoadHistory: true,
+  deferHistoryLoad: true,
 };
 export const sdkServiceDeskFields: Record<
   keyof ChatSDKServiceDeskConfig,
@@ -79,6 +80,18 @@ export const screenShareHookWithSignal: ChatSDKServiceDeskConfig = {
 export const screenShareHookWithoutOptions: ChatSDKServiceDeskConfig = {
   onScreenShareRequest: async () => ScreenShareState.DECLINED,
 };
+// The SDK can defer the history load; the prebuilt chat loads when its window first opens.
+export const deferredSdkConfig: ChatSDKConfig = {
+  messaging: { deferHistoryLoad: true },
+};
+export const prebuiltDeferHistoryLoad: PublicConfig = {
+  messaging: {
+    skipWelcome: true,
+    // @ts-expect-error deferHistoryLoad is SDK config only.
+    deferHistoryLoad: true,
+  },
+};
+
 // The prebuilt chat's config has no screen-share hook; it always shows its modal.
 export const prebuiltScreenShareHook: ServiceDeskPublicConfig = {
   skipConnectHumanAgentCard: true,

@@ -17,6 +17,7 @@ import type { ErrorData } from '../config/ChatSDKErrorData';
 import type {
   AgentAvailability,
   HumanAgentsOnlineStatus,
+  ServiceDeskCapabilities,
 } from '../config/ServiceDeskConfig';
 
 /**
@@ -105,10 +106,11 @@ export interface MessageItem {
    *
    * - `request`: what the user sent.
    * - `response`: an item of an assistant's or a human agent's response.
-   * - `system`: a note, such as "Request cancelled" or a human agent joining or leaving. A response
-   *   counts as a note when each of its items is a `system` or `inline_error` item, or a human agent
-   *   status message. That includes a response you add yourself, so one made only of those items is a
-   *   `system` entry too.
+   * - `system`: a note, such as "Request cancelled", or, in the prebuilt chat, a human agent joining
+   *   or leaving. A chat with no interface adds no human agent notes. A response counts as a note
+   *   when each of its items is a `system` or `inline_error` item, or a human agent status message.
+   *   That includes a response you add yourself, so one made only of those items is a `system` entry
+   *   too.
    */
   readonly kind: 'request' | 'response' | 'system';
 
@@ -204,6 +206,15 @@ export type PublicChatHumanAgentState = Readonly<
      * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
      */
     isUploadingFile?: boolean;
+
+    /**
+     * What the service desk accepts from the user, as it last reported through
+     * {@link ServiceDeskCallback.updateCapabilities}. These limits apply while the conversation is routed to
+     * the agent, and {@link ChatInstanceMessaging.addFile} checks them then. With no service desk,
+     * or before the desk reports any, `allowFileUploads` is `false` and `allowedFileUploadTypes` is
+     * `''`, which accepts any type.
+     */
+    capabilities: Readonly<ServiceDeskCapabilities>;
   }
 >;
 
@@ -292,6 +303,35 @@ export interface ChatState {
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
    */
   readonly isRestarting?: boolean;
+
+  /**
+   * Whether sending is blocked. {@link ChatInstanceMessaging.send} rejects while it's `true`,
+   * and the prebuilt input can't send. While the conversation is routed to a human agent, it's
+   * `true` only while the service desk reports that it's disconnected; {@link PublicConfig.isReadonly}
+   * doesn't apply then. Otherwise it's {@link PublicConfig.isReadonly}, unless the deprecated
+   * `instance.updateInputIsDisabled()` overrides it in the prebuilt chat.
+   */
+  readonly isReadonly: boolean;
+
+  /**
+   * `true` once the chat has finished loading history and the welcome message. A failed load
+   * counts as finished, and `status` is then `'error'`. It's `false` until the load ends.
+   *
+   * A restart sets it to `false` again until the new conversation's welcome loads; history itself
+   * loads only once per chat. A clear leaves it `true` once the clear ends. With
+   * `deferHistoryLoad`, it stays `false` until
+   * {@link ChatInstanceMessaging.loadHistory} or a send loads history.
+   */
+  readonly isHistoryLoaded: boolean;
+
+  /**
+   * `true` while the current reply can be stopped and nobody has stopped it yet: a stream marked
+   * cancellable is running, or, in the prebuilt chat with `messaging.showStopButtonImmediately`, a
+   * send is waiting for its reply. It's `false` from the moment {@link ChatInstanceMessaging.stop}
+   * or the prebuilt Stop button runs, while the stream is in a part marked not cancellable, and once
+   * the turn ends.
+   */
+  readonly canStop: boolean;
 
   /**
    * Current human agent state.
