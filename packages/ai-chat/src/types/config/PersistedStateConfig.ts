@@ -88,11 +88,11 @@ export interface PersistedStateConfig extends ChatSDKPersistedStateConfig<Persis
    *   remount that reopens the same view makes no call. A remount turns off a pending launcher call to
    *   action, so it makes one call if that was still on.
    * - A first view change that never settles, such as a `view:pre:change` handler that never resolves,
-   *   means no call for that mount, at boot or after.
+   *   means no call for that mount's changes. A destroy still reports the cleared value.
    *
    * When {@link LifecycleConfig.onUnmount} is `'destroy'`, the chat clears the session and calls it once
-   * more with the cleared value. Its view is the one a new chat with this config opens to, so a host that
-   * saves it boots as a new chat would.
+   * more with the cleared value. Its view is the one a new chat with this config opens to, so a boot from
+   * it opens as a new chat would.
    */
   onStateChange?: (state: PersistableState) => void;
 }

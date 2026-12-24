@@ -29,7 +29,7 @@ After boot, the chat still calls you once for each change.
 
 ### When the boot call comes
 
-The chat holds every call until the mount's first view change settles: the change is made, a handler cancels it, or it fails. Then it calls you once if the state differs, before `onAfterRender`. A change you make before then, such as a message you add in `onBeforeRender`, is part of that call. A `view:pre:change` handler that never resolves means no call for that mount, at boot or after.
+The chat holds every call until the mount's first view change settles: the change is made, a handler cancels it, or it fails. Then it calls you once if the state differs, before `onAfterRender`. A change you make before then, such as a message you add in `onBeforeRender`, is part of that call. A `view:pre:change` handler that never resolves means no call for that mount's changes. A destroy still reports the cleared value.
 
 A mount removed before its first view change settles doesn't make the boot call. The next mount that gets back the chat makes it, once its own first view change settles.
 
@@ -39,7 +39,7 @@ With {@link LifecycleConfig.onUnmount} set to `'destroy'`, the chat clears the s
 
 ### Launcher fields
 
-A boot never restores an expanded launcher or a pending call to action: `launcherIsExpanded` and `launcherShouldStartCallToActionCounterIfEnabled` always start false. So a saved value with either set to true doesn't boot as given, and you get one call at that boot.
+A boot from a saved value never restores an expanded launcher or a pending call to action: when you pass `initialState`, `launcherIsExpanded` and `launcherShouldStartCallToActionCounterIfEnabled` always start false. So a saved value with either set to true doesn't boot as given, and you get one call at that boot.
 
 A remount that gets back the running chat also turns off a pending call to action. If it was still on, as it is after a boot with no `initialState` until the launcher expands or closes, the remount makes one call.
 

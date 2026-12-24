@@ -512,6 +512,7 @@ describe('public host lifecycle', () => {
     }
   });
 
+  // @covers config.persistedState.onStateChange config.lifecycle.reuseInstance event.view:pre:change
   it('waits for the adopting mount’s first view change when a released mount’s first view change fails', async () => {
     const values: PersistableState[] = [];
     const persistedState = {

@@ -54,7 +54,7 @@ At boot, it waits until the first view change settles: the change is made, a `vi
 
 After boot, the chat calls you once for each change.
 
-A first view change that never settles, such as a `view:pre:change` handler that never resolves, means no call for that mount, at boot or after.
+A first view change that never settles, such as a `view:pre:change` handler that never resolves, means no call for that mount's changes. A destroy still reports the cleared value.
 
 ### After destroy
 
