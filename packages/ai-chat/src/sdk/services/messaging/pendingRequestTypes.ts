@@ -58,12 +58,6 @@ export interface PendingMessageRequest extends SendMessageRequest {
   localMessageID: string;
 
   /**
-   * The text the request's bubble shows, read before `pre:send` handlers run. Set when the request
-   * leaves the queue; `messaging.updateRequest` refreshes it while those handlers run.
-   */
-  originalUserText?: string;
-
-  /**
    * The time the message started the send process. This occurs after the message was in the queue and is now the
    * next message to be sent.
    */

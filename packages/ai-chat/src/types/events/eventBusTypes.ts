@@ -1001,7 +1001,9 @@ export interface BusEventHistoryPanelNewChat extends BusEvent {
  * follows the layout, not an open, so this event doesn't fire for it.
  *
  * A handler that throws or rejects keeps the panel closed: the chat logs the error once, and `open()` rejects with
- * the value you threw. With `history.isOn` off, `open()` does nothing and this event doesn't fire.
+ * the value you threw. With `history.isOn` off, or with the panel already open, `open()` does nothing and this event doesn't fire. If the panel
+ * closes, another open starts, or history turns off while the handlers run, that open is dropped: `open()` resolves
+ * and the panel is left as it is.
  *
  * @category Events
  */

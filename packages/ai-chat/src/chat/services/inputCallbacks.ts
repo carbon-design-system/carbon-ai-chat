@@ -86,7 +86,8 @@ export class InputCallbacks {
         mainWindowCloseReason: MainWindowCloseReason.DEFAULT_MINIMIZE,
       });
     } catch {
-      // A view:pre:change handler's failure is already logged by the gate, so there's nothing left to report here.
+      // The gate already logged a view:pre:change handler's failure. The other rejection, a close while a view
+      // change still runs, needs no report either, since the running change decides the view.
     }
   };
 

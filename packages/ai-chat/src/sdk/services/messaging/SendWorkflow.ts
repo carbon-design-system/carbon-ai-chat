@@ -245,8 +245,12 @@ class SendWorkflow {
   /** Tells handlers the message is going out. Nothing waits for them, and their errors are only logged. */
   private fireSendEvent(current: PendingMessageRequest) {
     const { message, source } = current;
-    // The queue's own copy; a typed array in it can't be frozen, so it stays as it is.
-    deepFreezeCopy(message, undefined);
+    // The queue's own copy, cloned from the stored request. Values the clone still shares with it, such as a
+    // host's function, stay as the host passed them; a typed array can't be frozen, so it stays as it is.
+    deepFreezeCopy(
+      message,
+      this.serviceManager.store.getState().allMessagesByID[message.id]
+    );
     this.serviceManager.eventBus.notify(
       { type: BusEventType.SEND, data: message, source },
       this.serviceManager.instance
@@ -382,11 +386,6 @@ class SendWorkflow {
         pending.message = message;
       } else {
         this.outgoing.applyRequestEdit(pending.message, edit);
-        if (refreshText && pending.originalUserText !== undefined) {
-          pending.originalUserText = this.outgoing.originalText(
-            pending.message
-          );
-        }
       }
     }
 
