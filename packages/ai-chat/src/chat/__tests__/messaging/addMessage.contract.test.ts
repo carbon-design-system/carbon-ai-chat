@@ -449,6 +449,26 @@ describeShared('addMessage and 1.x shapes', (makeDriver) => {
     expect(warningsWith('migrateHistoryFrom1x')).toHaveLength(1);
   });
 
+  it('warns once about a 1.x pause item a live write carries', async () => {
+    const chat = await makeDriver();
+    vi.mocked(console.warn).mockClear();
+    const paused = (id: string): MessageResponse => ({
+      id,
+      output: {
+        generic: [
+          textItem('before'),
+          {
+            response_type: 'pause',
+            time: 100,
+          } as unknown as MessageResponse['output']['generic'][number],
+        ],
+      },
+    });
+    await add(chat, paused('p1'));
+    await add(chat, paused('p2'));
+    expect(warningsWith('"pause"')).toHaveLength(1);
+  });
+
   it('warns once per chat about a message with no id, and never about its own', async () => {
     const chat = await makeDriver();
     vi.mocked(console.warn).mockClear();

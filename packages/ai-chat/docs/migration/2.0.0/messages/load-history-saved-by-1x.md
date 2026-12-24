@@ -19,10 +19,12 @@ Hosts that saved 1.x transcripts and load them into 2.0, through {@link PublicCo
 
 ### What the chat does
 
-When it loads history, and on each message you add, the chat makes two changes before any handler sees the data:
+When it loads history, from `customLoadHistory` or `insertHistory`, the chat makes two changes before any handler sees the data:
 
 - A `system` item with `variant: 'agent'` or `variant: 'date'` gets `variant: 'divider'`. 1.x drew all three the same way, so the line looks the same.
 - A history message with no `id`, or an empty one, gets a stable ID. The same saved item gets the same ID each time it loads, so inserting the same items twice shows each message once. A live message with no `id` still gets a random one, and a warning in development.
+
+On a message you add live, with `addMessage`, a chunk, `upsertMessage`, or `sendMessageToUser`, it makes only the first change.
 
 It never adds `request_id`, and it keeps fields of your own. The chat's own conversion is planned for removal in 3.0. {@link migrateHistoryFrom1x} runs the same conversion, so you can rewrite stored history before then.
 
@@ -72,6 +74,8 @@ const config = {
 ```
 
 ### After (2.0)
+
+Your `customLoadHistory` stays the same. To rewrite stored history before 3.0, run this on your server:
 
 ```ts
 import { migrateHistoryFrom1x } from '@carbon/ai-chat/server';

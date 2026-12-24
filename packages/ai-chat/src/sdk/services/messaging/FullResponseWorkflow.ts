@@ -43,11 +43,7 @@ import {
   type UpsertMessageUpdater,
 } from '../../../types/config/MessagingConfig';
 import type { ServiceManager } from '../ServiceManager';
-import { migrateMessageFrom1x } from '../../schema/migrateHistoryFrom1x';
-import {
-  warn1xHistory,
-  warnMissingMessageID,
-} from '../../utils/history1xWarnings';
+import { adoptHostMessage } from '../../utils/history1xWarnings';
 import type { UpsertStamp } from './incomingWriteTypes';
 import { IncomingMessageService } from './inbound/IncomingMessageService';
 import {
@@ -69,14 +65,9 @@ class FullResponseWorkflow {
     isCallerCurrent: () => boolean = () => true
   ) {
     // The chat writes onto and freezes its own copy. The caller's object stays as it was passed.
-    const migrated = migrateMessageFrom1x(callerMessage);
-    const message = cloneDeep(migrated);
-    warn1xHistory(this.serviceManager, migrated !== callerMessage, [
-      callerMessage,
-    ]);
-    if (!message.id) {
-      warnMissingMessageID(this.serviceManager);
-    }
+    const message = cloneDeep(
+      adoptHostMessage(this.serviceManager, callerMessage)
+    );
     const { restartCount: initialRestartCount } = this.serviceManager;
     if (
       this.isOutdated(isCallerCurrent, message.request_id ?? requestMessage?.id)

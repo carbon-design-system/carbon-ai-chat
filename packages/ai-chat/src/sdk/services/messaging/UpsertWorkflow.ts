@@ -62,8 +62,7 @@ import {
   topLevelLocalIDsOf,
 } from '../../utils/messageScans';
 import { hasDisplayableContentForItem } from '../../utils/streamingUtils';
-import { warn1xHistory } from '../../utils/history1xWarnings';
-import { migrateMessageFrom1x } from '../../schema/migrateHistoryFrom1x';
+import { adoptHostMessage } from '../../utils/history1xWarnings';
 import { ServiceManager } from '../ServiceManager';
 
 /**
@@ -989,9 +988,7 @@ class UpsertWorkflow {
       result,
       previousMessage
     );
-    const migrated = migrateMessageFrom1x(result);
-    warn1xHistory(this.serviceManager, migrated !== result, [result]);
-    result = migrated;
+    result = adoptHostMessage(this.serviceManager, result, { checkID: false });
     if (isRequest(result) || hasLiveHumanAgentMessage(result)) {
       throw new TypeError(
         'upsertMessage: updater must return an assistant message, not a request or a human-agent message.'

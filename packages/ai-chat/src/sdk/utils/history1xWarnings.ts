@@ -14,6 +14,7 @@
 
 import {
   find1xLossyShapes,
+  migrateMessageFrom1x,
   type Lossy1xShape,
 } from '../schema/migrateHistoryFrom1x';
 import { consoleWarn } from './miscUtils';
@@ -102,4 +103,26 @@ function warnMissingMessageID(owner: object) {
   }
 }
 
-export { warn1xHistory, warnMissingMessageID };
+/**
+ * Converts a message a host added live from its 1.x shape, and warns about what the chat
+ * converted or can't keep. With `checkID`, it also warns when the message has no ID. The
+ * host's message stays as it was passed.
+ *
+ * @param owner The chat, which each warning prints once for.
+ * @param message The message the host passed.
+ * @returns The converted message, or `message` when nothing changed.
+ */
+function adoptHostMessage<T extends { id?: string }>(
+  owner: object,
+  message: T,
+  { checkID = true }: { checkID?: boolean } = {}
+): T {
+  const migrated = migrateMessageFrom1x(message);
+  warn1xHistory(owner, migrated !== message, [message]);
+  if (checkID && !message.id) {
+    warnMissingMessageID(owner);
+  }
+  return migrated;
+}
+
+export { adoptHostMessage, warn1xHistory, warnMissingMessageID };
