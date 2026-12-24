@@ -10,7 +10,6 @@
 import { html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { prefix } from '@carbon/ai-chat-components/es/globals/settings.js';
 import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
@@ -194,7 +193,6 @@ class InputActions extends NativeChatView {
         kind="ghost"
         size="sm"
         ?disabled=${this.disabled || action.disabled}
-        data-testid=${ifDefined(action.testId)}
         ?data-fixed=${fixed}
         @click=${() => this.activate(action, false)}
         >${action.text}</cds-button
@@ -204,7 +202,6 @@ class InputActions extends NativeChatView {
       kind="ghost"
       size="sm"
       ?disabled=${this.disabled || action.disabled}
-      data-testid=${ifDefined(action.testId)}
       ?data-fixed=${fixed}
       @click=${() => this.activate(action, false)}>
       ${this.renderIcon(action, 'icon')}
@@ -265,7 +262,6 @@ class InputActions extends NativeChatView {
                 html`<cds-menu-item
                   .label=${action.text}
                   ?disabled=${action.disabled}
-                  data-testid=${ifDefined(action.testId)}
                   @click=${() => {
                     // A disabled menu item still gets mouse clicks.
                     if (!action.disabled) {

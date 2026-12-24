@@ -69,14 +69,6 @@ export interface CustomMenuOption {
    * If true, the menu option will be disabled and cannot be selected.
    */
   disabled?: boolean;
-
-  /**
-   * A `data-testid` attribute for the menu option, so tests can find it.
-   *
-   * @experimental
-   * @deprecated Removed in 2.0.0. In tests, select the menu option by its visible text instead.
-   */
-  testId?: string;
 }
 
 /**

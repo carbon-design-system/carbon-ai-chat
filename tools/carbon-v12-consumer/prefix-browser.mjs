@@ -187,13 +187,21 @@ async function exerciseMenu(page, overflow, action, label, counter) {
   );
 }
 
+// The current packages put the text in a `label` attribute. The published
+// historical ones render an overflow menu item with the text as its content.
+function menuItem(container, prefix, text) {
+  return container.locator(
+    `${prefix}-menu-item[label="${text}"], ${prefix}-overflow-menu-item:has-text("${text}")`
+  );
+}
+
 async function exerciseComponents(page, label, prefix) {
   const section = page.locator(`#${label}`);
   const toolbar = section.locator(`#${label}-toolbar`);
   await exerciseMenu(
     page,
     toolbar.locator(`${prefix}-overflow-menu`),
-    toolbar.locator(`[data-testid="${label}-action-7"]`),
+    menuItem(toolbar, prefix, `${label} action 7`),
     label,
     'actions'
   );
@@ -201,7 +209,7 @@ async function exerciseComponents(page, label, prefix) {
   await exerciseMenu(
     page,
     header.locator(`${prefix}-overflow-menu`),
-    header.locator(`[data-testid="${label}-header-action"]`),
+    menuItem(header, prefix, `${label} header action`),
     label,
     'headerActions'
   );
