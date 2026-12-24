@@ -352,10 +352,17 @@ class HumanAgentServiceImpl implements HumanAgentService {
     // Set before the gate, so a second start made while a handler runs throws.
     this.chatStarted = true;
     const event = createPreStartChatEvent(originalMessage, options);
+    const { endCount } = this;
+    const isCurrent = () => this.endCount === endCount;
     const outcome = await serviceManager.eventBus.gate(
       event,
-      serviceManager.instance
+      serviceManager.instance,
+      isCurrent
     );
+    if (!isCurrent()) {
+      // An end came while the handlers ran. It fired the end event, and a chat started since keeps its state.
+      return;
+    }
     if (outcome.kind !== 'accepted') {
       // A stopped start, canceled or failed, still ends the request it began.
       this.chatStarted = false;

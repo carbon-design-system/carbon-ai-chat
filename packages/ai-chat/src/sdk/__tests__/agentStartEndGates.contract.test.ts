@@ -268,6 +268,96 @@ describe('SDK human_agent:pre:startChat gate', () => {
       }
     });
   });
+
+  /** Starts a chat and ends it while its `pre:startChat` handler waits. The handler then finishes as `settle` does. */
+  async function endHeldStart(sdk: ChatSDKHandle, settle: () => void) {
+    const entered = gate();
+    const release = gate();
+    let calls = 0;
+    const preStart: ChatSDKHandlers = {
+      type: BusEventType.HUMAN_AGENT_PRE_START_CHAT,
+      handler: async () => {
+        calls += 1;
+        if (calls === 1) {
+          entered.resolve();
+          await release.promise;
+          settle();
+        }
+      },
+    };
+    sdk.on(preStart);
+    const start = sdk.serviceDesk.startConversation();
+    await bounded(entered.promise, 'Held pre:startChat');
+    await bounded(sdk.serviceDesk.endConversation(), 'End');
+    return {
+      start,
+      release: release.resolve,
+      stop: async () => {
+        release.resolve();
+        await Promise.allSettled([start]);
+        sdk.off(preStart);
+        await sdk.serviceDesk.endConversation();
+      },
+    };
+  }
+
+  it.each([
+    ['accepts', (): void => undefined],
+    [
+      'throws',
+      () => {
+        throw new Error('Gate contract late start failure');
+      },
+    ],
+  ])(
+    'stops a start the host ends while its handler waits, when the handler then %s: no desk start, one endChat, and the start resolves',
+    async (_case, settle) => {
+      const desk = recordingDesk();
+      await withDesk(desk, async (sdk) => {
+        const recorded = recordEndChat(sdk);
+        const logged = vi
+          .spyOn(console, 'error')
+          .mockImplementation(() => undefined);
+        const held = await endHeldStart(sdk, settle);
+        try {
+          held.release();
+          await expect(bounded(held.start, 'Start')).resolves.toBeUndefined();
+          expect(desk.starts).toBe(0);
+          expect(sdk.state.get().humanAgent.isConnecting).toBe(false);
+          expect(recorded.ends).toEqual([
+            {
+              type: BusEventType.HUMAN_AGENT_END_CHAT,
+              endedByHumanAgent: false,
+              requestCancelled: true,
+            },
+          ]);
+        } finally {
+          await held.stop();
+          logged.mockRestore();
+          recorded.stop();
+        }
+      });
+    }
+  );
+
+  it('keeps the next start going when an ended start stops after it', async () => {
+    const desk = recordingDesk();
+    await withDesk(desk, async (sdk) => {
+      const recorded = recordEndChat(sdk);
+      const held = await endHeldStart(sdk, () => undefined);
+      try {
+        const next = sdk.serviceDesk.startConversation();
+        held.release();
+        await bounded(Promise.all([held.start, next]), 'Both starts');
+        expect(desk.starts).toBe(1);
+        expect(sdk.state.get().humanAgent.isConnecting).toBe(true);
+        expect(recorded.ends).toHaveLength(1);
+      } finally {
+        await held.stop();
+        recorded.stop();
+      }
+    });
+  });
 });
 
 describe('SDK human_agent:pre:endChat gate for ends the user or host asks for', () => {
