@@ -27,6 +27,7 @@ import {
   contractSetup,
   flatChildren,
   getByTestId,
+  pause,
   recordEvents,
   shownText,
   textResponse,
@@ -140,6 +141,35 @@ describe('header.showRestartButton', () => {
       ])
     );
     expect(instance.getState().messages).toEqual([]);
+  });
+
+  it('keeps the conversation and logs the error once when a pre:restartConversation handler throws on a click', async () => {
+    const { instance } = await openWithHeader({ showRestartButton: true });
+    await act(() => instance.messaging.addMessage(textResponse('Hi', 'r1')));
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const error = new Error('pre:restartConversation handler failed');
+    instance.on({
+      type: BusEventType.PRE_RESTART_CONVERSATION,
+      handler: () => {
+        throw error;
+      },
+    });
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    try {
+      await click(byRole('button', STRINGS.buttons_restart));
+      // A short wait for the rejected restart to settle and, if nothing caught it, to surface.
+      await pause();
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off('unhandledRejection', unhandled);
+    }
+    expect(instance.getState().messages).toHaveLength(1);
+    expect(
+      consoleError.mock.calls.filter((call) => call.includes(error))
+    ).toHaveLength(1);
   });
 });
 
