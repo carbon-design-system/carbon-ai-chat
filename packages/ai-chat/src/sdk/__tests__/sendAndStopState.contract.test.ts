@@ -150,4 +150,68 @@ describe('canStop', () => {
       expect(sdk.state.get().canStop).toBe(false);
     }, send);
   });
+
+  it('stays false when a stream ends in a part it can’t interrupt', async () => {
+    let requestID: string;
+    const send: Send = async (request) => {
+      requestID = request.id;
+    };
+    await withSDK(async (sdk) => {
+      await bounded(sdk.messaging.send('Tell me a story'), 'Send');
+      const values: boolean[] = [];
+      sdk.state.select(
+        (state) => state.canStop,
+        (value) => values.push(value)
+      );
+      const write = (state: MessageState, cancellable: boolean) =>
+        sdk.messaging.upsertMessage('reply', state, () =>
+          streamingReply(requestID, cancellable)
+        );
+
+      await write(MessageState.STREAMING, true);
+      await write(MessageState.STREAMING, false);
+      await write(MessageState.COMPLETE, false);
+      expect(sdk.state.get().canStop).toBe(false);
+      expect(values).toEqual([true, false]);
+    }, send);
+  });
+
+  it('stays false when a send shows Stop while another stream can’t be interrupted', async () => {
+    const requestIDs: string[] = [];
+    const secondSent = gate();
+    const finish = gate();
+    const send: Send = async (request) => {
+      requestIDs.push(request.id);
+      if (requestIDs.length === 2) {
+        secondSent.resolve();
+        await finish.promise;
+      }
+    };
+    const handle = await scope.create({
+      namespace: 'stop-immediately-non-cancellable',
+      messaging: {
+        skipWelcome: true,
+        showStopButtonImmediately: true,
+        customSendMessage: send,
+      },
+    });
+    await bounded(handle.messaging.send('First'), 'First send');
+    await handle.messaging.upsertMessage('reply', MessageState.STREAMING, () =>
+      streamingReply(requestIDs[0], false)
+    );
+    expect(handle.state.get().canStop).toBe(false);
+
+    const values: boolean[] = [];
+    handle.state.select(
+      (state) => state.canStop,
+      (value) => values.push(value)
+    );
+    const sending = handle.messaging.send('Second');
+    await bounded(secondSent.promise, 'Second transport entry');
+    expect(handle.state.get().canStop).toBe(false);
+    expect(values).toEqual([]);
+
+    finish.resolve();
+    await bounded(sending, 'Second send');
+  });
 });

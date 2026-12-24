@@ -17,7 +17,7 @@ items:
 
 Hosts that import from `es-custom` to get `cds-custom-` tag names, often to avoid a clash with another copy of Carbon web components on the page. 1.x shipped this build with one fixed prefix. 2.0.0 drops it and its `es-custom` type path.
 
-A bundled build fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`, and a TypeScript build can't find the types. A page that loads modules without a bundler fails when it runs.
+A bundled build fails because the package no longer exports that path, and a TypeScript build can't find the types. A page that loads modules without a bundler fails when it runs.
 
 ### What to do
 

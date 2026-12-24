@@ -159,9 +159,6 @@ class UpsertWorkflow {
    */
   markComplete(messageID: string | undefined) {
     if (messageID) {
-      this.serviceManager.messageCoordinator.clearStreamingCancellation(
-        messageID
-      );
       this.lifetime.state.stateByID.set(messageID, MessageState.COMPLETE);
       this.lifetime.streamingControllers.delete(messageID);
       // `addMessage` and history already ran, or are running, this message's pauses, so
@@ -176,6 +173,11 @@ class UpsertWorkflow {
         this.serviceManager.messageCoordinator.responseFinished(messageID);
         this.serviceManager.messageCoordinator.hideStopStreamingButtonIfIdle();
       }
+      // After the hide, so clearing the message's `cancellable: false` mark can't make
+      // public `canStop` read `true` while the button is still up.
+      this.serviceManager.messageCoordinator.clearStreamingCancellation(
+        messageID
+      );
     }
   }
 
@@ -917,16 +919,17 @@ class UpsertWorkflow {
       return;
     }
 
-    messageCoordinator.clearStreamingCancellation(result.id);
-
     // COMPLETE and ERROR are both terminal for this message — but the affordance only
     // goes away once nothing else is streaming. `runOne` already dropped this message
     // from `streamingIDs` above, so the check below reads "is anything *else* live".
     // A message that never streamed leaves the button alone: it may be up for another
     // request (`showStopButtonImmediately`), and upserts never touched it before.
     if (wasStreaming) {
-      this.serviceManager.messageCoordinator.hideStopStreamingButtonIfIdle();
+      messageCoordinator.hideStopStreamingButtonIfIdle();
     }
+    // After the hide, so clearing this message's `cancellable: false` mark can't make
+    // public `canStop` read `true` while the button is still up.
+    messageCoordinator.clearStreamingCancellation(result.id);
   }
 
   /**

@@ -694,13 +694,15 @@ class ChunkWorkflow {
     messageID?: string
   ) {
     if (isStreamFinalResponse(chunk)) {
-      this.serviceManager.messageCoordinator.clearStreamingCancellation(
+      const { messageCoordinator } = this.serviceManager;
+      const responseID =
         messageID ??
-          this.serviceManager.messageCoordinator.inboundStreaming
-            .streamingMessageID ??
-          ''
-      );
-      this.serviceManager.messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming();
+        messageCoordinator.inboundStreaming.streamingMessageID ??
+        '';
+      // Hide before clearing the reply's `cancellable: false` mark, so public `canStop`
+      // can't read `true` while the button is still up.
+      messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming();
+      messageCoordinator.clearStreamingCancellation(responseID);
     }
   }
 
