@@ -11,6 +11,7 @@ import { act, waitFor } from '@testing-library/react';
 
 import {
   ChatInstance,
+  ErrorType,
   PageObjectId,
   PublicConfig,
   ScreenShareState,
@@ -133,6 +134,54 @@ describe('state.humanAgent.isUploadingFile', () => {
     await act(() => desk.callback().setFileUploadStatus(id));
     expect(humanAgent(instance).isUploadingFile).toBe(false);
   });
+
+  it.each<
+    [string, (instance: ChatInstance, desk: FakeDesk) => Promise<unknown>]
+  >([
+    [
+      'the host ends the chat',
+      (instance) => instance.serviceDesk.endConversation(),
+    ],
+    ['the agent ends the chat', (_, desk) => desk.callback().agentEndedChat()],
+    [
+      'the conversation restarts',
+      (instance) => instance.messaging.restartConversation(),
+    ],
+    [
+      'the desk reports a connecting error',
+      (_, desk) =>
+        desk.callback().setErrorStatus({ type: ErrorType.CONNECTING }),
+    ],
+  ])(
+    'turns false when %s during an upload, and stays false when one of the files then finishes',
+    async (_case, end) => {
+      const desk = fakeDesk();
+      const { instance } = await openAndJoin(desk);
+      await act(async () => {
+        desk.callback().updateCapabilities({
+          allowFileUploads: true,
+          allowMultipleFileUploads: true,
+        });
+      });
+      let id: string;
+      await act(async () => {
+        ({ id } = await instance.messaging.addFile(new File(['x'], 'one.txt')));
+        await instance.messaging.addFile(new File(['y'], 'two.txt'));
+      });
+      await typeText('Here they are');
+      await act(async () => {
+        getByTestId(PageObjectId.INPUT_SEND).click();
+      });
+      await waitFor(() =>
+        expect(humanAgent(instance).isUploadingFile).toBe(true)
+      );
+
+      await act(() => end(instance, desk));
+      expect(humanAgent(instance).isUploadingFile).toBe(false);
+      await act(() => desk.callback().setFileUploadStatus(id));
+      expect(humanAgent(instance).isUploadingFile).toBe(false);
+    }
+  );
 });
 
 // @covers state.humanAgent state.humanAgent.isReconnecting config.serviceDeskFactory

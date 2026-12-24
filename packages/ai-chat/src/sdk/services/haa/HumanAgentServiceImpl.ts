@@ -385,10 +385,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     try {
       this.isHumanAgentTyping = false;
-      this.uploadingFiles.clear();
-      this.serviceManager.store.dispatch(
-        updateFilesUploadInProgress(this.uploadingFiles.size > 0)
-      );
+      this.clearUploadingFiles();
 
       const agentJoinTimeout =
         serviceManager.store.getState().config.public.serviceDesk
@@ -446,6 +443,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
     this.endCount += 1;
     this.chatStarted = false;
     this.cancelHumanAgentJoinedTimer();
+    this.clearUploadingFiles();
     // A new start waits until this one has backed out, so the cleanup below doesn't clear it.
     this.isPreparingStart = true;
     try {
@@ -912,6 +910,7 @@ class HumanAgentServiceImpl implements HumanAgentService {
 
     this.chatStarted = false;
     this.isHumanAgentTyping = false;
+    this.clearUploadingFiles();
     this.serviceManager.store.dispatch(endChat());
 
     this.fireEndChat(endedByHumanAgent, !isConnected);
@@ -1391,6 +1390,12 @@ class HumanAgentServiceImpl implements HumanAgentService {
     this.abortScreenShareConsent();
     this.screenShareRequestPromise?.doResolve(ScreenShareState.CANCELLED);
     this.screenShareRequestPromise = null;
+  }
+
+  /** Stops tracking the files still uploading: the chat they belong to is over, or a new one starts. */
+  private clearUploadingFiles() {
+    this.uploadingFiles.clear();
+    this.serviceManager.store.dispatch(updateFilesUploadInProgress(false));
   }
 
   /**
