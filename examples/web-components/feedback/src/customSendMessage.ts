@@ -15,7 +15,7 @@
  * affordance. Real apps would call their LLM/service here.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *   - `message_item_options.feedback`
  *

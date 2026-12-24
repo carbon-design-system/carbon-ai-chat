@@ -15,9 +15,9 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.input.autocomplete`
  *   - `autocomplete.items` (resolver returning the filtered list)
  *
  * Start reading at: the `config` constant and the `Demo` element below.

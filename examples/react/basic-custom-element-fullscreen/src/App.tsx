@@ -16,9 +16,9 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant below, then `App()`.
  */

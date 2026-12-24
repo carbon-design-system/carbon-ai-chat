@@ -20,11 +20,11 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
- *   - `PublicConfig.input.tiptap.extensions` (the custom `tileChip` node)
- *   - `ChatInstance.input.updateContent` (clear + inject the tile)
- *   - `ChatInstance.input.updateStructuredData` (replace the pending metadata)
- *   - `.onBeforeRender` (captures the `ChatInstance`)
- *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
+ *   - `ChatUIConfig.input.tiptap.extensions` (the custom `tileChip` node)
+ *   - `ChatUIInstance.input.updateContent` (clear + inject the tile)
+ *   - `ChatUIInstance.input.updateStructuredData` (replace the pending metadata)
+ *   - `.onBeforeRender` (captures the `ChatUIInstance`)
+ *   - `ChatUIConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `handleTileClick` and `render`.
  */

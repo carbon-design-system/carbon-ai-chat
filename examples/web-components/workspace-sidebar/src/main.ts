@@ -116,7 +116,7 @@ export class Demo extends LitElement {
   accessor clickInProgress: boolean = false;
 
   onBeforeRender = (instance: ChatUIInstance) => {
-    // Cache the ChatInstance so toolbar and card actions can reach customPanels and changeView later.
+    // Cache the ChatUIInstance so toolbar and card actions can reach customPanels and changeView later.
     this.instance = instance;
     const initialState = instance.getState();
     this.activeResponseId = initialState.activeResponseId ?? null;

@@ -15,7 +15,7 @@
  *
  * APIs exercised:
  *   - `ChatContainer` from `@carbon/ai-chat`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant below, then `App()`.
  */

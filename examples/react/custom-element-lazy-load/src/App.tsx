@@ -19,7 +19,7 @@
  * APIs exercised:
  *   - `React.lazy` + `Suspense` to defer the chat bundle
  *   - `ChatShell` (overlay shown during bundle + init)
- *   - `PublicConfig.launcher.isOn` + `header.hideMinimizeButton`
+ *   - `ChatUIConfig.launcher.isOn` + `header.hideMinimizeButton`
  *     (load-skeleton-crossfade-specific variances)
  *
  * Start reading at: `LazyChatCustomElement` below and `App()`.

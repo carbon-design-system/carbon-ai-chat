@@ -17,7 +17,7 @@
  * as a Carbon DataTable with pagination that adapts to the workspace size.
  *
  * Wiring overview:
- *   - `onBeforeRender` captures the `ChatInstance` into a ref so the
+ *   - `onBeforeRender` captures the `ChatUIInstance` into a ref so the
  *     memoized renderer can reach `instance.customPanels` later.
  *   - The renderer closes over the ref and over a `setState` setter; on the
  *     toolbar action's `onClick` it stores the table data in state and

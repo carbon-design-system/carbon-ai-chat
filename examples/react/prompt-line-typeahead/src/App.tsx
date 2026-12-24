@@ -15,9 +15,9 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.input.autocomplete`
  *   - `autocomplete.items` (resolver returning the filtered list)
  *
  * Start reading at: `App()` and the `useMemo`'d `config`.

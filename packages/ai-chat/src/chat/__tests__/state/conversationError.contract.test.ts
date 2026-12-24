@@ -51,7 +51,7 @@ async function sendIgnoringFailure(
   });
 }
 
-// @covers state.error state.status config.onError export.aiChatEntry.OnErrorType
+// @covers state.error state.status config.onError export.aiChatEntry.ErrorType
 describe('state.error', () => {
   contractSetup();
 

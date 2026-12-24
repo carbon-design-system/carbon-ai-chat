@@ -15,7 +15,7 @@
  * has a reachable round-trip without any real network call.
  *
  * APIs exercised:
- *   - `MessageRequest` / `CustomSendMessageOptions` / `ChatInstance`
+ *   - `MessageRequest` / `CustomSendMessageOptions` / `ChatUIInstance`
  *   - `instance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *

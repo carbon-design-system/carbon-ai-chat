@@ -11,17 +11,17 @@
  * Title: ChatContainer smoke + shadow-DOM tests under happy-dom.
  *
  * Demonstrates: that Jest with the happy-dom test environment can mount
- * ChatContainer, traverse its Lit-backed shadow DOM via PageObjectId
+ * ChatContainer, traverse its Lit-backed shadow DOM via PageObjectID
  * selectors, drive the launcher, and observe slot + user_defined render
  * paths -- all without a real browser.
  *
- * APIs exercised: ChatContainer, PageObjectId, MessageResponseTypes,
+ * APIs exercised: ChatContainer, PageObjectID, MessageResponseTypes,
  * messaging.customSendMessage, instance.messaging.addMessage,
  * renderUserDefinedResponse, renderWriteableElements, waitFor.
  *
  * Start reading at: the first describe block; each `it` is independent
  * and exercises one runner-level concern (smoke, launcher click, slot
- * projection, shadow-DOM PageObjectId lookup, custom response render).
+ * projection, shadow-DOM PageObjectID lookup, custom response render).
  */
 
 import React from 'react';
@@ -42,7 +42,7 @@ import {
 } from './helpers';
 
 // happy-dom (unlike many minimal DOM stubs) implements shadow DOM and
-// runs Lit upgrades, so PageObjectId-based queries inside shadowRoot
+// runs Lit upgrades, so PageObjectID-based queries inside shadowRoot
 // behave the same as in a real browser.
 describe('ChatContainer', () => {
   it('should render the chat component', async () => {
@@ -104,7 +104,7 @@ describe('ChatContainer', () => {
     // `openChat` clicks the Carbon launcher (if present) and returns the widget's shadow root.
     const shadowRoot = await openChat(customElement);
 
-    // Everything inside the widget uses PageObjectId-based data-testids,
+    // Everything inside the widget uses PageObjectID-based data-testids,
     // but several of the targets (MAIN_PANEL, INPUT, INPUT_SEND) live behind
     // nested shadow-root boundaries from Carbon's `cds-button` / `cds-layer`
     // / `cds-aichat-input-send-control` etc. `deepQuerySelector` walks every
@@ -177,7 +177,7 @@ describe('ChatContainer', () => {
   });
 
   it('should render PageObjectId elements in shadow DOM', async () => {
-    // Minimal render that only needs the launcher so we can document how PageObjectId
+    // Minimal render that only needs the launcher so we can document how PageObjectID
     // selectors map to real DOM elements inside the custom element's shadow tree.
     const { container } = await renderChatContainer(
       <ChatContainer
