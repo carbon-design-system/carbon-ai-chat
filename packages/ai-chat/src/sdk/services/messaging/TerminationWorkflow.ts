@@ -702,13 +702,21 @@ class TerminationWorkflow {
       return;
     }
 
-    if (this.serviceManager.messageCoordinator.getCurrentRequest()) {
+    const stoppedRequest =
+      this.serviceManager.messageCoordinator.getCurrentRequest();
+    if (stoppedRequest) {
       await this.cancelMessageRequestByID(
-        this.serviceManager.messageCoordinator.getCurrentRequest().message.id,
+        stoppedRequest.message.id,
         false,
         reason
       );
-      this.clearCurrentQueueItem();
+      // Canceling usually starts the next waiting request, which then holds the slot.
+      if (
+        this.serviceManager.messageCoordinator.getCurrentRequest() ===
+        stoppedRequest
+      ) {
+        this.clearCurrentQueueItem();
+      }
     }
   }
 
