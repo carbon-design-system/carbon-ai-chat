@@ -280,8 +280,11 @@ describe('SDK agent transfer', () => {
     }
   });
 
-  it('a connect that fails after a named transfer clears the flag', async () => {
+  // The desk names an agent before anyone joins, so the state already reads
+  // connected when the connection fails.
+  it('a connect that fails after a named transfer leaves no agent connected', async () => {
     const desk = transferDesk();
+    const saved: Connection[] = [];
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       await withSDK(
@@ -291,25 +294,75 @@ describe('SDK agent transfer', () => {
             await desk
               .callback()
               .beginTransferToAnotherAgent(NOTE_TRANSFER_AGENT);
-            expect(humanAgent(sdk).isTransferring).toBe(true);
+            expect(humanAgent(sdk)).toMatchObject({
+              isConnected: true,
+              isTransferring: true,
+              responseUserProfile: NOTE_TRANSFER_AGENT,
+            });
             await desk
               .callback()
               .setErrorStatus({ type: ErrorType.CONNECTING });
-            expect(humanAgent(sdk)).toMatchObject({
-              isConnecting: false,
+            const ended = {
+              isConnected: false,
               isTransferring: false,
+              responseUserProfile: null as null,
+            };
+            expect(humanAgent(sdk)).toMatchObject({
+              ...ended,
+              isConnecting: false,
             });
+            // A reload must not reconnect to an agent who never joined.
+            expect(saved[saved.length - 1]).toMatchObject(ended);
           } finally {
             await sdk.serviceDesk.endConversation();
           }
         },
         () => undefined,
-        { serviceDeskFactory: desk.factory }
+        {
+          serviceDeskFactory: desk.factory,
+          humanAgentState: {
+            onStateChange: (state) => {
+              saved.push(state);
+            },
+          },
+        }
       );
     } finally {
       error.mockRestore();
     }
   });
+
+  it.each([
+    ['names the next agent', NOTE_TRANSFER_AGENT],
+    ['names no agent', undefined],
+  ])(
+    'a transfer that fails to connect ends the chat with the current agent when the desk %s',
+    async (_, named) => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        await withAgent(async (sdk, callback) => {
+          await callback().agentTyping(true);
+          await callback().beginTransferToAnotherAgent(named);
+          await callback().setErrorStatus({ type: ErrorType.CONNECTING });
+          expect(humanAgent(sdk)).toMatchObject({
+            isConnected: false,
+            isConnecting: false,
+            isTransferring: false,
+            isTyping: false,
+            responseUserProfile: null,
+          });
+          // The failed chat is over, so the user can ask for an agent again.
+          await sdk.serviceDesk.startConversation();
+          expect(humanAgent(sdk)).toMatchObject({
+            isConnected: false,
+            isConnecting: true,
+          });
+        });
+      } finally {
+        error.mockRestore();
+      }
+    }
+  );
 
   it('a restored conversation keeps a transfer in progress', async () => {
     const connection = await savedTransfer();

@@ -1809,10 +1809,17 @@ class ServiceDeskCallbackImpl<
           );
         }
 
-        // Cancel the connecting status.
-        this.serviceManager.store.dispatch(setIsConnecting(false, null));
         this.service.chatStarted = false;
         this.service.cancelHumanAgentJoinedTimer();
+        if (this.persistedHumanAgentState().isConnected) {
+          // A failed transfer: an agent had joined, or the desk named the next
+          // one. The error ends the chat, so no agent stays in the state.
+          this.service.closeScreenShareRequestPanel(ScreenShareState.CANCELLED);
+          this.service.isHumanAgentTyping = false;
+          store.dispatch(endChat());
+        } else {
+          store.dispatch(setIsConnecting(false, null));
+        }
         await this.service.fireEndChat(false, isConnecting);
         break;
       }

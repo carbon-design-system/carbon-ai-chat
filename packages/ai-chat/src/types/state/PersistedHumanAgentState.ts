@@ -25,7 +25,7 @@ interface PersistedHumanAgentState {
   /**
    * The profile of the last human agent to join the chat, or of the agent the service desk names when it starts a
    * transfer. It's `null` when no agent is in the chat: before one joins, after the agent leaves, and after the chat
-   * ends.
+   * ends, including when a transfer fails to connect.
    */
   responseUserProfile?: ResponseUserProfile | null;
 
