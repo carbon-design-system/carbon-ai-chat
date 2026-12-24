@@ -14,6 +14,8 @@ const PACKAGE_SOURCE = /^@carbon\/ai-chat(\/|$)/;
 const LINK_TARGET =
   /(\{@(?:link|linkcode|linkplain|inheritDoc)\s+)([A-Za-z_$][\w$]*)/g;
 const REPO_FILES = map.repo.files.map(normalizeModulePath);
+// The line endings recast splits on, so line numbers match the parser's.
+const LINE_TERMINATOR = /\r\n|\r(?!\n)|\n|\u2028|\u2029/g;
 
 /**
  * Renames the `@carbon/ai-chat` 1.x type names to their 2.0 names.
@@ -26,7 +28,7 @@ function transformer(file, api, options = {}) {
   const renames = selectRenames(options);
   const repo = Boolean(options.repo);
   // recast expands leading tabs before it parses. A tab width of 1 keeps each
-  // tab one column, so the parser's offsets still match the original text.
+  // tab one column, so the parser's columns still match the original text.
   const root = j(file.source, { tabWidth: 1 });
   const filePath = file.path || '';
   const isOurSource = (source) =>
@@ -222,38 +224,39 @@ function leftmostIdentifier(qualifier) {
 }
 
 function renameEdit(node, to) {
+  const { line, column } = node.loc.start;
   return {
-    start: node.start,
-    end: node.start + node.name.length,
+    start: { line, column },
+    end: { line, column: column + node.name.length },
     replace: () => to,
   };
 }
 
 /**
  * Splices each edit into the original text, so nothing outside the renamed
- * names is reprinted. The parser reads CRLF as LF, so its offsets fall one
- * short per CRLF before them.
+ * names is reprinted. recast re-joins the lines with the platform's line
+ * ending before it parses, so the parser's character offsets don't match the
+ * original text. Its line and column positions do: each edit maps back
+ * through the original text's own line starts.
  */
 function applyEdits(source, edits) {
-  const crlf = [];
-  for (
-    let i = source.indexOf('\r\n');
-    i !== -1;
-    i = source.indexOf('\r\n', i + 2)
-  ) {
-    crlf.push(i - crlf.length);
+  const lineStarts = [0];
+  for (const match of source.matchAll(LINE_TERMINATOR)) {
+    lineStarts.push(match.index + match[0].length);
   }
-  const toOriginal = (offset) =>
-    offset + crlf.filter((at) => at < offset).length;
-  const byStart = new Map(edits.map((edit) => [edit.start, edit]));
+  const toOriginal = ({ line, column }) => lineStarts[line - 1] + column;
+  const byStart = new Map(
+    edits.map((edit) => [
+      toOriginal(edit.start),
+      { ...edit, start: toOriginal(edit.start), end: toOriginal(edit.end) },
+    ])
+  );
   let output = source;
   for (const edit of [...byStart.values()].sort((a, b) => b.start - a.start)) {
-    const start = toOriginal(edit.start);
-    const end = toOriginal(edit.end);
     output =
-      output.slice(0, start) +
-      edit.replace(source.slice(start, end)) +
-      output.slice(end);
+      output.slice(0, edit.start) +
+      edit.replace(source.slice(edit.start, edit.end)) +
+      output.slice(edit.end);
   }
   return output;
 }
@@ -546,8 +549,8 @@ function collectCommentLinks(root, renames, edits) {
     }
     seen.add(comment);
     edits.push({
-      start: comment.start,
-      end: comment.end,
+      start: comment.loc.start,
+      end: comment.loc.end,
       replace: (text) => renameLinkTargets(text, renames),
     });
   });
