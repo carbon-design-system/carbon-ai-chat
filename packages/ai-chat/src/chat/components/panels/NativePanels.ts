@@ -238,12 +238,11 @@ class NativePanels extends NativeChatView {
     if (focusPanelBodyBeforeHeader(body, header)) {
       return true;
     }
-    // A header-free custom panel with nothing focusable would leave focus on
-    // the inert chat behind it, where Escape can't reach the panel. Focus the
-    // body so the panel's name is announced and Escape works. The body is
-    // reused by every later panel, so it stops being focusable once focus
-    // leaves it.
-    if (name === 'custom' && body && !header) {
+    // A header-free panel with nothing focusable would leave focus on the inert
+    // chat behind it, where Escape can't reach the panel. Focus the body so the
+    // panel's name is announced and Escape works. The body is reused by every
+    // later panel, so it stops being focusable once focus leaves it.
+    if (body && !header) {
       body.tabIndex = -1;
       body.addEventListener('blur', () => body.removeAttribute('tabindex'), {
         once: true,
@@ -584,6 +583,10 @@ class NativePanels extends NativeChatView {
       ...response,
       open: this.inputs.responsePanelState.isOpen,
       label: response.title || this.language.aria_responsePanel,
+      onKeyDown: response.showPanelHeader
+        ? undefined
+        : (event: KeyboardEvent) =>
+            handleHeaderFreePanelKey(event, this.callbacks.closeResponsePanel),
       animationOnOpen: 'slide-in-from-bottom',
       animationOnClose: 'slide-out-to-bottom',
       content: hasContent
