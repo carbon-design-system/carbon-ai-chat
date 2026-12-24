@@ -224,6 +224,19 @@ export const AGENT_NOTE_SCENARIOS: AgentNoteScenario[] = [
     prebuilt: [HUMAN_AGENT_JOINED, TRANSFER_TO_HUMAN_AGENT],
   },
   {
+    note: "A transfer that can't connect",
+    drive: async (chat, callback) => {
+      await joinAgent(chat, callback);
+      await callback().beginTransferToAnotherAgent(NOTE_TRANSFER_AGENT);
+      await callback().setErrorStatus({ type: ErrorType.CONNECTING });
+    },
+    prebuilt: [
+      HUMAN_AGENT_JOINED,
+      TRANSFER_TO_HUMAN_AGENT,
+      `inline_error: ${NOTE_STRINGS.errors_connectingToHumanAgent}`,
+    ],
+  },
+  {
     note: 'Agent left',
     drive: async (chat, callback) => {
       await joinAgent(chat, callback);

@@ -9,6 +9,7 @@
 
 import type { ChatSDKConfig, ChatSDKHandle } from '../index';
 import {
+  ErrorType,
   ScreenShareState,
   type ServiceDesk,
   type ServiceDeskCallback,
@@ -292,6 +293,59 @@ describe('SDK screen-share consent ownership', () => {
           oldAnswer.resolve(ScreenShareState.DECLINED);
           await sdk.serviceDesk.endConversation();
           await bounded(Promise.allSettled([old]), 'Ended consent cleanup');
+        }
+      },
+      () => undefined,
+      {
+        serviceDeskFactory: desk.factory,
+        serviceDesk: {
+          onScreenShareRequest: ({ signal }) => {
+            signals.push(signal);
+            entered.resolve();
+            return signals.length === 1
+              ? oldAnswer.promise
+              : Promise.resolve(ScreenShareState.ACCEPTED);
+          },
+        },
+      }
+    );
+  });
+
+  it('ends pending consent and an accepted share when a transfer fails to connect', async () => {
+    const desk = integration();
+    const entered = gate<void>();
+    const oldAnswer = gate<ScreenShareState>();
+    const signals: AbortSignal[] = [];
+    const failTransfer = async () => {
+      await desk.callback.beginTransferToAnotherAgent();
+      await desk.callback.setErrorStatus({ type: ErrorType.CONNECTING });
+    };
+    await withSDK(
+      async (sdk) => {
+        let old: Promise<ScreenShareState>;
+        try {
+          await join(sdk, desk);
+          old = desk.callback.screenShareRequest();
+          await bounded(entered.promise, 'Consent before the failed transfer');
+          await failTransfer();
+          await expect(
+            bounded(old, 'Consent ended by the failed transfer')
+          ).resolves.toBe(ScreenShareState.CANCELLED);
+          expect(signals[0].aborted).toBe(true);
+          await join(sdk, desk);
+          await expect(desk.callback.screenShareRequest()).resolves.toBe(
+            ScreenShareState.ACCEPTED
+          );
+          expect(sdk.state.get().humanAgent.isScreenSharing).toBe(true);
+          await failTransfer();
+          expect(sdk.state.get().humanAgent).toMatchObject({
+            isConnected: false,
+            isScreenSharing: false,
+          });
+        } finally {
+          oldAnswer.resolve(ScreenShareState.DECLINED);
+          await sdk.serviceDesk.endConversation();
+          await bounded(Promise.allSettled([old]), 'Failed transfer cleanup');
         }
       },
       () => undefined,

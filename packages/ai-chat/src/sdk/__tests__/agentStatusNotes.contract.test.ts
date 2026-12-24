@@ -60,6 +60,9 @@ function noteDesk(overrides: Partial<ServiceDesk> = {}) {
 function watch(sdk: ChatSDKHandle) {
   const receives: BusEventType[] = [];
   const ends: BusEventHumanAgentEndChat[] = [];
+  /** `isConnected` as each end event's handler reads it. */
+  const connectedAtEnd: boolean[] = [];
+  let preEnds = 0;
   let everConnecting = false;
   const handlers: ChatSDKHandlers = [
     {
@@ -78,6 +81,13 @@ function watch(sdk: ChatSDKHandle) {
       type: BusEventType.HUMAN_AGENT_END_CHAT,
       handler: (event: BusEventHumanAgentEndChat): void => {
         ends.push(event);
+        connectedAtEnd.push(sdk.state.get().humanAgent.isConnected);
+      },
+    },
+    {
+      type: BusEventType.HUMAN_AGENT_PRE_END_CHAT,
+      handler: (): void => {
+        preEnds += 1;
       },
     },
   ];
@@ -88,6 +98,8 @@ function watch(sdk: ChatSDKHandle) {
   return {
     receives,
     ends,
+    connectedAtEnd,
+    preEnds: () => preEnds,
     everConnecting: () => everConnecting,
     stop: () => {
       sdk.off(handlers);
@@ -138,6 +150,16 @@ const SIGNALS: Record<string, (sdk: ChatSDKHandle, seen: Watched) => void> = {
       isTransferring: true,
       responseUserProfile: NOTE_AGENT,
     });
+  },
+  "A transfer that can't connect": (sdk, seen) => {
+    expect(sdk.state.get().humanAgent).toMatchObject({
+      isConnected: false,
+      isTransferring: false,
+      responseUserProfile: null,
+    });
+    expect(seen.ends).toEqual(endedWith(false));
+    expect(seen.connectedAtEnd).toEqual([false]);
+    expect(seen.preEnds()).toBe(0);
   },
   'Agent left': (sdk) => {
     expect(sdk.state.get().humanAgent).toMatchObject({

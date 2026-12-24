@@ -714,6 +714,21 @@ describe('typing to an agent', () => {
     expect(stored.history.error_state).toBe(MessageErrorState.NONE);
   });
 
+  it('sends typed text to the assistant after a transfer fails to connect', async () => {
+    const desk = fakeDesk();
+    const { instance, backend } = await openAndJoin(desk);
+    await act(() => desk.callback().beginTransferToAnotherAgent(EVE));
+    await act(() =>
+      desk.callback().setErrorStatus({ type: ErrorType.CONNECTING })
+    );
+    expect(humanAgent(instance)).toEqual(
+      expect.objectContaining({ isConnected: false, responseUserProfile: null })
+    );
+    await typeAndSend('Hello assistant');
+    await waitFor(() => expect(backend.requests).toHaveLength(1));
+    expect(desk.desk.sendMessageToAgent).not.toHaveBeenCalled();
+  });
+
   it('sends the edits a pre:send handler makes', async () => {
     const desk = fakeDesk();
     const { instance } = await openAndJoin(desk);

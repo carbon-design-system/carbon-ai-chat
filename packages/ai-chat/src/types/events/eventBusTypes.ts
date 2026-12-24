@@ -226,7 +226,8 @@ export enum BusEventType {
    * This event is fired before a chat with an agent is ended. This occurs after the user has selected "Yes" from the
    * confirmation modal but it can also be fired if the chat is ended by the agent. This isn't fired when a page
    * reload can't resume the chat; see {@link ServiceDeskPublicConfig.allowReconnect}. It also isn't fired if a request
-   * for an agent is canceled. The human_agent:endChat event is fired in that case.
+   * for an agent is canceled, or if a transfer fails with {@link ErrorType.CONNECTING}. The human_agent:endChat event
+   * is fired in those cases.
    */
   HUMAN_AGENT_PRE_END_CHAT = 'human_agent:pre:endChat',
 
@@ -1178,7 +1179,8 @@ export interface BusEventHumanAgentEndChat extends BusEvent {
 
   /**
    * Indicates if the chat was ended because the request for an agent was cancelled or an error occurred while
-   * starting the chat. This means the start never fully started.
+   * starting the chat. This means the start never fully started. It's `false` when a transfer fails to connect after
+   * an agent joined or the service desk named the next one.
    */
   requestCancelled: boolean;
 }
