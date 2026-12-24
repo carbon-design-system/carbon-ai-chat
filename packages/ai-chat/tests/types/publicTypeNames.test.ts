@@ -198,6 +198,19 @@ const pairs = qualified.flatMap((name) => {
   return shared ? [[name, shared] as const] : [];
 });
 
+it('qualifies with ChatUI only a type that has a shared pair', () => {
+  const paired = new Set(pairs.map(([name]) => name));
+  // Instance property types take the root name plus the property instead.
+  expect(
+    qualified.filter(
+      (name) =>
+        /^ChatUI[A-Z]/.test(name) &&
+        !/^ChatUIInstance[A-Z]/.test(name) &&
+        !paired.has(name)
+    )
+  ).toEqual([]);
+});
+
 /** Every type `type` extends, at any depth. */
 function ancestors(type: ts.Type, found = new Set<ts.Symbol>()) {
   if (type.isClassOrInterface()) {
