@@ -351,7 +351,8 @@ class ChatInput extends NativeChatView {
     const present =
       this.inputProps.isInputVisible &&
       (this.overMaxLength ||
-        (!this.hasUploadErrors && this.inputProps.error !== undefined));
+        (!this.hasUploadErrors &&
+          (this.overFileLimit || this.inputProps.error !== undefined)));
     if (!present) {
       this.resetError();
     } else if (!this.errorPresent) {
@@ -519,12 +520,21 @@ class ChatInput extends NativeChatView {
   private get hasUploadErrors() {
     return (this.inputProps.uploadErrors?.length ?? 0) > 0;
   }
+  /**
+   * Whether the input holds more files than it may send, as after a failed send gives its files back. Counts files
+   * another send has claimed, too, while that send's `pre:send` handlers run.
+   */
+  private get overFileLimit() {
+    const { maxFiles, pendingUploads } = this.inputProps;
+    return maxFiles !== undefined && (pendingUploads?.length ?? 0) > maxFiles;
+  }
   private get disableSend() {
     return (
       this.inputProps.disableSend ||
       this.configDisableSend ||
       this.overMaxLength ||
       this.hasUploadErrors ||
+      this.overFileLimit ||
       this.inputProps.error !== undefined ||
       hasInFlightUpload(this.inputProps.pendingUploads)
     );
@@ -626,8 +636,22 @@ class ChatInput extends NativeChatView {
     ) {
       return;
     }
-    if (this.inputProps.onRemoveFile) {
-      this.inputProps.onRemoveFile(event.detail.fileId);
+    const props = this.inputProps;
+    // With adding off, the list shows only while the input is over the limit, so the removal that brings it back
+    // takes the list away, with its pending "removed" announcement and the focused remove button. The chat's
+    // announcer outlives the list, and focus goes to the text field.
+    const listLeaves =
+      !props.showUploadButton &&
+      this.overFileLimit &&
+      (props.pendingUploads?.length ?? 0) - 1 <= (props.maxFiles ?? 0);
+    if (listLeaves) {
+      this.viewState.announcer.announce(
+        this.languagePack.fileSharing_ariaAnnounceFileRemoved
+      );
+      this.inputFunctions?.requestFocus();
+    }
+    if (props.onRemoveFile) {
+      props.onRemoveFile(event.detail.fileId);
     } else {
       const store = this.serviceManager.store;
       store.dispatch(
@@ -713,6 +737,20 @@ class ChatInput extends NativeChatView {
         title,
         description,
         collapsible: true,
+        live: true,
+        announcement: `${title}. ${description}`,
+      };
+    }
+    if (this.overFileLimit) {
+      const title = this.languagePack.fileSharing_uploadErrorTitle;
+      const description = this.intl.formatMessage(
+        { id: 'fileSharing_tooManyFiles' },
+        { maxFiles: props.maxFiles }
+      );
+      return {
+        title,
+        description,
+        collapsible: false,
         live: true,
         announcement: `${title}. ${description}`,
       };
@@ -964,13 +1002,13 @@ class ChatInput extends NativeChatView {
       html`<cds-aichat-prompt-line-shell
         .rounded=${props.rounded}
         .expanded=${this.expanded}
-        .hasError=${props.error !== undefined || this.hasUploadErrors || this.overMaxLength}
+        .hasError=${props.error !== undefined || this.hasUploadErrors || this.overMaxLength || this.overFileLimit}
         .disabled=${props.disableInput}
         exportparts="prompt-container">
         ${this.renderPrompt(current)} ${this.renderAutocomplete(current)}
         ${this.renderError()} ${this.renderMessageActions(openFiles)}
         ${this.expanded ? html`<cds-aichat-prompt-line-slot ${ref(this.captureActionsEnd)} .slotName=${WriteableElementName.PROMPT_LINE_ACTIONS_END} .wrapperSlot=${'message-actions'}></cds-aichat-prompt-line-slot>` : nothing}
-        ${props.showUploadButton ? html`<cds-aichat-file-uploads slot="file-uploads" .uploads=${props.pendingUploads || EMPTY_UPLOADS} .removeFileLabel=${pack.fileSharing_removeButtonTitle} .getRemoveFileLabel=${this.removeFileLabel} .uploadingFileLabel=${pack.fileSharing_statusUploading} .getFilesAddedText=${this.filesAddedText} .getFilesUploadingText=${this.filesUploadingText} .fileRemovedLabel=${pack.fileSharing_ariaAnnounceFileRemoved} .uploadSuccessLabel=${pack.fileSharing_ariaAnnounceSuccess} .getFileUploadFailureText=${this.failureText} @cds-aichat-file-remove=${this.removeFile}></cds-aichat-file-uploads>` : nothing}
+        ${props.showUploadButton || this.overFileLimit ? html`<cds-aichat-file-uploads slot="file-uploads" .uploads=${props.pendingUploads || EMPTY_UPLOADS} .removeFileLabel=${pack.fileSharing_removeButtonTitle} .getRemoveFileLabel=${this.removeFileLabel} .uploadingFileLabel=${pack.fileSharing_statusUploading} .getFilesAddedText=${this.filesAddedText} .getFilesUploadingText=${this.filesUploadingText} .fileRemovedLabel=${pack.fileSharing_ariaAnnounceFileRemoved} .uploadSuccessLabel=${pack.fileSharing_ariaAnnounceSuccess} .getFileUploadFailureText=${this.failureText} @cds-aichat-file-remove=${this.removeFile}></cds-aichat-file-uploads>` : nothing}
         ${this.renderSendControl(current)}
       </cds-aichat-prompt-line-shell>`
     );
