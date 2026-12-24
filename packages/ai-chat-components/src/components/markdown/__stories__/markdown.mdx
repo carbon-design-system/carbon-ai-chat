@@ -31,29 +31,36 @@ Use `cds-aichat-markdown` to render AI responses with a predictable set of Markd
 Here's a quick example to get you started using the `markdown` attribute (recommended):
 
 ```html
-<script>
-  const markdownContent = `## Response
+<cds-aichat-markdown
+  markdown="## Response
 
-Here is a **formatted** answer with a link to the [docs](https://carbondesignsystem.com){target=_blank rel=noopener}.
+Here is a **formatted** answer with a link to the [docs](https://carbondesignsystem.com){{target=_blank rel=noopener}}.
 
 > Remember to set your API key before calling the service.
 
 * Item one
-* Item two`;
-</script>
-
-<cds-aichat-markdown markdown="${markdownContent}"></cds-aichat-markdown>
+* Item two"></cds-aichat-markdown>
 ```
+
+The attribute keeps line breaks. Inside it, write `&` as `&amp;` and `"` as `&quot;`.
 
 ### Using slotted content (alternative)
 
+> **Deprecated:** Writing markdown as the element's text is deprecated, and 2.0.0 reads only the `markdown` property. On 1.x it works as before. Set the `markdown` property instead. In React, the `Markdown` wrapper passes a single string child as the `markdown` property, so that keeps working. Mixed children, such as `Hello {name}`, don't render on 1.x: the wrapper sets `markdown` to `undefined` for them, which stops the element reading its text. Pass one string instead, such as `markdown={`Hello ${name}`}`.
+
 You can also provide markdown via slotted content, though the attribute-based approach is recommended for better performance, especially when streaming content:
 
+{/* prettier-ignore */}
 ```html
 <cds-aichat-markdown>
-  ## Response Here is a **formatted** answer with a link to the
-  [docs](https://carbondesignsystem.com){target=_blank rel=noopener}. > Remember
-  to set your API key before calling the service. * Item one * Item two
+## Response
+
+Here is a **formatted** answer with a link to the [docs](https://carbondesignsystem.com){{target=_blank rel=noopener}}.
+
+> Remember to set your API key before calling the service.
+
+* Item one
+* Item two
 </cds-aichat-markdown>
 ```
 

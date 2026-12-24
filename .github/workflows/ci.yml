@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -41,6 +41,8 @@ jobs:
         run: npm run aiChat:build -- --ignore @carbon/ai-chat-examples-demo --ignore '@carbon/ai-chat-examples-*'
       - name: Test contract manifest tools
         run: npm run test:contract-manifest
+      - name: Check that each test file runs in exactly one Vitest project
+        run: npm run test:projects:tool && npm run test:projects
       # 👇 Test jobs reuse this output instead of rebuilding
       - name: Upload build output
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -71,7 +73,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -96,22 +98,28 @@ jobs:
           - suite: contract manifest
             run: npm run contract:manifest:check
           - suite: ai-chat 1/3
-            run: npm run test --workspace=@carbon/ai-chat -- --shard=1/3 && npm run test:versions
+            run: npm run test --workspace=@carbon/ai-chat -- --project node --project happy-dom --shard=1/3 && npm run test:versions
           - suite: ai-chat 2/3
-            run: npm run test --workspace=@carbon/ai-chat -- --shard=2/3
+            run: npm run test --workspace=@carbon/ai-chat -- --project node --project happy-dom --shard=2/3
           - suite: ai-chat 3/3
-            run: npm run test --workspace=@carbon/ai-chat -- --shard=3/3
-          # 👇 TEMPORARILY chromium-only in CI: the firefox/webkit apt dependencies (~185 packages)
-          # stall the Playwright install. Restore `chromium firefox webkit` (and the matching
-          # launchers in web-test-runner.config.js) when the CI strategy is reworked.
+            run: npm run test --workspace=@carbon/ai-chat -- --project node --project happy-dom --shard=3/3
+          # 👇 Both packages' browser tests run in Chromium per PR; Firefox and WebKit are nightly.
+          - suite: ai-chat browser
+            browsers: chromium
+            run: npm run test --workspace=@carbon/ai-chat -- --project browser
+          - suite: components browser
+            browsers: chromium
+            run: npm run test --workspace=@carbon/ai-chat-components -- --project browser
+          # 👇 The happy-dom project needs no browser, but the host-entry and
+          # manifest consumer checks load the packed packages in Chromium.
           - suite: components
             browsers: chromium
-            run: npm run test --workspace=@carbon/ai-chat-components && npm run test:host-entry-consumer && npm run test:manifest-consumer
+            run: npm run test --workspace=@carbon/ai-chat-components -- --project happy-dom && npm run test:host-entry-consumer && npm run test:manifest-consumer
           # 👇 Demo and example test suites run in the nightly workflow (nightly.yml), not here.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -153,7 +161,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -180,7 +188,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -203,7 +211,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -217,7 +225,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -249,7 +257,7 @@ jobs:
           # https://www.chromatic.com/docs/github-actions/#recommended-configuration-for-build-events
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -269,7 +277,7 @@ jobs:
         run: npm run build --workspace=@carbon/ai-chat-components
       - id: chromatic
         name: Run Chromatic
-        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
+        uses: chromaui/action@b89b03bdfe16d94ac5117dde8d322d02d278d9ff # v19.0.3
         with:
           # 👇 Token is intentionally plaintext
           # https://www.chromatic.com/docs/github-actions/#run-chromatic-on-external-forks-of-open-source-projects
@@ -306,7 +314,7 @@ jobs:
           # https://www.chromatic.com/docs/github-actions/#recommended-configuration-for-build-events
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -326,7 +334,7 @@ jobs:
         run: npm run build --workspace=@carbon/ai-chat-components
       - id: chromatic
         name: Run Chromatic
-        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
+        uses: chromaui/action@b89b03bdfe16d94ac5117dde8d322d02d278d9ff # v19.0.3
         with:
           # 👇 Token is intentionally plaintext
           # https://www.chromatic.com/docs/github-actions/#run-chromatic-on-external-forks-of-open-source-projects

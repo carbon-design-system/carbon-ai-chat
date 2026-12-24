@@ -11,7 +11,8 @@
 
 import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { ChevronDown16, ChevronUp16 } from '@carbon/icons';
+import ChevronDown16 from '@carbon/icons/es/chevron--down/16.js';
+import ChevronUp16 from '@carbon/icons/es/chevron--up/16.js';
 import '@carbon/web-components/es/components/tag/tag.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import { carbonElement } from '../../../globals/decorators/index.js';
