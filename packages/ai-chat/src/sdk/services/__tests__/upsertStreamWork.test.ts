@@ -21,6 +21,7 @@ import actions from '../../store/actions';
 import { MessageState } from '../../../types/config/MessagingConfig';
 import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
 import {
+  type GenericItem,
   type Message,
   type MessageResponse,
   MessageResponseTypes,
@@ -139,8 +140,11 @@ describe('the work for one streamed upsert', () => {
   });
 });
 
-/** Items each scan visited during one write, by scan name. */
-async function scansForOneUpsert(prior: number) {
+/**
+ * Items each scan visited during one write, by scan name. With `held`, the write puts a pause
+ * between its two items, so the second waits behind it.
+ */
+async function scansForOneUpsert(prior: number, held = false) {
   const visited: Record<string, number> = {};
   await withSDK(async (handle: ChatSDKHandle) => {
     const history = Array.from({ length: prior }, (_, index) => ({
@@ -155,17 +159,21 @@ async function scansForOneUpsert(prior: number) {
       time: new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString(),
     })) as HistoryItem[];
     await handle.messaging.insertHistory(history);
-    const write = (texts: string[]) =>
-      handle.messaging.upsertMessage(LIVE, MessageState.STREAMING, () => ({
-        id: LIVE,
-        output: {
-          generic: texts.map((text, index) => ({
-            response_type: MessageResponseTypes.TEXT,
-            text,
-            streaming_metadata: { id: `item-${index}` },
-          })),
-        },
-      }));
+    const write = (texts: string[], pauseAt = Infinity) =>
+      handle.messaging.upsertMessage(LIVE, MessageState.STREAMING, () => {
+        const generic: GenericItem[] = texts.map((text, index) => ({
+          response_type: MessageResponseTypes.TEXT,
+          text,
+          streaming_metadata: { id: `item-${index}` },
+        }));
+        if (pauseAt < generic.length) {
+          generic.splice(pauseAt, 0, {
+            response_type: MessageResponseTypes.PAUSE,
+            time: 1,
+          } as GenericItem);
+        }
+        return { id: LIVE, output: { generic } };
+      });
     await write(['First']);
     await write(['First', 'Second']);
     observeMessageScans({
@@ -174,7 +182,7 @@ async function scansForOneUpsert(prior: number) {
       },
     });
     try {
-      await write(['First part', 'Second']);
+      await write(['First part', 'Second'], held ? 1 : Infinity);
     } finally {
       observeMessageScans(undefined);
     }
@@ -201,6 +209,14 @@ describe('the scans for one streamed upsert', () => {
         'undrawable report',
       ].sort()
     );
+    expect(long).toEqual(short);
+  });
+
+  it("scans only the message's own items while a pause holds the rest", async () => {
+    const short = await scansForOneUpsert(10, true);
+    const long = await scansForOneUpsert(1000, true);
+
+    expect(short['pause filter']).toBeGreaterThan(0);
     expect(long).toEqual(short);
   });
 });
