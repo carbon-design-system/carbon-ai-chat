@@ -61,7 +61,7 @@ export interface ChatSDKInstanceMessaging {
    *   sent and `pre:send` doesn't fire. `state.get().hasInFlightUploads` is `true` while an upload
    *   runs. Files that finished uploading, in `state.get().pendingUploads`, go out with the message.
    *   An upload that starts while `pre:send` handlers run, or while a send waits for the chat to
-   *   load, also rejects that send; the input keeps its files and data.
+   *   load, also rejects that send; the input gets its files and data back.
    *
    * It never throws: every failure comes back as a rejected promise.
    *

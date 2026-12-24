@@ -36,6 +36,7 @@ import {
 } from '../../../types/messaging/Messages';
 import { SendOptions } from '../../../types/instance/ChatInstance';
 import type { TrackedUpload } from '../../../types/state/InputState';
+import type { ConversationState } from '../../../types/state/ConversationState';
 import type { ServiceManager } from '../ServiceManager';
 
 const outgoing = outgoingMessageService;
@@ -62,10 +63,12 @@ interface SendOrder {
 }
 
 /**
- * What a send took from the input, part by part. The send clears these parts once its `pre:send` handlers accept,
- * and records in `removed` what it took out. A send that then fails before its message queues puts exactly that back.
+ * What a send took from the input, part by part, and from which input. The send clears these parts once its
+ * `pre:send` handlers accept, and records in `removed` what it took out. A send that then fails before its message
+ * queues puts that back.
  */
 interface InputDataClaim {
+  isInputToHumanAgent: boolean;
   manual: StructuredData | undefined;
   uploads: TrackedUpload[];
   removed?: { manual: StructuredData | undefined; uploads: TrackedUpload[] };
@@ -213,6 +216,7 @@ function prepareRequest(
 
   let claim: InputDataClaim | undefined;
   if (useBuiltInData) {
+    const isInputToHumanAgent = selectIsInputToHumanAgent(state);
     const input = selectInputState(state);
     const manual =
       input.manualStructuredData &&
@@ -233,7 +237,7 @@ function prepareRequest(
     if (prepared.usedPendingData) {
       submitted.input.structured_data = prepared.structuredData;
     }
-    claim = { manual, uploads };
+    claim = { isInputToHumanAgent, manual, uploads };
     if (manual) {
       order.claimedManualData.add(manual);
     }
@@ -258,8 +262,8 @@ function clearClaimedInputData(
   claim: InputDataClaim
 ) {
   const { store } = serviceManager;
-  const isInputToHumanAgent = selectIsInputToHumanAgent(store.getState());
-  const input = selectInputState(store.getState());
+  const { isInputToHumanAgent } = claim;
+  const input = getInputSlice(store.getState(), isInputToHumanAgent);
   const claimedIDs = new Set(claim.uploads.map(({ id }) => id));
   const removed = {
     manual:
@@ -287,30 +291,44 @@ function clearClaimedInputData(
 }
 
 /**
- * Puts back what a send cleared, when it fails before its message queues. Manual data comes back only if the input
- * has none, so data the host set meanwhile wins. An upload comes back unless the input already holds its ID.
+ * Puts back what a send cleared, when it fails before its message queues, into the input it came from. Manual data
+ * comes back only if the input has none, so data the host set meanwhile wins. Uploads come back ahead of any added
+ * meanwhile, in the order they had, unless the input already holds their IDs.
  */
 function restoreClaimedInputData(
   serviceManager: ServiceManager,
-  { removed }: InputDataClaim
+  { isInputToHumanAgent, removed }: InputDataClaim
 ) {
   if (!removed) {
     return;
   }
   const { store } = serviceManager;
-  const isInputToHumanAgent = selectIsInputToHumanAgent(store.getState());
-  const input = selectInputState(store.getState());
+  const input = getInputSlice(store.getState(), isInputToHumanAgent);
   if (removed.manual && !input.manualStructuredData) {
     store.dispatch(
       actions.updateStructuredData(removed.manual, isInputToHumanAgent)
     );
   }
   const present = new Set(input.pendingUploads.map(({ id }) => id));
-  removed.uploads
-    .filter(({ id }) => !present.has(id))
-    .forEach((upload) => {
-      store.dispatch(actions.addPendingUpload(upload, isInputToHumanAgent));
-    });
+  const restored = removed.uploads.filter(({ id }) => !present.has(id));
+  if (!restored.length) {
+    return;
+  }
+  // The add action appends, so the uploads added meanwhile come off and go back on after the restored ones.
+  const addedMeanwhile = input.pendingUploads;
+  addedMeanwhile.forEach(({ id }) => {
+    store.dispatch(actions.removePendingUpload(id, isInputToHumanAgent));
+  });
+  [...restored, ...addedMeanwhile].forEach((upload) => {
+    store.dispatch(actions.addPendingUpload(upload, isInputToHumanAgent));
+  });
+}
+
+/** The input slice a claim came from: the agent's or the assistant's. */
+function getInputSlice(state: ConversationState, isInputToHumanAgent: boolean) {
+  return isInputToHumanAgent
+    ? state.humanAgentState.inputState
+    : state.assistantInputState;
 }
 
 /** Gives up a send's hold on what it took, so a later send can take whatever of it the input still has. */
