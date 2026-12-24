@@ -326,7 +326,7 @@ Some undocumented implementation fields are now `private`, such as the history t
 
 In right-to-left layouts, set the title's `align` to `bottom-end`. For an overflow menu, slot a `cds-overflow-menu` with a `cds-menu` of `cds-menu-item`s and handle each item's `click`. Stop click propagation on the `cds-menu`, or each item click also toggles the menu. In React, pass the same markup as children of `ChatHeader`; the `navigationBackIcon` and `navigationOverflowIcon` props are gone.
 
-The header no longer sets `data-testid="chat_header"` inside its shadow root. If your tests use it, set it on the `cds-aichat-chat-header` element. The `NavigationOverflowItem` type is gone; use `BaseOverflowMenuItem` from `es/typings/overflow-menu.js`.
+The header no longer sets `data-testid="chat_header"` inside its shadow root. If your tests use it, set it on the `cds-aichat-chat-header` element. It no longer renders `data-testid="header_title"` or `"header_name"` either; add them to your own title markup if your tests use them. The `NavigationOverflowItem` type is gone; use `BaseOverflowMenuItem` from `es/typings/overflow-menu.js`.
 
 `@carbon/ai-chat`'s `header.title` and `header.name` config don't change.
 
@@ -357,7 +357,7 @@ The header no longer sets `data-testid="chat_header"` inside its shadow root. If
 + </cds-aichat-feedback>
 ```
 
-These are component properties only. In `@carbon/ai-chat`, a message's `MediaTranscript.text` and `GenericItemMessageFeedbackOptions.disclaimer` still work, and the chat now renders both with its own markdown settings.
+These are component properties only. In `@carbon/ai-chat`, a message's `MediaTranscript.text` and `GenericItemMessageFeedbackOptions.disclaimer` still work, and the chat now renders both with its own markdown settings. The transcript is always sanitized.
 
 ## Feedback buttons and the chain-of-thought toggle drop `panel-id`
 
@@ -431,6 +431,7 @@ These are removed or moved in 2.0. The last column says which were deprecated in
 | `cds-aichat-chat-header` `navigation-type`, `navigation-back-*`, `navigation-overflow-*` and their properties | The `navigation` slot | Yes: JSDoc and Storybook |
 | `NavigationOverflowItem` type | `BaseOverflowMenuItem` | No |
 | `data-testid="chat_header"` inside `cds-aichat-chat-header` | Set it on the element | No |
+| `data-testid="header_title"`, `"header_name"` in `cds-aichat-chat-header` and `cds-aichat-toolbar` | Add them to your own title markup | No |
 | `cds-aichat-toolbar` `titleText`, `nameText` | The `title` slot | No |
 | `cds-aichat-transcript` `text` | The default slot | No |
 | `cds-aichat-feedback` `disclaimer` | The `disclaimer` slot | No |
