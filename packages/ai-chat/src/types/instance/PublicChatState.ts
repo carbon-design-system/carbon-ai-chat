@@ -7,7 +7,7 @@
  *  @license
  */
 
-import { WorkspaceCustomPanelOpenOptions } from './apiTypes';
+import { WorkspaceOptions } from './apiTypes';
 import type { PersistedState } from '../state/PersistedState';
 import type { StructuredData } from '../messaging/Messages';
 import type { JSONContent } from '@tiptap/core';
@@ -95,7 +95,7 @@ export interface WorkspaceCustomPanelState {
    * The options the open workspace was opened with. Holds only the default `preferredLocation` while the workspace
    * is closed.
    */
-  options: WorkspaceCustomPanelOpenOptions;
+  options: WorkspaceOptions;
 
   /**
    * The ID of the workspace attached to this panel. Used to match with a given Preview Card.

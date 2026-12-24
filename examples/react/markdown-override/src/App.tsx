@@ -29,7 +29,7 @@
 
 import {
   ChatCustomElement,
-  type ChatContainerMarkdownProps,
+  type ChatMarkdownProps,
   type MarkdownRendererCodeBlockArgs,
   type MarkdownRendererImageArgs,
   type MarkdownRendererLinkArgs,
@@ -77,7 +77,7 @@ function App() {
   // The customRenderers object must be referentially stable across renders —
   // a fresh object identity would force the markdown element to re-reconcile
   // every slot host on every render.
-  const markdown = useMemo<ChatContainerMarkdownProps>(
+  const markdown = useMemo<ChatMarkdownProps>(
     () => ({
       customRenderers: {
         // Element replacement — render fenced code without a detected-language

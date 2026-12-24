@@ -25,7 +25,7 @@
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a fullscreen host element. |
 | `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
-| `ChatContainerMarkdownProps` | `@carbon/ai-chat` type | Shape of the `markdown` prop, including `customRenderers`. |
+| `ChatMarkdownProps` | `@carbon/ai-chat` type | Shape of the `markdown` prop, including `customRenderers`. |
 | `markdown.customRenderers.codeBlock` | config field | Replaces the default fenced-code renderer with a JSX wrapper. |
 | `markdown.customRenderers.table` | config field | Replaces the default table renderer with a Carbon `DataTable`. |
 | `markdown.customRenderers.link` | config field | Returns attribute overrides (`href`, `target`, `rel`) for anchors. |

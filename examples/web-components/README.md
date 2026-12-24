@@ -1056,7 +1056,7 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `ChatUIInstance.customPanels` | `@carbon/ai-chat` API | Access to the chat's panel manager. |
 | `ChatUIInstanceCustomPanels.getPanel` | `@carbon/ai-chat` API | Returns a `CustomPanelInstance` for the requested panel type. |
 | `PanelType.WORKSPACE` | `@carbon/ai-chat` enum | Selects the workspace panel. |
-| `CustomPanelInstance.open` / `.close` | `@carbon/ai-chat` API | Opens / closes the workspace; `open` takes `WorkspaceCustomPanelOpenOptions`. |
+| `CustomPanelInstance.open` / `.close` | `@carbon/ai-chat` API | Opens / closes the workspace; `open` takes `WorkspaceOptions`. |
 | `ChatUIInstance.writeableElements` | `@carbon/ai-chat` API | Slot for assigning the workspace-panel HTMLElement content. |
 | `BusEventType.WORKSPACE_CLOSE` | `@carbon/ai-chat` event | Fires when the panel closes — used to clear workspace state. |
 | `<cds-aichat-card>` (`is-flush`) | custom element | Wraps the inline table; `is-flush` removes default padding. |

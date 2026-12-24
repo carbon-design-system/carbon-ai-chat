@@ -84,7 +84,7 @@ export enum PanelType {
 
 export type PanelConfigOptionsByType = {
   [PanelType.DEFAULT]: DefaultCustomPanelOpenOptions;
-  [PanelType.WORKSPACE]: WorkspaceCustomPanelOpenOptions;
+  [PanelType.WORKSPACE]: WorkspaceOptions;
 };
 
 /**
@@ -291,7 +291,7 @@ export interface DefaultCustomPanelOpenOptions {
  * @category Instance
  * @category SDK
  */
-export interface WorkspaceCustomPanelOpenOptions {
+export interface WorkspaceOptions {
   /**
    * The title of the workspace. Used for accessibility announcements.
    */
@@ -322,4 +322,4 @@ export interface WorkspaceCustomPanelOpenOptions {
 export type CustomPanelOpenOptions =
   | CustomPanelConfigOptions
   | DefaultCustomPanelOpenOptions
-  | WorkspaceCustomPanelOpenOptions;
+  | WorkspaceOptions;

@@ -24,7 +24,7 @@ export { type ViewState, ViewType } from './types/instance/apiTypes';
 export {
   type CustomPanelConfigOptions,
   type DefaultCustomPanelOpenOptions,
-  type WorkspaceCustomPanelOpenOptions,
+  type WorkspaceOptions,
   type CustomPanelInstance,
   PanelType,
   type ChatUIInstanceCustomPanels,
@@ -357,7 +357,7 @@ export type { CdsAiChatContainerAttributes } from './web-components/cds-aichat-c
 export type { CdsAiChatCustomElementAttributes } from './web-components/cds-aichat-custom-element/types';
 
 export type {
-  ChatContainerMarkdownProps,
+  ChatMarkdownProps,
   CustomMarkdownRenderers,
   MarkdownCustomRendererMountDetail,
   MarkdownCustomRenderers,

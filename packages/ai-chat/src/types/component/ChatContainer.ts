@@ -603,7 +603,7 @@ interface WCCustomMarkdownRenderers {
  *
  * @category React
  */
-interface ChatContainerMarkdownProps extends MarkdownConfig {
+interface ChatMarkdownProps extends MarkdownConfig {
   /**
    * Per-element renderer overrides — see {@link CustomMarkdownRenderers}.
    * Pass a stable reference (`useMemo`) — an inline object literal will be a
@@ -643,7 +643,7 @@ interface ChatContainerProps extends Omit<ChatUIConfig, 'markdown'> {
    * Markdown rendering customization. Extends the framework-neutral
    * {@link MarkdownConfig} with React-layer custom renderers.
    */
-  markdown?: ChatContainerMarkdownProps;
+  markdown?: ChatMarkdownProps;
 
   /**
    * Called once per mount, after the {@link ChatUIInstance} is ready and before the chat renders.
@@ -757,7 +757,7 @@ interface ChatContainerProps extends Omit<ChatUIConfig, 'markdown'> {
 
 export {
   ChatContainerProps,
-  ChatContainerMarkdownProps,
+  ChatMarkdownProps,
   CustomMarkdownRenderers,
   RenderCustomMessageFooter,
   RenderCustomMessageFooterState,

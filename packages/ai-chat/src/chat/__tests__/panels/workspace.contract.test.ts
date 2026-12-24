@@ -20,7 +20,7 @@ import {
   MessageResponseTypes,
   PanelType,
   PreviewCardItem,
-  WorkspaceCustomPanelOpenOptions,
+  WorkspaceOptions,
 } from '../../../aiChatEntry';
 import {
   advance,
@@ -51,7 +51,7 @@ type WorkspaceEvent =
   | BusEventWorkspaceClose;
 
 /** The options a host opens the workspace with in most tests. */
-const OPTIONS: WorkspaceCustomPanelOpenOptions = {
+const OPTIONS: WorkspaceOptions = {
   title: 'Contract workspace',
   preferredLocation: 'start',
   workspaceId: 'contract-workspace',
@@ -78,7 +78,7 @@ function workspacePanel(instance: ChatUIInstance) {
 /** Opens the workspace the way a host would, and waits for the call. */
 async function openWorkspace(
   instance: ChatUIInstance,
-  options?: WorkspaceCustomPanelOpenOptions
+  options?: WorkspaceOptions
 ): Promise<void> {
   await act(() => workspacePanel(instance).open(options));
 }

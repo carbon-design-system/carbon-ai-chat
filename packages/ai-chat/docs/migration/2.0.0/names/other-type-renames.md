@@ -12,7 +12,7 @@ items:
     kind: symbol
     change: renamed
     detection: compile
-    replacement: [WorkspaceCustomPanelOpenOptions]
+    replacement: [WorkspaceOptions]
   - key: PageObjectId
     kind: symbol
     change: renamed

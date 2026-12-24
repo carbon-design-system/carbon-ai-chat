@@ -636,7 +636,7 @@ interface PreviewCardItem (src/types/messaging/Messages.ts)
   title?: string
   user_defined?: TUserDefinedType
   workspace_id: string
-  workspace_options?: WorkspaceCustomPanelOpenOptions
+  workspace_options?: WorkspaceOptions
 
 interface ReasoningStep (src/types/messaging/Messages.ts)
   content?: string | Array<GenericItem<Record<string, unknown>>>
@@ -768,7 +768,7 @@ interface WithBodyAndFooter (src/types/messaging/Messages.ts)
 interface WithWidthOptions (src/types/messaging/Messages.ts)
   max_width?: WidthOptions
 
-interface WorkspaceCustomPanelOpenOptions (src/types/instance/apiTypes.ts)
+interface WorkspaceOptions (src/types/instance/apiTypes.ts)
   additionalData?: unknown
   preferredLocation?: "start" | "end"
   title?: string

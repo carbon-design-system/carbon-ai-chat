@@ -35,7 +35,7 @@ import {
   type BusEvent,
   BusEventType,
   ChatCustomElement,
-  type ChatContainerMarkdownProps,
+  type ChatMarkdownProps,
   type ChatUIInstance,
   type MarkdownRendererTableArgs,
   PanelType,
@@ -81,7 +81,7 @@ function App() {
     });
   }, []);
 
-  const markdown = useMemo<ChatContainerMarkdownProps>(
+  const markdown = useMemo<ChatMarkdownProps>(
     () => ({
       customRenderers: {
         table: ({ headers, rows, slotName }: MarkdownRendererTableArgs) => {

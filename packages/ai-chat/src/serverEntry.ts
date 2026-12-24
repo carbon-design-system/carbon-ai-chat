@@ -26,7 +26,7 @@ export { type ViewState, ViewType } from './types/instance/apiTypes';
 export {
   type CustomPanelConfigOptions,
   type DefaultCustomPanelOpenOptions,
-  type WorkspaceCustomPanelOpenOptions,
+  type WorkspaceOptions,
   type CustomPanelInstance,
   PanelType,
   type ChatUIInstanceCustomPanels,
@@ -349,7 +349,7 @@ export type {
 } from './types/config/LauncherConfig';
 
 export type {
-  ChatContainerMarkdownProps,
+  ChatMarkdownProps,
   CustomMarkdownRenderers,
   MarkdownCustomRendererMountDetail,
   MarkdownCustomRenderers,

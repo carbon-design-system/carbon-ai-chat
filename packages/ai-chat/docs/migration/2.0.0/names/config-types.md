@@ -47,12 +47,12 @@ items:
     kind: symbol
     change: renamed
     detection: compile
-    replacement: [ChatContainerMarkdownProps]
+    replacement: [ChatMarkdownProps]
 ---
 
 ### Who is affected
 
-TypeScript hosts that name config types. A config type that adds prebuilt-only settings to a shared type now starts with `ChatUI`, and extends the shared type that a conversation with no interface also uses. Other config types drop `Public`, and `ChatContainerPropsMarkdown` puts its role last, as `ChatContainerMarkdownProps`.
+TypeScript hosts that name config types. A config type that adds prebuilt-only settings to a shared type now starts with `ChatUI`, and extends the shared type that a conversation with no interface also uses. Other config types drop `Public`, and `ChatContainerPropsMarkdown` drops `Container` and puts its role last, as `ChatMarkdownProps`.
 
 `UploadConfig` and `LifecycleConfig` keep their names for the smaller shared types. {@link UploadConfig} has no `isOn`, and {@link LifecycleConfig} has only `releaseGraceMs`. A config typed with an old name fails to compile where it sets `isOn`, `reuseInstance`, or `onUnmount`. Nothing changes at run time.
 

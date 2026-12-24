@@ -23,7 +23,7 @@ import {
 } from '@carbon/web-components/es/components/button/defs.js';
 import { CHAT_BUTTON_SIZE as _CHAT_BUTTON_SIZE } from '@carbon/ai-chat-components/es/components/aichat-button/defs.js';
 import { ChainOfThoughtStepStatus as _ChainOfThoughtStepStatus } from '@carbon/ai-chat-components/es/components/aichat-chain-of-thought/defs.js';
-import { WorkspaceCustomPanelOpenOptions } from '../instance/apiTypes';
+import { WorkspaceOptions } from '../instance/apiTypes';
 import type { JSONContent } from '@tiptap/core';
 import type { ComponentType } from 'react';
 import type { CarbonIcon } from '@carbon/web-components/es/globals/internal/icon-loader-utils.js';
@@ -1047,7 +1047,7 @@ interface PreviewCardItem<
   /**
    * Options for opening the workspace.
    */
-  workspace_options?: WorkspaceCustomPanelOpenOptions;
+  workspace_options?: WorkspaceOptions;
 
   /**
    * Additional data to be passed to workspace.

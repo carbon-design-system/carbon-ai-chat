@@ -19,7 +19,7 @@ import {
   PanelConfigOptionsByType,
   PanelType,
   ViewState,
-  WorkspaceCustomPanelOpenOptions,
+  WorkspaceOptions,
 } from '../../types/instance/apiTypes';
 import type { CustomPanelState } from '../../types/state/panels/CustomPanelState';
 import type { WorkspacePanelState } from '../../types/state/panels/WorkspacePanelState';
@@ -53,7 +53,7 @@ const DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS: DefaultCustomPanelOpenOptions = {
 };
 deepFreeze(DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS);
 
-const WORKSPACE_CUSTOM_PANEL_CONFIG_OPTIONS: WorkspaceCustomPanelOpenOptions = {
+const WORKSPACE_CUSTOM_PANEL_CONFIG_OPTIONS: WorkspaceOptions = {
   preferredLocation: 'end',
 };
 deepFreeze(WORKSPACE_CUSTOM_PANEL_CONFIG_OPTIONS);
