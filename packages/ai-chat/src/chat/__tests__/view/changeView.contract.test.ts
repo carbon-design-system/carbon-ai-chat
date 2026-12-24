@@ -466,7 +466,10 @@ describe('the view at load', () => {
   it('restores the open main window on a remount from the value the host saved', async () => {
     const backend = fakeBackend({ autoResolve: true });
     let saved: PersistableState | undefined;
+    // No grace window and a pause, so the second mount boots from the saved
+    // value instead of adopting the first chat.
     const first = await contractChat({
+      lifecycle: { releaseGraceMs: 0 },
       messaging: { customSendMessage: backend.customSendMessage },
       persistedState: {
         onStateChange: (state) => {
@@ -476,12 +479,18 @@ describe('the view at load', () => {
     });
     await changeView(first.instance, ViewType.MAIN_WINDOW);
     first.unmount();
+    await pause();
     const { instance, events } = await mountRecording({
+      lifecycle: { releaseGraceMs: 0 },
       messaging: { customSendMessage: backend.customSendMessage },
       persistedState: { initialState: saved },
     });
     const [change] = events.of<BusEventViewChange>(BusEventType.VIEW_CHANGE);
     expect(change.reason).toBe(ViewChangeReason.WEB_CHAT_LOADED);
+    // An adopting remount would say SESSION_HISTORY.
+    expect(change.mainWindowOpenReason).toBe(
+      MainWindowOpenReason.INITIAL_STATE
+    );
     expect(change.oldViewState).toEqual(ALL_CLOSED);
     expect(change.newViewState).toEqual(MAIN_WINDOW_ONLY);
     expect(instance.getState().viewState).toEqual(MAIN_WINDOW_ONLY);

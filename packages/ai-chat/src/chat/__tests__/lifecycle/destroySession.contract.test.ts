@@ -142,12 +142,17 @@ describe('destroySession', () => {
 
   it('starts the next mount from the reset value onStateChange reported', async () => {
     const values: PersistableState[] = [];
+    // No grace window and a pause, so the second mount boots from the saved
+    // value instead of adopting the first chat.
     const first = await usedChat({
+      lifecycle: { releaseGraceMs: 0 },
       persistedState: { onStateChange: (state) => values.push(state) },
     });
     await destroy(first.instance);
     first.unmount();
+    await pause();
     const { instance } = await contractChat({
+      lifecycle: { releaseGraceMs: 0 },
       messaging: { skipWelcome: true },
       persistedState: { initialState: values[values.length - 1] },
     });

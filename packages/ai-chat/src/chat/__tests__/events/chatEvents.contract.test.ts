@@ -32,6 +32,7 @@ import {
   fakeBackend,
   getByTestId,
   handlerErrorLog,
+  pause,
   recordEvents,
   shownText,
   textResponse,
@@ -308,8 +309,11 @@ describe('disclaimer acceptance', () => {
 
   it('keeps acceptance across a remount from the value the host saved, firing nothing', async () => {
     let saved: PersistableState | undefined;
+    // No grace window and a pause, so the second mount boots from the saved
+    // value instead of adopting the first chat.
     const first = await contractChat(
       disclaimerProps(DISCLAIMER, {
+        lifecycle: { releaseGraceMs: 0 },
         persistedState: {
           onStateChange: (state) => {
             saved = state;
@@ -319,9 +323,11 @@ describe('disclaimer acceptance', () => {
     );
     await acceptDisclaimer(first.instance);
     first.unmount();
+    await pause();
     const fired: string[] = [];
     const second = await contractChat(
       disclaimerProps(DISCLAIMER, {
+        lifecycle: { releaseGraceMs: 0 },
         persistedState: { initialState: saved },
         onBeforeRender: (instance: ChatInstance) => {
           instance.on({

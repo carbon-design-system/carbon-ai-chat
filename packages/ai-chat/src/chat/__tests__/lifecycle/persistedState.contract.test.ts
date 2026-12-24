@@ -477,7 +477,8 @@ describe('without persistedState', () => {
         disclaimer: DISCLAIMER,
         serviceDeskFactory: desk.factory,
         serviceDesk: { skipConnectHumanAgentCard: true },
-        lifecycle: { onUnmount: 'destroy' },
+        // onUnmount acts only on a reused chat.
+        lifecycle: { reuseInstance: true, onUnmount: 'destroy' },
       });
       await changeView(instance, ViewType.MAIN_WINDOW);
       await acceptDisclaimer(instance);
