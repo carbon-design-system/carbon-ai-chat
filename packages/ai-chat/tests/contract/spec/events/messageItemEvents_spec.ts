@@ -275,12 +275,9 @@ describe('feedback events', () => {
     await click(byRole('button', STRINGS.feedback_positiveLabel));
     await click(byRole('button', 'Clear'));
     await act(async () => {
-      fireEvent.input(
-        inFormWith('textbox', STRINGS.feedback_textAreaLabel, 'Clear'),
-        {
-          target: { value: 'Great answer' },
-        }
-      );
+      fireEvent.input(inFormWith('textbox', PLACEHOLDER, 'Clear'), {
+        target: { value: 'Great answer' },
+      });
     });
     await click(inFormWith('button', STRINGS.feedback_submitLabel, 'Clear'));
     expect(feedbackEvents(events).map(summary)).toEqual([
@@ -357,12 +354,9 @@ describe('feedback events', () => {
     await click(byRole('button', STRINGS.feedback_positiveLabel));
     await click(byRole('button', 'Fast'));
     await act(async () => {
-      fireEvent.input(
-        inFormWith('textbox', STRINGS.feedback_textAreaLabel, 'Fast'),
-        {
-          target: { value: 'Nice' },
-        }
-      );
+      fireEvent.input(inFormWith('textbox', PLACEHOLDER, 'Fast'), {
+        target: { value: 'Nice' },
+      });
     });
     await click(inFormWith('button', STRINGS.feedback_submitLabel, 'Fast'));
     await waitFor(() =>
@@ -417,18 +411,38 @@ describe('feedback buttons', () => {
     ]);
   });
 
-  it('name the details form’s comment box from strings, not from its placeholder', async () => {
+  it('name the details form’s comment box with the item’s own placeholder', async () => {
     const { instance } = await openChat();
     await addFeedbackResponse(
       instance,
       feedbackItem({ categories: { positive: ['Fast'], negative: ['Wrong'] } })
     );
     await click(byRole('button', STRINGS.feedback_negativeLabel));
-    expect(
-      inFormWith('textbox', STRINGS.feedback_textAreaLabel, 'Wrong')
-    ).toBeTruthy();
-    expect(allByRole('textbox', PLACEHOLDER)).toEqual([]);
+    expect(inFormWith('textbox', PLACEHOLDER, 'Wrong')).toBeTruthy();
+    expect(allByRole('textbox', STRINGS.feedback_textAreaLabel)).toEqual([]);
   });
+
+  it.each([
+    ['not set', undefined],
+    ['empty', ''],
+    ['only spaces', '   '],
+  ])(
+    'name the details form’s comment box from strings when the placeholder is %s',
+    async (_case, placeholder) => {
+      const { instance } = await openChat();
+      await addFeedbackResponse(
+        instance,
+        feedbackItem({
+          placeholder,
+          categories: { positive: ['Fast'], negative: ['Wrong'] },
+        })
+      );
+      await click(byRole('button', STRINGS.feedback_negativeLabel));
+      expect(
+        inFormWith('textbox', STRINGS.feedback_textAreaLabel, 'Wrong')
+      ).toBeTruthy();
+    }
+  );
 });
 
 // @covers event.messageItemCustom

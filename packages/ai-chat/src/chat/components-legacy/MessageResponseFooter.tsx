@@ -263,7 +263,12 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
         categories={popupCategories}
         categoriesLabel={languagePack.feedback_categoriesLabel}
         placeholder={placeholder || languagePack.feedback_defaultPlaceholder}
-        textAreaLabel={languagePack.feedback_textAreaLabel}
+        // A blank placeholder can't name the text area.
+        textAreaLabel={
+          placeholder?.trim()
+            ? placeholder
+            : languagePack.feedback_textAreaLabel
+        }
         disclaimer={disclaimer}
         primaryLabel={languagePack.feedback_submitLabel}
       />
