@@ -151,13 +151,9 @@ function Image(props: ImageProps) {
     <Icon
       slot={isClickable ? 'footer-icon' : undefined}
       aria-hidden="true"
-      className={cx(
-        'cds-aichat--image__icon',
-        'cds-aichat--direction-has-reversible-svg',
-        {
-          'cds-aichat--image__icon--link': displayURL,
-        }
-      )}
+      className={cx('cds-aichat--image__icon', {
+        'cds-aichat--image__icon--link': displayURL,
+      })}
     />
   );
   const inlineIcon = isClickable ? null : icon;
@@ -195,11 +191,16 @@ function Image(props: ImageProps) {
   }
 
   // Carbon's card renders the link or button itself, and names it from the card's aria-label.
+  // The RTL flip rule matches an svg inside its class, so the class goes on the card, not on the icon's own svg.
   return (
     <Card
-      className={cx('cds-aichat--image', {
-        'cds-aichat--clickable-image': isLink || isClickable,
-      })}
+      className={cx(
+        'cds-aichat--image',
+        'cds-aichat--direction-has-reversible-svg',
+        {
+          'cds-aichat--clickable-image': isLink || isClickable,
+        }
+      )}
       href={isLink ? displayURL : undefined}
       target={isLink ? target : undefined}
       rel={isLink ? rel : undefined}
