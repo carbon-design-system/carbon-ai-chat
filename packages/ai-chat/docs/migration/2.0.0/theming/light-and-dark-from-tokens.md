@@ -15,7 +15,7 @@ items:
 
 ### Who is affected
 
-Hosts on a dark page that set Carbon tokens by hand or set none, and hosts whose theme made the chat's layers step up a level.
+Hosts on a dark page that set Carbon tokens by hand or set none, and hosts on Carbon's g10 theme, which made the chat's layers step up a level.
 
 In 1.x, the chat guessed light or dark for its art and its dark scrollbar from how dark `--cds-background` was where the chat sat, checked about once a second. With no Carbon tokens, it read the page's painted background. In 2.0, it reads `--cds-color-scheme` where the chat renders: `dark` gives the dark art and scrollbar, and anything else gives the light ones. Carbon's themes and zone classes set it.
 
@@ -23,7 +23,8 @@ In 1.x, the chat also wrapped itself in a Carbon layer. The layer set the layer 
 
 Nothing warns you. What you see:
 
-- A light or dark Carbon theme on your page looks the same as before.
+- The white, g90, or g100 Carbon theme on your page looks the same as before.
+- On the g10 theme, layered surfaces such as fields now use the first-layer tokens (`#ffffff`), not the second-layer ones (`#f4f4f4`).
 - A theme change now reaches the art in the same frame, with no delay.
 - A light page with no Carbon CSS looks the same as before. A dark page with no Carbon tokens now gets light art and the browser's own scrollbar.
 - A dark page with hand-set tokens and no `--cds-color-scheme` now gets light art and the browser's own scrollbar.

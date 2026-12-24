@@ -27,14 +27,13 @@ import {
   type MessageResponse,
 } from '../../../types/messaging/Messages';
 import { PageObjectId } from '../../../testing/PageObjectId';
-import { deep } from '../helpers/browserPanels';
+import { deep, deepAll } from '../helpers/browserPanels';
 import { allByRole } from '../helpers/contract';
 import {
   createBaseConfig,
   setupAfterEach,
   setupBeforeEach,
 } from '../helpers/chat';
-import { deepAll } from '../helpers/browserPanels';
 import { untilCalled } from '../helpers/waits';
 import enLanguagePack from '../../../languages/en.json';
 

@@ -12,7 +12,7 @@ If your site already uses Carbon, the chat picks up its theme. You don't need to
 
 ## Add a Carbon theme to a page that doesn't use Carbon
 
-Add Carbon's theme tokens at the root of your page. With Sass and `@carbon/styles`:
+Add Carbon's theme tokens to your page. This example sets them at the root, with Sass and `@carbon/styles`:
 
 ```scss
 @use '@carbon/styles/scss/themes';
@@ -35,7 +35,7 @@ Use `themes.$white`, `themes.$g10`, `themes.$g90`, or `themes.$g100`. Without th
 
 Set the theme on the page, on an element that contains the chat, or on the chat's element. The chat reads it where its element sits. A floating chat draws in a corner of the window, but it still takes the theme from where its element sits in the page.
 
-The chat picks its light or dark art from `--cds-color-scheme`. Carbon's themes and zone classes set it. When it isn't `dark`, the chat shows its light art.
+The chat picks its light or dark art and its dark scrollbar from `--cds-color-scheme`. Carbon's themes and zone classes set it. When it isn't `dark`, the chat shows its light art and the browser's own scrollbar. Browsers without CSS style queries, such as Chrome 109, always show the light art.
 
 The chat sets no layer level of its own. It sets the layer tokens, such as `--cds-layer` and `--cds-field`, from the first-layer tokens where it sits, such as `--cds-layer-01` and `--cds-field-01`. For any your page doesn't set, it uses Carbon's first-layer values. So to color the chat's layers, use a Carbon theme or set the `-01` tokens, as in 1.x.
 
