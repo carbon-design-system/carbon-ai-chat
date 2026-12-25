@@ -133,8 +133,8 @@ export interface PublicConfig extends Omit<
 
   /**
    * Whether the chat takes focus when it opens on page load, from `openChatByDefault` or a restored session.
-   * Defaults to true. False leaves focus where it is until the page-load open settles. Later opens, panels, and
-   * {@link ChatInstance.requestFocus} move focus as usual.
+   * Defaults to true. False leaves focus where it is until the chat has opened and loaded its conversation. After
+   * that, opening the chat, its panels, and {@link ChatInstance.requestFocus} move focus as usual.
    */
   shouldTakeFocusIfOpensAutomatically?: boolean;
 

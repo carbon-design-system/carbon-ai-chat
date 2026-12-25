@@ -47,6 +47,9 @@ export class WindowOpenState {
   // hydrated the window, so page load starts here rather than at the first
   // open.
   private isPageLoad = true;
+  // Whether a disconnect followed a hydration whose focus frame had run, so
+  // the next connect shows the same open chat again.
+  private showsAgain = false;
 
   constructor(
     private options: WindowOpenStateOptions,
@@ -88,8 +91,18 @@ export class WindowOpenState {
     if (!this.connected) {
       return;
     }
+    const showsAgain = this.showsAgain && options.isHydrated;
+    this.showsAgain = false;
     if (!this.wasHydrated && options.isHydrated) {
       this.setIsHydrationAnimationComplete(true);
+    }
+    // Showing a hidden chat again isn't the user opening it, so it takes no
+    // focus when the host turned page-load focus off.
+    if (
+      !this.wasHydrated &&
+      options.isHydrated &&
+      (options.takeFocusOnPageLoad || !showsAgain)
+    ) {
       if (this.focusFrame !== null) {
         cancelAnimationFrame(this.focusFrame);
       }
@@ -123,6 +136,7 @@ export class WindowOpenState {
   disconnect(): void {
     this.connected = false;
     this.cancelClose();
+    this.showsAgain = this.wasHydrated && this.focusFrame === null;
     if (this.focusFrame !== null) {
       cancelAnimationFrame(this.focusFrame);
       this.focusFrame = null;

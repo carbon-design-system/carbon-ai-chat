@@ -128,6 +128,33 @@ describe('WindowOpenState', () => {
     controller.disconnect();
   });
 
+  it.each([
+    [true, 2],
+    [false, 0],
+  ])(
+    'with page-load focus %s, a hide and show after page load leaves %s hydration focus requests',
+    (takeFocusOnPageLoad, requests) => {
+      const { controller, options } = setup({
+        isHydrated: true,
+        takeFocusOnPageLoad,
+      });
+      controller.connect();
+      vi.runAllTimers();
+      controller.disconnect();
+      controller.connect();
+      vi.runAllTimers();
+      expect(options.requestFocus).toHaveBeenCalledTimes(requests);
+
+      // A restart hydrates again, which moves focus either way.
+      vi.mocked(options.requestFocus).mockClear();
+      controller.update({ ...options, isHydrated: false });
+      controller.update(options);
+      vi.runAllTimers();
+      expect(options.requestFocus).toHaveBeenCalledTimes(1);
+      controller.disconnect();
+    }
+  );
+
   describe('page-load open', () => {
     // The boot order: the shell mounts closed, the initial view change opens
     // the window, then hydration finishes.
