@@ -17,7 +17,13 @@
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
-import { expect, openExample, test, waitForChatReady } from '../helpers';
+import {
+  expect,
+  openExample,
+  reloadWithFakeClock,
+  test,
+  waitForChatReady,
+} from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
@@ -33,7 +39,7 @@ for (const phase of ['reasoning', 'answer']) {
     page,
   }) => {
     test.setTimeout(90_000);
-    await page.clock.install();
+    await reloadWithFakeClock(page, PageObjectId.INPUT);
     await page
       .getByRole('button', {
         name: 'Send a message to see example',

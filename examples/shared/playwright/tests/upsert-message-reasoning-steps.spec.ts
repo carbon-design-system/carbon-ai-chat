@@ -22,6 +22,7 @@ import {
   expect,
   openExample,
   pickReasoningDemo,
+  reloadWithFakeClock,
   test,
   waitForChatReady,
 } from '../helpers';
@@ -41,7 +42,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
       page,
     }) => {
       test.setTimeout(90_000);
-      await page.clock.install();
+      await reloadWithFakeClock(page, PageObjectId.INPUT);
       await pickReasoningDemo(page, mode);
       const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
       const stop = page.getByRole('button', {

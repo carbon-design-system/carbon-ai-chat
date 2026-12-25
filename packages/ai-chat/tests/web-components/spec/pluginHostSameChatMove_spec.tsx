@@ -23,6 +23,7 @@ import type { ChatInstance } from '../../../src/types/instance/ChatInstance';
 import { MessageResponseTypes } from '../../../src/types/messaging/Messages';
 import {
   createBaseConfig,
+  MOUNT_TIMEOUT,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
@@ -66,7 +67,7 @@ it('keeps a custom-renderer table through a same-task move of the whole cds-aich
   document.body.append(first, second);
   first.appendChild(element);
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 8000,
+    timeout: MOUNT_TIMEOUT,
   });
 
   await act(async () => {

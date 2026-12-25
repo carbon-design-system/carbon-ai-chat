@@ -31,6 +31,7 @@ import { BusEventType } from '../../../src/types/events/eventBusTypes';
 import { MessageResponseTypes } from '../../../src/types/messaging/Messages';
 import {
   createBaseConfig,
+  MOUNT_TIMEOUT,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
@@ -47,7 +48,7 @@ const wrappers = [
  * How long a wait may take for a shell or its chat input to render. Matches
  * the budget `boot()` gives the first render, since CI runs slower.
  */
-const SHELL_RENDER_TIMEOUT = 5000;
+const SHELL_RENDER_TIMEOUT = MOUNT_TIMEOUT;
 
 const restoreWindow: (() => void)[] = [];
 
@@ -93,6 +94,7 @@ function trackShellResources() {
   }[] = [];
   const frames = new Map<number, (typeof resources)[number]>();
   const timers = new Map<unknown, (typeof resources)[number]>();
+  let holdingTimers = false;
 
   function within<T>(owner: ShellOwner | undefined, run: () => T): T {
     const previous = current;
@@ -262,6 +264,9 @@ function trackShellResources() {
       window,
       (...callbackValues: unknown[]) => {
         if (record) {
+          if (holdingTimers) {
+            return;
+          }
           record.active = false;
         }
         callback(...callbackValues);
@@ -291,6 +296,13 @@ function trackShellResources() {
         .map((record) => record.kind)
         .sort();
     },
+    /**
+     * Keeps the shell's timers pending from here on, so a slow machine can't
+     * run one before the test looks at it.
+     */
+    holdTimers() {
+      holdingTimers = true;
+    },
     /** The tracked release functions an owner received, for stale replays. */
     releasesOf(owner: ShellOwner): (() => void)[] {
       return [...(releases.get(owner) ?? [])];
@@ -319,7 +331,7 @@ async function boot(
     })
   );
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 5000,
+    timeout: MOUNT_TIMEOUT,
   });
   const root = document.querySelector('cds-aichat-container').shadowRoot;
   const view = root.querySelector<ChatShell>('cds-aichat-chat-shell');
@@ -467,6 +479,7 @@ it('releases every shell resource and registration on each real detach and recon
 
   // Detach again while the close animation still holds its listener and
   // fallback timer.
+  tracker.holdTimers();
   await act(async () => {
     await f.instance.changeView({ mainWindow: false, launcher: true });
   });
@@ -782,7 +795,7 @@ it('restores the input registration when an Activity boundary hides and shows th
   }
   render(React.createElement(Host));
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 5000,
+    timeout: MOUNT_TIMEOUT,
   });
   const currentShell = () => {
     const view = document
@@ -848,7 +861,7 @@ it('delivers content created while an Activity boundary hides the ChatContainer 
   }
   render(React.createElement(Host));
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 5000,
+    timeout: MOUNT_TIMEOUT,
   });
   const view = document
     .querySelector('cds-aichat-container')
@@ -911,7 +924,7 @@ it('shows error panel content configured while an Activity boundary hides a fail
   }
   render(React.createElement(Host));
   await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-    timeout: 5000,
+    timeout: MOUNT_TIMEOUT,
   });
   const root = document.querySelector('cds-aichat-container').shadowRoot;
   const view = root.querySelector<ChatShell>('cds-aichat-chat-shell');

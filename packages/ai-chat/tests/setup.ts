@@ -12,7 +12,7 @@ import '@testing-library/jest-dom';
 import { configure } from '@testing-library/dom';
 
 // The 1 s waitFor default gives up early on slow CI runners. Keep this below
-// Jest's 10 s testTimeout so a stuck wait fails with its own message.
+// Jest's 20 s testTimeout so a stuck wait fails with its own message.
 configure({ asyncUtilTimeout: 5000 });
 
 // Set to true to enable console output during tests for debugging

@@ -111,7 +111,7 @@ npm test -- --watch                              # watch mode
 
 Test setup: `tests/setup.ts` installs DOM + testing-library setup; `tests/test_helpers.ts` has shared fixtures.
 
-A test's first chat boot waits with `{ timeout: 5000 }`, the repo convention. The first boot loads boot modules on demand.
+In a new test, wait for a chat to mount with `{ timeout: MOUNT_TIMEOUT }` from `tests/test_helpers.ts`. A file's first boot loads boot modules on demand, and jsdom is slow to mount `cds-aichat-custom-element`. Older tests that mount only a container may still wait 5 s.
 
 ## Debugging failures
 

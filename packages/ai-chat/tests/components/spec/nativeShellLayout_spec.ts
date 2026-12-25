@@ -32,6 +32,7 @@ import { MessageResponseTypes } from '../../../src/types/messaging/Messages';
 
 import {
   createBaseConfig,
+  MOUNT_TIMEOUT,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
@@ -404,7 +405,7 @@ it.each(['cds-aichat-container', 'cds-aichat-custom-element'])(
     });
     document.body.append(host);
     await waitFor(() => expect(after).toHaveBeenCalledTimes(1), {
-      timeout: 5000,
+      timeout: MOUNT_TIMEOUT,
     });
     const f = readLayout(instance);
     await waitFor(() => expectGraph(f));
