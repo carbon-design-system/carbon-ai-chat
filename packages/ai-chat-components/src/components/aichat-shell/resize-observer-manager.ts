@@ -32,6 +32,7 @@ export class ResizeObserverManager {
     this.headerResizeObserver?.disconnect();
     this.inputAndMessagesResizeObserver?.disconnect();
     this.mainContentBodyResizeObserver?.disconnect();
+    this.mainContentBodyResizeObserver = undefined;
     this.cssPropertyObserver?.disconnect();
   }
 
@@ -134,14 +135,19 @@ export class ResizeObserverManager {
   }
 
   /**
-   * Observe main content body width to determine history visibility
+   * Observe main content body width to determine history visibility. Replaces
+   * the last observation. Once history has been on, turning it off keeps the
+   * width measured, so the caller knows whether history fits when it returns.
    */
   observeMainContentBodyWidth(
     showHistory: boolean,
     onVisibilityChange: (state: BodyState) => void,
     onInitialMeasurement?: () => void
   ): void {
-    if (typeof ResizeObserver === 'undefined' || !showHistory) {
+    if (
+      typeof ResizeObserver === 'undefined' ||
+      (!showHistory && !this.mainContentBodyResizeObserver)
+    ) {
       onInitialMeasurement?.();
       return;
     }
@@ -170,9 +176,14 @@ export class ResizeObserverManager {
       onVisibilityChange({ shouldRenderHistory, width });
     };
 
-    this.mainContentBodyResizeObserver = new ResizeObserver((entries) => {
+    this.mainContentBodyResizeObserver?.disconnect();
+    const observer = new ResizeObserver((entries) => {
       // Use requestAnimationFrame to avoid ResizeObserver loop errors
       requestAnimationFrame(() => {
+        // A replaced observer's last frame would report an old width.
+        if (this.mainContentBodyResizeObserver !== observer) {
+          return;
+        }
         for (const entry of entries) {
           if (entry.target !== mainContentBody) {
             continue;
@@ -189,7 +200,8 @@ export class ResizeObserverManager {
       });
     });
 
-    this.mainContentBodyResizeObserver.observe(mainContentBody);
+    this.mainContentBodyResizeObserver = observer;
+    observer.observe(mainContentBody);
 
     // Initial measurement
     const rect = mainContentBody.getBoundingClientRect();
