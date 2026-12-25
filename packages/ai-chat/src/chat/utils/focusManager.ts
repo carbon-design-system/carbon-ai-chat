@@ -13,12 +13,14 @@ import { consoleError } from '../../sdk/utils/miscUtils';
 import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 export interface FocusManagerOptions {
+  errorPanelIsOpen: boolean;
   shouldAutoFocus: boolean;
   showDisclaimer: boolean;
   iFramePanelIsOpen: boolean;
   viewSourcePanelIsOpen: boolean;
   customPanelIsOpen: boolean;
   responsePanelIsOpen: boolean;
+  errorPanel: HasRequestFocus | null;
   disclaimer: HTMLElement | null;
   iframePanel: HasRequestFocus | null;
   viewSourcePanel: HasRequestFocus | null;
@@ -35,6 +37,11 @@ export interface FocusManagerOptions {
  */
 export function requestFocus(options: FocusManagerOptions): boolean {
   try {
+    // The error panel covers everything else, and its text is read when focus
+    // lands in it, so neither skip below applies to it.
+    if (options.errorPanelIsOpen) {
+      return options.errorPanel?.requestFocus() === true;
+    }
     if (!options.shouldAutoFocus || IS_MOBILE) {
       return false;
     }

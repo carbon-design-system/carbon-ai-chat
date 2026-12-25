@@ -10,7 +10,10 @@
 import cx from 'classnames';
 import type { JSONContent } from '@tiptap/core';
 
-import type { ChatMountState } from '../services/chatMountState';
+import type {
+  AppWindowFunctions,
+  ChatMountState,
+} from '../services/chatMountState';
 
 import type { AppState, TrackedUpload } from '../../types/state/AppState';
 
@@ -216,6 +219,7 @@ export function selectShellState(state: AppState) {
     publicConfig: state.config.public,
     languagePack: state.languagePack,
     isHydrated: state.isHydrated,
+    initialViewChangeComplete: state.view.initialViewChangeComplete,
     mainWindow: state.view.persistedToBrowserStorage.viewState.mainWindow,
     launcherVisible: state.view.persistedToBrowserStorage.viewState.launcher,
     disclaimersAccepted:
@@ -287,7 +291,7 @@ export class ShellLifecycle {
   private readonly window: WindowOpenState;
   readonly panelCallbacks: PanelCompositionCallbacks;
   readonly mainWindow: MainWindowFunctions;
-  private readonly appWindow: { requestFocus: () => boolean };
+  private readonly appWindow: AppWindowFunctions;
 
   constructor(
     readonly viewState: ChatMountState,
@@ -318,13 +322,15 @@ export class ShellLifecycle {
     this.appWindow = {
       requestFocus: () => {
         try {
-          return (
-            chatStore(manager).getState().view.persistedToBrowserStorage
-              .viewState.mainWindow && this.requestFocus()
-          );
+          return this.isMainWindowOpen() && this.requestFocus();
         } catch (error) {
           consoleError('An error occurred in App.requestFocus', error);
           return false;
+        }
+      },
+      requestAutomaticFocus: () => {
+        if (this.isMainWindowOpen()) {
+          this.requestAutomaticFocus();
         }
       },
     };
@@ -469,9 +475,27 @@ export class ShellLifecycle {
         state.view.persistedToBrowserStorage.viewState.mainWindow,
       isHydrated: state.isHydrated,
       useCustomHostElement: Boolean(this.options?.hostElement),
+      initialViewChangeComplete: state.view.initialViewChangeComplete,
+      takeFocusOnPageLoad:
+        state.config.public.shouldTakeFocusIfOpensAutomatically ?? true,
       requestFocus: this.requestReadyFocus,
     };
   }
+
+  private isMainWindowOpen(): boolean {
+    return chatStore(this.viewState.serviceManager).getState().view
+      .persistedToBrowserStorage.viewState.mainWindow;
+  }
+
+  /**
+   * Moves focus for an automatic change, such as the error panel opening.
+   * Skipped during the page-load open when the host turned that focus off.
+   */
+  private readonly requestAutomaticFocus = () => {
+    if (this.window.allowsAutomaticFocus()) {
+      this.requestFocus();
+    }
+  };
 
   /**
    * The home screen's Return to conversation. Its button leaves with the home
@@ -503,6 +527,8 @@ export class ShellLifecycle {
       name: Parameters<NonNullable<typeof panels>['requestPanelFocus']>[0]
     ) => ({ requestFocus: () => panels?.requestPanelFocus(name) ?? false });
     return focusTargets({
+      errorPanelIsOpen: Boolean(state.view.catastrophicErrorPanelState?.isOpen),
+      errorPanel: handle('error'),
       shouldAutoFocus:
         state.config.public.shouldTakeFocusIfOpensAutomatically ?? true,
       showDisclaimer: derived.showDisclaimer,

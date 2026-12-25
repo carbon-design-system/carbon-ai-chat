@@ -12,16 +12,25 @@ import { subscribeToIntl } from '../../sdk/utils/intlUtils';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import type { IntlShape } from '../../sdk/utils/i18n';
 import type { Dimension } from '../../types/utilities/Dimension';
-import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 import type { MainWindowFunctions } from '../../types/utilities/MainWindowFunctions';
 import type { AriaAnnouncerFunctionType } from './ariaAnnouncer';
 import type { InputFunctions } from '../utils/inputTypes';
 import { chatStore } from './attachChatView';
 
+/** Focus requests for the whole window. Each does nothing while it's closed. */
+interface AppWindowFunctions {
+  requestFocus: () => boolean;
+  /**
+   * Requests focus for an automatic change, such as the error panel opening.
+   * Skipped during the page-load open when the host turned that focus off.
+   */
+  requestAutomaticFocus: () => void;
+}
+
 /** What a connected shell publishes for the view ports. */
 interface ShellHandles {
   mainWindow?: MainWindowFunctions;
-  appWindow?: HasRequestFocus;
+  appWindow?: AppWindowFunctions;
   ariaAnnouncer?: AriaAnnouncerFunctionType;
   inputComponent?: InputFunctions | null;
 }
@@ -227,4 +236,4 @@ class ChatMountState {
 }
 
 export { ChatMountState };
-export type { ChatMountStateSnapshot };
+export type { AppWindowFunctions, ChatMountStateSnapshot };
