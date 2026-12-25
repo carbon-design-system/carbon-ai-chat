@@ -528,6 +528,12 @@ describe('cds-aichat-shell', function () {
       return { el, announced, waitForAnnouncements };
     };
 
+    /** Resizes the shell, then outlasts the announcer's delay so a wrong announcement can't be missed. */
+    const resizeAndSettle = async (el: CDSAIChatShell, width: string) => {
+      el.style.width = width;
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    };
+
     it('says nothing when history turns on in a shell too narrow for it, then announces it showing and hiding', async () => {
       const { el, announced, waitForAnnouncements } = await createShell(
         500,
@@ -536,11 +542,8 @@ describe('cds-aichat-shell', function () {
 
       el.showHistory = true;
       await el.updateComplete;
-      await nextFrame(2);
+      await resizeAndSettle(el, '500px');
       expect(el.shadowRoot!.querySelector('.history')).to.not.exist;
-
-      // Outlast the announcer's delay, so a wrong announcement can't be missed.
-      await new Promise((resolve) => setTimeout(resolve, 400));
       expect(announced).to.deep.equal([]);
 
       el.style.width = '700px';
@@ -564,6 +567,37 @@ describe('cds-aichat-shell', function () {
       el.style.width = '500px';
       await waitForAnnouncements(1);
       expect(announced).to.deep.equal([HIDDEN]);
+    });
+
+    it('says nothing about closed history as the width changes, or when it reopens with no room', async () => {
+      const { el, announced } = await createShell(700, true);
+
+      el.showHistory = false;
+      await el.updateComplete;
+      await resizeAndSettle(el, '500px');
+      await resizeAndSettle(el, '700px');
+      await resizeAndSettle(el, '500px');
+
+      el.showHistory = true;
+      await resizeAndSettle(el, '500px');
+      expect(el.shadowRoot!.querySelector('.history')).to.not.exist;
+      expect(announced).to.deep.equal([]);
+    });
+
+    it('announces closed history showing when it reopens as the shell widens', async () => {
+      const { el, announced, waitForAnnouncements } = await createShell(
+        700,
+        true
+      );
+
+      el.showHistory = false;
+      await el.updateComplete;
+      await resizeAndSettle(el, '500px');
+
+      el.style.width = '700px';
+      el.showHistory = true;
+      await waitForAnnouncements(1);
+      expect(announced).to.deep.equal([SHOWN]);
     });
 
     it('announces hiding and showing when the host turns history off and on with the width', async () => {
