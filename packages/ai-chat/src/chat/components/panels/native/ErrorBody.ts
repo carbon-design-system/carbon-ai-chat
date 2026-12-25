@@ -22,6 +22,7 @@ import { shallowEqual } from '../../../../sdk/store/appStore';
 import { getCarbonTheme, selectCarbonTheme } from '../../../utils/carbonTheme';
 import type { IntlShape } from '../../../../sdk/utils/i18n';
 import type { AppState } from '../../../../types/state/AppState';
+import { chatStore } from '../../../services/attachChatView';
 import { waitForMarkdownElements } from '../../../services/ariaAnnouncer';
 import {
   focusOnFirstFocusableElement,
@@ -39,6 +40,8 @@ type ErrorPanelFrame = HTMLElement & {
   panelAriaLabelledbyElements?: Element[];
   updateComplete?: Promise<unknown>;
 };
+
+const nextFrame = () => new Promise(requestAnimationFrame);
 
 /**
  * The text of a node as a screen reader hears it, once any markdown in it has
@@ -95,8 +98,12 @@ class ErrorBody extends NativeChatView {
   private descriptionGeneration = 0;
   private isMainWindowOpen = false;
   private checkedInitialOpen = false;
-  private announceWhenRendered = false;
+  private isReachingUser = false;
   private frame?: ErrorPanelFrame;
+  private markBodyRendered: () => void;
+  private readonly bodyRendered = new Promise<void>((resolve) => {
+    this.markBodyRendered = resolve;
+  });
   private reportedContent?: PanelBodyContentDetail;
   private hasReportedContent = false;
   private releaseGeneration = 0;
@@ -133,7 +140,13 @@ class ErrorBody extends NativeChatView {
     this.selectStore(
       (state) => state.view.persistedToBrowserStorage.viewState.mainWindow,
       (open) => {
+        const opened = open && !this.isMainWindowOpen;
         this.isMainWindowOpen = open;
+        // The first call is the state at connect, which checkInitialOpen
+        // covers.
+        if (opened && this.checkedInitialOpen && this.isFrameOpen()) {
+          void this.reachUser();
+        }
       }
     );
     const frame = this.findFrame();
@@ -164,6 +177,7 @@ class ErrorBody extends NativeChatView {
    * after this element updates, so its renderer calls this once it commits.
    */
   async refreshDescription(): Promise<void> {
+    this.markBodyRendered();
     const generation = ++this.descriptionGeneration;
     const text = await plainText(this.contentTarget);
     if (generation !== this.descriptionGeneration) {
@@ -173,14 +187,55 @@ class ErrorBody extends NativeChatView {
       this.descriptionText = text;
       this.requestUpdate();
     }
-    if (this.announceWhenRendered && text) {
-      this.announceWhenRendered = false;
-      // The chat's open focus runs as the content commits; check after it.
-      requestAnimationFrame(() => {
-        if (this.isConnected && this.isMainWindowOpen) {
-          void this.announceErrorUnlessFocused();
-        }
-      });
+  }
+
+  private isFrameOpen(): boolean {
+    return Boolean(this.frame?.classList.contains('panel--open'));
+  }
+
+  /**
+   * Announces an open panel the chat's own open focus didn't land in. The
+   * window can open after the panel does, so this waits for the window to
+   * show and that focus to run. One run at a time: a panel opening during a
+   * window open is announced once.
+   */
+  private async reachUser(): Promise<void> {
+    if (this.isReachingUser) {
+      return;
+    }
+    this.isReachingUser = true;
+    try {
+      await this.bodyRendered;
+      // The shell takes up the window's new state a frame later.
+      await nextFrame();
+      await this.viewState?.appWindow?.whenReady();
+      await nextFrame();
+      if (!this.isConnected || !this.isMainWindowOpen || !this.isFrameOpen()) {
+        return;
+      }
+      if (!this.viewState?.appWindow) {
+        this.requestFocusWithoutShell();
+      }
+      await this.announceErrorUnlessFocused();
+    } finally {
+      this.isReachingUser = false;
+    }
+  }
+
+  /**
+   * A shell that failed to render gives up its handles, so its error panel
+   * moves focus itself, under the same page-load rule.
+   */
+  private requestFocusWithoutShell(): void {
+    const { config, isHydrated, view } = chatStore(
+      this.viewState.serviceManager
+    ).getState();
+    const isPageLoad = !(isHydrated && view.initialViewChangeComplete);
+    if (
+      !isPageLoad ||
+      config.public.shouldTakeFocusIfOpensAutomatically !== false
+    ) {
+      this.requestFocus();
     }
   }
 
@@ -222,9 +277,9 @@ class ErrorBody extends NativeChatView {
     // The panel can show before this body gets the update's fields, such as
     // a hidden Retry, so focus once they're in.
     requestAnimationFrame(() => {
-      if (this.isConnected && this.frame?.classList.contains('panel--open')) {
+      if (this.isConnected && this.isFrameOpen()) {
         this.viewState?.appWindow?.requestAutomaticFocus();
-        void this.announceErrorUnlessFocused();
+        void this.reachUser();
       }
     });
   };
@@ -273,11 +328,7 @@ class ErrorBody extends NativeChatView {
     }
   }
 
-  /**
-   * A panel already open when it first renders fires no openend. The chat's
-   * own open focus finds it, so only announce it once its body renders, when
-   * that focus didn't land in it.
-   */
+  /** A panel already open when it first renders fires no openend. */
   private checkInitialOpen() {
     if (this.checkedInitialOpen || !this.frame) {
       return;
@@ -285,9 +336,8 @@ class ErrorBody extends NativeChatView {
     this.checkedInitialOpen = true;
     const { frame } = this;
     void Promise.resolve(frame.updateComplete).then(() => {
-      if (this.isConnected && frame.classList.contains('panel--open')) {
-        this.announceWhenRendered = true;
-        void this.refreshDescription();
+      if (this.isConnected && this.isMainWindowOpen && this.isFrameOpen()) {
+        void this.reachUser();
       }
     });
   }

@@ -333,6 +333,7 @@ export class ShellLifecycle {
           this.requestAutomaticFocus();
         }
       },
+      whenReady: this.whenReady,
     };
     this.panelCallbacks = {
       ...createPanelCallbacks(this.requestAutomaticFocus),

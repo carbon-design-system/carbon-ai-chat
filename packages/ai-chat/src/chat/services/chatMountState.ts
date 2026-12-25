@@ -25,6 +25,11 @@ interface AppWindowFunctions {
    * Skipped during the page-load open when the host turned that focus off.
    */
   requestAutomaticFocus: () => void;
+  /**
+   * Resolves once the shell shows its current state and any open focus has
+   * run, or with false when it can't.
+   */
+  whenReady: () => Promise<boolean>;
 }
 
 /** What a connected shell publishes for the view ports. */

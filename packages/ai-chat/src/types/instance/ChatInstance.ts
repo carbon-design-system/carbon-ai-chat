@@ -213,6 +213,11 @@ interface ChatActions {
    * their prior values. Until you set them, the panel uses {@link PublicConfig.strings} and shows the retry button.
    * Restarting the conversation closes the panel and clears what earlier calls set.
    *
+   * When the panel opens in an open chat, focus moves to its retry button, or to the body text when that button is
+   * hidden. In a closed chat, focus moves there when the user opens the chat. While
+   * {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is false, a panel that shows as the page loads takes no
+   * focus, and a screen reader hears its text as an announcement instead.
+   *
    * @param panelState The new state of the Catastrophic Error Panel, optionally including a custom title and body text.
    *
    * @example Open the panel with a custom message
