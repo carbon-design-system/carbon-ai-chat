@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-19
 feedback-by: 2026-12-16
 discussion: https://github.com/carbon-design-system/carbon-ai-chat/discussions/3053
@@ -142,6 +142,8 @@ The last rule in that comment is new. Today, turning off return through a config
 
 The conversation's slots under the header and above the prompt line stay hidden while the home screen is open, as they are today. The chat keeps a labeled dialog region around the slot for screen readers. Your content owns its headings, focus order, contrast, and motion. The built-in starter animation goes away with the built-in starters.
 
+When the chat removes this slot while focus is inside it, the chat moves focus. For example, a config update can turn off `enableReturn` while the user is on one of your buttons. Focus goes to the chat's prompt input if it's shown and enabled, and otherwise to the conversation's message area.
+
 The three old slot names get no alias and no runtime warning:
 
 | Retired enum member | Retired `slot=` value | Where the content goes |
@@ -271,4 +273,6 @@ None.
 
 ## Decision
 
-Not decided. Feedback by 2026-12-16 in the RFC discussion linked above.
+Accepted on December 24, 2026, with one addition. In 2.0.0 your app renders everything between the header and the prompt line, in the `homeScreenContent` slot.
+
+The feedback period ended on December 16. The [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/3053) found one gap: where focus goes when the chat removes the slot that holds it. The rule under "Reference: one slot" now answers that.

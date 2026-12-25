@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-18
 feedback-by: 2026-12-16
 discussion: https://github.com/carbon-design-system/carbon-ai-chat/discussions/3052
@@ -139,7 +139,7 @@ Convert live and saved payloads to explicit `user_defined` items. After deletion
 | Payload source | Where to convert |
 | --- | --- |
 | Live responses | Your backend, where you produce the payload. A `pre:receive` handler sees only complete messages. With `upsertMessage`, it fires when a message reaches `COMPLETE`, after earlier streaming snapshots have drawn. |
-| Saved history | Your `customLoadHistory` handler, your code before `insertHistory`, or a `history:begin` handler. History loading does not fire `pre:receive`. |
+| Saved history | Your `customLoadHistory` handler, your code before `insertHistory`, or a `history:pre:load` handler, which replaces `history:begin` in 2.0.0. History loading does not fire `pre:receive`. |
 
 Remove overrides for these retired `LanguagePack` keys when upgrading.
 
@@ -175,7 +175,7 @@ The generic custom panel still supplies its header, back button, and focus handl
 
 Choose your own sandbox rather than copying this one. With both `allow-scripts` and `allow-same-origin`, a same-origin page can remove its own sandbox.
 
-The deprecation follow-up covers the 1.x tags and migration guidance. The date and pause removal issues cover their 2.0.0 implementation. If this proposal is accepted, the earlier iframe port scope needs revision to carry its retirement. [Deprecation follow-up #3014](https://github.com/carbon-design-system/carbon-ai-chat/issues/3014), [Date removal #1851](https://github.com/carbon-design-system/carbon-ai-chat/issues/1851), [Pause removal #2032](https://github.com/carbon-design-system/carbon-ai-chat/issues/2032), [Earlier iframe port scope #1856](https://github.com/carbon-design-system/carbon-ai-chat/issues/1856)
+The deprecation follow-up covers the 1.x tags and migration guidance. The date and pause removal issues cover their 2.0.0 implementation. The earlier iframe port scope needs revision to carry its retirement. [Deprecation follow-up #3014](https://github.com/carbon-design-system/carbon-ai-chat/issues/3014), [Date removal #1851](https://github.com/carbon-design-system/carbon-ai-chat/issues/1851), [Pause removal #2032](https://github.com/carbon-design-system/carbon-ai-chat/issues/2032), [Earlier iframe port scope #1856](https://github.com/carbon-design-system/carbon-ai-chat/issues/1856)
 
 | Retained type | 2.0.0 contract | Reason |
 | --- | --- | --- |
@@ -291,11 +291,15 @@ TypeScript hosts also need to remove imports and enum references for the nine re
 
 ## Open questions
 
-- Should 1.x warn at runtime when a retired type arrives live or from history? Today the 1.x deprecation reaches only TypeScript builds, so a backend that sends JSON learns nothing until 2.0.0. Options: warn once per type in 1.x; also warn in 2.0.0 when a known retired type reaches the unknown-type path; or send no runtime signal.
+- **Settled in the Decision: no.** Should 1.x warn at runtime when a retired type arrives live or from history? Today the 1.x deprecation reaches only TypeScript builds, so a backend that sends JSON learns nothing until 2.0.0. Options: warn once per type in 1.x; also warn in 2.0.0 when a known retired type reaches the unknown-type path; or send no runtime signal.
 - Is handling the raw legacy `response_type` in `renderUserDefinedResponse` a supported migration? After deletion, top-level legacy items reach custom rendering with their original data, so a host could skip converting them. Options: document it as a shortcut for top-level items only; or keep conversion to `user_defined` as the contract, since the raw route may change.
 - Should the removed renderers ship as copyable examples instead of built-ins? That would give hosts a starting point without a public API.
 - Which embedded pages can migrate to MCP Apps once the shared component and Carbon AI Chat integration are ready?
 
 ## Decision
 
-Not decided. Feedback by 2026-12-16. The RFC discussion opens after this proposal merges.
+Accepted on December 24, 2026, as proposed. 2.0.0 removes the `date`, `pause`, and `iframe` response types and their built-in behavior.
+
+1.x logs no warning when one of these types arrives, live or from history. It marks them deprecated in the types, and the migration guide covers the change. A backend that sends JSON gets no other signal, so its team needs to read the guide.
+
+The feedback period ended on December 16 with no objection in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/3052). The other open questions don't block the removals.

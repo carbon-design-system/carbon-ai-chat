@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded
 date: 2026-09-15
 feedback-by: 2026-09-24
 discussion:
