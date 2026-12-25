@@ -31,7 +31,7 @@ import {
 } from './publicMessageItems';
 import type { MessageSlices } from './messageChanges';
 
-type PublicStateField = keyof PublicChatState | 'history';
+type PublicStateField = keyof PublicChatState;
 
 /**
  * One public field: the state values it's built from, and how to build it.
@@ -165,7 +165,6 @@ const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
   'input',
   'customPanels',
   'workspace',
-  'history',
   'messages',
   'messageItems',
 ];
