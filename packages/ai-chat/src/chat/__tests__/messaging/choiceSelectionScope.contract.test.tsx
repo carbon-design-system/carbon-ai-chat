@@ -130,8 +130,15 @@ describe('public choice selection scope', () => {
         related_message_id: responseID,
         is_choice_request: true,
       });
-      await waitFor(() => expect(yes.tabIndex).toBe(-1));
-      expect(no.tabIndex).toBe(0);
+      const expectOnlyYesChosen = () => {
+        expect(yes).toHaveAttribute('aria-pressed', 'true');
+        expect(isDisabled(yes)).toBe(true);
+        expect(yes.tabIndex).toBe(0);
+        expect(no).not.toHaveAttribute('aria-pressed');
+        expect(isDisabled(no)).toBe(false);
+        expect(no.tabIndex).toBe(0);
+      };
+      await waitFor(expectOnlyYesChosen);
 
       await addChunk(instance, {
         streaming_metadata: { response_id: responseID },
@@ -141,8 +148,7 @@ describe('public choice selection scope', () => {
         },
       });
       expect(isInFlatTree(yes)).toBe(true);
-      expect(yes.tabIndex).toBe(-1);
-      expect(no.tabIndex).toBe(0);
+      expectOnlyYesChosen();
 
       // A later complete_item rewrites the item; its new title shows the
       // chunk landed, and the choice stays on the option the user picked.
@@ -160,8 +166,7 @@ describe('public choice selection scope', () => {
       expect(byRole('button', 'Yes')).toBe(yes);
       expect(byRole('button', 'No')).toBe(no);
       expect(mainPanelText()).not.toContain('Continue?');
-      expect(yes.tabIndex).toBe(-1);
-      expect(no.tabIndex).toBe(0);
+      expectOnlyYesChosen();
       expect(backend.requests).toHaveLength(1);
     } finally {
       await act(async () => unmount());
