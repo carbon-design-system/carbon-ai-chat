@@ -335,7 +335,7 @@ export class ShellLifecycle {
       },
     };
     this.panelCallbacks = {
-      ...createPanelCallbacks(this.requestFocus),
+      ...createPanelCallbacks(this.requestAutomaticFocus),
       onClose: this.inputCallbacks.onClose,
       onRestart: this.inputCallbacks.onRestart,
       onToggleHomeScreen: this.inputCallbacks.onToggleHomeScreen,
@@ -488,7 +488,7 @@ export class ShellLifecycle {
   }
 
   /**
-   * Moves focus for an automatic change, such as the error panel opening.
+   * Moves focus for an automatic change, such as a panel opening.
    * Skipped during the page-load open when the host turned that focus off.
    */
   private readonly requestAutomaticFocus = () => {
@@ -529,8 +529,6 @@ export class ShellLifecycle {
     return focusTargets({
       errorPanelIsOpen: Boolean(state.view.catastrophicErrorPanelState?.isOpen),
       errorPanel: handle('error'),
-      shouldAutoFocus:
-        state.config.public.shouldTakeFocusIfOpensAutomatically ?? true,
       showDisclaimer: derived.showDisclaimer,
       iFramePanelIsOpen: state.view.iFramePanelState.isOpen,
       viewSourcePanelIsOpen: state.view.viewSourcePanelState.isOpen,

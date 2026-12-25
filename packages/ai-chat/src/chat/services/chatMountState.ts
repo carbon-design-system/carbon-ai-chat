@@ -21,7 +21,7 @@ import { chatStore } from './attachChatView';
 interface AppWindowFunctions {
   requestFocus: () => boolean;
   /**
-   * Requests focus for an automatic change, such as the error panel opening.
+   * Requests focus for an automatic change, such as a panel opening.
    * Skipped during the page-load open when the host turned that focus off.
    */
   requestAutomaticFocus: () => void;

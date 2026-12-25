@@ -14,7 +14,6 @@ import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 export interface FocusManagerOptions {
   errorPanelIsOpen: boolean;
-  shouldAutoFocus: boolean;
   showDisclaimer: boolean;
   iFramePanelIsOpen: boolean;
   viewSourcePanelIsOpen: boolean;
@@ -37,13 +36,8 @@ export interface FocusManagerOptions {
  */
 export function requestFocus(options: FocusManagerOptions): boolean {
   try {
-    // The error panel covers everything else, and its text is read when focus
-    // lands in it, so neither skip below applies to it.
     if (options.errorPanelIsOpen) {
       return options.errorPanel?.requestFocus() === true;
-    }
-    if (!options.shouldAutoFocus || IS_MOBILE) {
-      return false;
     }
     if (options.showDisclaimer) {
       // True only when focus lands on the accept button, so false while it's
@@ -60,7 +54,8 @@ export function requestFocus(options: FocusManagerOptions): boolean {
     } else if (options.responsePanelIsOpen) {
       target = options.responsePanel;
     } else {
-      target = options.input;
+      // On a phone, focusing the input opens the on-screen keyboard.
+      target = IS_MOBILE ? null : options.input;
     }
     return target?.requestFocus() === true;
   } catch (error) {
