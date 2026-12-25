@@ -104,6 +104,7 @@ class CDSAIChatButton extends CDSButton {
       changedProps.has('isSelected') ||
       changedProps.has('softDisabled') ||
       changedProps.has('disabled') ||
+      changedProps.has('href') ||
       changedProps.has('size') ||
       changedProps.has('kind')
     ) {
@@ -166,6 +167,9 @@ class CDSAIChatButton extends CDSButton {
         this.disabled || (this.isSelected && !this.softDisabled);
       this.tabIndex = isBlocked ? -1 : 0;
       this.toggleAttribute('data-is-selected', this.isSelected);
+      // The click listener can't stop a link from opening, so a selected link
+      // is inert.
+      this.inert = this.isSelected && Boolean(this.href);
 
       return;
     }

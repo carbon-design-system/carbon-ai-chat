@@ -108,6 +108,15 @@
   }
 }
 
+// Forced colors dims only natively disabled controls on its own.
+@media (forced-colors: active) {
+  :host(#{$prefix}-button[is-quick-action])
+    .#{$cds-prefix}--btn[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
 :host(#{$prefix}-button-skeleton) {
   .#{$cds-prefix}--btn.#{$cds-prefix}--skeleton {
     overflow: hidden;

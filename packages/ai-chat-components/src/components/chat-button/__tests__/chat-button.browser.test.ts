@@ -7,8 +7,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, fixture, expect } from '@open-wc/testing';
-import { sendKeys } from '../../../__tests__/browser/input.js';
+import { html, fixture, expect, waitUntil } from '@open-wc/testing';
+import { emulateMedia, sendKeys } from '../../../__tests__/browser/input.js';
 import '../index.js';
 import ChatButton from '../src/chat-button.js';
 
@@ -247,6 +247,60 @@ describe('chat-button', function () {
       innerButton(el).click();
       expect(clicked).to.equal(1);
       expect(innerButton(el).hasAttribute('aria-disabled')).to.be.false;
+    });
+
+    it('should keep a selected link quick action inert, since its link would still open', async () => {
+      const el = await fixture<ChatButton>(
+        html`<cds-aichat-button is-quick-action href="#chosen-link">
+          link
+        </cds-aichat-button>`
+      );
+      await el.updateComplete;
+      expect(el.inert).to.be.false;
+
+      el.isSelected = true;
+      await el.updateComplete;
+      expect(el.inert).to.be.true;
+      el.shadowRoot!.querySelector('a')!.focus();
+      await sendKeys({ press: 'Enter' });
+      expect(location.hash).to.not.equal('#chosen-link');
+
+      el.href = '';
+      await el.updateComplete;
+      expect(el.inert).to.be.false;
+    });
+
+    it('should use the disabled system color in forced colors when it is only aria-disabled', async () => {
+      const container = await fixture<HTMLDivElement>(
+        html`<div>
+          <span style="color: GrayText">reference</span>
+          <cds-aichat-button is-quick-action .softDisabled="${true}">
+            other
+          </cds-aichat-button>
+          <cds-aichat-button is-quick-action ?isSelected="${true}">
+            chosen
+          </cds-aichat-button>
+        </div>`
+      );
+      const hosts = Array.from(
+        container.querySelectorAll<ChatButton>('cds-aichat-button')
+      );
+      await Promise.all(hosts.map((host) => host.updateComplete));
+      const grayed = () => {
+        const gray = getComputedStyle(container.querySelector('span')!).color;
+        return hosts.map((host) => {
+          const { color, borderTopColor } = getComputedStyle(innerButton(host));
+          return color === gray && borderTopColor === gray;
+        });
+      };
+      expect(grayed()).to.deep.equal([false, false]);
+      await emulateMedia({ forcedColors: 'active' });
+      try {
+        // The border color changes over a transition.
+        await waitUntil(() => grayed().every(Boolean));
+      } finally {
+        await emulateMedia({ forcedColors: 'none' });
+      }
     });
 
     it('should have tabIndex=-1 when isSelected=true and restore to 0 when de-selected', async () => {
