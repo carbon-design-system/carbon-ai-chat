@@ -20,7 +20,7 @@ import { InitializationManager } from './initialization-manager.js';
 import { ResizeObserverManager } from './resize-observer-manager.js';
 import { AriaAnnouncerManager } from '../../globals/utils/aria-announcer-manager.js';
 import { prefix } from '../../globals/settings.js';
-import type { BodyState, StartOrEnd, SlotConfig } from './types.js';
+import type { StartOrEnd, SlotConfig } from './types.js';
 import {
   adoptOnRoot,
   setVarsForSelector,
@@ -435,7 +435,9 @@ class CDSAIChatShell extends LitElement {
    */
   private handleHistoryMeasured = ({
     shouldRenderHistory,
-  }: BodyState): void => {
+  }: {
+    shouldRenderHistory: boolean;
+  }): void => {
     const wasMeasured = this.hasMeasuredHistory;
     this.hasMeasuredHistory = this.showHistory;
     if (this.shouldRenderHistory === shouldRenderHistory) {
