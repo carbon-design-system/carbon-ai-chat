@@ -600,6 +600,43 @@ describe('cds-aichat-shell', function () {
       expect(announced).to.deep.equal([SHOWN]);
     });
 
+    it('ignores a width measured before history reopened', async () => {
+      const { el, announced } = await createShell(500, true);
+      el.showHistory = false;
+      await el.updateComplete;
+
+      // Stop once this resize is observed, while the shell's frame for it still waits.
+      await new Promise<void>((resolve) => {
+        const observer = new ResizeObserver(() => {
+          if (el.offsetWidth === 510) {
+            observer.disconnect();
+            resolve();
+          }
+        });
+        observer.observe(el);
+        el.style.width = '510px';
+      });
+      el.showHistory = true;
+      await resizeAndSettle(el, '700px');
+
+      expect(announced).to.deep.equal([SHOWN]);
+    });
+
+    it('says nothing when history reopens with no room after the shell was reattached', async () => {
+      const { el, announced } = await createShell(700, true);
+      const parent = el.parentElement!;
+
+      el.remove();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      el.showHistory = false;
+      parent.append(el);
+      await resizeAndSettle(el, '500px');
+
+      el.showHistory = true;
+      await resizeAndSettle(el, '500px');
+      expect(announced).to.deep.equal([]);
+    });
+
     it('announces hiding and showing when the host turns history off and on with the width', async () => {
       const { el, announced, waitForAnnouncements } = await createShell(
         700,

@@ -942,6 +942,8 @@ class CDSAIChatShell extends LitElement {
     this.workspaceManager?.disconnect();
     this.slotObserver?.disconnect();
     this.resizeObserverManager?.disconnect();
+    this.resizeObserverManager = undefined;
+    this.hasMeasuredHistory = false;
     this.ariaAnnouncerManager?.disconnect();
     this.cornerManager?.destroy();
     clearSelector(this._shellSelector);

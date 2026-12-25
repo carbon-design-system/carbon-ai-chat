@@ -32,6 +32,7 @@ export class ResizeObserverManager {
     this.headerResizeObserver?.disconnect();
     this.inputAndMessagesResizeObserver?.disconnect();
     this.mainContentBodyResizeObserver?.disconnect();
+    this.mainContentBodyResizeObserver = undefined;
     this.cssPropertyObserver?.disconnect();
   }
 
@@ -176,9 +177,13 @@ export class ResizeObserverManager {
     };
 
     this.mainContentBodyResizeObserver?.disconnect();
-    this.mainContentBodyResizeObserver = new ResizeObserver((entries) => {
+    const observer = new ResizeObserver((entries) => {
       // Use requestAnimationFrame to avoid ResizeObserver loop errors
       requestAnimationFrame(() => {
+        // A replaced observer's last frame would report an old width.
+        if (this.mainContentBodyResizeObserver !== observer) {
+          return;
+        }
         for (const entry of entries) {
           if (entry.target !== mainContentBody) {
             continue;
@@ -195,7 +200,8 @@ export class ResizeObserverManager {
       });
     });
 
-    this.mainContentBodyResizeObserver.observe(mainContentBody);
+    this.mainContentBodyResizeObserver = observer;
+    observer.observe(mainContentBody);
 
     // Initial measurement
     const rect = mainContentBody.getBoundingClientRect();
