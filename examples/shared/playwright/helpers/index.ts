@@ -53,7 +53,22 @@ export async function openExample(page: Page) {
 }
 
 export async function waitForChatReady(page: Page, inputTestId: string) {
-  await expect(page.getByTestId(inputTestId)).toBeVisible();
+  // Longer than the 5 s default, which suits a page that is already running.
+  // Here a cold page still loads, compiles, and boots the whole chat, and all
+  // of that slows with the CPU.
+  await expect(page.getByTestId(inputTestId)).toBeVisible({ timeout: 30_000 });
+}
+
+/**
+ * Loads the page again under Playwright's fake clock, for a test that skips
+ * time. Install the clock no later than the load: its `clearTimeout` can't
+ * cancel a real timer, so one a running page already set, such as the chat's
+ * startup limit, still fires and logs an error.
+ */
+export async function reloadWithFakeClock(page: Page, inputTestId: string) {
+  await page.clock.install();
+  await page.reload();
+  await waitForChatReady(page, inputTestId);
 }
 
 /**
