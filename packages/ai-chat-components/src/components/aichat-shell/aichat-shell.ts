@@ -269,6 +269,13 @@ class CDSAIChatShell extends LitElement {
   private shouldRenderHistory = true;
 
   /**
+   * Whether `shouldRenderHistory` comes from a measurement. It starts as a
+   * guess, so a first measurement that corrects it isn't history hiding.
+   * @internal
+   */
+  private hasMeasuredHistory = false;
+
+  /**
    * @internal
    */
   private workspacePanelRendering = false;
@@ -869,6 +876,8 @@ class CDSAIChatShell extends LitElement {
       this.resizeObserverManager?.observeMainContentBodyWidth(
         this.showHistory,
         ({ shouldRenderHistory }) => {
+          const wasMeasured = this.hasMeasuredHistory;
+          this.hasMeasuredHistory = true;
           if (this.shouldRenderHistory !== shouldRenderHistory) {
             const wasVisible = this.shouldRenderHistory;
             this.shouldRenderHistory = shouldRenderHistory;
@@ -878,7 +887,7 @@ class CDSAIChatShell extends LitElement {
               this.ariaAnnouncerManager?.announce(
                 this.historyShownAnnouncement
               );
-            } else if (!shouldRenderHistory && wasVisible) {
+            } else if (!shouldRenderHistory && wasVisible && wasMeasured) {
               this.ariaAnnouncerManager?.announce(
                 this.historyHiddenAnnouncement
               );
