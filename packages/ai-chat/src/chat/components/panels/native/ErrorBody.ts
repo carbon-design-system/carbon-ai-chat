@@ -227,10 +227,11 @@ class ErrorBody extends NativeChatView {
    * moves focus itself, under the same page-load rule.
    */
   private requestFocusWithoutShell(): void {
-    const { config, isHydrated, view } = chatStore(
+    const { config, view } = chatStore(
       this.viewState.serviceManager
     ).getState();
-    const isPageLoad = !(isHydrated && view.initialViewChangeComplete);
+    const isPageLoad =
+      !view.initialViewChangeComplete || view.isHydratingCounter > 0;
     if (
       !isPageLoad ||
       config.public.shouldTakeFocusIfOpensAutomatically !== false
