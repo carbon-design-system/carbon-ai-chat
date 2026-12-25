@@ -154,6 +154,26 @@ describe('chat-button', function () {
       expect(clicked).to.equal(0);
     });
 
+    it('should set a role with a late selection, so WebKit reports it as pressed', async () => {
+      const el = await fixture<ChatButton>(
+        html`<cds-aichat-button is-quick-action>
+          quick action
+        </cds-aichat-button>`
+      );
+      await el.updateComplete;
+      const button = innerButton(el);
+      expect(button.hasAttribute('role')).to.be.false;
+
+      el.isSelected = true;
+      await el.updateComplete;
+      expect(button.getAttribute('aria-pressed')).to.equal('true');
+      expect(button.getAttribute('role')).to.equal('button');
+
+      el.isSelected = false;
+      await el.updateComplete;
+      expect(button.hasAttribute('role')).to.be.false;
+    });
+
     it('should have tabIndex=-1 when isSelected=true and restore to 0 when de-selected', async () => {
       const el = await fixture<ChatButton>(
         html`<cds-aichat-button is-quick-action ?isSelected="${true}">

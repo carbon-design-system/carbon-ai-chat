@@ -110,9 +110,13 @@ class CDSAIChatButton extends CDSButton {
     const isChosen = this.isQuickAction && this.isSelected;
     if (isChosen) {
       button.setAttribute('aria-pressed', 'true');
+      // WebKit keeps reporting a button as not pressed when aria-pressed
+      // arrives after it rendered. Setting a role makes it read the state.
+      button.setAttribute('role', 'button');
       button.setAttribute('aria-disabled', 'true');
     } else if (this._exposesChosenState) {
       button.removeAttribute('aria-pressed');
+      button.removeAttribute('role');
       button.removeAttribute('aria-disabled');
     }
     this._exposesChosenState = isChosen;
