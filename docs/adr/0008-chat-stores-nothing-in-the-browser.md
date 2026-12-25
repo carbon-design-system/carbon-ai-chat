@@ -117,12 +117,12 @@ export const VERSION: string;
 
 ### Reference: what carries over from ADR-0002
 
-This record replaces ADR-0002, which decided the headless SDK. Its decision stands, with two changes. Its storage section said the prebuilt chat keeps its own `sessionStorage` copy; in 2.0.0 it doesn't. And its type names give way to one naming rule. The rest, restated:
+This record replaces ADR-0002, which decided the headless SDK. Its decision stands, with three changes. Its storage section said the prebuilt chat keeps its own `sessionStorage` copy; in 2.0.0 it doesn't. Its type names give way to one naming rule. And its general release moves from 2.0.0 to a later 2.x minor. The rest, restated:
 
 - **A headless entry point, `@carbon/ai-chat/sdk`, runs the conversation and renders nothing.** It sends, streams, loads history, runs human agent chats, and keeps state. You compose the interface from `@carbon/ai-chat-components`, your own components, or both.
 - **It imports no React and no Lit.** React hosts can use the optional `useChatSDK` hook from `@carbon/ai-chat/sdk/react`. It ships in the same package, at the same version.
 - **`react`, `react-dom`, and `@carbon/web-components` stay required peer dependencies** until the package's web components no longer need React. The SDK runs in a browser.
-- **It may ship as experimental in 1.x.** General availability is planned for 2.0.0, or lands in a 2.x minor if the surface isn't ready.
+- **It ships in 2.0.0 as a preview.** What only the SDK has is tagged `@experimental` and can still change in a minor release. General release comes in a later 2.x minor.
 - **`createChatSDK(config)` starts a conversation** and resolves with a handle that adds `release()`, `destroy()`, and `replaceConfig()`. Callbacks receive the conversation without those three.
 - **Chat state is read through `instance.state`.** You watch one value and wake only when it changes. `getState()` and the `STATE_CHANGE` event are deprecated in 1.x and removed in 2.0.0, as are `isHydratingCounter` and `input.hasInFlightUploads`.
 - **The SDK takes the conversation half of the config** and emits the conversation events. Interface options and view events stay with the prebuilt chat.
