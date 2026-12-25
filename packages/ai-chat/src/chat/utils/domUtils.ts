@@ -433,6 +433,7 @@ export {
   isElement,
   focusOnFirstFocusableElement,
   getDeepActiveElement,
+  isFocusWithin,
   nodeToText,
   isDirectionRTL,
 };

@@ -900,6 +900,8 @@ it('stops window state while an Activity boundary hides the ChatContainer chat a
     ).lifecycle?.window.connected;
   expect(windowConnected()).toBe(true);
   const connect = vi.spyOn(view, 'connectWindowState');
+  const outside = document.body.appendChild(document.createElement('button'));
+  outside.focus();
 
   act(() => {
     setMode('hidden');
@@ -912,4 +914,8 @@ it('stops window state while an Activity boundary hides the ChatContainer chat a
   // The show runs them again; the shell's next update connects the window.
   expect(connect).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(windowConnected()).toBe(true));
+  // Long enough for a late focus move to land.
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(document.activeElement).toBe(outside);
+  outside.remove();
 });

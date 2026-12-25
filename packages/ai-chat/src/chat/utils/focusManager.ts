@@ -13,12 +13,13 @@ import { consoleError } from '../../sdk/utils/miscUtils';
 import type { HasRequestFocus } from '../../types/utilities/HasRequestFocus';
 
 export interface FocusManagerOptions {
-  shouldAutoFocus: boolean;
+  errorPanelIsOpen: boolean;
   showDisclaimer: boolean;
   iFramePanelIsOpen: boolean;
   viewSourcePanelIsOpen: boolean;
   customPanelIsOpen: boolean;
   responsePanelIsOpen: boolean;
+  errorPanel: HasRequestFocus | null;
   disclaimer: HTMLElement | null;
   iframePanel: HasRequestFocus | null;
   viewSourcePanel: HasRequestFocus | null;
@@ -35,8 +36,8 @@ export interface FocusManagerOptions {
  */
 export function requestFocus(options: FocusManagerOptions): boolean {
   try {
-    if (!options.shouldAutoFocus || IS_MOBILE) {
-      return false;
+    if (options.errorPanelIsOpen) {
+      return options.errorPanel?.requestFocus() === true;
     }
     if (options.showDisclaimer) {
       // True only when focus lands on the accept button, so false while it's
@@ -53,7 +54,8 @@ export function requestFocus(options: FocusManagerOptions): boolean {
     } else if (options.responsePanelIsOpen) {
       target = options.responsePanel;
     } else {
-      target = options.input;
+      // On a phone, focusing the input opens the on-screen keyboard.
+      target = IS_MOBILE ? null : options.input;
     }
     return target?.requestFocus() === true;
   } catch (error) {

@@ -41,6 +41,11 @@ interface MessagePresentationPort {
   hasCustomPromptLine(): boolean;
   announceSending(): void;
   requestComposerFocus(): void;
+  /**
+   * Requests focus as an automatic change does: skipped during a page-load
+   * open the host kept from taking focus.
+   */
+  requestAutomaticFocus(): void;
   closeHomeScreenIfOpen(): void;
   closeResponsePanelIfOpen(): void;
   closeHomeScreen(): void;
