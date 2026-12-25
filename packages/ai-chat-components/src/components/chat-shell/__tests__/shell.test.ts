@@ -602,23 +602,26 @@ describe('cds-aichat-shell', function () {
 
     it('ignores a width measured before history reopened', async () => {
       const { el, announced } = await createShell(500, true);
+
+      // Like the chat, a host that observed the width before the shell did gets
+      // its frame first, and reopens history while the shell's frame waits.
+      const hostObserver = new ResizeObserver(() => {
+        if (el.offsetWidth !== 510) {
+          return;
+        }
+        hostObserver.disconnect();
+        requestAnimationFrame(() => {
+          el.style.width = '700px';
+          el.showHistory = true;
+        });
+      });
+      hostObserver.observe(el);
       el.showHistory = false;
       await el.updateComplete;
 
-      // Stop once this resize is observed, while the shell's frame for it still waits.
-      await new Promise<void>((resolve) => {
-        const observer = new ResizeObserver(() => {
-          if (el.offsetWidth === 510) {
-            observer.disconnect();
-            resolve();
-          }
-        });
-        observer.observe(el);
-        el.style.width = '510px';
-      });
-      el.showHistory = true;
-      await resizeAndSettle(el, '700px');
-
+      el.style.width = '510px';
+      await waitUntil(() => el.showHistory, 'the host never reopened history');
+      await new Promise((resolve) => setTimeout(resolve, 400));
       expect(announced).to.deep.equal([SHOWN]);
     });
 
