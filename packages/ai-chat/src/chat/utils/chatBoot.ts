@@ -97,6 +97,13 @@ export function mergePublicConfig(config: Partial<PublicConfig>): PublicConfig {
 }
 
 /**
+ * Chats whose catastrophic error flag the error panel set, so closing the
+ * panel clears only that flag. Kept per chat, since each mount of a reused
+ * chat gets its own instance.
+ */
+const errorSetByPanel = new WeakSet<ServiceManager>();
+
+/**
  * Boots the prebuilt chat through `createChatSDK`, with what only the prebuilt
  * chat has: the view partition, session storage, the formatter's locale, and
  * the full {@link ChatInstance}. History waits for the main window to open.
@@ -401,13 +408,28 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     updateCatastrophicErrorPanel: (panelState: CatastrophicErrorPanelState) => {
       debugLog('Called instance.updateCatastrophicPanel');
 
-      if (
-        panelState.isOpen &&
-        chatStore(serviceManager).getState().view.catastrophicErrorType !== true
-      ) {
+      const { catastrophicErrorType, catastrophicErrorPanelState } =
+        chatStore(serviceManager).getState().view;
+      const panelIsOpen = Boolean(catastrophicErrorPanelState?.isOpen);
+      if (panelState.isOpen && catastrophicErrorType !== true) {
         serviceManager.store.dispatch(
           viewActions.setViewValue('catastrophicErrorType', true)
         );
+        errorSetByPanel.add(serviceManager);
+      } else if (panelState.isOpen && !panelIsOpen) {
+        // A render crash set the flag first, so it stays after this panel
+        // closes.
+        errorSetByPanel.delete(serviceManager);
+      } else if (
+        panelState.isOpen === false &&
+        panelIsOpen &&
+        errorSetByPanel.has(serviceManager)
+      ) {
+        // Otherwise the loading panel stays hidden until a restart.
+        serviceManager.store.dispatch(
+          viewActions.setViewValue('catastrophicErrorType', undefined)
+        );
+        errorSetByPanel.delete(serviceManager);
       }
 
       serviceManager.store.dispatch(

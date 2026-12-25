@@ -40,6 +40,7 @@ import {
 
 const STRINGS = {
   aria_catastrophicErrorPanel: 'Contract error panel',
+  aria_hydrationPanel: 'Contract loading panel',
   buttons_retry: 'Contract retry',
   errors_somethingWrong: 'Contract went wrong',
   errors_communicating: '{assistantName} is down for the contract',
@@ -146,6 +147,24 @@ describe('updateCatastrophicErrorPanel', () => {
     await waitFor(() => expect(instance.getState().input.focused).toBe(true));
     expect(new Set(events.types())).toEqual(new Set(['state:change']));
     expect(instance.getState()).toEqual(before);
+  });
+
+  // @covers instance.updateIsChatLoadingCounter
+  it('lets the loading panel show again once the host closes the dialog', async () => {
+    const instance = await openChat();
+    await update(instance, { isOpen: true });
+    await waitFor(() => expect(panelCount()).toBe(1));
+    await update(instance, { isOpen: false });
+    await waitFor(() => expect(panelCount()).toBe(0));
+    await act(async () => {
+      instance.updateIsChatLoadingCounter('increase');
+    });
+    await waitFor(() =>
+      expect(allByRole('dialog', STRINGS.aria_hydrationPanel)).toHaveLength(1)
+    );
+    await act(async () => {
+      instance.updateIsChatLoadingCounter('decrease');
+    });
   });
 
   // MAIN-NOTES M50 (2.0.0): updates merge fields rather than replacing state.
