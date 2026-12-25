@@ -50,13 +50,18 @@
     background: transparent;
     color: theme.$link-primary;
 
-    &[disabled] {
+    &[disabled],
+    &[aria-disabled='true'] {
       border: convert.to-rem(1px) solid button-tokens.$button-disabled;
       background: transparent;
       color: theme.$text-disabled;
     }
 
-    &:hover:not([disabled]) {
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
+
+    &:hover:not([disabled], [aria-disabled='true']) {
       border-color: transparent;
       background: theme.$background-hover;
       color: theme.$link-primary-hover;
@@ -67,7 +72,7 @@
       }
     }
 
-    &:active:not([disabled]) {
+    &:active:not([disabled], [aria-disabled='true']) {
       border-color: transparent;
       background: theme.$background-active;
       color: theme.$link-primary-hover;
@@ -81,16 +86,34 @@
 }
 
 :host(#{$prefix}-button[is-quick-action][data-is-selected]) {
+  // The selected button stays in the accessibility tree and can take focus.
+  // It takes no pointer input, and the hover and active rules above skip it by
+  // aria-disabled, so it keeps its selected look.
+  pointer-events: none;
+
   .#{$cds-prefix}--btn {
     border: convert.to-rem(1px) solid button-tokens.$button-disabled;
     background: theme.$background-selected;
     color: theme.$text-secondary;
+
+    &:focus {
+      border-color: theme.$focus;
+    }
   }
 
   .#{$cds-prefix}--btn.#{$cds-prefix}--btn--ghost:disabled,
   .#{$cds-prefix}--btn.#{$cds-prefix}--btn--ghost:hover:disabled {
     background: theme.$background-selected;
     color: theme.$text-secondary;
+  }
+}
+
+// Forced colors dims only natively disabled controls on its own.
+@media (forced-colors: active) {
+  :host(#{$prefix}-button[is-quick-action])
+    .#{$cds-prefix}--btn[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
   }
 }
 

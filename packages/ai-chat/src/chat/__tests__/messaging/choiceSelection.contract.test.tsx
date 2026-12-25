@@ -104,7 +104,7 @@ describe('public selected choice controls', () => {
     }
   );
 
-  it('keeps only the chosen quick action inert after its real silent send fails', async () => {
+  it('makes only the chosen quick action unavailable, still in reach, after its real silent send fails', async () => {
     const backend = fakeBackend();
     const errors: OnErrorData[] = [];
     const mount = await contractChat({
@@ -159,7 +159,10 @@ describe('public selected choice controls', () => {
       await waitFor(() =>
         expect(mount.instance.state.get().status).toBe('error')
       );
-      expect(second.tabIndex).toBe(-1);
+      expect(second).toHaveAttribute('aria-pressed', 'true');
+      expect(isDisabled(second)).toBe(true);
+      expect(second.tabIndex).toBe(0);
+      expect(isDisabled(first)).toBe(false);
       expect(first.tabIndex).toBe(0);
       await click(second);
       expect(backend.requests).toHaveLength(1);
