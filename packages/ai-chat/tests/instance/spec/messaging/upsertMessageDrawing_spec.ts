@@ -7,6 +7,7 @@
  *  @license
  */
 
+import { act } from '@testing-library/react';
 import {
   createBaseConfig,
   renderChatAndGetInstanceWithStore,
@@ -387,20 +388,27 @@ describe('upsertMessage with an item the chat cannot draw', () => {
   it('reports an item revealed after a pause once, when it shows', async () => {
     const { instance, onError } = await renderOpenChat();
 
-    const written = instance.messaging.upsertMessage(
-      'pz',
-      MessageState.COMPLETE,
-      () =>
-        message('pz', [
-          text('First'),
-          { response_type: MessageResponseTypes.PAUSE, time: 50 },
-          rowlessGrid,
-        ])
-    );
-    await settle();
-    expect(onError).not.toHaveBeenCalled();
+    // Fake timers hold the pause open until the test ends it.
+    jest.useFakeTimers({ doNotFake: ['queueMicrotask'] });
+    try {
+      const written = instance.messaging.upsertMessage(
+        'pz',
+        MessageState.COMPLETE,
+        () =>
+          message('pz', [
+            text('First'),
+            { response_type: MessageResponseTypes.PAUSE, time: 50 },
+            rowlessGrid,
+          ])
+      );
+      await act(() => jest.advanceTimersByTimeAsync(0));
+      expect(onError).not.toHaveBeenCalled();
 
-    await written;
+      await act(() => jest.advanceTimersByTimeAsync(50));
+      await written;
+    } finally {
+      jest.useRealTimers();
+    }
     await settle();
     expect(failedItemCount()).toBe(1);
     expect(onError).toHaveBeenCalledTimes(1);

@@ -66,7 +66,9 @@ module.exports = {
   ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'html'],
-  testTimeout: 10000,
+  // Above the 10 s a mount may take (`MOUNT_TIMEOUT` in `tests/test_helpers.ts`), so
+  // a mount that never finishes fails with its own message.
+  testTimeout: 20000,
   modulePathIgnorePatterns: ['<rootDir>/dist/'],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   // Recycle a worker once it exceeds this between tests, before accumulated

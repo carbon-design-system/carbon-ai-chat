@@ -46,6 +46,7 @@ import {
   createBaseConfig,
   getChatHost,
   getChatShadowRoot,
+  MOUNT_TIMEOUT,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
@@ -267,7 +268,7 @@ describe('how each host mounts the chat', () => {
     try {
       mounted = mount(onAfterRender);
       await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
-        timeout: 5000,
+        timeout: MOUNT_TIMEOUT,
       });
       // Every shell boots through the SDK (#1732 O13), and its callbacks still
       // get the full ChatInstance (O14).
@@ -371,7 +372,7 @@ describe('how each host mounts the chat', () => {
         });
         document.body.appendChild(element);
         await waitFor(() => expect(onAfterRender).toHaveBeenCalled(), {
-          timeout: 5000,
+          timeout: MOUNT_TIMEOUT,
         });
         expect(createRoot.mock.calls.length).toBe(before + 1);
 
@@ -646,7 +647,7 @@ describe('how each host mounts the chat', () => {
         const sibling = document.createElement('p');
         document.body.append(element, sibling);
         await waitFor(() => expect(onAfterRender).toHaveBeenCalledTimes(1), {
-          timeout: 5000,
+          timeout: MOUNT_TIMEOUT,
         });
         const plugin = await sendInlinePlugin(instances[0], element);
 
@@ -754,12 +755,12 @@ describe('how each host mounts the chat', () => {
       );
       document.body.appendChild(element);
       await waitFor(() => expect(onAfterRender).toHaveBeenCalledTimes(1), {
-        timeout: 5000,
+        timeout: MOUNT_TIMEOUT,
       });
 
       await removeAndReadd(element);
       await waitFor(() => expect(onAfterRender).toHaveBeenCalledTimes(2), {
-        timeout: 5000,
+        timeout: MOUNT_TIMEOUT,
       });
       const [retired, current] = instances;
       expect(current).not.toBe(retired);

@@ -44,6 +44,7 @@ import {
 import { MessageResponseTypes } from '../../../src/types/messaging/Messages';
 import {
   createBaseConfig,
+  MOUNT_TIMEOUT,
   setupAfterEach,
   setupBeforeEach,
 } from '../../test_helpers';
@@ -819,7 +820,7 @@ describe('cds-aichat-container startup', () => {
       try {
         await waitFor(
           () => expect(element.onBeforeRender).toHaveBeenCalledTimes(1),
-          { timeout: 5000 }
+          { timeout: MOUNT_TIMEOUT }
         );
         element.renderCustomRequestFooter = ({ message }) => {
           const footer = document.createElement('p');
@@ -831,7 +832,7 @@ describe('cds-aichat-container startup', () => {
         beforeGate.doResolve();
         await waitFor(
           () => expect(element.onAfterRender).toHaveBeenCalledTimes(1),
-          { timeout: 5000 }
+          { timeout: MOUNT_TIMEOUT }
         );
         const container =
           tag === 'cds-aichat-container'
@@ -887,7 +888,7 @@ describe('cds-aichat-container startup', () => {
       }
       try {
         await waitFor(() => expect(onAfterRender).toHaveBeenCalledTimes(1), {
-          timeout: 5000,
+          timeout: MOUNT_TIMEOUT,
         });
         await onAfterRender.mock.results[0].value;
       } finally {

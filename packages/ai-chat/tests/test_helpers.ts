@@ -146,6 +146,16 @@ export interface ChatInstanceWithStore {
 }
 
 /**
+ * How long a mount may take before a test gives up on it. Every caller waits
+ * for the mount itself, so only a broken mount uses it up. It is long because
+ * the work is CPU-bound and shares a loaded machine: a file's first mount runs
+ * cold, and a `cds-aichat-custom-element` mount costs three times a
+ * `cds-aichat-container` one, since jsdom reassigns every slot in the nested
+ * shadow root each time a slot is added.
+ */
+export const MOUNT_TIMEOUT = 10000;
+
+/**
  * Renders a ChatContainer and returns the ChatInstance once the chat has
  * rendered.
  *
@@ -181,7 +191,7 @@ export const renderChatAndGetInstance = async (
       expect(capturedInstance).not.toBeNull();
       expect(rendered).toBe(true);
     },
-    { timeout: 5000, interval: 5 }
+    { timeout: MOUNT_TIMEOUT, interval: 5 }
   );
 
   return capturedInstance;
