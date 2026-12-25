@@ -174,6 +174,81 @@ describe('chat-button', function () {
       expect(button.hasAttribute('role')).to.be.false;
     });
 
+    it('should keep soft-disabled quick actions in the tab order and ignore clicks, Enter, and Space on them', async () => {
+      let clicked = 0;
+      const container = await fixture<HTMLDivElement>(
+        html`<div @click="${() => clicked++}">
+          <cds-aichat-button is-quick-action .softDisabled="${true}">
+            first
+          </cds-aichat-button>
+          <cds-aichat-button
+            is-quick-action
+            .softDisabled="${true}"
+            ?isSelected="${true}">
+            chosen
+          </cds-aichat-button>
+        </div>`
+      );
+      const [first, chosen] = Array.from(
+        container.querySelectorAll<ChatButton>('cds-aichat-button')
+      );
+      await first.updateComplete;
+      await chosen.updateComplete;
+      expect(innerButton(first).getAttribute('aria-disabled')).to.equal('true');
+      expect(innerButton(first).hasAttribute('aria-pressed')).to.be.false;
+      expect(innerButton(first).disabled).to.be.false;
+      expect(innerButton(chosen).getAttribute('aria-pressed')).to.equal('true');
+
+      innerButton(first).focus();
+      await sendKeys({ press: 'Enter' });
+      await sendKeys({ press: 'Space' });
+      await sendKeys({ press: 'Tab' });
+      expect(document.activeElement).to.equal(chosen);
+      await sendKeys({ press: 'Enter' });
+      await sendKeys({ press: 'Space' });
+      first.click();
+      innerButton(chosen).click();
+      expect(clicked).to.equal(0);
+    });
+
+    it('should let disabled win over softDisabled and clear aria-disabled with softDisabled', async () => {
+      const el = await fixture<ChatButton>(
+        html`<cds-aichat-button
+          is-quick-action
+          disabled
+          .softDisabled="${true}">
+          quick action
+        </cds-aichat-button>`
+      );
+      await el.updateComplete;
+      expect(el.tabIndex).to.equal(-1);
+      expect(innerButton(el).disabled).to.be.true;
+
+      el.disabled = false;
+      await el.updateComplete;
+      expect(el.tabIndex).to.equal(0);
+      expect(innerButton(el).getAttribute('aria-disabled')).to.equal('true');
+
+      el.softDisabled = false;
+      await el.updateComplete;
+      expect(innerButton(el).hasAttribute('aria-disabled')).to.be.false;
+    });
+
+    it('should ignore softDisabled on a button that is not a quick action', async () => {
+      let clicked = 0;
+      const el = await fixture<ChatButton>(
+        html`<cds-aichat-button
+          .softDisabled="${true}"
+          @click="${() => clicked++}">
+          button
+        </cds-aichat-button>`
+      );
+      await el.updateComplete;
+      innerButton(el).click();
+      expect(clicked).to.equal(1);
+      expect(innerButton(el).hasAttribute('aria-disabled')).to.be.false;
+    });
+
     it('should have tabIndex=-1 when isSelected=true and restore to 0 when de-selected', async () => {
       const el = await fixture<ChatButton>(
         html`<cds-aichat-button is-quick-action ?isSelected="${true}">

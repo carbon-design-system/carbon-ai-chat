@@ -139,6 +139,9 @@ class OptionComponent extends Component<OptionProps> {
     });
     const type = getOptionType(preference, validOptions.length);
     const selectedIndex = findSelectedChoiceIndex(validOptions, optionSelected);
+    // An answered list stays in the Tab order, since the chosen button can be
+    // the only record of the choice. Its options ignore clicks instead.
+    const isAnswered = selectedIndex >= 0;
 
     const textBlock = (
       <TextBlock
@@ -166,7 +169,11 @@ class OptionComponent extends Component<OptionProps> {
                     kind={CHAT_BUTTON_KIND.TERTIARY}
                     is-quick-action
                     size={CHAT_BUTTON_SIZE.SMALL}
-                    disabled={disableUserInputs}
+                    disabled={disableUserInputs && !isAnswered}
+                    softDisabled={
+                      isAnswered &&
+                      (disableUserInputs || index === selectedIndex)
+                    }
                     isSelected={index === selectedIndex}
                     onClick={(event: MouseEvent) => {
                       this.onButtonClick(event, item);

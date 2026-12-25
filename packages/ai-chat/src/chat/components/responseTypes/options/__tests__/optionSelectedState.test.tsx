@@ -100,7 +100,7 @@ async function optionButton(
 
 // A silent choice adds no "You said" message, so the chosen button is the
 // only record of the choice. A choice made while the list is still the latest
-// message leaves the button enabled; a later message disables the list.
+// message leaves its neighbors enabled; a later message makes them unavailable.
 describe('option list selected state', () => {
   it.each([
     [true, false],
@@ -133,11 +133,15 @@ describe('option list selected state', () => {
         )
       ).toBe(yes.button);
       expect(yes.host).not.toHaveAttribute('inert');
-      expect(yes.host.tabIndex).toBe(-1);
+      expect(yes.host.tabIndex).toBe(0);
+      expect(yes.button).toHaveProperty('disabled', false);
 
       const no = await optionButton(container, 'No');
       expect(no.button).not.toHaveAttribute('aria-pressed');
-      expect(no.button).not.toHaveAttribute('aria-disabled');
+      expect(no.button).toHaveProperty('disabled', false);
+      expect(no.button.getAttribute('aria-disabled')).toBe(
+        disableUserInputs ? 'true' : null
+      );
 
       fireEvent.click(yes.host);
       expect(sendWithCatch).toHaveBeenCalledTimes(1);

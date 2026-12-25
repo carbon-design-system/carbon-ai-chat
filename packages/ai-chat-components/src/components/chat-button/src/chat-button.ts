@@ -48,11 +48,22 @@ class CDSAIChatButton extends CDSButton {
   @property({ type: Boolean, attribute: 'is-quick-action' })
   isQuickAction = false;
 
-  // Blocks every click on a selected button, including programmatic el.click()
-  // and activation from a screen reader. Registered manually (not via
-  // @HostListener) to avoid mutating the shared CDSButton._hostListeners table.
+  /**
+   * Makes a quick action unavailable but keeps it in the Tab order, so a
+   * keyboard or screen reader user can still reach it. `disabled` wins when
+   * both are set.
+   *
+   * @internal
+   */
+  @property({ type: Boolean, attribute: false })
+  softDisabled = false;
+
+  // Blocks every click on a selected or soft-disabled button, including
+  // programmatic el.click() and activation from a screen reader. Registered
+  // manually (not via @HostListener) to avoid mutating the shared
+  // CDSButton._hostListeners table.
   private readonly _handleSelectedClick = (e: Event): void => {
-    if (this.isSelected) {
+    if (this.isSelected || (this.isQuickAction && this.softDisabled)) {
       e.stopImmediatePropagation();
     }
   };
@@ -91,6 +102,7 @@ class CDSAIChatButton extends CDSButton {
     if (
       changedProps.has('isQuickAction') ||
       changedProps.has('isSelected') ||
+      changedProps.has('softDisabled') ||
       changedProps.has('disabled') ||
       changedProps.has('size') ||
       changedProps.has('kind')
@@ -113,19 +125,30 @@ class CDSAIChatButton extends CDSButton {
       // WebKit keeps reporting a button as not pressed when aria-pressed
       // arrives after it rendered. Setting a role makes it read the state.
       button.setAttribute('role', 'button');
-      button.setAttribute('aria-disabled', 'true');
     } else if (this._exposesChosenState) {
       button.removeAttribute('aria-pressed');
       button.removeAttribute('role');
-      button.removeAttribute('aria-disabled');
     }
     this._exposesChosenState = isChosen;
+
+    const isUnavailable = isChosen || (this.isQuickAction && this.softDisabled);
+    if (isUnavailable) {
+      button.setAttribute('aria-disabled', 'true');
+    } else if (this._exposesUnavailable) {
+      button.removeAttribute('aria-disabled');
+    }
+    this._exposesUnavailable = isUnavailable;
   }
 
   /**
    * @internal
    */
   private _exposesChosenState = false;
+
+  /**
+   * @internal
+   */
+  private _exposesUnavailable = false;
 
   private _normalizeButtonState(changedProps: PropertyValues<this>): void {
     if (this.isQuickAction) {
@@ -137,8 +160,10 @@ class CDSAIChatButton extends CDSButton {
       // A selected button stays in the accessibility tree so screen readers
       // can still find the choice. It leaves `this.disabled` untouched so it
       // always reflects exactly what the consumer set; the click listener,
-      // tabIndex, and aria-disabled make it unavailable instead.
-      const isBlocked = this.isSelected || this.disabled;
+      // tabIndex, and aria-disabled make it unavailable instead. With
+      // `softDisabled` it also stays in the Tab order.
+      const isBlocked =
+        this.disabled || (this.isSelected && !this.softDisabled);
       this.tabIndex = isBlocked ? -1 : 0;
       this.toggleAttribute('data-is-selected', this.isSelected);
 

@@ -50,10 +50,15 @@
     background: transparent;
     color: theme.$link-primary;
 
-    &[disabled] {
+    &[disabled],
+    &[aria-disabled='true'] {
       border: convert.to-rem(1px) solid button-tokens.$button-disabled;
       background: transparent;
       color: theme.$text-disabled;
+    }
+
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
     }
 
     &:hover:not([disabled], [aria-disabled='true']) {
@@ -90,6 +95,10 @@
     border: convert.to-rem(1px) solid button-tokens.$button-disabled;
     background: theme.$background-selected;
     color: theme.$text-secondary;
+
+    &:focus {
+      border-color: theme.$focus;
+    }
   }
 
   .#{$cds-prefix}--btn.#{$cds-prefix}--btn--ghost:disabled,
