@@ -117,7 +117,7 @@ A rejection or `failTurn` marks the sent message failed only when no reply had s
 
 An `ERROR` write ends a turn the way a `COMPLETE` write does: `status` returns to `'ready'`, not `'error'`. Only a rejection or `failTurn` fails a turn.
 
-The chat doesn't mark a stopped reply as stopped. Your code writes the mark, as in 1.x: set `stream_stopped: true` on the reply's last item. A `receive` handler, and the history you save, can then tell a stopped reply from a finished one. The write lands after Stop on both paths:
+The chat doesn't mark a stopped reply as stopped. Your code writes the mark, as in 1.x: set `stream_stopped: true` on the reply's last item. A `message:receive` handler (`receive` in 1.x), and the history you save, can then tell a stopped reply from a finished one. The write lands after Stop on both paths:
 
 - **`upsertMessage`:** write the mark in the write that ends the reply. It lands because it's your own write.
 - **`addMessageChunk`:** send the closing `complete_item` with the mark, then the `final_response`. After Stop, the chat drops a `partial_item`, but it still takes a `complete_item` that carries `stream_stopped: true`, and the `final_response`. This is 1.x behavior, unchanged.
@@ -152,7 +152,7 @@ The chat decides a new message's turn when you call `upsertMessage` or `addMessa
 
 An unknown `request_id` is a small change. Today the chat tracks such a message on its own, apart from any turn. Here it joins the turn in flight, like a message with no `request_id`.
 
-**The chat writes the link down.** When a new message with no `request_id` joins a turn, the chat stores the turn's request ID as its `request_id`. The `pre:receive` and `receive` payloads, `state.messages`, and the history you save then all carry the link. The chat never overwrites a `request_id` you set, and it writes none on a background stream. A `request_id` the chat doesn't know also joins the turn, and is stored as you wrote it.
+**The chat writes the link down.** When a new message with no `request_id` joins a turn, the chat stores the turn's request ID as its `request_id`. The `message:pre:receive` (`pre:receive` in 1.x) and `message:receive` payloads, `state.messages`, and the history you save then all carry the link. The chat never overwrites a `request_id` you set, and it writes none on a background stream. A `request_id` the chat doesn't know also joins the turn, and is stored as you wrote it.
 
 On the chunk path, a reply's turn is decided by its first `partial_item`. With `request_id: null` there, the reply is a background stream from the start, and the chat stores `null` on it. A `null` that first appears on a later chunk or on the `final_response` only records the link: the reply keeps the turn it joined, and the `null` replaces any ID the chat filled in.
 
@@ -175,11 +175,11 @@ A background stream holds no queue, and `status` ignores it. While only backgrou
 | The Stop button shows | While a message of the turn streams with an item marked `cancellable`, or while the turn is in flight with `showStopButtonImmediately`, which is on by default in 2.0.0 | `upsertMessage`: while it streams with an item marked `cancellable`. `addMessageChunk`: as in 1.x. |
 | Stop ends it | Always | `upsertMessage`: only when an item is marked `cancellable`. `addMessageChunk`: always, as in 1.x. |
 | What it ends as | As the Stop row in the turn table | Not streaming, content kept, and not marked failed. `upsertMessage`: a later `STREAMING` write lands, but doesn't stream again. `addMessageChunk`: later chunks are handled as in 1.x. |
-| How your code hears about Stop | `signal` aborts with `STOP_STREAMING`, and the `stopStreaming` event fires | The `stopStreaming` event fires. On the chunk path, the signal of the last request also aborts, as in 1.x. An upsert background stream has no signal. |
+| How your code hears about Stop | `signal` aborts with `STOP_STREAMING`, and the `streaming:stop` event (`stopStreaming` in 1.x) fires | The `streaming:stop` event fires. On the chunk path, the signal of the last request also aborts, as in 1.x. An upsert background stream has no signal. |
 
 The button hides when nothing in that table is left to stop. One item finishing doesn't hide it.
 
-`messaging.stop()` does what the button does, even when only background streams are running. The `stopStreaming` event doesn't list what it ended. It always means the turn in flight, if any, every background chunk stream, and every cancellable upsert background stream.
+`messaging.stop()` does what the button does, even when only background streams are running. The `streaming:stop` event doesn't list what it ended. It always means the turn in flight, if any, every background chunk stream, and every cancellable upsert background stream.
 
 Stop on the chunk path keeps its 1.x behavior in 2.0.0. Only `status` changes for a background chunk stream: it reads `'ready'`, as for any background stream.
 
@@ -346,7 +346,7 @@ instance.state.select((s) => s.status, sync);
 
 ### Stop no longer ends an upsert background stream unless it's cancellable
 
-In 1.x, Stop ended every streaming upsert. In 2.0.0, a background stream with no `cancellable` item keeps running when the user presses Stop. Mark it `cancellable` if the user may stop it, and listen for `stopStreaming`, because an upsert background stream has no abort signal. Background chunk streams don't change: Stop still ends them and aborts the last request's signal, as in 1.x.
+In 1.x, Stop ended every streaming upsert. In 2.0.0, a background stream with no `cancellable` item keeps running when the user presses Stop. Mark it `cancellable` if the user may stop it, and listen for `streaming:stop`, because an upsert background stream has no abort signal. Background chunk streams don't change: Stop still ends them and aborts the last request's signal, as in 1.x.
 
 ### An `upsertMessage` stream that outlives its request now holds the queue
 
@@ -525,7 +525,7 @@ Then `'ready'` would also mean your code has finished. A host that never settles
 
 ## Open questions
 
-- **Should the `stopStreaming` event say which streams it ended?** Today it carries nothing, and this record defines it as "the turn in flight, if any, every background chunk stream, and every cancellable upsert background stream". A list of message IDs could be added later in 2.x without breaking anyone.
+- **Should the `streaming:stop` event say which streams it ended?** Today it carries nothing, and this record defines it as "the turn in flight, if any, every background chunk stream, and every cancellable upsert background stream". A list of message IDs could be added later in 2.x without breaking anyone.
 - **Should the chat say anything when a turn has waited a long time?** The proposal says nothing, and leaves that to your UI. A quiet notice would bring back a timer under another name.
 - **Should a host be able to open a turn without a send?** A backend can keep a reply running across a page reload. When your code attaches to it again, no turn is in flight, so the reply is a background stream. `status` reads `'ready'`, the queue isn't held, and on the `upsertMessage` path Stop ends it only when an item is `cancellable`. One answer is a call that opens a turn for a reply that's already running. The other is to leave it a background stream. The lean is to add nothing in 2.0.0, and to add the call later as an optional part of the messaging config, which breaks no one.
 - **What happens to a late reply from a turn that a new send interrupted?** A later feature may let a new send stop the turn in flight and start its own. A late reply from the stopped turn that carries its `request_id` is handled by the rules above. One with no `request_id` would join the new turn, which is the wrong one. Should such a feature require `request_id` on replies, drop new messages for a short time after the interrupt, or accept the risk?
