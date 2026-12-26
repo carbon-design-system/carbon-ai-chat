@@ -53,7 +53,7 @@
     "test:guidance": "node --test tools/validate-guidance.test.js",
     "test:measure": "node --test scripts/measure.test.mjs",
     "test:close-on-next": "node --test scripts/close-issues-on-next.test.mjs",
-    "test:versions": "node --test scripts/update-versions-file.test.cjs",
+    "test:versions": "node --test scripts/update-versions-file.test.cjs scripts/get-changelog.test.cjs",
     "validate:adrs": "node tools/validate-adrs.js",
     "validate:agents": "node tools/validate-agents-docs.js",
     "validate:skills": "node tools/validate-skills.js",
