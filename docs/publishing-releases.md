@@ -227,13 +227,15 @@ Occasionally we need to do an off-cycle patch release to fix some broken functio
 
 A major release ships breaking changes. Follow the [prerelease](#prerelease), [subsequent prerelease](#subsequent-prerelease), and [stable release](#stable-release) steps, with these differences:
 
-- [ ] Before you create the release branch, check that its history keeps one commit per change. The release notes read commit subjects, so a major that was squashed into one commit gets one entry.
+- [ ] Create the release branch from the branch that holds the major's changes. That is `next` until it merges into `main`.
+- [ ] Check that the release branch keeps one commit per change. The release notes read commit subjects, so a major that was squashed into one commit gets one entry.
+- [ ] Check that the release branch has both migration guides: `packages/ai-chat/docs/Migration-<version>.md`, listed under `projectDocuments` in `packages/ai-chat/typedoc.json`, and `packages/ai-chat-components/docs/guides/v<major>-migration.md`. The release notes link them, and leave out the link without a warning when a guide is missing.
 - [ ] In the release workflow, select `major` as `semver-type` for both `first rc` and `full release`. `subsequent rc` ignores `semver-type`.
 - [ ] In the dry run log, check that both packages move to their next major (for example, `1.26.0 ---> 2.0.0-rc.0`, then `2.0.0-rc.1 ---> 2.0.0`). Lerna applies the same bump to every package it releases, private ones included.
 - [ ] Before you merge the generated release PR, confirm that `main` is ready for the major. The workflow always opens that PR into `main`, for release candidates too.
 - [ ] In the release notes, check the **Breaking changes** section at the top of each package:
   - It lists commit subjects with `!` before the colon, such as `feat!: remove the old host`. If a breaking change is missing there, edit the release notes.
-  - It links the package's migration guide when the release branch has one: `packages/ai-chat/docs/Migration-<version>.md` or `packages/ai-chat-components/docs/guides/v<major>-migration.md`. Open each link once the CDN workflows finish.
+  - It links the package's migration guide. Open each link once the CDN workflows finish.
 
 ### Alpha release
 
