@@ -10,6 +10,7 @@
 import { html, fixture, expect, waitUntil } from '@open-wc/testing';
 import '../index.js';
 import '../../toolbar/index.js';
+import { resetMouse, sendMouse } from '../../../__tests__/browser/input.js';
 import Launch16 from '@carbon/icons/es/launch/16.js';
 import Maximize16 from '@carbon/icons/es/maximize/16.js';
 import Close16 from '@carbon/icons/es/close/16.js';
@@ -586,5 +587,147 @@ describe('CDSAIChatWorkspaceShellHeader - collapsible behavior', () => {
 
     const event = await eventPromise;
     expect(event.detail.open).to.be.true;
+  });
+});
+
+describe('CDSAIChatWorkspaceShellHeader - workspace-header-toggle', () => {
+  afterEach(() => resetMouse());
+
+  /** Records every toggle event that reaches `target`. */
+  function recordToggles(target: EventTarget) {
+    const events: CustomEvent<{ open: boolean }>[] = [];
+    target.addEventListener('workspace-header-toggle', (event) =>
+      events.push(event as CustomEvent<{ open: boolean }>)
+    );
+    return events;
+  }
+
+  /** Clicks the header's title row with the real pointer. */
+  async function clickTitle(header: CDSAIChatWorkspaceShellHeader) {
+    const { x, y } = header.getBoundingClientRect();
+    const { paddingLeft, paddingTop } = getComputedStyle(header);
+    await sendMouse({
+      type: 'click',
+      position: [
+        Math.round(x + parseFloat(paddingLeft) + 10),
+        Math.round(y + parseFloat(paddingTop) + 10),
+      ],
+    });
+  }
+
+  /**
+   * Clicks the title twice, to open and then close the header, waiting for an
+   * event after each click. A second listener would run in the same dispatch,
+   * so an extra event is recorded by the time the wait ends.
+   */
+  async function openAndClose(
+    header: CDSAIChatWorkspaceShellHeader,
+    events: CustomEvent[]
+  ) {
+    await clickTitle(header);
+    await waitUntil(() => events.length > 0, 'opening fired no event');
+    const afterOpen = events.length;
+    await clickTitle(header);
+    await waitUntil(() => events.length > afterOpen, 'closing fired no event');
+  }
+
+  const states = (events: CustomEvent<{ open: boolean }>[]) =>
+    events.map((event) => event.detail);
+
+  const mountHeader = (collapsible: boolean) =>
+    fixture<CDSAIChatWorkspaceShellHeader>(html`
+      <cds-aichat-workspace-shell-header
+        title-text="Title"
+        subtitle-text="Subtitle"
+        ?collapsible=${collapsible}>
+      </cds-aichat-workspace-shell-header>
+    `);
+
+  it('fires one bubbling, composed event per toggle when collapsible from the start', async () => {
+    const header = await mountHeader(true);
+    const events = recordToggles(header);
+
+    await openAndClose(header, events);
+
+    expect(states(events)).to.deep.equal([{ open: true }, { open: false }]);
+    expect(events.every((event) => event.bubbles && event.composed)).to.be.true;
+  });
+
+  it('fires once per toggle when made collapsible after the first render', async () => {
+    const header = await mountHeader(false);
+    const events = recordToggles(header);
+
+    header.collapsible = true;
+    await header.updateComplete;
+    await openAndClose(header, events);
+
+    expect(states(events)).to.deep.equal([{ open: true }, { open: false }]);
+  });
+
+  it('fires once per toggle after collapsible is turned off and on again', async () => {
+    const header = await mountHeader(true);
+    const events = recordToggles(header);
+
+    header.collapsible = false;
+    await header.updateComplete;
+    header.collapsible = true;
+    await header.updateComplete;
+    await openAndClose(header, events);
+
+    expect(states(events)).to.deep.equal([{ open: true }, { open: false }]);
+  });
+
+  it('fires once per toggle after the header moves in the DOM', async () => {
+    const header = await mountHeader(true);
+    const newParent = await fixture<HTMLElement>(html`<div></div>`);
+    const events = recordToggles(header);
+
+    newParent.append(header);
+    await header.updateComplete;
+    await openAndClose(header, events);
+
+    expect(states(events)).to.deep.equal([{ open: true }, { open: false }]);
+  });
+
+  it('fires once per toggle when auto-collapsible-header makes it collapsible', async () => {
+    // Too short for the body, so the shell makes the header collapsible.
+    const wrapper = await fixture<HTMLElement>(html`
+      <div style="block-size: 120px">
+        <cds-aichat-workspace-shell auto-collapsible-header>
+          <cds-aichat-workspace-shell-header
+            slot="header"
+            title-text="Title"
+            subtitle-text="Subtitle">
+          </cds-aichat-workspace-shell-header>
+        </cds-aichat-workspace-shell>
+      </div>
+    `);
+    const header = wrapper.querySelector<CDSAIChatWorkspaceShellHeader>(
+      'cds-aichat-workspace-shell-header'
+    )!;
+    const events = recordToggles(wrapper);
+
+    await waitUntil(
+      () => header.collapsible,
+      'the shell never made the header collapsible'
+    );
+    await header.updateComplete;
+    await openAndClose(header, events);
+
+    expect(states(events)).to.deep.equal([{ open: true }, { open: false }]);
+  });
+
+  it('fires once per change when code sets open on the details element', async () => {
+    const header = await mountHeader(true);
+    const events = recordToggles(header);
+    // The header has no public property for its open state.
+    const details = header.shadowRoot!.querySelector('details')!;
+
+    details.open = true;
+    await waitUntil(() => events.length > 0, 'opening fired no event');
+    details.open = false;
+    await waitUntil(() => events.length > 1, 'closing fired no event');
+
+    expect(states(events)).to.deep.equal([{ open: true }, { open: false }]);
   });
 });
