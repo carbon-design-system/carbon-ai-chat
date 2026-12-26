@@ -42,6 +42,7 @@ const selectFeedbackStrings = (state: AppState) => ({
   feedback_defaultPlaceholder: state.languagePack.feedback_defaultPlaceholder,
   feedback_defaultPrompt: state.languagePack.feedback_defaultPrompt,
   feedback_defaultTitle: state.languagePack.feedback_defaultTitle,
+  feedback_groupLabel: state.languagePack.feedback_groupLabel,
   feedback_negativeLabel: state.languagePack.feedback_negativeLabel,
   feedback_positiveLabel: state.languagePack.feedback_positiveLabel,
   feedback_submitLabel: state.languagePack.feedback_submitLabel,
@@ -308,6 +309,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
             }
             positiveLabel={languagePack.feedback_positiveLabel}
             negativeLabel={languagePack.feedback_negativeLabel}
+            groupLabel={languagePack.feedback_groupLabel}
             panelID={feedbackPanelID}
             onClick={(event: CustomEvent<{ isPositive: boolean }>) =>
               onFeedbackClicked(event.detail.isPositive)
