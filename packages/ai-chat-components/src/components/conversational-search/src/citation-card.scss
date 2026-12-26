@@ -97,8 +97,10 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   color: theme.$text-secondary;
+
+  // Not the standard `line-clamp` too: it lays out nothing past the last line,
+  // so the text would never overflow for the card to measure.
   -webkit-line-clamp: 5;
-  line-clamp: 5;
   white-space: normal;
 }
 
