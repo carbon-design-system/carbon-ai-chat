@@ -10,6 +10,8 @@
 'use strict';
 
 const child = require('child_process');
+const fs = require('fs');
+const path = require('path');
 const { Command } = require('commander');
 
 const program = new Command();
@@ -57,6 +59,9 @@ const denyList = [
   'chore(release): v',
   'chore(docs): update API symbol index',
 ];
+
+// A `!` before the colon marks a breaking change, whatever the type
+const breakingPattern = /^\w+(\([^)]*\))?!:/;
 
 /**
  * Returns the key two copies of the same change share: the trailing PR number,
@@ -107,16 +112,83 @@ function getCommits(folder) {
 }
 
 /**
+ * Returns the docs site address of the `@carbon/ai-chat` migration guide.
+ * TypeDoc names the page after the guide's title, with `_` for each character
+ * it does not allow in a URL. The versioned folder keeps serving this release's
+ * guide after later majors ship. A missing page redirects to a general 404, so
+ * a release without a guide of its own gets no link.
+ *
+ * @param {string} folder Package folder
+ * @param {string} version Package version, prerelease suffix included
+ * @returns {string | undefined} Guide address
+ */
+function getChatGuideUrl(folder, version) {
+  const guide = path.join(folder, `docs/Migration-${version.split('-')[0]}.md`);
+  if (!fs.existsSync(guide)) {
+    return undefined;
+  }
+  const title = fs
+    .readFileSync(guide, 'utf8')
+    .match(/^title: (['"]?)(.+)\1$/m)?.[2];
+  if (!title) {
+    return undefined;
+  }
+  const page = title.replace(/[^\w().,+-]/g, '_');
+  return `https://chat.carbondesignsystem.com/version/v${version}/docs/documents/${page}.html`;
+}
+
+/**
+ * Returns the GitHub address of the `@carbon/ai-chat-components` migration
+ * guide, which no site publishes. The release tag keeps the link on the guide
+ * as it shipped. Only an `x.0.0` release has one.
+ *
+ * @param {string} folder Package folder
+ * @param {string} version Package version, prerelease suffix included
+ * @returns {string | undefined} Guide address
+ */
+function getComponentsGuideUrl(folder, version) {
+  const [major, minor, patch] = version.split('-')[0].split('.');
+  const guide = path.posix.join(folder, `docs/guides/v${major}-migration.md`);
+  if (minor !== '0' || patch !== '0' || !fs.existsSync(guide)) {
+    return undefined;
+  }
+  return `https://github.com/carbon-design-system/carbon-ai-chat/blob/${toTag}/${guide}`;
+}
+
+/**
+ * Renders the breaking changes section
+ *
+ * @param {string[]} breaking Breaking commit subjects
+ * @param {string} version Package version
+ * @param {string | undefined} guideUrl Migration guide address
+ * @returns {string} Section content, empty without breaking changes
+ */
+function getBreakingSection(breaking, version, guideUrl) {
+  if (breaking.length === 0) {
+    return '';
+  }
+  const link = guideUrl
+    ? `See the [${version.split('-')[0]} migration guide](${guideUrl}).\n\n`
+    : '';
+  const list = breaking.map((commit) => `- ${commit}\n`).join('');
+  return `### Breaking changes :boom:\n${link}${list}\n`;
+}
+
+/**
  * Gets the changelog content
  *
  * @param {string} pkgName Package name
  * @param {string} folder Folder for git log
+ * @param {(folder: string, version: string) => string | undefined} getGuideUrl Finds the package's migration guide
  * @returns {string} Changelog content
  */
-function getChangelog(pkgName, folder) {
+function getChangelog(pkgName, folder, getGuideUrl) {
   const packageJson = require(`.${folder}/package.json`);
   // Stores the changelog
   let changelog = `## \`${pkgName}@${packageJson.version}\`\n`;
+
+  // Stores the list of breaking changes
+  const breaking = [];
 
   // Stores the list of features
   const features = [];
@@ -140,6 +212,11 @@ function getChangelog(pkgName, folder) {
 
   commitsArray.forEach((commit) => {
     const commitParse = commit.replace(delimiter, '');
+    if (breakingPattern.test(commit)) {
+      breaking.push(commitParse);
+      return;
+    }
+
     if (commit.startsWith('feat')) {
       features.push(commitParse);
     }
@@ -162,6 +239,12 @@ function getChangelog(pkgName, folder) {
       chores.push(commitParse);
     }
   });
+
+  changelog += getBreakingSection(
+    breaking,
+    packageJson.version,
+    getGuideUrl(folder, packageJson.version)
+  );
 
   if (features.length !== 0) {
     changelog += `### Features :rocket:\n`;
@@ -187,7 +270,12 @@ function getChangelog(pkgName, folder) {
     changelog += '\n';
   }
 
-  if (features.length === 0 && fixes.length === 0 && chores.length === 0) {
+  if (
+    breaking.length === 0 &&
+    features.length === 0 &&
+    fixes.length === 0 &&
+    chores.length === 0
+  ) {
     changelog = '';
   }
 
@@ -209,10 +297,11 @@ function generateLog() {
    * log += getChangelog('@carbon/monorepo-template-styles','./packages/styles');
    *
    */
-  log += getChangelog('@carbon/ai-chat', './packages/ai-chat');
+  log += getChangelog('@carbon/ai-chat', './packages/ai-chat', getChatGuideUrl);
   log += getChangelog(
     '@carbon/ai-chat-components',
-    './packages/ai-chat-components'
+    './packages/ai-chat-components',
+    getComponentsGuideUrl
   );
 
   console.log(log);
