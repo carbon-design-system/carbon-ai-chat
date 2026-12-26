@@ -19,7 +19,13 @@
  */
 
 import { PageObjectId } from '@carbon/ai-chat/server';
-import { expect, openExample, test, waitForChatReady } from '../helpers';
+import {
+  expect,
+  openExample,
+  reloadWithFakeClock,
+  test,
+  waitForChatReady,
+} from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
@@ -34,7 +40,7 @@ test('stops a card without late completion and finishes a fresh card', async ({
   page,
 }) => {
   test.setTimeout(90_000);
-  await page.clock.install();
+  await reloadWithFakeClock(page, PageObjectId.INPUT);
   const cards = page.locator('.steps-card-container').filter({ visible: true });
   const stop = page.getByRole('button', { name: 'Stop response', exact: true });
   const view = page.getByRole('button', { name: 'View message', exact: true });
