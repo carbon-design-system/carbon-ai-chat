@@ -72,6 +72,7 @@ export interface PendingUpload {
  * Each entry is frozen. An entry that didn't change keeps its object from one snapshot to the next.
  *
  * @category SDK
+ * @experimental
  */
 export interface MessageItem {
   /**
@@ -236,6 +237,8 @@ export interface ChatState {
    * are frozen, and the array keeps its object until an entry changes. See {@link MessageItem}.
    *
    * Optional in 1.x so that objects typed as this state still compile; the chat always sets it.
+   *
+   * @experimental
    */
   readonly messageItems?: readonly Readonly<MessageItem>[];
 
