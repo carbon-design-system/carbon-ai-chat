@@ -88,6 +88,7 @@
   "buttons_retry": "Retry",
   "options_select": "Select an option",
   "options_ariaOptionsDisabled": "These options are disabled and cannot be selected",
+  "options_ariaAnnounceSelected": "Selected: {label}",
   "header_previewLinkTitle": "Assistant preview",
   "header_ariaAssistantAvatar": "{assistantName} avatar image",
   "header_overflowMenu_options": "Options",

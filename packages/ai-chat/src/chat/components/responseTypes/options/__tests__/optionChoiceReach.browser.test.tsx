@@ -83,7 +83,7 @@ describe.each(HOSTS)('an answered option list on the %s host', (host) => {
     ['silent', true],
     ['sent', false],
   ])(
-    'keeps every option in reach of Tab and marks the chosen one after a %s choice',
+    'keeps only the chosen option in reach of Tab once a %s choice is answered',
     async (_kind, silent) => {
       const backend = fakeBackend({ autoResolve: true });
       const instance = await openWithOptions(host, silent, {
@@ -101,6 +101,7 @@ describe.each(HOSTS)('an answered option list on the %s host', (host) => {
       expect(states()[1].unavailable).toBe(true);
       // A silent choice can still be changed until the assistant replies.
       expect(states()[0]).toEqual({ pressed: null, unavailable: !silent });
+      expect(buttons()[0].disabled).toBe(!silent);
 
       await act(async () =>
         instance.messaging.addMessage({
@@ -119,15 +120,25 @@ describe.each(HOSTS)('an answered option list on the %s host', (host) => {
       await expect.poll(states, FOCUS_WAIT).toEqual(answered);
       expect(backend.requests).toHaveLength(1);
 
-      buttons()[0].focus();
-      for (const index of LABELS.keys()) {
-        expect(hasFocus(buttons()[index])).toBe(true);
-        await userEvent.keyboard('{Enter} ');
-        await userEvent.keyboard('{Tab}');
-      }
-      expect(hasFocus(buttons()[2])).toBe(false);
+      expect(buttons().map((button) => button.disabled)).toEqual([
+        true,
+        false,
+        true,
+      ]);
+      buttons()[1].focus();
+      expect(hasFocus(buttons()[1])).toBe(true);
+      await userEvent.keyboard('{Enter} ');
       expect(states()).toEqual(answered);
       expect(backend.requests).toHaveLength(1);
+
+      // Tab leaves the list from the chosen option in both directions, then
+      // comes back to it.
+      await userEvent.keyboard('{Tab}');
+      expect(buttons().some(hasFocus)).toBe(false);
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      expect(hasFocus(buttons()[1])).toBe(true);
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      expect(buttons().some(hasFocus)).toBe(false);
     }
   );
 
