@@ -47,6 +47,7 @@ function renderChoices(silent: boolean) {
     store: { ...store, getState: () => state },
     namespace: { suffix: '' },
     actions: { sendWithCatch },
+    instance: { state: { get: () => ({ hasInFlightUploads: false }) } },
     publicStateService: { messageItemIDOf: () => 'item-id' },
   } as any;
   const localMessage = {

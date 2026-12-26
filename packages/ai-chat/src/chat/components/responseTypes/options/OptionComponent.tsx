@@ -97,8 +97,10 @@ class OptionComponent extends Component<OptionProps> {
         : MessageSendSource.OPTION_DROP_DOWN;
     // A silent choice adds no message to the conversation, so nothing else
     // tells a screen reader user what they chose. Announce it before the send,
-    // which announces that it is sending.
-    if (selectedOption.silent) {
+    // which announces that it is sending. An unfinished upload refuses the send,
+    // so nothing gets chosen.
+    const { hasInFlightUploads } = serviceManager.instance.state.get();
+    if (selectedOption.silent && !hasInFlightUploads) {
       chatStore(serviceManager).dispatch(
         viewActions.announceMessage({
           messageID: 'options_ariaAnnounceSelected',

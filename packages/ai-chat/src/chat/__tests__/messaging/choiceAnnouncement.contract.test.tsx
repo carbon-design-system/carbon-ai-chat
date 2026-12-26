@@ -21,6 +21,7 @@ import {
   contractChat,
   contractSetup,
   fakeBackend,
+  pickFiles,
   responseOf,
   textResponse,
 } from '../helpers/contract';
@@ -127,4 +128,59 @@ describe('public choice announcements', () => {
       }
     }
   );
+
+  it('announces nothing when an unfinished upload refuses the silent choice', async () => {
+    const backend = fakeBackend({ autoResolve: true });
+    const { instance, unmount } = await contractChat({
+      openChatByDefault: true,
+      strings: {
+        input_uploadButtonLabel: 'Owned attach',
+        options_ariaAnnounceSelected: 'Owned pick: {label}',
+      },
+      upload: { isOn: true, onFileUpload: () => new Promise(() => {}) },
+      messaging: {
+        skipWelcome: true,
+        customSendMessage: backend.customSendMessage,
+      },
+    });
+    const refused = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await waitFor(() => expect(politeRegions()).not.toHaveLength(0));
+    const { said, stop } = recordAnnouncements();
+    try {
+      await act(() =>
+        instance.messaging.addMessage(
+          responseOf('Upload list', [
+            {
+              response_type: MessageResponseTypes.OPTION,
+              title: 'Upload list',
+              preference: OptionItemPreference.BUTTON,
+              options: [
+                {
+                  label: 'Quiet route',
+                  value: { input: { text: 'quiet' } },
+                  silent: true,
+                },
+              ],
+            },
+          ])
+        )
+      );
+      await waitFor(() =>
+        expect(allByRole('button', 'Quiet route')).toHaveLength(1)
+      );
+      await pickFiles('Owned attach', [new File(['x'], 'slow.txt')]);
+      await click(byRole('button', 'Quiet route'));
+      await waitFor(() => expect(refused).toHaveBeenCalled());
+      await act(() =>
+        instance.messaging.addMessage(textResponse('Last reply', 'last'))
+      );
+      await waitFor(() => expect(said.join(' ')).toContain('Last reply'));
+      expect(said.join(' ')).not.toContain('Owned pick:');
+      expect(backend.requests).toHaveLength(0);
+    } finally {
+      refused.mockRestore();
+      stop();
+      await act(async () => unmount());
+    }
+  });
 });
