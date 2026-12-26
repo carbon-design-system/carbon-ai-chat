@@ -34,7 +34,7 @@ on:
   workflow_call:
     inputs:
       bump:
-        description: 'Base bump off the current stable version (the alpha previews the next minor or patch). Ignored for a package with an explicit base below.'
+        description: 'Base bump off the current stable version (the alpha previews the next major, minor, or patch). Ignored for a package with an explicit base below.'
         type: string
         default: minor
       ai-chat-base:

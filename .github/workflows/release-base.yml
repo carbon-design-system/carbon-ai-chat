@@ -1,4 +1,4 @@
-# This is the base release workflow dispatched by the `release-minor` or `release-patch` workflows
+# This is the base release workflow called by `release-start.yml`
 name: Release base
 run-name: ${{ inputs.type }} - dry-run:${{ inputs.dry-run }}
 
@@ -108,6 +108,27 @@ jobs:
           if [ "${{ github.event.inputs.force-publish }}" == "true"  ]; then
             echo "FORCE=--force-publish" >> $GITHUB_ENV
           fi
+
+      - name: Publish full major release (ie. vx.0.0)
+        id: publish-full-major
+        continue-on-error: ${{ github.event.inputs.dry-run == 'false' }}
+        if: |
+          github.event.inputs.type == 'full release' &&
+          github.event.inputs.semver-type == 'major'
+        # pass in an empty commit so lerna will graduate the version to stable
+        # even though there are no new changes from last rc
+        run: |
+          git commit --allow-empty -m "chore(release): graduate prerelease to stable"
+          npx lerna publish major --conventional-graduate ${{ env.PUBLISH }} ${{ env.FORCE }}
+
+      - name: Publish first major RC (ie. vx.0.0-rc.0)
+        id: publish-first-major-rc
+        continue-on-error: ${{ github.event.inputs.dry-run == 'false' }}
+        if: |
+          github.event.inputs.type == 'first rc' &&
+          github.event.inputs.semver-type == 'major'
+        run: |
+          npx lerna publish premajor --conventional-prerelease --preid rc --pre-dist-tag next ${{ env.PUBLISH }} ${{ env.FORCE }}
 
       - name: Publish full minor release (ie. v1.x.0)
         id: publish-full-minor

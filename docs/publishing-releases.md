@@ -13,6 +13,7 @@
   - [Stable release](#stable-release)
   - [Post release](#post-release)
   - [Patch release](#patch-release)
+  - [Major release](#major-release)
   - [Alpha release](#alpha-release)
     - [Why alphas run from the release workflow](#why-alphas-run-from-the-release-workflow)
 - [Troubleshooting](#troubleshooting)
@@ -57,6 +58,7 @@ When going through a release, the release team will go through the following che
 | [Stable release](#stable-release) | Graduate the prerelease into a stable release that is available through packages on NPM |
 | [Post release](#post-release) | Support the latest stable release and address any issues that may come up as a result of promoting the release to stable |
 | [Patch release](#patch-release) | Publish a patch release with hot fixes to the full release |
+| [Major release](#major-release) | Publish a release that holds breaking changes |
 
 ### Verify npm publication
 
@@ -72,7 +74,7 @@ Compare each package's tag with the version in the release log:
 | Release                               | Tag to check |
 | ------------------------------------- | ------------ |
 | First or subsequent release candidate | `next`       |
-| Stable minor or patch release         | `latest`     |
+| Stable major, minor, or patch release | `latest`     |
 | Alpha release                         | `alpha`      |
 
 The packages have separate version numbers. If the workflow leaves a package unchanged, its tag can still point to the prior version.
@@ -221,6 +223,18 @@ Occasionally we need to do an off-cycle patch release to fix some broken functio
 - [ ] Once the patch release branch has been created, open a PR(s) to merge in any fixes / changes needed for the patch release.
 - [ ] Follow the same steps as the [prerelease](#prerelease) (skipping the branch creation steps as we have already created the patch release branch from the steps above here), [subsequent prerelease](#subsequent-prerelease), and [stable release](#stable-release) publishes, except instead of selecting `minor` in the type of semver release, select `patch` ![Screenshot of release workflow with patch](https://github.com/user-attachments/assets/1fa292ba-8b7b-4609-9ec1-dac278b98388)
 
+### Major release
+
+A major release ships breaking changes. Follow the [prerelease](#prerelease), [subsequent prerelease](#subsequent-prerelease), and [stable release](#stable-release) steps, with these differences:
+
+- [ ] Before you create the release branch, check that its history keeps one commit per change. The release notes read commit subjects, so a major that was squashed into one commit gets one entry.
+- [ ] In the release workflow, select `major` as `semver-type` for both `first rc` and `full release`. `subsequent rc` ignores `semver-type`.
+- [ ] In the dry run log, check that both packages move to their next major (for example, `1.26.0 ---> 2.0.0-rc.0`, then `2.0.0-rc.1 ---> 2.0.0`). Lerna applies the same bump to every package it releases, private ones included.
+- [ ] Before you merge the generated release PR, confirm that `main` is ready for the major. The workflow always opens that PR into `main`, for release candidates too.
+- [ ] In the release notes, check the **Breaking changes** section at the top of each package:
+  - It lists commit subjects with `!` before the colon, such as `feat!: remove the old host`. If a breaking change is missing there, edit the release notes.
+  - It links the package's migration guide when the release branch has one: `packages/ai-chat/docs/Migration-<version>.md` or `packages/ai-chat-components/docs/guides/v<major>-migration.md`. Open each link once the CDN workflows finish.
+
 ### Alpha release
 
 Alpha releases are rare, off-cadence previews of an in-progress feature, cut straight from a feature integration branch (e.g. `feat/prompt-line`) and handed to specific teams for validation. They are independent of the biweekly `next` / `latest` cadence.
@@ -233,7 +247,7 @@ To publish an alpha:
 - [ ] **Select the feature branch** you want to publish from (e.g. `feat/prompt-line`) — the alpha is built from whatever branch you select.
 - [ ] Set `type` to `alpha`. The `force publish` option does not apply and is ignored.
 - [ ] Leave `dry run` checked for the first run. The workflow computes the alpha versions and builds everything, but publishes nothing. Check the log to confirm the planned versions (e.g. `@carbon/ai-chat -> 1.18.0-alpha.0` and `@carbon/ai-chat-components -> 1.8.0-alpha.0`).
-- [ ] Leave `semver-type` as `minor` unless the alpha previews a patch release, in which case select `patch`.
+- [ ] Leave `semver-type` as `minor` unless the alpha previews a patch or major release, in which case select `patch` or `major`.
 - [ ] If the branch will not land in the next release — say the alpha runs while `1.18.0` is already in flight but the feature ships in `1.19.0` — set the base explicitly instead of relying on `semver-type`. The two packages version independently, so fill in **both** `ai-chat-base` (e.g. `1.19.0`) and `components-base` (e.g. `1.9.0`): filling in only one fails the run, so that an alpha never pairs one package's release with another's. A base that is not ahead of the package's current version also fails.
 - [ ] If the versions look right, run the workflow again with `dry run` unchecked to publish to npm and the CDN.
 - [ ] Confirm the publish:

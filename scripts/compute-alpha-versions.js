@@ -33,17 +33,23 @@ const PACKAGES = [
   },
 ];
 
-const bump = process.env.BUMP === 'patch' ? 'patch' : 'minor';
+const bump = ['major', 'patch'].includes(process.env.BUMP)
+  ? process.env.BUMP
+  : 'minor';
 
 /**
  * Returns the base release version the alpha is a preview of: the next minor
- * (or patch) after the package's current stable version. e.g. 1.17.0 -> 1.18.0.
+ * (or major or patch) after the package's current stable version. e.g. 1.17.0
+ * -> 1.18.0.
  *
  * @param {string} version The current package.json version.
  * @returns {string} The base version for the alpha prerelease.
  */
 function nextBase(version) {
   const [major, minor, patch] = version.split('-')[0].split('.').map(Number);
+  if (bump === 'major') {
+    return `${major + 1}.0.0`;
+  }
   return bump === 'patch'
     ? `${major}.${minor}.${patch + 1}`
     : `${major}.${minor + 1}.0`;

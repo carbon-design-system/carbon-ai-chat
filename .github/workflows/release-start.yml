@@ -1,4 +1,4 @@
-# Publish minor or patch releases, both rc (release candidates) and full
+# Publish major, minor or patch releases, both rc (release candidates) and full
 # releases, plus off-cadence `alpha` previews cut from a feature branch.
 #
 # Every npm publish in this repo has to be dispatched from this file: npm
@@ -6,7 +6,7 @@
 # a package can only have one trusted publisher configured. `release-base.yml`
 # and `release-alpha.yml` are both reusable workflows called from here so they
 # share that single trusted identity.
-name: Release start - minor / patch / alpha
+name: Release start - major / minor / patch / alpha
 run-name: ${{ inputs.type }} - dry-run:${{ inputs.dry-run }}
 
 on:
@@ -18,6 +18,7 @@ on:
         type: choice
         default: minor
         options:
+          - major
           - minor
           - patch
       type:
