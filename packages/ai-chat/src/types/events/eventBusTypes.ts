@@ -1255,8 +1255,8 @@ export enum FeedbackInteractionType {
  * buttons (thumbs up/down) as well as the details popup where the user can submit additional information.
  *
  * In 2.0.0, editing this event doesn't change the saved feedback, and `isPositive` is read-only. To change the
- * saved `text` or `categories` in 2.0.0, edit them in the `pre:feedback` event. It fires before the chat saves a
- * submission and before the details popup opens, but not when the popup closes.
+ * saved `text` or `categories` in 2.0.0, edit them in the `feedback:pre:interact` event. It fires before the chat
+ * saves a submission and before the details popup opens, but not when the popup closes.
  *
  * @category Events
  */
