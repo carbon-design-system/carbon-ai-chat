@@ -384,6 +384,13 @@ class ChatInput extends NativeChatView {
       this.surfaceVisible = this.inputProps.isInputVisible;
       this.surfaceGeneration += 1;
       this.listNavigated = false;
+      // Removing a focused field sends no blur in WebKit or Firefox, and
+      // Chromium's arrives after the generation above changed and is ignored.
+      if (!this.surfaceVisible && this.trackedSlice !== undefined) {
+        this.serviceManager.store.dispatch(
+          actions.updateInputState({ focused: false }, this.trackedSlice)
+        );
+      }
     }
     if (!this.inputProps.trackInputState && this.trackedSlice !== undefined) {
       this.serviceManager.store.dispatch(

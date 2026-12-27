@@ -17,6 +17,7 @@ import {
   MessageSendSource,
   PageObjectId,
   type BusEventPreSend,
+  type BusEventStateChange,
 } from '../../../aiChatEntry';
 import {
   byTestId,
@@ -139,6 +140,44 @@ describe.each(INPUT_HOSTS)('%s native input', (host) => {
         expect(instance.getState().input.rawValue).toBe('Enabled again')
       );
       expect(sends).toEqual([]);
+      mount.unmount();
+    }
+  );
+
+  it.each(['textarea', 'rich'] as const)(
+    `${host} %s input reports no focus once it is hidden while focused`,
+    async (runtime) => {
+      const mount = await mountInputHost(host);
+      const { instance, root } = mount;
+      const input = () => byTestId(PageObjectId.INPUT, root);
+      if (runtime === 'rich') {
+        await act(async () => {
+          await instance.input.getEditor();
+        });
+        await waitFor(() =>
+          expect(input()).toHaveAttribute('contenteditable', 'true')
+        );
+      }
+      act(() => input().focus());
+      await waitFor(() => expect(instance.getState().input.focused).toBe(true));
+      const focusChanges: boolean[] = [];
+      instance.on({
+        type: BusEventType.STATE_CHANGE,
+        handler: ({ previousState, newState }: BusEventStateChange) => {
+          if (previousState.input.focused !== newState.input.focused) {
+            focusChanges.push(newState.input.focused);
+          }
+        },
+      });
+
+      // Chromium sends a blur as the field is removed; the other engines
+      // send none. Either way the state changes once.
+      await mount.update({ input: { isVisible: false } });
+      await waitFor(() => expect(input()).toBeNull());
+      await waitFor(() =>
+        expect(instance.getState().input.focused).toBe(false)
+      );
+      expect(focusChanges).toEqual([false]);
       mount.unmount();
     }
   );
