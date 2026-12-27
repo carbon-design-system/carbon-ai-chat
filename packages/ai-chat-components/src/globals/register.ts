@@ -10,8 +10,6 @@
  * register through their decorators when imported.
  */
 
-import { isDevelopment } from './utils/is-development.js';
-
 /** A custom element constructor whose static `is` supplies its default tag. */
 export interface CarbonCustomElementConstructor extends CustomElementConstructor {
   /** The default tag name for this class. */
@@ -24,6 +22,22 @@ export interface DefineCustomElementOptions {
   name?: string;
   /** The registry to use. Defaults to the global `customElements` registry. */
   registry?: CustomElementRegistry;
+}
+
+/**
+ * Whether this is a development build, so a warning helps the developer.
+ *
+ * It lives here because this file must load on its own, with no imports.
+ *
+ * @internal
+ */
+export function isDevelopment(): boolean {
+  try {
+    return process.env.NODE_ENV === 'development';
+  } catch {
+    // Raw browser ESM has no process global; bundlers replace the expression.
+    return false;
+  }
 }
 
 /**

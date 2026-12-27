@@ -9,7 +9,7 @@
 
 import type { LitElement } from 'lit';
 import { prefix } from '../../globals/settings.js';
-import { isDevelopment } from '../../globals/utils/is-development.js';
+import { isDevelopment } from '../../globals/register.js';
 import { nodeToText } from '../../globals/utils/node-to-text.js';
 
 const STREAMING_ATTR = 'data-aichat-streaming';
