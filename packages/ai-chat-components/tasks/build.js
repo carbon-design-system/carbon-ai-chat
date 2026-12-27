@@ -28,10 +28,19 @@ import postcss from 'postcss';
 import { readFileSync } from 'fs';
 import fs from 'fs-extra';
 import typescript from '@rollup/plugin-typescript';
+import ts from 'typescript';
 
 const packageJson = JSON.parse(readFileSync('./package.json'));
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const watchMode = process.argv.includes('--watch');
+
+// The Rollup plugin always starts a TypeScript watch program, and never closes
+// it when the first type check fails. Its file watchers would then keep a failed
+// one-time build running. Without these two methods, TypeScript watches nothing.
+const typescriptWithoutWatchers = {
+  ...ts,
+  sys: { ...ts.sys, watchFile: undefined, watchDirectory: undefined },
+};
 
 let currentWatcher;
 let postBuildInFlight = Promise.resolve();
@@ -209,6 +218,7 @@ function getRollupConfig(input, rootDir, outDir) {
         },
       }),
       typescript({
+        typescript: watchMode ? ts : typescriptWithoutWatchers,
         noEmitOnError: true,
         compilerOptions: {
           rootDir,
@@ -221,7 +231,9 @@ function getRollupConfig(input, rootDir, outDir) {
 
 build().catch((error) => {
   console.log(error);
-  process.exit(1);
+  // Not process.exit(): in Node 24 it can deadlock with a V8 compile thread that
+  // is waiting for the main thread to collect garbage.
+  process.exitCode = 1;
 });
 
 async function postBuild() {
