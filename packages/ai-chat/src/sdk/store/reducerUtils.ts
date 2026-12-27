@@ -38,6 +38,7 @@ import { DeepPartial } from '../../types/utilities/DeepPartial';
 
 import type { MessageWriteOptions } from './messageWriteTypes';
 
+import { outputItemData } from '../schema/outputItemData';
 import {
   createLocalMessageItemsForNestedMessageItems,
   findDrawIssues,
@@ -723,12 +724,15 @@ function applyFullMessageWithIdentity(
  * unless it is a grid or a carousel (see {@link nextChunkLocalItem}).
  */
 function newChunkLocalItem(
+  localID: string,
   chunkItem: DeepPartial<GenericItem>,
   message: MessageResponse,
   isComplete: boolean,
   isStopped = false
 ): LocalMessageItem {
-  const localItem = outputItemToLocalItem(chunkItem as GenericItem, message);
+  // The item's id is the key it is stored under. An item with no streaming id
+  // would otherwise get a random id, and a lookup by that id finds nothing.
+  const localItem = outputItemData(chunkItem as GenericItem, message, localID);
   localItem.ui_state.isIntermediateStreaming = true;
   localItem.ui_state.streamingState =
     isComplete || isStopped
@@ -840,7 +844,7 @@ function applyChunkWriteWithIdentity(
   const existing = state.allMessageItemsByID[localID];
   const localItem = existing
     ? nextChunkLocalItem(existing, chunkItem, isComplete, isStopped)
-    : newChunkLocalItem(chunkItem, message, isComplete, isStopped);
+    : newChunkLocalItem(localID, chunkItem, message, isComplete, isStopped);
 
   const { localMessageIDs } = state.assistantMessageState;
   const nextState = {

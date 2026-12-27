@@ -108,7 +108,7 @@ describe('messageLocalItemIDs', () => {
 });
 
 describe('a listed item stored under a key other than its own ID', () => {
-  // A chunk item without a stream ID is stored under the message's no-stream-id key.
+  // No writer stores an item this way. The scan still has to find one that is.
   function keyed(missingListed: boolean): AppStateMessages {
     const slices = state(missingListed);
     const { b, ...items } = slices.allMessageItemsByID;

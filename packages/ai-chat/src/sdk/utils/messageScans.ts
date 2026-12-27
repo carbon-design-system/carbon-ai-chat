@@ -121,8 +121,8 @@ function messageLocalItemIDs(
   const index = localIDsByMessage(localMessageIDs, byID);
   const localIDs = new Set<string>();
   if (index) {
-    // A listed item's store key can differ from its `ui_state.id` (a chunk item without a stream
-    // ID), so each listed key is added as well as what it reaches.
+    // Each listed key is added as well as what it reaches, so an item stored under a key other
+    // than its `ui_state.id` is still found.
     (index.get(messageID) ?? []).forEach((localID) => {
       collectNestedLocalIDs(byID[localID], byID, localIDs);
       localIDs.add(localID);
