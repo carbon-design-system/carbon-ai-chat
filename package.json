@@ -70,7 +70,7 @@
     "scaffold:example-e2e": "node scripts/scaffold-example-e2e/cli.mjs",
     "test:example-e2e-scaffold": "node --test scripts/scaffold-example-e2e/scaffold.test.mjs",
     "test:carbon-consumer": "node tools/carbon-v12-consumer/run.mjs",
-    "test:host-entry-consumer": "node tools/host-entry-consumer/run.mjs",
+    "test:host-entry-consumer": "node --test tools/packed-consumer-lib.test.mjs && node tools/host-entry-consumer/run.mjs",
     "test:manifest-consumer:references": "node --test tools/manifest-consumer/manifests.test.mjs",
     "test:manifest-consumer": "npm run test:manifest-consumer:references && node tools/manifest-consumer/run.mjs",
     "contract:manifest": "node tools/contract-manifest.mjs write",

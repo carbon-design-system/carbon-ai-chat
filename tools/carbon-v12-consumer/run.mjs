@@ -10,14 +10,12 @@ import { execFile } from 'node:child_process';
 import {
   access,
   copyFile,
-  mkdtemp,
   readFile,
   realpath,
   writeFile,
 } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -28,6 +26,10 @@ import {
   readPublishedHostTypes,
 } from '../manifest-consumer/hosts.mjs';
 import { readPackedManifest } from '../manifest-consumer/manifests.mjs';
+import {
+  createConsumerFolder,
+  markCheckPassed,
+} from '../packed-consumer-lib.mjs';
 import {
   assertRegistrationProofs,
   prepareRegistrationProofs,
@@ -49,7 +51,7 @@ const runFile = promisify(execFile);
 const fixtureDirectory = dirname(fileURLToPath(import.meta.url));
 const repository = resolve(fixtureDirectory, '../..');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const consumer = await mkdtemp(join(tmpdir(), 'carbon-v12-consumer-'));
+const consumer = createConsumerFolder('carbon-v12-consumer-');
 console.log(`Packed consumer evidence: ${consumer}`);
 const prefixOnly = process.argv.includes('--prefix-only');
 
@@ -549,3 +551,4 @@ await assertSupplementalPrefixArtifacts({
   runNpm,
   consumer,
 });
+markCheckPassed();

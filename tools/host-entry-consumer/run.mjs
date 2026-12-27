@@ -7,17 +7,20 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import {
+  createConsumerFolder,
+  markCheckPassed,
+} from '../packed-consumer-lib.mjs';
 import { assertPackedResolution } from './resolution.mjs';
 import { collectHostRuntime } from './runtime.mjs';
 
 const runFile = promisify(execFile);
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const consumer = await mkdtemp(join(tmpdir(), 'host-entry-consumer-'));
+const consumer = createConsumerFolder('host-entry-consumer-');
 console.log(`Packed host entry evidence: ${consumer}`);
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const lockfile = JSON.parse(
@@ -93,3 +96,4 @@ console.log(${JSON.stringify(specifier)} + ': clean-Node import passed');`;
 }
 
 await collectHostRuntime(consumer);
+markCheckPassed();

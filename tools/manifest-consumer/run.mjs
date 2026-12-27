@@ -7,20 +7,23 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
+import {
+  createConsumerFolder,
+  markCheckPassed,
+} from '../packed-consumer-lib.mjs';
 import { checkReferences, readPackedManifest } from './manifests.mjs';
 import { checkPackedHosts } from './host-runtime.mjs';
 
 const runFile = promisify(execFile);
 const repository = fileURLToPath(new URL('../..', import.meta.url));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const consumer = await mkdtemp(join(tmpdir(), 'manifest-consumer-'));
+const consumer = createConsumerFolder('manifest-consumer-');
 console.log(`Packed manifest evidence: ${consumer}`);
 
 async function runNpm(args, cwd = consumer) {
@@ -250,3 +253,4 @@ console.log(
 );
 
 await checkPackedHosts(consumer);
+markCheckPassed();
