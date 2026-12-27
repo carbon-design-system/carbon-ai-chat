@@ -203,6 +203,27 @@ async function paragraphEdges(paragraph: ReturnType<Page['locator']>) {
   });
 }
 
+/**
+ * `paragraphEdges` once the paragraph rests. The list scrolls a new message
+ * into place in animation frames, and a busy browser can go a while without
+ * drawing one. So this counts frames: 10 in a row without a move, and at least
+ * 200ms, because the list's throttled scroll work runs up to 150ms apart.
+ */
+async function restingEdges(paragraph: ReturnType<Page['locator']>) {
+  await paragraph.evaluate(async (element) => {
+    const started = performance.now();
+    let top = element.getBoundingClientRect().top;
+    let still = 0;
+    while (still < 10 || performance.now() - started < 200) {
+      await new Promise(requestAnimationFrame);
+      const next = element.getBoundingClientRect().top;
+      still = next === top ? still + 1 : 0;
+      top = next;
+    }
+  });
+  return paragraphEdges(paragraph);
+}
+
 async function primeClipboard(page: Page) {
   const clipboardPage = await page.context().newPage();
   try {
@@ -238,24 +259,11 @@ for (const surface of SURFACES) {
     page,
   }) => {
     const { paragraph, errors } = await sendStructuredMessage(page, surface);
-    // The request footer lands under the bubble and the list scrolls again;
-    // measure once the paragraph rests.
+    // The request footer lands under the bubble and the list scrolls again.
     await expect(
       page.locator('.page-styled[data-kind="request-footer"]')
     ).toBeVisible();
-    let edges = await paragraphEdges(paragraph);
-    await expect
-      .poll(
-        async () => {
-          const next = await paragraphEdges(paragraph);
-          const settled = JSON.stringify(next) === JSON.stringify(edges);
-          edges = next;
-          return settled;
-        },
-        { intervals: [300] }
-      )
-      .toBe(true);
-    const { start, end } = edges;
+    const { start, end } = await restingEdges(paragraph);
 
     await page.mouse.move(start[0], start[1]);
     await page.mouse.down();
@@ -422,18 +430,7 @@ for (const surface of SURFACES) {
     const plugins = page.locator('.page-styled[data-kind="inline-plugin"]');
     await expect(plugins).toHaveText(['plugin', 'again', 'last']);
     await primeClipboard(page);
-    let edges = await paragraphEdges(paragraph);
-    await expect
-      .poll(
-        async () => {
-          const next = await paragraphEdges(paragraph);
-          const settled = JSON.stringify(next) === JSON.stringify(edges);
-          edges = next;
-          return settled;
-        },
-        { intervals: [300] }
-      )
-      .toBe(true);
+    const edges = await restingEdges(paragraph);
     await page.mouse.move(edges.start[0], edges.start[1]);
     await page.mouse.down();
     await page.mouse.move(edges.end[0], edges.end[1], { steps: 20 });
