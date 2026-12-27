@@ -495,8 +495,72 @@ describe('cds-aichat-message-item-shell', () => {
       return { moves, announced, prevented: event.defaultPrevented };
     }
 
+    /** Renders a row with no label, and returns it with its handle. */
+    async function renderUnlabeledRow(content = html`<p>Hello world</p>`) {
+      const el = await fixture<CDSAIChatMessageItemShell>(html`
+        <cds-aichat-message-item-shell row-type="response">
+          ${content}
+        </cds-aichat-message-item-shell>
+      `);
+      const handle = el.shadowRoot!.querySelector<HTMLElement>(handleSelector)!;
+      return { el, handle };
+    }
+
     it('has an accessible name before it is ever focused', async () => {
       const { handle } = await renderRow();
+      expect(handle.getAttribute('role')).to.equal('button');
+      expect(handle.getAttribute('aria-label')).to.equal('Assistant said');
+    });
+
+    it('is not a button while it has no label', async () => {
+      const { handle } = await renderUnlabeledRow();
+      expect(handle.hasAttribute('role')).to.be.false;
+      expect(handle.hasAttribute('aria-label')).to.be.false;
+    });
+
+    it('becomes a button named by the content when a row with no label takes focus', async () => {
+      const { el, handle } = await renderUnlabeledRow();
+      expect(el.focusHandle()).to.be.true;
+      expect(handle.getAttribute('role')).to.equal('button');
+      expect(handle.getAttribute('aria-label')).to.equal('Hello world');
+    });
+
+    it('stays a plain element when a row has no label and no text', async () => {
+      const { el, handle } = await renderUnlabeledRow(html``);
+      el.focusHandle();
+      expect(handle.hasAttribute('role')).to.be.false;
+    });
+
+    it('stops being a button when a row with no label loses its text', async () => {
+      const { el, handle } = await renderUnlabeledRow();
+      el.focusHandle();
+      el.replaceChildren();
+      el.focusHandle();
+      expect(handle.hasAttribute('role')).to.be.false;
+    });
+
+    it('keeps the role and name it took at focus through a re-render', async () => {
+      const { el, handle } = await renderUnlabeledRow();
+      el.focusHandle();
+      el.hideAvatar = true;
+      await el.updateComplete;
+      expect(handle.getAttribute('role')).to.equal('button');
+      expect(handle.getAttribute('aria-label')).to.equal('Hello world');
+    });
+
+    it('stops being a button when its label is cleared', async () => {
+      const { el, handle } = await renderRow();
+      el.focusHandleLabel = '';
+      await el.updateComplete;
+      expect(handle.hasAttribute('role')).to.be.false;
+      expect(handle.hasAttribute('aria-label')).to.be.false;
+    });
+
+    it('becomes a button when a label arrives later', async () => {
+      const { el, handle } = await renderUnlabeledRow();
+      el.focusHandleLabel = 'Assistant said';
+      await el.updateComplete;
+      expect(handle.getAttribute('role')).to.equal('button');
       expect(handle.getAttribute('aria-label')).to.equal('Assistant said');
     });
 

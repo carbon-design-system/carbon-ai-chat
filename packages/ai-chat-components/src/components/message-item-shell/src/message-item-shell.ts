@@ -120,6 +120,10 @@ class CDSAIChatMessageItemShell extends LitElement {
    * Who said the message, such as "Assistant said", in the user's language.
    * It leads the label a screen reader reads when the row takes focus, and
    * the row's content follows it.
+   *
+   * Without it, the focus handle has no role until `focusHandle()` names it
+   * by the row's content, so assistive tech isn't shown a button with no
+   * name.
    */
   @property({ attribute: 'focus-handle-label' })
   focusHandleLabel = '';
@@ -257,7 +261,15 @@ class CDSAIChatMessageItemShell extends LitElement {
     this._getDefaultSlot()
       ?.assignedNodes({ flatten: true })
       .forEach((node) => nodeToText(node, strings));
-    handle.setAttribute('aria-label', strings.join(' '));
+    const label = strings.join(' ');
+    // A button needs a name. With no focusHandleLabel the name comes from the
+    // row's text, so the role is set here as well as in render().
+    if (label) {
+      handle.setAttribute('role', 'button');
+    } else {
+      handle.removeAttribute('role');
+    }
+    handle.setAttribute('aria-label', label);
     handle.focus();
     return this.shadowRoot?.activeElement === handle;
   }
@@ -359,7 +371,7 @@ class CDSAIChatMessageItemShell extends LitElement {
     return html`
       <div
         class="${blockClass}__focus-handle"
-        role="button"
+        role=${this.focusHandleLabel ? 'button' : nothing}
         tabindex="-1"
         aria-label=${this.focusHandleLabel || nothing}
         @focus=${this._handleFocus}
