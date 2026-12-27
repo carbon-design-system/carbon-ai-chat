@@ -1,26 +1,21 @@
 name: consumer-check
 
 # Packs the packages, installs them in a new project as a customer does, and
-# checks them there. It's slow, so it runs after each merge, and only on the PRs
-# that change how the packages are built, packed, or checked.
+# checks them there. It's slow, so it runs nightly, and only on the PRs that
+# change the check itself.
 on:
+  schedule:
+    # An hour after nightly.yml starts
+    - cron: '0 3 * * *'
+  # GitHub reads a schedule only from the default branch. Until this file is
+  # there, each merge into `next` runs the check instead.
   push:
-    branches: [main, next, release/v*]
+    branches: [next]
   pull_request:
     paths:
-      - 'package.json'
-      - 'package-lock.json'
-      - 'patches/**'
-      - 'packages/*/package.json'
-      - 'packages/*/tsconfig.json'
-      - 'packages/*/custom-elements-manifest.config.js'
-      - 'packages/*/bin/**'
-      - 'packages/*/tasks/**'
-      - 'packages/*/tools/**'
       - 'tools/carbon-v12-consumer/**'
       - 'tools/manifest-consumer/**'
       - '.github/workflows/consumer-check.yml'
-      - '!**/__tests__/**'
 
 permissions:
   contents: read
@@ -31,17 +26,23 @@ concurrency:
 
 jobs:
   carbon-consumer:
-    name: test:carbon-consumer
+    name: test:carbon-consumer${{ matrix.ref && format(' ({0})', matrix.ref) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # An empty ref means the commit that started the run
+        ref: ${{ fromJSON(github.event_name == 'schedule' && '["main", "next"]' || '[""]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
       - name: Use Node.js version from .nvmrc
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'npm'
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
         with:
           path: |
