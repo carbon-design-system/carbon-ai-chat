@@ -122,7 +122,8 @@ class CDSAIChatMessageItemShell extends LitElement {
   /**
    * Who said the message, such as "Assistant said", in the user's language.
    * It leads the label a screen reader reads when the row takes focus, and
-   * the row's content follows it.
+   * the row's content follows it. It also leads the row when
+   * `cds-aichat-messages-shell` announces it.
    */
   @property({ attribute: 'focus-handle-label' })
   focusHandleLabel = '';
@@ -254,15 +255,25 @@ class CDSAIChatMessageItemShell extends LitElement {
     if (!handle) {
       return false;
     }
-    const strings: string[] = this.focusHandleLabel
-      ? [this.focusHandleLabel]
-      : [];
+    handle.setAttribute(
+      'aria-label',
+      [this.focusHandleLabel, this.getContentText()].filter(Boolean).join(' ')
+    );
+    handle.focus();
+    return this.shadowRoot?.activeElement === handle;
+  }
+
+  /**
+   * The row's content as a screen reader would read it, without the label.
+   *
+   * @internal
+   */
+  getContentText(): string {
+    const strings: string[] = [];
     this._getDefaultSlot()
       ?.assignedNodes({ flatten: true })
       .forEach((node) => nodeToText(node, strings));
-    handle.setAttribute('aria-label', strings.join(' '));
-    handle.focus();
-    return this.shadowRoot?.activeElement === handle;
+    return strings.join(' ');
   }
 
   private _getHandle(): HTMLElement | null {

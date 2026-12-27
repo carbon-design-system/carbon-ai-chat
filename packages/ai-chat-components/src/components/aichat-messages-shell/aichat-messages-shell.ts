@@ -7,17 +7,24 @@
  *  @license
  */
 
-import { LitElement, html, nothing } from 'lit';
+import { LitElement, type PropertyValues, html, nothing } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import throttle from 'lodash-es/throttle.js';
 import { prefix } from '../../globals/settings.js';
 import commonStyles from '../../globals/scss/common.scss?lit';
 import { stylesForHost } from '../../globals/utils/host-styles.js';
-import { AriaAnnouncerManager } from '../../globals/utils/aria-announcer-manager.js';
+import {
+  AriaAnnouncerManager,
+  type AriaAnnouncerHandle,
+} from '../../globals/utils/aria-announcer-manager.js';
 import { IS_MOBILE } from '../../globals/utils/browser-utils.js';
 import { getDeepActiveElement } from '../../globals/utils/focus-utils.js';
 import { isHiddenFromFocus } from '../../globals/utils/is-hidden-from-focus.js';
 import styles from './aichat-messages-shell.scss?lit';
+import {
+  MessagesAnnouncementController,
+  warnIfNotChosen,
+} from './messages-announcement-controller.js';
 import {
   MessagesScrollController,
   type PortableMessage,
@@ -55,6 +62,13 @@ const INSTANCE_ATTR = 'data-cds-aichat-messages-shell-id';
 const SCROLL_DOWN_BUTTON_THROTTLE_MS = 200;
 
 /**
+ * How long (ms) an app has to set `announcements` before the development
+ * warning. A server-rendered React list upgrades before hydration sets its
+ * properties.
+ */
+const CHOICE_WARNING_DELAY_MS = 1000;
+
+/**
  * Counter used to generate unique element IDs when the host does not supply one.
  * Each connected instance gets its own suffix, ensuring the CSS var-sheet selectors
  * do not collide across multiple shells on the same page.
@@ -87,6 +101,16 @@ function rowMessageId(row: HTMLElement): string {
 }
 
 /**
+ * Whether the list announces new messages to screen reader users.
+ *
+ * - `on` — the list announces them.
+ * - `off` — the list says nothing about them, so the app must.
+ */
+export type MessagesShellAnnouncements = 'on' | 'off';
+
+const DEFAULT_ANNOUNCEMENTS: MessagesShellAnnouncements = 'off';
+
+/**
  * Details sent with each scroll event from the message list.
  */
 export interface MessagesShellScrollDetail {
@@ -117,6 +141,13 @@ export interface MessagesShellScrollDetail {
  * rows that have a `focusHandle()` method, as `cds-aichat-message-item-shell`
  * does. A row that is `inert`, has `aria-hidden="true"`, or sits inside a
  * subtree that does, is skipped.
+ *
+ * With `announcements="on"`, the list tells screen reader users about new
+ * messages. It reads each reply once, when it's done, after the row's
+ * `focus-handle-label`. A reply is a row with `row-type="response"` or
+ * `data-aichat-response`. Put `data-aichat-history` on rows loaded from
+ * history, and they're never read. It also reads text that appears in the
+ * `error` slot.
  *
  * @experimental
  * @element cds-aichat-messages-shell
@@ -176,6 +207,31 @@ class CDSAIChatMessagesShell extends LitElement {
   @property({ attribute: 'scroll-down-button-label' })
   scrollDownButtonLabel = '';
 
+  /**
+   * Whether the list announces new replies and errors to screen reader users.
+   * The default is `off`. With `off`, your app must announce them. Set it either
+   * way: development builds warn once in the console when it isn't set.
+   */
+  @property()
+  announcements?: MessagesShellAnnouncements;
+
+  /**
+   * What to announce when a reply starts streaming, such as "Assistant is
+   * responding". Provide a translated string for the host's locale. Nothing is
+   * said when it's empty, or when `announcements` is `off`.
+   */
+  @property({ attribute: 'streaming-announcement' })
+  streamingAnnouncement = '';
+
+  /**
+   * An announcer to use in place of the list's own live regions, such as one
+   * from `mountAriaAnnouncer`. Pass one that sits outside the list when
+   * something can make the list `inert`. The list never disconnects it, and
+   * can't take back text it already passed on when `announcements` turns off.
+   */
+  @property({ attribute: false })
+  announcer?: Pick<AriaAnnouncerHandle, 'announce'>;
+
   // --------------------------------------------------------------------------
   // Shadow-DOM element queries
   // --------------------------------------------------------------------------
@@ -217,8 +273,23 @@ class CDSAIChatMessagesShell extends LitElement {
   /** scrollTop captured just before rebuilding the portable-message list, passed to the engine as the pre-commit snapshot for Safari scroll-anchoring restore. */
   private _lastScrollTop: number | null = null;
 
-  /** Reads out a row's label when the user re-requests it with Enter or Space. */
-  private _announcer = new AriaAnnouncerManager();
+  /** Writes to the list's own live regions, when the host passed no `announcer`. */
+  private _ownAnnouncer = new AriaAnnouncerManager();
+
+  /** Decides what to say about messages that arrive. Runs only while `announcements` is on. */
+  private _arrivals = new MessagesAnnouncementController({
+    getRows: () => this._getRows(),
+    getErrorElements: () => this._getSlotted('slot[name="error"]'),
+    getStreamingAnnouncement: () => this.streamingAnnouncement,
+    announce: (text) => {
+      // The property can turn off a moment before `updated` stops the controller.
+      if (this._announcesArrivals()) {
+        this._announce(text);
+      }
+    },
+  });
+
+  private _choiceWarningTimer?: number;
 
   /** The row focus last moved to through this list, or null once focus moved elsewhere. */
   private _navigatedRow: NavigatedRow | null = null;
@@ -339,6 +410,12 @@ class CDSAIChatMessagesShell extends LitElement {
     this._connectEngine();
   }
 
+  protected updated(changed: PropertyValues<this>) {
+    if (changed.has('announcements') && this.isConnected) {
+      this._updateArrivals();
+    }
+  }
+
   /**
    * Set up the per-instance CSS selectors and connect the scroll engine.
    * Called from firstUpdated on first mount and from connectedCallback on
@@ -363,12 +440,11 @@ class CDSAIChatMessagesShell extends LitElement {
     this._scroll.connect();
     this._connectRowObserver();
 
-    this._announcer.connect(
-      Array.from(
-        this.renderRoot.querySelectorAll<HTMLDivElement>(
-          `.${blockClass}__live-region`
-        )
-      )
+    this._connectAnnouncer();
+    this._updateArrivals();
+    this._choiceWarningTimer = window.setTimeout(
+      () => warnIfNotChosen(this.announcements),
+      CHOICE_WARNING_DELAY_MS
     );
   }
 
@@ -385,7 +461,9 @@ class CDSAIChatMessagesShell extends LitElement {
     this.removeEventListener('focusin', this._onFocusIn);
     this.removeEventListener('focusout', this._onFocusOut);
     document.removeEventListener('pointerdown', this._forgetNavigatedRow, true);
-    this._announcer.disconnect();
+    this._arrivals.stop();
+    this._ownAnnouncer.disconnect();
+    window.clearTimeout(this._choiceWarningTimer);
     this._navigatedRow = null;
     this._scroll?.disconnect();
     this._updateScrollDownButton.cancel();
@@ -421,14 +499,18 @@ class CDSAIChatMessagesShell extends LitElement {
     this._portableMessages = this._buildPortableMessages();
     this._scroll?.onHostUpdated(this._lastScrollTop);
     this._connectRowObserver();
+    this._arrivals.sync();
     void this._restoreNavigatedFocus();
   };
 
+  private _getSlotted(slotSelector: string): HTMLElement[] {
+    const slot = this.shadowRoot?.querySelector<HTMLSlotElement>(slotSelector);
+    return (slot?.assignedElements({ flatten: true }) ?? []) as HTMLElement[];
+  }
+
   /** The rows now slotted into the list, in document order. */
   private _getRows(): HTMLElement[] {
-    const slot =
-      this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
-    return (slot?.assignedElements({ flatten: true }) ?? []) as HTMLElement[];
+    return this._getSlotted('slot:not([name])');
   }
 
   private _buildPortableMessages(): PortableMessage[] {
@@ -474,6 +556,46 @@ class CDSAIChatMessagesShell extends LitElement {
           'data-aichat-response',
         ],
       });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Announcements
+  // --------------------------------------------------------------------------
+
+  private _announcesArrivals(): boolean {
+    return (this.announcements ?? DEFAULT_ANNOUNCEMENTS) === 'on';
+  }
+
+  private _announce(text: string): void {
+    (this.announcer ?? this._ownAnnouncer).announce(text);
+  }
+
+  /** Starts with empty live regions and nothing waiting to be said. */
+  private _connectAnnouncer(): void {
+    this._ownAnnouncer.disconnect();
+    const regions = Array.from(
+      this.renderRoot.querySelectorAll<HTMLDivElement>(
+        `.${blockClass}__live-region`
+      )
+    );
+    regions.forEach((region) => {
+      region.textContent = '';
+    });
+    this._ownAnnouncer.connect(regions);
+  }
+
+  /** Starts or stops the controller to match `announcements`. */
+  private _updateArrivals(): void {
+    const on = this._announcesArrivals();
+    if (on === this._arrivals.active) {
+      return;
+    }
+    if (on) {
+      this._arrivals.start();
+    } else {
+      this._arrivals.stop();
+      this._connectAnnouncer();
     }
   }
 
@@ -631,7 +753,7 @@ class CDSAIChatMessagesShell extends LitElement {
   };
 
   private _onRowAnnounce = (event: Event): void => {
-    this._announcer.announce(
+    this._announce(
       (event as CustomEvent<MessageItemShellAnnounceDetail>).detail.message
     );
   };
@@ -856,7 +978,11 @@ class CDSAIChatMessagesShell extends LitElement {
         </div>
       </div>
       ${this._renderScrollHandle(this.bottomHandleLabel, this._onBottomHandleClick)}
-      <slot name="error" class="${blockClass}__error"></slot>
+      <slot
+        name="error"
+        class="${blockClass}__error"
+        @slotchange=${() => this._arrivals.sync()}></slot>
+      <div class="${blockClass}__live-region" aria-live="polite"></div>
       <div class="${blockClass}__live-region" aria-live="polite"></div>
       <div class="${blockClass}__live-region" aria-live="polite"></div>
     `;
