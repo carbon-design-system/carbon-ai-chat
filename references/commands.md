@@ -36,6 +36,8 @@ Load this when you need to build, watch, lint, format, test, or run an example/S
 
 There is no per-file variant. `format:write` is `--cache`d, so re-running it across the repo after a one-file edit is cheap; passing a path (`npm run format:write -- src/foo.ts`) appends to the globs rather than narrowing them, and formats everything anyway.
 
+The checks that install the packed packages into temporary projects delete them after a pass and keep them after a failure. To keep them after a pass, set `CAIC_KEEP_CONSUMERS=1`.
+
 Which gate to run before shipping a change → [definition-of-done.md](definition-of-done.md).
 
 ## Build preflight

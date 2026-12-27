@@ -7,25 +7,22 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import {
-  mkdtemp,
-  mkdir,
-  readFile,
-  realpath,
-  writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import ts from 'typescript';
 import { readSource } from '../../packages/ai-chat-components/tasks/manifest-source.js';
 import { readWrappers } from '../../packages/ai-chat-components/tasks/manifest-wrappers.js';
+import {
+  createConsumerFolder,
+  markCheckPassed,
+} from '../packed-consumer-lib.mjs';
 import { reactContractSource } from './react-contracts.mjs';
 
 const run = promisify(execFile);
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const directory = await mkdtemp(join(tmpdir(), 'caic-react-types-'));
+const directory = createConsumerFolder('caic-react-types-');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 console.log(`Packed React type evidence: ${directory}`);
 const lock = JSON.parse(await readFile(join(repository, 'package-lock.json')));
@@ -158,3 +155,4 @@ for (const major of [17, 18, 19]) {
     JSON.stringify({ versions, exports: wrappers.length }, null, 2)
   );
 }
+markCheckPassed();

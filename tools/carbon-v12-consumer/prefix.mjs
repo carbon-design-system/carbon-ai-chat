@@ -13,7 +13,6 @@ import {
   copyFile,
   cp,
   mkdir,
-  mkdtemp,
   readFile,
   realpath,
   writeFile,
@@ -21,6 +20,7 @@ import {
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { createConsumerFolder } from '../packed-consumer-lib.mjs';
 import { assertGeneratedTypes } from './prefix-edges.mjs';
 import {
   assertMinimalGeneratedEdges,
@@ -432,10 +432,8 @@ async function runPublicBin(options) {
   return receipt;
 }
 
-async function installHistoricalConsumer({ consumer, runNpm, viteVersion }) {
-  const historical = await mkdtemp(
-    join(dirname(consumer), 'carbon-prefix-historical-')
-  );
+async function installHistoricalConsumer({ runNpm, viteVersion }) {
+  const historical = createConsumerFolder('carbon-prefix-historical-');
   console.log(`Historical prefix consumer evidence: ${historical}`);
   await writeFile(
     join(historical, 'package.json'),
@@ -538,9 +536,7 @@ async function historicalConsumer(options) {
 }
 
 async function installDirectConsumer({ consumer, runNpm, viteVersion }) {
-  const direct = await mkdtemp(
-    join(dirname(consumer), 'carbon-prefix-components-only-')
-  );
+  const direct = createConsumerFolder('carbon-prefix-components-only-');
   console.log(`Components-only prefix consumer evidence: ${direct}`);
   const current = await json(join(consumer, 'package.json'));
   const dependencies = { ...current.dependencies };
