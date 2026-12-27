@@ -20,7 +20,7 @@ The root `npm run test:manifest-consumer` checks packed discovery, shipped refer
 It runs from the root test gate. Run it after a fresh build; it does not build the packages itself (see the [build preflight](../../../references/commands.md#build-preflight)).
 The GitHub components test job runs it too. Run it before opening a PR that changes manifest inputs.
 The root `npm run test:carbon-consumer` installs the packed packages with the Carbon v12 prereleases. It runs the same reference and host parity checks as `test:manifest-consumer`, against the hosts that the v12 build registers in the browser.
-In CI it has its own workflow, `consumer-check.yml`, which runs nightly, and only on the PRs that change the check itself. Until that workflow is on `main`, it runs after each merge into `next` instead of nightly. If your change could break an installed package, run the check yourself.
+In CI it has its own workflow, `consumer-check.yml`, which runs nightly, and only on the PRs that change the check itself. If your change could break an installed package, run the check yourself.
 Its negative mutations catch missing or duplicate fields, lost host overrides, and optional callback type errors.
 
 ## Steps for a config or host change

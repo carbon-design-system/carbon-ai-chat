@@ -1,17 +1,17 @@
 name: consumer-check
 
-# Packs the packages, installs them in a new project as a customer does, and
-# checks them there. It's slow, so it runs nightly, and only on the PRs that
-# change the check itself.
+# Packs the packages on `next`, installs them in a new project as a customer
+# does, and checks them there. It's slow, so it runs nightly, and only on the PRs
+# that change the check itself.
+#
+# GitHub runs a schedule only from the default branch's copy of this file, so keep
+# the copies on `main` and `next` the same. `main` doesn't have this check yet.
 on:
   schedule:
     # An hour after nightly.yml starts
     - cron: '0 3 * * *'
-  # GitHub reads a schedule only from the default branch. Until this file is
-  # there, each merge into `next` runs the check instead.
-  push:
-    branches: [next]
   pull_request:
+    branches: [next]
     paths:
       - 'tools/carbon-v12-consumer/**'
       - 'tools/manifest-consumer/**'
@@ -26,18 +26,13 @@ concurrency:
 
 jobs:
   carbon-consumer:
-    name: test:carbon-consumer${{ matrix.ref && format(' ({0})', matrix.ref) }}
+    name: test:carbon-consumer
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        # An empty ref means the commit that started the run
-        ref: ${{ fromJSON(github.event_name == 'schedule' && '["main", "next"]' || '[""]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ matrix.ref }}
+          ref: ${{ github.event_name == 'schedule' && 'next' || github.ref }}
       - name: Use Node.js version from .nvmrc
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
