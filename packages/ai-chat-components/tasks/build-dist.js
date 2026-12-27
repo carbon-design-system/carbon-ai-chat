@@ -22,6 +22,7 @@ import replace from '@rollup/plugin-replace';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import terser from '@rollup/plugin-terser';
 import typescript from '@rollup/plugin-typescript';
+import ts from 'typescript';
 import fixHostPseudo from '../tools/postcss-fix-host-pseudo.js';
 import license from '../tools/rollup-plugin-license.js';
 import litSCSS from '../tools/rollup-plugin-lit-scss.js';
@@ -55,6 +56,14 @@ const componentEntries = {
   'user-avatar.min': 'src/components/aichat-user-avatar/index.ts',
   'video-player.min': 'src/components/aichat-video-player/index.ts',
   'workspace-shell.min': 'src/components/aichat-workspace-shell/index.ts',
+};
+
+// The Rollup plugin always starts a TypeScript watch program, and never closes
+// it when the first type check fails. Its file watchers would then keep a failed
+// build running. Without these two methods, TypeScript watches nothing.
+const typescriptWithoutWatchers = {
+  ...ts,
+  sys: { ...ts.sys, watchFile: undefined, watchDirectory: undefined },
 };
 
 /**
@@ -112,6 +121,7 @@ function getRollupConfig() {
         sourceMap: true,
       }),
       typescript({
+        typescript: typescriptWithoutWatchers,
         noEmitOnError: true,
         declaration: false,
         compilerOptions: {
@@ -144,5 +154,7 @@ function getRollupConfig() {
 
 buildDist().catch((error) => {
   console.error(error);
-  process.exit(1);
+  // Not process.exit(): in Node 24 it can deadlock with a V8 compile thread that
+  // is waiting for the main thread to collect garbage.
+  process.exitCode = 1;
 });
