@@ -21,7 +21,10 @@ import { IS_MOBILE } from '../../globals/utils/browser-utils.js';
 import { getDeepActiveElement } from '../../globals/utils/focus-utils.js';
 import { isHiddenFromFocus } from '../../globals/utils/is-hidden-from-focus.js';
 import styles from './aichat-messages-shell.scss?lit';
-import { MessagesAnnouncementController } from './messages-announcement-controller.js';
+import {
+  MessagesAnnouncementController,
+  warnIfNotChosen,
+} from './messages-announcement-controller.js';
 import {
   MessagesScrollController,
   type PortableMessage,
@@ -57,6 +60,13 @@ const INSTANCE_ATTR = 'data-cds-aichat-messages-shell-id';
  * (SCROLL_NOTIFICATION_THROTTLE_MS in MessagesComponent.tsx).
  */
 const SCROLL_DOWN_BUTTON_THROTTLE_MS = 200;
+
+/**
+ * How long (ms) an app has to set `announcements` before the development
+ * warning. A server-rendered React list upgrades before hydration sets its
+ * properties.
+ */
+const CHOICE_WARNING_DELAY_MS = 1000;
 
 /**
  * Counter used to generate unique element IDs when the host does not supply one.
@@ -199,7 +209,8 @@ class CDSAIChatMessagesShell extends LitElement {
 
   /**
    * Whether the list announces new replies and errors to screen reader users.
-   * The default is `off`. With `off`, your app must announce them.
+   * The default is `off`. With `off`, your app must announce them. Set it either
+   * way: development builds warn once in the console when it isn't set.
    */
   @property()
   announcements?: MessagesShellAnnouncements;
@@ -277,6 +288,8 @@ class CDSAIChatMessagesShell extends LitElement {
       }
     },
   });
+
+  private _choiceWarningTimer?: number;
 
   /** The row focus last moved to through this list, or null once focus moved elsewhere. */
   private _navigatedRow: NavigatedRow | null = null;
@@ -379,6 +392,10 @@ class CDSAIChatMessagesShell extends LitElement {
     this.addEventListener('focusin', this._onFocusIn);
     this.addEventListener('focusout', this._onFocusOut);
     document.addEventListener('pointerdown', this._forgetNavigatedRow, true);
+    this._choiceWarningTimer = window.setTimeout(
+      () => warnIfNotChosen(this.announcements),
+      CHOICE_WARNING_DELAY_MS
+    );
 
     // Create the engine immediately so onHostUpdated calls before first render
     // are safely buffered (the engine guards with `this.disconnected`). The
@@ -446,6 +463,7 @@ class CDSAIChatMessagesShell extends LitElement {
     document.removeEventListener('pointerdown', this._forgetNavigatedRow, true);
     this._arrivals.stop();
     this._ownAnnouncer.disconnect();
+    window.clearTimeout(this._choiceWarningTimer);
     this._navigatedRow = null;
     this._scroll?.disconnect();
     this._updateScrollDownButton.cancel();

@@ -305,7 +305,7 @@ Some undocumented implementation fields are now `private`, such as the history t
 
 ## The message list can announce new messages
 
-`cds-aichat-messages-shell`, or `MessagesShell` in React, can now tell screen reader users about new replies and errors. It starts off, so nothing changes until you turn it on.
+`cds-aichat-messages-shell`, or `MessagesShell` in React, can now tell screen reader users about new replies and errors. It starts off, so users hear no change until you turn it on. Until you set `announcements` to `on` or `off`, development builds log one console warning per page load.
 
 To turn it on, set `announcements="on"` and remove your own announcements for the same messages, or users hear them twice:
 

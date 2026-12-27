@@ -8,6 +8,7 @@
  */
 
 import type { LitElement } from 'lit';
+import { isDevelopment } from '../../globals/register.js';
 import { prefix } from '../../globals/settings.js';
 import { nodeToText } from '../../globals/utils/node-to-text.js';
 
@@ -327,4 +328,29 @@ export class MessagesAnnouncementController {
     }
     this._errorText = errorText;
   }
+}
+
+let warnedNotChosen = false;
+
+/**
+ * Tells the developer, once per page, that nobody chose who announces new
+ * messages. Silence looks like nothing is wrong.
+ *
+ * @internal
+ */
+export function warnIfNotChosen(announcements: unknown): void {
+  if (
+    warnedNotChosen ||
+    announcements === 'on' ||
+    announcements === 'off' ||
+    !isDevelopment()
+  ) {
+    return;
+  }
+  warnedNotChosen = true;
+  globalThis.console?.warn(
+    `[@carbon/ai-chat-components] "announcements" isn't "on" or "off" on <${prefix}-aichat-messages-shell>, ` +
+      `so the list doesn't announce new replies or errors to screen reader users. ` +
+      `Set it to "on" to have the list announce them, or to "off" if your app announces them itself.`
+  );
 }

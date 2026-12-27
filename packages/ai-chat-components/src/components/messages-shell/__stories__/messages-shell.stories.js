@@ -49,7 +49,7 @@ export const Default = {
       control: 'select',
       options: ['on', 'off'],
       description:
-        'Whether the list announces new replies and errors to screen reader users. When it is not set, it is off.',
+        'Whether the list announces new replies and errors to screen reader users. When it is not set, it is off, and development builds warn in the console.',
     },
     '@cds-aichat-messages-shell-scroll': {
       action: 'scroll',
