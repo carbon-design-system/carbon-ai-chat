@@ -115,6 +115,21 @@ function sameSources(
   );
 }
 
+/**
+ * Gives a state the messages prepared for the state before it. Without this, a state that no snapshot
+ * was made of could prepare its own later, after a newer state's, and the next one would get new objects.
+ */
+function shareEntry<V>(
+  entries: WeakMap<ConversationState, V>,
+  previous: ConversationState,
+  current: ConversationState
+): void {
+  const entry = entries.get(previous);
+  if (entry) {
+    entries.set(current, entry);
+  }
+}
+
 function messageSlices(state: ConversationState): MessageSlices {
   return {
     messageIDs: state.assistantMessageState.messageIDs,
@@ -223,15 +238,18 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
   },
   {
     name: 'pendingUploads',
+    // The store copies these lists when no file changed, so compare the files, not the lists.
     sources: (state) => {
-      const input = selectInputState(state);
-      return [input.pendingUploads, input.files];
+      const { pendingUploads, files } = selectInputState(state);
+      return [...pendingUploads, ...files];
     },
-    project: ([uploads, deskFiles]) =>
-      Object.freeze([
-        ...(uploads as TrackedUpload[]).map(publicPendingUpload),
-        ...(deskFiles as FileUpload[]).map(publicDeskFile),
-      ]),
+    project: (_files, state) => {
+      const { pendingUploads, files } = selectInputState(state);
+      return Object.freeze([
+        ...pendingUploads.map(publicPendingUpload),
+        ...files.map(publicDeskFile),
+      ]);
+    },
   },
   {
     name: 'hasInFlightUploads',
@@ -337,6 +355,10 @@ export class PublicStateSnapshotCache {
     previous: ConversationState,
     current: ConversationState
   ): boolean {
+    if (sameMessageReferences(previous, current)) {
+      shareEntry(this.preparedMessages, previous, current);
+      shareEntry(this.itemPlans, previous, current);
+    }
     return this.definitions.every(
       (definition) =>
         (MESSAGE_FIELDS.has(definition.name) &&
