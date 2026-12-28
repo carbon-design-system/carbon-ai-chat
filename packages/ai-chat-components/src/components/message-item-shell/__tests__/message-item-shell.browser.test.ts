@@ -8,6 +8,7 @@
  */
 
 import { fixture, html, expect, oneEvent, aTimeout } from '@open-wc/testing';
+import type { TemplateResult } from 'lit';
 import prefix from '../../../globals/settings.js';
 import '../index.js';
 import '../../message-byline/index.js';
@@ -230,6 +231,64 @@ describe('cds-aichat-message-item-shell', () => {
       expect(getComputedStyle(body).paddingInlineStart).to.not.equal(
         withAvatar
       );
+    });
+
+    describe('several children in a slot', () => {
+      const ROW_WIDTH = 480;
+
+      /** Mounts a row and returns the box of each child. */
+      async function childBoxes(
+        rowType: (typeof rowTypes)[number],
+        children: TemplateResult
+      ) {
+        const el = await fixture<HTMLElement>(html`
+          <cds-aichat-message-item-shell
+            row-type=${rowType}
+            style="inline-size: ${ROW_WIDTH}px"
+            >${children}</cds-aichat-message-item-shell
+          >
+        `);
+        return [...el.children].map((child) => child.getBoundingClientRect());
+      }
+
+      for (const rowType of rowTypes) {
+        it(`stacks blocks in a ${rowType} row`, async () => {
+          const [first, second] = await childBoxes(
+            rowType,
+            html`<div>First</div>
+              <div>Second</div>`
+          );
+          expect(second.top).to.equal(first.bottom);
+          expect(second.left).to.equal(first.left);
+        });
+
+        it(`keeps inline content on one line in a ${rowType} row`, async () => {
+          const [first, second] = await childBoxes(
+            rowType,
+            html`<span>First</span><span>Second</span>`
+          );
+          expect(second.top).to.equal(first.top);
+          expect(second.left).to.be.closeTo(first.right, 1);
+          // Neither one is stretched to fill the row.
+          expect(first.width + second.width).to.be.lessThan(ROW_WIDTH / 2);
+        });
+      }
+
+      it('keeps footer items at their own width in a response row', async () => {
+        const [first, second] = await childBoxes(
+          'response',
+          html`<button slot="footer">Copy</button
+            ><button slot="footer">Share</button>`
+        );
+        expect(second.left).to.be.closeTo(first.right, 1);
+        expect(first.width + second.width).to.be.lessThan(ROW_WIDTH / 2);
+      });
+
+      it('gives a block in a response row the full column', async () => {
+        const [only] = await childBoxes('response', html`<div>Only</div>`);
+        // The row less its insets: 48px at the start and 16px at the end.
+        expect(only.width).to.equal(ROW_WIDTH - 64);
+      });
     });
   });
 

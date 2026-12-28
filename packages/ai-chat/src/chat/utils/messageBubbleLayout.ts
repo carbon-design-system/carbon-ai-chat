@@ -16,7 +16,7 @@ import {
  * Maximum width a bubble's content may grow inside the message column.
  *
  * - `none`: no cap; the bubble sizes to its content.
- * - `reduced`: narrower than the column, leaving space beside the content.
+ * - `reduced`: an image's bubble, the full width of the column.
  * - `fill`: the full width of the column.
  * - `contain`: the full width of the column, clipping overflow so long content
  *   cannot widen the bubble.
