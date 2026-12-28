@@ -424,7 +424,8 @@ class HydrationService {
   }
 
   /**
-   * Remove any record of the current session from the browser's SessionStorage.
+   * Resets the saved session and removes its record from the browser's sessionStorage. With
+   * `keepOpenState`, the reset record stays, with the window's state.
    *
    * @param keepOpenState We can optionally just keep around if the chat is currently open or not.
    */
@@ -435,16 +436,21 @@ class HydrationService {
 
     this.serviceManager.messageCoordinator.clearAllIncomingWrites();
 
-    this.serviceManager.store.dispatch(
-      actions.resetPersistedState(keepOpenState)
-    );
-
-    // The store subscription saves the reset synchronously, so the record is cleared after the
-    // dispatch; it's saved again at the next change. When the host owns persistence there is no
-    // sessionStorage to clear, and the reset flows to its onStateChange callback like any other change.
+    // When the host owns persistence there is no sessionStorage to clear, and the reset flows to its
+    // onStateChange callback like any other change.
     const { persistedState } = store.getState().config.public;
-    if (!persistedState?.initialState && !persistedState?.onStateChange) {
-      this.serviceManager.userSessionStorageService?.clearSession();
+    const storage =
+      persistedState?.initialState || persistedState?.onStateChange
+        ? undefined
+        : this.serviceManager.userSessionStorageService;
+
+    // A chat that has shut down ignores the reset and saves nothing, so its record is cleared first.
+    storage?.clearSession();
+    store.dispatch(actions.resetPersistedState(keepOpenState));
+    // The store subscription saved the reset synchronously. With `keepOpenState` that record stays, so
+    // the window is still open or closed after a page reload. Otherwise the next change saves one.
+    if (!keepOpenState) {
+      storage?.clearSession();
     }
   }
 

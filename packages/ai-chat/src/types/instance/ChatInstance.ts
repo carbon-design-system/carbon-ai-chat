@@ -329,9 +329,11 @@ interface ChatActions {
   serviceDesk: ChatInstanceServiceDeskActions;
 
   /**
-   * Resets the saved session to its defaults and removes its record from the browser's sessionStorage. The chat saves
-   * a new record at its next change. With {@link PublicConfig.persistedState} set, nothing touches sessionStorage:
-   * the reset goes to {@link PersistedStateConfig.onStateChange} like any other change.
+   * Resets the saved session to its defaults. Without `keepOpenState`, it also removes the session's record from the
+   * browser's sessionStorage, and the chat saves a new one at its next change. With `keepOpenState` true, it saves the
+   * reset session at once, along with whether the main window is open. After a page reload, the window is then open or
+   * closed as it was before. With {@link PublicConfig.persistedState} set, nothing touches sessionStorage: the reset
+   * goes to {@link PersistedStateConfig.onStateChange} like any other change.
    *
    * It also does the following:
    * - Closes the main window to the launcher, unless `keepOpenState` is true. This fires
