@@ -136,7 +136,7 @@ The list has no wording of its own. Supply both phrases in the user's language.
 | A reply is done | The row's `focusHandleLabel`, then its text, once. Rows that share a `data-message-id` say the label once. |
 | Text appears or changes in the `error` slot | The text |
 | The user's own message, history, or a finished reply that was there when the list first rendered | Nothing |
-| A `SystemMessage` row | Nothing. It has `role="status"`, so it announces itself. |
+| A `SystemMessage` row | Nothing. It relies on its own `role="status"`, which some screen readers can miss. |
 
 | On a row | Meaning |
 | --- | --- |
@@ -152,6 +152,8 @@ Render the list before the first reply arrives, because it doesn't read what's a
 If a row holds your own custom element, define that element before you add the row. Otherwise the list can read the row before the element draws.
 
 If you turn the list's announcements on, remove your own for the same messages, or they're read twice. Don't put `role="alert"` or `aria-live` on content in the `error` slot for the same reason. The list doesn't announce typing, sending, or errors you show elsewhere.
+
+VoiceOver in Safari doesn't read a `SystemMessage` added to the page. If users need to hear one, announce its text from your own live region and set `role="none"` on the message. Otherwise other screen readers can read it twice.
 
 To use your own live regions, set `announcer` to an announcer from `mountAriaAnnouncer`. Do this when a panel can make the list `inert`, because some screen readers ignore live regions inside inert content. Text the list already passed to your announcer is still read if you then turn announcements off.
 
