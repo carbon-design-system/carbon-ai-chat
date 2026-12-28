@@ -24,7 +24,14 @@ export interface DefineCustomElementOptions {
   registry?: CustomElementRegistry;
 }
 
-function isDevelopment(): boolean {
+/**
+ * Whether this is a development build, so a warning helps the developer.
+ *
+ * It lives here because this file must load on its own, with no imports.
+ *
+ * @internal
+ */
+export function isDevelopment(): boolean {
   try {
     return process.env.NODE_ENV === 'development';
   } catch {

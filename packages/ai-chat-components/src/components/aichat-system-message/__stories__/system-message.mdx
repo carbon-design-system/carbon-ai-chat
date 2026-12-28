@@ -55,7 +55,7 @@ document.querySelector('cds-aichat-system-message').icon = Headset16;
 
 ## Accessibility
 
-The host element gets `role="status"` unless you set a role yourself. That role already announces changes politely, so the element adds no `aria-live` attribute. The icon is decorative and hidden from assistive technology, so the text must carry the full meaning.
+The host element gets `role="status"` unless you set a role yourself. That role announces the text politely, so the element adds no `aria-live` attribute. VoiceOver in Safari doesn't read a message that is added to the page. If users need to hear it, announce the text from your own live region and set `role="none"` on the message, so other screen readers don't read it twice. The icon is decorative and hidden from assistive technology, so the text must carry the full meaning.
 
 ## Component API
 

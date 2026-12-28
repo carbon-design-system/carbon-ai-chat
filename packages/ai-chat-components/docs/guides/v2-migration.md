@@ -303,6 +303,23 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## The message list can announce new messages
+
+`cds-aichat-messages-shell`, or `MessagesShell` in React, can now tell screen reader users about new replies and errors. It starts off, so users hear no change until you turn it on. Until you set `announcements` to `on` or `off`, development builds log one console warning per page load.
+
+To turn it on, set `announcements="on"` and remove your own announcements for the same messages, or users hear them twice:
+
+```diff
+- <cds-aichat-messages-shell>
++ <cds-aichat-messages-shell
++   announcements="on"
++   streaming-announcement="Assistant is responding">
+```
+
+The list reads a row with `row-type="response"` once, after its `focus-handle-label`. Put `data-aichat-streaming` on a row while its reply arrives, and `data-aichat-history` on rows loaded from history. Otherwise the list reads the first words of a streamed reply, or old messages.
+
+If your app makes its own announcements, set `announcements="off"`.
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.

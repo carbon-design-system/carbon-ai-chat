@@ -38,12 +38,18 @@ export const Default = {
   args: {
     ...DefaultWC.args,
   },
-  render: ({ topHandleLabel, bottomHandleLabel, scrollDownButtonLabel }) => (
+  render: ({
+    topHandleLabel,
+    bottomHandleLabel,
+    scrollDownButtonLabel,
+    announcements,
+  }) => (
     <div className={`${storyClass}-container`}>
       <MessagesShell
         topHandleLabel={topHandleLabel}
         bottomHandleLabel={bottomHandleLabel}
         scrollDownButtonLabel={scrollDownButtonLabel}
+        announcements={announcements}
         onMessagesShellScroll={(e) => action('scroll')(e.detail)}>
         <div slot="notifications" className={`${storyClass}-notification`}>
           Notification slot — e.g. human-agent banner
@@ -76,11 +82,12 @@ export const NoContent = {
   args: {
     ...NoContentWC.args,
   },
-  render: ({ topHandleLabel, bottomHandleLabel }) => (
+  render: ({ topHandleLabel, bottomHandleLabel, announcements }) => (
     <div className={`${storyClass}-container`}>
       <MessagesShell
         topHandleLabel={topHandleLabel}
         bottomHandleLabel={bottomHandleLabel}
+        announcements={announcements}
       />
     </div>
   ),
@@ -101,7 +108,7 @@ export const KeyboardNavigation = {
     ...manifestEventArgTypes(MessagesShell),
   },
   args: { ...KeyboardNavigationWC.args },
-  render: ({ topHandleLabel, bottomHandleLabel }) => {
+  render: ({ topHandleLabel, bottomHandleLabel, announcements }) => {
     const ref = React.useRef(null);
     return (
       <>
@@ -115,6 +122,7 @@ export const KeyboardNavigation = {
             ref={ref}
             topHandleLabel={topHandleLabel}
             bottomHandleLabel={bottomHandleLabel}
+            announcements={announcements}
             onMessagesShellExit={() => action('exit')()}>
             {placeholderMessages.map((msg, index) => (
               <MessageItemShell

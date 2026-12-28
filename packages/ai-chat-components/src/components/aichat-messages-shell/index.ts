@@ -11,7 +11,10 @@ import { defineCustomElement } from '../../globals/register.js';
 import CDSAIChatMessagesShell from './aichat-messages-shell.js';
 
 export { CDSAIChatMessagesShell };
-export type { MessagesShellScrollDetail } from './aichat-messages-shell.js';
+export type {
+  MessagesShellAnnouncements,
+  MessagesShellScrollDetail,
+} from './aichat-messages-shell.js';
 export { MessagesScrollController } from './messages-scroll-controller.js';
 export type {
   PortableMessage,
