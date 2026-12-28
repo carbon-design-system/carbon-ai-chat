@@ -45,6 +45,12 @@ export const Default = {
       description:
         'Accessible label for the built-in scroll-to-bottom button. The button appears automatically when the user scrolls more than 60 px from the bottom. Leave empty to hide it.',
     },
+    announcements: {
+      control: 'select',
+      options: ['on', 'off'],
+      description:
+        'Whether the list announces new replies and errors to screen reader users. When it is not set, it is off.',
+    },
     '@cds-aichat-messages-shell-scroll': {
       action: 'scroll',
       control: 'none',
@@ -54,6 +60,7 @@ export const Default = {
   args: {
     ...handleLabelArgs,
     scrollDownButtonLabel: 'Scroll to bottom',
+    announcements: 'on',
   },
   render: (args) => html`
     <div class="${storyClass}-container">
@@ -61,6 +68,7 @@ export const Default = {
         top-handle-label=${args.topHandleLabel}
         bottom-handle-label=${args.bottomHandleLabel}
         scroll-down-button-label=${args.scrollDownButtonLabel}
+        announcements=${args.announcements}
         @cds-aichat-messages-shell-scroll=${(e) => action('scroll')(e.detail)}>
         <div slot="notifications" class="${storyClass}-notification">
           Notification slot — e.g. human-agent banner
@@ -99,7 +107,8 @@ export const NoContent = {
     <div class="${storyClass}-container">
       <cds-aichat-messages-shell
         top-handle-label=${args.topHandleLabel}
-        bottom-handle-label=${args.bottomHandleLabel}>
+        bottom-handle-label=${args.bottomHandleLabel}
+        announcements=${args.announcements}>
       </cds-aichat-messages-shell>
     </div>
   `,
@@ -114,13 +123,14 @@ export const KeyboardNavigation = {
   argTypes: {
     topHandleLabel: Default.argTypes.topHandleLabel,
     bottomHandleLabel: Default.argTypes.bottomHandleLabel,
+    announcements: Default.argTypes.announcements,
     '@cds-aichat-messages-shell-exit': {
       action: 'exit',
       control: 'none',
       table: { category: 'events' },
     },
   },
-  args: { ...handleLabelArgs },
+  args: { ...handleLabelArgs, announcements: 'on' },
   render: (args) => html`
     <button
       type="button"
@@ -134,6 +144,7 @@ export const KeyboardNavigation = {
       <cds-aichat-messages-shell
         top-handle-label=${args.topHandleLabel}
         bottom-handle-label=${args.bottomHandleLabel}
+        announcements=${args.announcements}
         @cds-aichat-messages-shell-exit=${() => action('exit')()}>
         ${map(
           placeholderMessages,
