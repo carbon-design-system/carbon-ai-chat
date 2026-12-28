@@ -26,3 +26,8 @@ $blockClass: #{$prefix}-carousel;
     inline-size: 100%;
   }
 }
+
+// Next points toward the end side, and Previous toward the start side.
+:host(:dir(rtl)) .#{$blockClass}__controls cds-icon-button svg {
+  transform: scaleX(-1);
+}

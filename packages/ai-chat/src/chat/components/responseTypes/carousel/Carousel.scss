@@ -14,3 +14,44 @@
 .carousel-container-inner:not(.carousel__view-stack) > :not(:first-child) {
   display: none;
 }
+
+// Carbon places each slide after the wrapper's end edge, which follows the
+// text direction, then moves it with `translateX`, which doesn't. Right to left,
+// these mirror its moves, or every slide lands outside the wrapper.
+.carousel__view-active:dir(rtl) {
+  transform: translateX(100%);
+}
+
+.carousel__view-in-stack:dir(rtl) {
+  transform: translateX(200%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel__view-recycle-in:dir(rtl) {
+    animation-name: carousel-out-to-active-rtl;
+  }
+
+  .carousel__view-recycle-out:dir(rtl) {
+    animation-name: carousel-active-to-out-rtl;
+  }
+}
+
+@keyframes carousel-out-to-active-rtl {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes carousel-active-to-out-rtl {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
