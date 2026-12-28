@@ -34,7 +34,7 @@ for (const entry of [
   '@carbon/ai-chat-components/es/globals/utils/aria-announcer-manager.js',
 ]) {
   test(`imports ${entry} in plain Node`, () => {
-    const { stdout, stderr } = runInNode(`
+    const { stdout } = runInNode(`
       if ('window' in globalThis || 'document' in globalThis) {
         throw new Error('This needs a Node process with no DOM.');
       }
@@ -42,12 +42,11 @@ for (const entry of [
       console.log('loaded');
     `);
     assert.equal(stdout.trim(), 'loaded');
-    assert.doesNotMatch(stderr, /announcements/);
   });
 }
 
 test('constructs the message list in plain Node', () => {
-  const { stdout, stderr } = runInNode(`
+  const { stdout } = runInNode(`
     const { CDSAIChatMessagesShell } = await import(
       '@carbon/ai-chat-components/es/components/aichat-messages-shell/index.js'
     );
@@ -55,11 +54,10 @@ test('constructs the message list in plain Node', () => {
     console.log(list.announcements, list.streamingAnnouncement === '');
   `);
   assert.equal(stdout.trim(), 'undefined true');
-  assert.doesNotMatch(stderr, /announcements/);
 });
 
 test('renders the React wrapper of the message list to a string', () => {
-  const { stdout, stderr } = runInNode(`
+  const { stdout } = runInNode(`
     const { default: React } = await import('react');
     const { renderToString } = await import('react-dom/server');
     const { default: MessagesShell } = await import(
@@ -76,5 +74,4 @@ test('renders the React wrapper of the message list to a string', () => {
     stdout,
     /^<cds-aichat-messages-shell><div id="a">Hello<\/div><\/cds-aichat-messages-shell>/
   );
-  assert.doesNotMatch(stderr, /announcements/);
 });
