@@ -21,13 +21,14 @@ export default {
   component: UserAvatar,
 };
 
-const render = ({ name, image, label, width, height }) => (
+const render = ({ name, image, label, width, height, backgroundColor }) => (
   <UserAvatar
     name={name ?? ''}
     image={image || undefined}
     label={label || undefined}
     width={width || undefined}
     height={height || undefined}
+    backgroundColor={backgroundColor || undefined}
   />
 );
 

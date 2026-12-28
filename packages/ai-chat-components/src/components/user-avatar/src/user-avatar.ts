@@ -9,7 +9,9 @@
 
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
+import { classMap } from 'lit/directives/class-map.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
+import User16 from '@carbon/icons/es/user/16.js';
 import UserAvatar32 from '@carbon/icons/es/user--avatar/32.js';
 import { carbonElement } from '../../../globals/decorators/index.js';
 import prefix from '../../../globals/settings.js';
@@ -33,6 +35,8 @@ const INITIAL_PATTERN = /^[\x20-\xFE]+$/;
  *
  * @experimental
  * @element cds-aichat-user-avatar
+ * @slot rendericon - Optional custom icon, such as a 16px icon, that replaces
+ * the default user icon. It shows when there is no image and no usable name.
  */
 @carbonElement(blockClass)
 class CDSAIChatUserAvatar extends LitElement {
@@ -70,6 +74,16 @@ class CDSAIChatUserAvatar extends LitElement {
    */
   @property({ type: String })
   height = '';
+
+  /**
+   * Fills the icon with a background color. It takes the same `order-N-color`
+   * values as `background-color` on `cds-user-avatar` in
+   * `@carbon/web-components`, such as `order-2-gray`, and draws a 16px icon in
+   * the inverse icon color. It has no effect on the profile image or the
+   * initial.
+   */
+  @property({ type: String, reflect: true, attribute: 'background-color' })
+  backgroundColor = '';
 
   /** Whether the current `image` failed to load. */
   @state()
@@ -122,15 +136,25 @@ class CDSAIChatUserAvatar extends LitElement {
       </div>`;
     }
 
+    const iconClasses = classMap({
+      [`${blockClass}__icon`]: true,
+      [`${blockClass}__icon--filled`]: Boolean(this.backgroundColor),
+      [`${blockClass}__icon--${this.backgroundColor}`]: Boolean(
+        this.backgroundColor
+      ),
+    });
+
     return html`<div
-      class="${blockClass}__icon"
+      class=${iconClasses}
       role=${role}
       aria-label=${label}
       aria-hidden=${hidden}>
-      ${iconLoader(UserAvatar32, {
-        class: `${blockClass}__icon-svg`,
-        'aria-hidden': 'true',
-      })}
+      <slot name="rendericon">
+        ${iconLoader(this.backgroundColor ? User16 : UserAvatar32, {
+          class: `${blockClass}__icon-svg`,
+          'aria-hidden': 'true',
+        })}
+      </slot>
     </div>`;
   }
 

@@ -154,6 +154,57 @@ describe(blockClass, () => {
     });
   });
 
+  describe('background color', () => {
+    it('has no background by default', async () => {
+      const el = await fixture<CDSAIChatUserAvatar>(
+        html`<cds-aichat-user-avatar></cds-aichat-user-avatar>`
+      );
+      const icon = el.shadowRoot!.querySelector<HTMLElement>(iconSelector)!;
+      expect(icon.classList.contains(`${blockClass}__icon--filled`)).to.be
+        .false;
+      expect(getComputedStyle(icon).backgroundColor).to.equal(
+        'rgba(0, 0, 0, 0)'
+      );
+    });
+
+    it('fills the icon with the chosen color', async () => {
+      const el = await fixture<CDSAIChatUserAvatar>(html`
+        <cds-aichat-user-avatar background-color="order-2-gray">
+        </cds-aichat-user-avatar>
+      `);
+      const icon = el.shadowRoot!.querySelector<HTMLElement>(iconSelector)!;
+      expect(icon.classList.contains(`${blockClass}__icon--order-2-gray`)).to.be
+        .true;
+      // $gray-60
+      expect(getComputedStyle(icon).backgroundColor).to.equal(
+        'rgb(111, 111, 111)'
+      );
+    });
+
+    it('shows a slotted icon in place of the default icon', async () => {
+      const el = await fixture<CDSAIChatUserAvatar>(html`
+        <cds-aichat-user-avatar background-color="order-2-gray">
+          <svg slot="rendericon"></svg>
+        </cds-aichat-user-avatar>
+      `);
+      const slot = el.shadowRoot!.querySelector<HTMLSlotElement>(
+        'slot[name="rendericon"]'
+      )!;
+      expect(slot.assignedElements()).to.have.length(1);
+    });
+
+    it('does not fill an image', async () => {
+      const el = await fixture<CDSAIChatUserAvatar>(html`
+        <cds-aichat-user-avatar
+          image=${VALID_IMAGE}
+          background-color="order-2-gray">
+        </cds-aichat-user-avatar>
+      `);
+      expect(el.shadowRoot!.querySelector(iconSelector)).to.not.exist;
+      expect(el.shadowRoot!.querySelector(imageSelector)).to.exist;
+    });
+  });
+
   describe('size', () => {
     it('has a default size', async () => {
       const el = await fixture<CDSAIChatUserAvatar>(

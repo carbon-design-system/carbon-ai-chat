@@ -57,6 +57,16 @@ function Agent() {
 
 <Canvas of={Stories.WithIcon} />
 
+### Background color
+
+Set `backgroundColor` to fill the icon with a color. The icon draws at 16px in the inverse icon color. Nothing is filled until you set it. Pass your own icon with `slot="rendericon"` to replace the default user icon.
+
+```jsx
+<UserAvatar backgroundColor="order-2-gray" label="Assistant avatar">
+  <MyIcon slot="rendericon" />
+</UserAvatar>
+```
+
 ### Accessible label
 
 Set `label` to a translated string. It becomes the image `alt` text, or the `aria-label` of the initial and icon. With no label, the initial and icon are plain content.

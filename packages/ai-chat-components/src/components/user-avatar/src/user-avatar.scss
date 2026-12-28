@@ -9,10 +9,28 @@
 
 @use '../../../globals/scss/vars' as *;
 @use '@carbon/layout';
+@use '@carbon/styles/scss/colors';
 @use '@carbon/styles/scss/components/button/vars' as button;
+@use '@carbon/styles/scss/theme';
 @use '@carbon/styles/scss/type';
 
 $block-class: #{$prefix}-user-avatar;
+
+// The `background-color` values.
+$background-colors: (
+  order-1-cyan: colors.$cyan-60,
+  order-2-gray: colors.$gray-60,
+  order-3-green: colors.$green-60,
+  order-4-magenta: colors.$magenta-60,
+  order-5-purple: colors.$purple-60,
+  order-6-teal: colors.$teal-60,
+  order-7-cyan: colors.$cyan-80,
+  order-8-gray: colors.$gray-80,
+  order-9-green: colors.$green-80,
+  order-10-magenta: colors.$magenta-80,
+  order-11-purple: colors.$purple-80,
+  order-12-teal: colors.$teal-80,
+);
 
 :host(#{$block-class}) {
   display: inline-block;
@@ -69,4 +87,17 @@ $block-class: #{$prefix}-user-avatar;
   block-size: 100%;
   fill: currentcolor;
   inline-size: 100%;
+}
+
+.#{$block-class}__icon--filled .#{$block-class}__icon-svg,
+.#{$block-class}__icon--filled ::slotted([slot='rendericon']) {
+  block-size: layout.$spacing-05;
+  fill: theme.$icon-inverse;
+  inline-size: layout.$spacing-05;
+}
+
+@each $order, $color in $background-colors {
+  .#{$block-class}__icon--#{$order} {
+    background-color: $color;
+  }
 }
