@@ -105,6 +105,13 @@ const USER_SCROLL_AWAY_THRESHOLD_PX = 50;
 const WINDOW_RESIZE_THROTTLE_MS = 200;
 
 /**
+ * A hidden list that shows again has settled once its size holds still for this many frames. Rows
+ * are laid out for a narrow chat at first, and again once the chat has measured its width, a frame
+ * or two later. Frames rather than time, so a slow device gets as long as it needs.
+ */
+const REOPEN_SETTLED_FRAMES = 10;
+
+/**
  * General auto-scroll operations throttle - triggered by message updates.
  * Balance between responsiveness and avoiding excessive scroll calculations.
  */
@@ -335,6 +342,34 @@ function calculateSpacerDeficit(
   const visibleBottom = finalScrollTop + scrollElement.clientHeight;
 
   return Math.max(0, Math.ceil(visibleBottom - spacerOffset));
+}
+
+/**
+ * Keeps a restored place from going past the end of the messages, which can be shorter than before
+ * the list hid. It never goes above the pin.
+ */
+function limitToContent(
+  scrollTop: number,
+  pinnedScrollTop: number,
+  spacerElem: HTMLElement,
+  scrollElement: HTMLElement
+): number {
+  const contentEnd =
+    spacerElem.getBoundingClientRect().top -
+    scrollElement.getBoundingClientRect().top +
+    scrollElement.scrollTop;
+  return Math.min(
+    scrollTop,
+    Math.max(
+      pinnedScrollTop,
+      Math.ceil(contentEnd) - scrollElement.clientHeight
+    )
+  );
+}
+
+/** True for a list in `display: none`, where every size measures as 0. */
+function isNotDisplayed(scrollElement: HTMLElement): boolean {
+  return scrollElement.clientHeight === 0 && scrollElement.scrollHeight === 0;
 }
 
 function hasActiveStreaming(messages: PortableMessage[]): boolean {
@@ -784,6 +819,32 @@ export class MessagesScrollController {
   private messageResizeObserverState: MessageResizeObserverState | null = null;
 
   /**
+   * The pin from before the chat was hidden, and how far the list was from it, once the list is
+   * laid out again. `isUnknown` marks a place not to restore: the list lost its height before it
+   * was hidden, or the host scrolled it since. `restored` is set once the list is back at its
+   * place, while its rows can still change size. Null once the list has settled.
+   */
+  private placeBeforeHide: {
+    ownerId: string | null;
+    pin: number;
+    offset?: number;
+    isUnknown?: boolean;
+    restored?: { scrollTop: number };
+  } | null = null;
+
+  /** The next frame of `followUntilSettled`. */
+  private settleFrame: number | null = null;
+
+  /** Where the list was last scrolled to, not counting moves while it was hidden or restored. */
+  private lastScrollTop = 0;
+
+  /**
+   * The pin as last measured. `pinnedScrollTop` keeps its older value while the user reads below
+   * the pin, or when something above the rows grows, and is then too old to restore a place from.
+   */
+  private measuredPin = 0;
+
+  /**
    * The id of the message most recently pinned to the top of the visible scroll area.
    * Updated when pinning/re-pinning chooses a different target.
    */
@@ -848,6 +909,15 @@ export class MessagesScrollController {
 
     // Use requestAnimationFrame to avoid ResizeObserver loop errors
     this.scrollPanelObserver = new ResizeObserver(() => {
+      // The rows may not change size with the container, so follow a hidden list here too, and
+      // restore its place before paint.
+      if (
+        !this.isWaitingForHeight() &&
+        this.placeBeforeHide &&
+        this.host.getScrollContainer()?.clientHeight
+      ) {
+        this.handleMessageResize();
+      }
       const generation = this.scrollGeneration;
       requestAnimationFrame(() => {
         if (this.isCurrentScrollWork(generation)) {
@@ -876,11 +946,21 @@ export class MessagesScrollController {
     // Seed the previous-messages baseline so the first onHostUpdated compares
     // against the state present at connect time.
     this.previousMessages = this.host.getMessages();
+
+    // A chat that starts hidden has no resize to note it from.
+    this.isWaitingForHeight();
   }
 
   disconnect(): void {
     this.scrollCounter++;
     this.disconnected = true;
+    if (this.settleFrame !== null) {
+      cancelAnimationFrame(this.settleFrame);
+      this.settleFrame = null;
+    }
+    this.placeBeforeHide = null;
+    this.lastScrollTop = 0;
+    this.measuredPin = 0;
     this.scrollGeneration++;
     this.readingScrollTop = null;
     this.pinnedOwnerId = null;
@@ -992,7 +1072,11 @@ export class MessagesScrollController {
 
   private onContainerResizeThrottled = throttle(
     (counter: number) => {
-      if (counter !== this.scrollCounter || this.disconnected) {
+      if (
+        counter !== this.scrollCounter ||
+        this.disconnected ||
+        this.isWaitingForHeight()
+      ) {
         return;
       }
       // Resize can invalidate both "scroll down" visibility and pin geometry.
@@ -1061,6 +1145,10 @@ export class MessagesScrollController {
     if (scrollElement) {
       scrollElement.scrollTop = 0;
     }
+    this.lastScrollTop = 0;
+    this.measuredPin = 0;
+    this.placeBeforeHide = null;
+    this.isWaitingForHeight();
   }
 
   private getPinnedElement(): HTMLElement | null {
@@ -1082,6 +1170,8 @@ export class MessagesScrollController {
     message: PortableMessage,
     scrollElement: HTMLElement
   ): void {
+    // The chat can hide before its observers run. Note the old pin before a hidden row replaces it.
+    this.isWaitingForHeight();
     const result = pinMessageAndScroll({
       message,
       scrollElement,
@@ -1101,6 +1191,7 @@ export class MessagesScrollController {
     this.pinnedMessageId = result.pinnedMessageId;
     this.pinnedOwnerId = message.messageId ?? this.pinnedOwnerId;
     this.readingScrollTop = null;
+    this.measuredPin = result.scrollTop;
     this.pinnedScrollTop = result.scrollTop;
 
     // Establishing a pin re-engages auto-scroll: a newly pinned message resets any prior
@@ -1146,7 +1237,11 @@ export class MessagesScrollController {
    * Runs synchronously inside a requestAnimationFrame — must only be called from within one.
    */
   private executeRecalculateSpacer(scrollElement: HTMLElement): void {
-    if (this.reconcileReadingPosition()) {
+    if (
+      this.isWaitingForHeight() ||
+      isNotDisplayed(scrollElement) ||
+      this.reconcileReadingPosition()
+    ) {
       return;
     }
     const result = recalculatePinnedMessageSpacer({
@@ -1171,7 +1266,23 @@ export class MessagesScrollController {
   private handleUserScroll = (): void => {
     const scrollElement = this.host.getScrollContainer();
     const pinnedElement = this.getPinnedElement();
-    if (!scrollElement || (!pinnedElement && !this.hasRetainedOwner())) {
+    if (scrollElement?.clientHeight) {
+      if (!this.placeBeforeHide || this.placeBeforeHide.restored) {
+        this.lastScrollTop = scrollElement.scrollTop;
+        if (pinnedElement) {
+          this.measuredPin = calculatePinnedScrollTop(
+            pinnedElement,
+            scrollElement
+          );
+        }
+      }
+      this.dropPlaceOnScroll(scrollElement, pinnedElement);
+    }
+    if (
+      !scrollElement ||
+      this.isRestorePending() ||
+      (!pinnedElement && !this.hasRetainedOwner())
+    ) {
       return;
     }
     // Native anchoring can move scrollTop with a resized row above the pin.
@@ -1211,12 +1322,47 @@ export class MessagesScrollController {
     }
   };
 
+  /**
+   * The user or the app can scroll before the rows settle. That scroll wins over the restored
+   * place. A resize is handled before its scroll event, when several moves by the browser can add
+   * up, so `tolerance` says how far off counts as a scroll.
+   */
+  private dropPlaceOnScroll(
+    scrollElement: HTMLElement,
+    pinnedElement: HTMLElement | null,
+    tolerance = 2
+  ): void {
+    const place = this.placeBeforeHide;
+    if (!place?.restored || !pinnedElement) {
+      return;
+    }
+    const previous = place.restored.scrollTop;
+    // Scroll anchoring moves the list with a row that changes size, up to as far as the pin moves.
+    const anchored =
+      previous +
+      calculatePinnedScrollTop(pinnedElement, scrollElement) -
+      place.pin;
+    // A container that grows makes the browser cap the scroll position.
+    const maxScrollTop =
+      scrollElement.scrollHeight - scrollElement.clientHeight;
+    if (
+      scrollElement.scrollTop <
+        Math.min(previous, anchored, maxScrollTop) - tolerance ||
+      scrollElement.scrollTop > Math.max(previous, anchored) + tolerance
+    ) {
+      this.placeBeforeHide = null;
+    }
+  }
+
   private captureReadingPosition(
     scrollTop: number,
     allowNewTarget = false
   ): void {
     if (!this.pinnedOwnerId) {
       this.readingScrollTop = null;
+      return;
+    }
+    if (this.isRestorePending()) {
       return;
     }
     const scrollElement = this.host.getScrollContainer();
@@ -1416,7 +1562,26 @@ export class MessagesScrollController {
     return !this.disconnected && generation === this.scrollGeneration;
   }
 
+  /**
+   * Scrolls the list, which ends a restore. Until the scroll runs, the restore goes on, so the
+   * browser's own moves aren't taken for a user scroll that cancels it.
+   */
+  private scrollList(...args: Parameters<typeof doScrollElement>): void {
+    if (this.placeBeforeHide?.restored) {
+      this.placeBeforeHide = null;
+    }
+    doScrollElement(...args);
+  }
+
   private prepareExplicitScroll(): void {
+    this.lastScrollTop = 0;
+    if (this.placeBeforeHide && !this.placeBeforeHide.restored) {
+      this.placeBeforeHide = {
+        ownerId: this.pinnedOwnerId,
+        pin: 0,
+        isUnknown: true,
+      };
+    }
     this.scrollGeneration++;
     this.readingScrollTop = null;
     this.userScrolledAwayFromPin = true;
@@ -1434,22 +1599,161 @@ export class MessagesScrollController {
     this.host.setScrollHeightFloor(minimumHeight);
   }
 
+  /**
+   * True while a list that was hidden is laid out again in a container with no height. A host can
+   * show the chat one frame before it gives it a size, and measuring then would drop the spacer
+   * and the pin. Notes the list's place on the way, to restore once there is a height.
+   */
+  private isWaitingForHeight(): boolean {
+    const scrollElement = this.host.getScrollContainer();
+    if (!scrollElement || scrollElement.clientHeight > 0) {
+      return false;
+    }
+    // Hidden again before the rows settled: the place from before the first time still holds.
+    delete this.placeBeforeHide?.restored;
+    if (isNotDisplayed(scrollElement)) {
+      if (!this.placeBeforeHide) {
+        // A message can be pinned from here on, with a pin that measures as 0. Keep the last real one.
+        this.placeBeforeHide = {
+          ownerId: this.pinnedOwnerId,
+          pin: this.measuredPin,
+        };
+        // A list that shows again before the next frame reports no resize to restore the place on.
+        requestAnimationFrame(() => {
+          if (
+            this.placeBeforeHide &&
+            !this.placeBeforeHide.restored &&
+            this.host.getScrollContainer()?.clientHeight
+          ) {
+            this.handleMessageResize();
+          }
+        });
+      }
+      return false;
+    }
+    this.placeBeforeHide ??= {
+      ownerId: this.pinnedOwnerId,
+      pin: this.pinnedScrollTop,
+      isUnknown: true,
+    };
+    if (this.placeBeforeHide.isUnknown) {
+      return false;
+    }
+    this.placeBeforeHide.offset ??= this.measureOffset(
+      scrollElement,
+      this.placeBeforeHide.pin
+    );
+    return true;
+  }
+
+  /** True from the moment a hidden list is laid out again until it has settled at its place. */
+  private isRestorePending(): boolean {
+    return (
+      this.isWaitingForHeight() || this.placeBeforeHide?.offset !== undefined
+    );
+  }
+
+  /**
+   * Keeps the restored place until the list's size holds still, then lets it go. Rows don't count:
+   * a streaming reply keeps changing them, and a user who scrolled up shouldn't move with it.
+   */
+  private followUntilSettled(): void {
+    let previous = '';
+    let unchangedFrames = 0;
+    const checkFrame = () => {
+      this.settleFrame = null;
+      if (!this.placeBeforeHide?.restored) {
+        return;
+      }
+      const scrollElement = this.host.getScrollContainer();
+      const current = [
+        scrollElement?.clientWidth,
+        scrollElement?.clientHeight,
+      ].join(' ');
+      unchangedFrames = current === previous ? unchangedFrames + 1 : 0;
+      previous = current;
+      if (unchangedFrames >= REOPEN_SETTLED_FRAMES) {
+        this.placeBeforeHide = null;
+        return;
+      }
+      this.settleFrame = requestAnimationFrame(checkFrame);
+    };
+    this.settleFrame = requestAnimationFrame(checkFrame);
+  }
+
+  /**
+   * How far the list was from its pin. The rows can be shorter when the list shows again, and the
+   * browser then caps the scroll position, so the place noted before that counts.
+   */
+  private measureOffset(scrollElement: HTMLElement, pin: number): number {
+    return Math.max(this.lastScrollTop, scrollElement.scrollTop) - pin;
+  }
+
+  /**
+   * How far from the pin to put a list that was hidden, or undefined when there is no place to
+   * restore. A request sent since then goes to its own pin.
+   */
+  private getRestoreOffset(scrollElement: HTMLElement): number | undefined {
+    const place = this.placeBeforeHide;
+    if (!place) {
+      return undefined;
+    }
+    if (place.ownerId !== this.pinnedOwnerId) {
+      return 0;
+    }
+    if (place.isUnknown) {
+      return undefined;
+    }
+    place.offset ??= this.measureOffset(scrollElement, place.pin);
+    return place.offset;
+  }
+
   private handleMessageResize = (): void => {
-    if (this.disconnected || this.reconcileReadingPosition()) {
+    const scrollElement = this.host.getScrollContainer();
+    if (
+      this.disconnected ||
+      this.isWaitingForHeight() ||
+      !scrollElement ||
+      isNotDisplayed(scrollElement)
+    ) {
       return;
     }
-    const scrollElement = this.host.getScrollContainer();
-    const spacerElem = this.host.getSpacer();
+    // Below the pin, scroll anchoring can also follow the reply's own changes, by any amount, so
+    // only a scroll event drops the place there.
+    if (
+      scrollElement.clientHeight &&
+      this.placeBeforeHide?.restored &&
+      (this.placeBeforeHide.offset ?? 0) <= 0
+    ) {
+      this.dropPlaceOnScroll(
+        scrollElement,
+        this.getPinnedElement(),
+        USER_SCROLL_AWAY_THRESHOLD_PX
+      );
+    }
+    const pinOffset = scrollElement.clientHeight
+      ? this.getRestoreOffset(scrollElement)
+      : undefined;
+    if (scrollElement.clientHeight) {
+      this.placeBeforeHide = null;
+    }
+    const isReading = this.reconcileReadingPosition();
     const pinnedElement = this.getPinnedElement();
-    if (!scrollElement || !spacerElem || !pinnedElement) {
+    if (pinnedElement && scrollElement.clientHeight) {
+      this.measuredPin = calculatePinnedScrollTop(pinnedElement, scrollElement);
+    }
+    if (isReading) {
+      return;
+    }
+    const spacerElem = this.host.getSpacer();
+    if (!spacerElem || !pinnedElement) {
       return;
     }
 
     const previousPinnedScrollTop = this.pinnedScrollTop;
-    this.pinnedScrollTop = calculatePinnedScrollTop(
-      pinnedElement,
-      scrollElement
-    );
+    this.pinnedScrollTop = scrollElement.clientHeight
+      ? this.measuredPin
+      : calculatePinnedScrollTop(pinnedElement, scrollElement);
     const maxScrollTop =
       scrollElement.scrollHeight - scrollElement.clientHeight;
     const wasBrowserCapped =
@@ -1461,9 +1765,15 @@ export class MessagesScrollController {
         Math.abs(scrollElement.scrollTop - this.pinnedScrollTop)
       ) <= USER_SCROLL_AWAY_THRESHOLD_PX;
     const restorePin =
-      !this.userScrolledAwayFromPin && (nearPin || wasBrowserCapped);
+      pinOffset !== undefined ||
+      (!this.userScrolledAwayFromPin && (nearPin || wasBrowserCapped));
     const targetScrollTop = restorePin
-      ? this.pinnedScrollTop
+      ? limitToContent(
+          this.pinnedScrollTop + (pinOffset ?? 0),
+          this.pinnedScrollTop,
+          spacerElem,
+          scrollElement
+        )
       : scrollElement.scrollTop;
     // scrollHeight floors at clientHeight, so only the spacer offset measures a deep shrink correctly.
     const minimumHeight = calculateSpacerDeficit(
@@ -1482,6 +1792,19 @@ export class MessagesScrollController {
     }
     if (restorePin) {
       scrollElement.scrollTop = targetScrollTop;
+    }
+    if (pinOffset !== undefined) {
+      // Rows can wrap differently or grow for a few frames, and scroll anchoring then moves the
+      // list. Keep the place, so each change puts the list back at the same distance from the pin.
+      this.placeBeforeHide = {
+        ownerId: this.pinnedOwnerId,
+        pin: this.pinnedScrollTop,
+        offset: pinOffset,
+        restored: { scrollTop: scrollElement.scrollTop },
+      };
+      if (this.settleFrame === null) {
+        this.followUntilSettled();
+      }
     }
     this.host.onScrollGeometryChanged();
   };
@@ -1509,7 +1832,7 @@ export class MessagesScrollController {
 
     switch (action.type) {
       case 'scroll_to_top':
-        doScrollElement(scrollElement, action.scrollTop, 0);
+        this.scrollList(scrollElement, action.scrollTop, 0);
         return;
       case 'scroll_to_bottom': {
         // During streaming `scrollHeight` includes the blank spacer, so
@@ -1519,7 +1842,7 @@ export class MessagesScrollController {
         const scrollTop = isStreaming
           ? Math.max(0, action.scrollTop - this.domSpacerHeight)
           : action.scrollTop;
-        doScrollElement(
+        this.scrollList(
           scrollElement,
           scrollTop,
           0,
@@ -1856,14 +2179,14 @@ export class MessagesScrollController {
       // The top of the element is above the fold or the element doesn't fully fit. Scroll it so its top is at the top
       // of the scroll panel.
       this.prepareExplicitScroll();
-      doScrollElement(scrollElement, topDistanceFromTop, 0);
+      this.scrollList(scrollElement, topDistanceFromTop, 0);
     } else if (
       bottomDistanceFromTop >
       scrollElement.scrollTop + scrollElement.offsetHeight
     ) {
       // The bottom of the element is below the fold. Scroll it so its bottom is at the bottom of the scroll panel.
       this.prepareExplicitScroll();
-      doScrollElement(
+      this.scrollList(
         scrollElement,
         bottomDistanceFromTop - scrollElement.offsetHeight,
         0,
@@ -1895,7 +2218,7 @@ export class MessagesScrollController {
 
         // Do the scrolling.
         this.prepareExplicitScroll();
-        doScrollElement(scrollElement, setScrollTop, 0, animate);
+        this.scrollList(scrollElement, setScrollTop, 0, animate);
       }
     } catch (error) {
       // Just ignore any errors. It's not the end of the world if scrolling doesn't work for any reason.
