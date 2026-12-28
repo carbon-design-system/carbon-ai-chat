@@ -304,6 +304,34 @@ describe('history panel item row', () => {
     expect(nameRect.right).to.be.at.most(menuRect.left + 0.5);
   });
 
+  it('ends the name where wider slotted actions start', async () => {
+    const { item, row, name } = await setup();
+    const actions = document.createElement('div');
+    actions.slot = 'actions';
+    actions.style.width = '120px';
+    item.append(actions);
+    await nextFrame();
+    const actionsRect = actions.getBoundingClientRect();
+    expect(actionsRect.width).to.equal(120);
+    expect(actionsRect.right).to.be.at.most(row.getBoundingClientRect().right);
+    expect(name.getBoundingClientRect().right).to.be.at.most(
+      actionsRect.left + 0.5
+    );
+  });
+
+  it('leaves the space after the actions to the row button', async () => {
+    const { item, row, menu } = await setup();
+    const { right } = row.getBoundingClientRect();
+    const { top, height, right: menuRight } = menu.getBoundingClientRect();
+    expect(menuRight).to.be.lessThan(right);
+    expect(
+      item.shadowRoot!.elementFromPoint(
+        (menuRight + right) / 2,
+        top + height / 2
+      )
+    ).to.equal(row);
+  });
+
   it('tabs from the row to the menu trigger and selects the row on Enter', async () => {
     const { item, row, menu, selections } = await setup();
     row.focus();

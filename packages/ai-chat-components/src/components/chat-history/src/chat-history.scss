@@ -210,6 +210,33 @@
   }
 }
 
+// The button spans both columns but keeps the name in the first one, so the
+// name stops where the actions start, whatever their width. Browsers with no
+// subgrid keep the fixed padding above, which fits the default menu.
+@supports (grid-template-columns: subgrid) {
+  :host(#{$prefix}-history-panel-item) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(50%);
+    grid-template-rows: convert.rem(40px);
+
+    button.#{$cds-prefix}--side-nav__link {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 1;
+      grid-template-columns: subgrid;
+      padding-inline-end: 0;
+    }
+
+    .#{$prefix}--history-panel-item__actions {
+      position: relative;
+      grid-column: 2;
+      grid-row: 1;
+      inset: auto;
+      margin-inline-end: layout.$spacing-05;
+    }
+  }
+}
+
 @media (any-hover: hover) {
   :host(#{$prefix}-history-panel-item:hover:not([selected]))
     button.#{$cds-prefix}--side-nav__link {
