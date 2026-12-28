@@ -38,16 +38,17 @@ If you use the home screen, you hit these problems today.
 
 ## Proposal
 
-What a React host writes in 2.0.0. `Chat` is 2.0.0's React component for the `cds-aichat` element, today's `ChatCustomElement`, per [#1535](https://github.com/carbon-design-system/carbon-ai-chat/issues/1535), which makes `Chat` and `cds-aichat` the 2.0 entry points. `messaging.send` is 2.0.0's home for `instance.send`, per [ADR-0002](0002-headless-sdk.md).
+What a React host writes in 2.0.0. `AIChat` is 2.0.0's React component for the `cds-aichat` element, today's `ChatCustomElement`. [#1535](https://github.com/carbon-design-system/carbon-ai-chat/issues/1535), where it was first named `Chat`, makes the two of them the 2.0 entry points. `messaging.send` is 2.0.0's home for `instance.send`, per [ADR-0002](0002-headless-sdk.md).
 
 ```tsx
-import { Chat, type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
-import ChatButton, {
-  CHAT_BUTTON_KIND,
-} from '@carbon/ai-chat-components/es/react/chat-button.js';
+import {
+  AIChat,
+  type ChatUIConfig,
+  type ChatUIInstance,
+} from '@carbon/ai-chat';
 import { useState } from 'react';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // Plus your messaging config.
   homescreen: { isOn: true, enableReturn: true }, // enableReturn defaults to false
 };
@@ -55,10 +56,10 @@ const config: PublicConfig = {
 const STARTERS = ['Track my order', 'Start a return'];
 
 export function App() {
-  const [instance, setInstance] = useState<ChatInstance>();
+  const [instance, setInstance] = useState<ChatUIInstance>();
 
   return (
-    <Chat
+    <AIChat
       {...config}
       className="my-chat" // Your CSS sizes the chat, as with ChatCustomElement today.
       onBeforeRender={setInstance}
@@ -68,14 +69,13 @@ export function App() {
           <div className="my-home-screen">
             <h2>How can I help you today?</h2>
             {STARTERS.map((label) => (
-              <ChatButton
+              <button
                 key={label}
-                kind={CHAT_BUTTON_KIND.TERTIARY}
-                isQuickAction
+                type="button"
                 // Any send closes the home screen, as a built-in starter did.
                 onClick={() => instance?.messaging.send(label)}>
                 {label}
-              </ChatButton>
+              </button>
             ))}
           </div>
         ),
@@ -85,7 +85,7 @@ export function App() {
 }
 ```
 
-The chat keeps the header, the prompt line, and the home screen's open and close behavior. The prompt line shows below your content by default, and your existing input settings can hide or replace it. Your app decides what the screen says and does. `ChatButton` with these settings is the button the built-in starters used, so you keep their look if you want it. Any element works.
+The chat keeps the header, the prompt line, and the home screen's open and close behavior. The prompt line shows below your content by default, and your existing input settings can hide or replace it. Your app decides what the screen says and does. The sample uses plain buttons. Any element works, including Carbon's own button, but the look of the built-in starters goes away with them.
 
 If plain starter prompts are all you need, you don't need the slot. `input.starters` lists prompts in the prompt line while it's empty and focused, and sends the one the user picks. It is not a drop-in copy of the home-screen buttons, because it shows only while the prompt line has focus.
 
@@ -107,8 +107,9 @@ interface HomeScreenConfig {
   /**
    * Lets the user go back to the home screen after a conversation starts. Default `false`.
    *
-   * When `true` and `isOn` is `true`, the header's overflow menu has a "Home screen"
-   * entry once a conversation exists. The home screen then shows a "Return to
+   * When `true` and `isOn` is `true`, the header has a way back once a conversation
+   * exists: a "Home screen" entry in the overflow menu if you set `header.menuOptions`,
+   * and a back button if you don't. The home screen then shows a "Return to
    * conversation" button that goes back to it.
    *
    * When a config update turns this off while the home screen is open and messages

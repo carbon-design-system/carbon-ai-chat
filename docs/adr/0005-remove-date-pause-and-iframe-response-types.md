@@ -201,7 +201,7 @@ After, send the `date_picker` item shown under Proposal. Your control sends the 
 ```ts
 // Your date control's confirmation handler. This example uses an ISO date.
 // Format history.label for the user's locale and your backend's input contract.
-await instance.send({
+await instance.messaging.send({
   input: {
     text: '2026-12-18',
     structured_data: { user_defined: { date: '2026-12-18' } },
@@ -291,7 +291,7 @@ TypeScript hosts also need to remove imports and enum references for the nine re
 
 ## Open questions
 
-- **Settled in the Decision: no.** Should 1.x warn at runtime when a retired type arrives live or from history? Today the 1.x deprecation reaches only TypeScript builds, so a backend that sends JSON learns nothing until 2.0.0. Options: warn once per type in 1.x; also warn in 2.0.0 when a known retired type reaches the unknown-type path; or send no runtime signal.
+- **Settled in the Decision: 1.x doesn't, and 2.0.0 does in development builds.** Should 1.x warn at runtime when a retired type arrives live or from history? Today the 1.x deprecation reaches only TypeScript builds, so a backend that sends JSON learns nothing until 2.0.0. Options: warn once per type in 1.x; also warn in 2.0.0 when a known retired type reaches the unknown-type path; or send no runtime signal.
 - Is handling the raw legacy `response_type` in `renderUserDefinedResponse` a supported migration? After deletion, top-level legacy items reach custom rendering with their original data, so a host could skip converting them. Options: document it as a shortcut for top-level items only; or keep conversion to `user_defined` as the contract, since the raw route may change.
 - Should the removed renderers ship as copyable examples instead of built-ins? That would give hosts a starting point without a public API.
 - Which embedded pages can migrate to MCP Apps once the shared component and Carbon AI Chat integration are ready?
@@ -301,5 +301,7 @@ TypeScript hosts also need to remove imports and enum references for the nine re
 Accepted on December 24, 2026, as proposed. 2.0.0 removes the `date`, `pause`, and `iframe` response types and their built-in behavior.
 
 1.x logs no warning when one of these types arrives, live or from history. It marks them deprecated in the types, and the migration guide covers the change. A backend that sends JSON gets no other signal, so its team needs to read the guide.
+
+In 2.0.0, a development build warns when loaded history holds one of these types, or when a `date` or `iframe` item arrives live. The warning points to the migration guide.
 
 The feedback period ended on December 16 with no objection in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/3052). The other open questions don't block the removals.

@@ -43,7 +43,7 @@ What a host writes to keep the chat across a reload:
 ```ts
 // 2.0.0 and later: VERSION is new in 2.0.0.
 import { VERSION } from '@carbon/ai-chat';
-import type { PersistableState, PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIConfig, PersistableState } from '@carbon/ai-chat';
 
 // One key per chat. Give each namespace on the page its own key.
 const KEY = 'my-app-chat-state';
@@ -71,7 +71,7 @@ function saveChatState(state: PersistableState) {
 }
 
 // Build the config each time the chat mounts, so a later mount gets the latest value.
-function chatConfig(): PublicConfig {
+function chatConfig(): ChatUIConfig {
   return {
     persistedState: {
       initialState: loadChatState(),
@@ -113,7 +113,7 @@ export const VERSION: string;
 
 - **`readCarbonChatSession`** is no longer exported. It read the hidden copy before the chat loaded. Read your own copy instead.
 - **The built-in storage** goes from the prebuilt chat. `lifecycle.onUnmount: 'destroy'` still reports the cleared state to `onStateChange`; there's no other copy to clear. (2.0.0 also removes `ChatInstance.destroySession()`, in a separate change.)
-- **`PersistedState` and `PersistableState` stay**, with the same fields. So do `ServiceDeskCallback.updatePersistedState` and the `persistedState` your service desk factory receives. The desk's state lives in `humanAgentState.serviceDeskState`, and survives a reload when you save it.
+- **`PersistedState` and `PersistableState` stay**, with a few fields changed. The ones for the launcher and its unread indicator go, and a new one records an agent transfer. Also staying are `ServiceDeskCallback.updatePersistedState` and the `persistedState` your service desk factory receives. The desk's state lives in `humanAgentState.serviceDeskState`, and survives a reload when you save it.
 
 ### Reference: what carries over from ADR-0002
 
@@ -131,6 +131,14 @@ This record replaces ADR-0002, which decided the headless SDK. Its decision stan
 - **The SDK writes no text.** The prebuilt chat keeps its language pack.
 - **The SDK makes no screen reader announcements, because it draws nothing.** The shared message list in `@carbon/ai-chat-components` can announce new messages, and it stays off until your app turns it on. If you leave it off, or draw your own list, your app makes the announcements. The prebuilt chat keeps announcing on its own.
 - **What survives a reload is what you save.** The SDK takes `humanAgentState` and saves only the agent connection. The prebuilt chat takes `persistedState` and saves the whole session. This record makes the prebuilt chat match: nothing survives that you didn't save.
+
+These details of ADR-0002 also change:
+
+- **A failed history load no longer rejects `createChatSDK`.** It resolves with `state.error` set, so your app can show the error and try again with `messaging.restartConversation()`. A bad config, or a namespace already in use, still rejects.
+- **`onScreenShareRequest` is for the SDK only.** The prebuilt chat always asks with its own dialog, as in 1.x.
+- **`messaging.regenerate()` has no set release.** It may come in 2.0.0 or in a later 2.x minor ([#1823](https://github.com/carbon-design-system/carbon-ai-chat/issues/1823)).
+- **An SDK chat and a prebuilt chat don't take over from each other.** If one mounts while the other waits out its grace window on the same namespace, the waiting chat ends and a new one starts.
+- **The SDK config has no `debug` setting, and it does have `serviceDesk.skipConnectHumanAgentCard`.** The console now follows your build: errors always print, and warnings print only in development.
 
 [ADR-0003](0003-chat-survives-remount.md) is separate and unchanged: a chat unmounted and mounted again within its grace window keeps running in memory, with no saved state involved.
 
@@ -180,7 +188,7 @@ Hosts that already set `initialState`, `onStateChange`, or both change nothing: 
 
 ## Decision
 
-Accepted on December 24, 2026, as proposed, with two points added on December 26: how the SDK behaves on a server, and who makes screen reader announcements. In 2.0.0 the chat writes nothing to the browser on its own. This record replaces [ADR-0002](0002-headless-sdk.md).
+Accepted on December 24, 2026, as proposed, with two points added on December 26: how the SDK behaves on a server, and who makes screen reader announcements. On December 28, the list of ADR-0002 details that change was added. In 2.0.0 the chat writes nothing to the browser on its own. This record replaces [ADR-0002](0002-headless-sdk.md).
 
 The example and the migration guide use `sessionStorage`, which answers the open question. The one comment on it in the [RFC discussion](https://github.com/carbon-design-system/carbon-ai-chat/discussions/3259) agreed. It also asked for a test of the migration: reload and reconnect, then sign out and reload. The 2.0.0 work will add one.
 
