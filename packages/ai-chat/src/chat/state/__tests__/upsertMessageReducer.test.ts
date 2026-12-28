@@ -441,6 +441,41 @@ describe('[UPSERT_MESSAGE] full path', () => {
     expectProjectionsToMatch();
   });
 
+  it('keeps one item, unchanged, when a chunk with no stream id follows a settled upsert', () => {
+    const chunk = (text: string) =>
+      store.dispatch(
+        actions.upsertMessage(
+          { id: 'm3', output: { generic: [] } } as MessageResponse,
+          true,
+          undefined,
+          {
+            origin: 'chunk',
+            chunk: {
+              item: { response_type: MessageResponseTypes.TEXT, text },
+              isComplete: false,
+            },
+          }
+        )
+      );
+    chunk('plain');
+    store.dispatch(
+      actions.upsertMessage(makeTextResponse('m3', ['settled']), false)
+    );
+    expect(listed()).toEqual(['m1:one', 'm2:two', 'm3:settled']);
+
+    chunk(', late');
+
+    // The late chunk finds the settled item by its key, so it adds no second one.
+    expect(listed()).toEqual(['m1:one', 'm2:two', 'm3:settled']);
+    const m3Items = service
+      .get()
+      .messageItems.filter(({ messageID }) => messageID === 'm3');
+    expect(m3Items.map(({ item }) => item)).toEqual([
+      { response_type: MessageResponseTypes.TEXT, text: 'settled' },
+    ]);
+    expectProjectionsToMatch();
+  });
+
   it('drops the nested items of a streamed item the full message leaves out, and keeps the rest', () => {
     const card = (text: string, id: string) =>
       ({

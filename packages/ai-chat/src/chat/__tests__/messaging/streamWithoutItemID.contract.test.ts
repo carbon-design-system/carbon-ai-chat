@@ -13,6 +13,7 @@ import {
   ChatInstance,
   CompleteItemChunk,
   MessageResponseTypes,
+  MessageState,
 } from '../../../aiChatEntry';
 import {
   addChunk,
@@ -26,6 +27,7 @@ import {
   pause,
   startSend,
   textItem,
+  upsertText,
 } from '../helpers/contract';
 
 /** An open chat with no welcome request, and the backend its sends reach. */
@@ -138,5 +140,15 @@ describe('the list draws a stream without streaming_metadata.id', () => {
     expect(streaming).toHaveLength(1);
     await addChunk(instance, finalChunk('r1', [textItem('Final')]));
     expect(itemIDsOf(instance, 'r1')).toEqual(streaming);
+  });
+
+  it('adds a later chunk to the item that a streaming upsertMessage replaced', async () => {
+    const { instance } = await openChat();
+    await addChunk(instance, partialText('r1', undefined, 'Streamed'));
+    await upsertText(instance, 'r1', MessageState.STREAMING, 'Upserted');
+    await waitFor(() => expect(mainPanelText()).toContain('Upserted'));
+    await addChunk(instance, partialText('r1', undefined, ' and more'));
+    await waitFor(() => expect(mainPanelText()).toContain('Upserted and more'));
+    expect(itemIDsOf(instance, 'r1')).toHaveLength(1);
   });
 });
