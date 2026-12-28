@@ -305,5 +305,10 @@ svg.cds-aichat--sent-file-icon {
         #{layout.$spacing-03} + #{layout.$spacing-02}
       );
     }
+
+    /* Narrow only: beside an open workspace, full-width replies keep the inset. */
+    &.cds-aichat--narrow-width cds-aichat-message-item-shell[full-width] {
+      --cds-aichat-message-item-shell-inset-start: 0;
+    }
   }
 }
