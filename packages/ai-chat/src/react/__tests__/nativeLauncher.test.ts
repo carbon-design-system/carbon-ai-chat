@@ -73,10 +73,12 @@ async function flush(view: LauncherView) {
 async function createLauncher({
   launcher = {},
   expanded = false,
+  initialViewChangeComplete = true,
   beforeConnect,
 }: {
   launcher?: LauncherConfig;
   expanded?: boolean;
+  initialViewChangeComplete?: boolean;
   beforeConnect?: (view: LauncherView) => void;
 } = {}) {
   const config = { launcher };
@@ -84,7 +86,9 @@ async function createLauncher({
   store.dispatch(
     viewActions.setViewState({ mainWindow: false, launcher: true })
   );
-  store.dispatch(viewActions.setInitialViewChangeComplete(true));
+  store.dispatch(
+    viewActions.setInitialViewChangeComplete(initialViewChangeComplete)
+  );
   store.dispatch(
     viewActions.setLauncherProperty('launcherIsExpanded', expanded)
   );
@@ -194,6 +198,33 @@ describe('native launcher', () => {
     await flush(view);
     expect(focus).toHaveBeenCalledTimes(1);
     expect(committedVisibility).toEqual([true]);
+  });
+
+  it('asks for no focus when startup completes the initial view change after the launcher shows', async () => {
+    let focus: MockInstance;
+    const { view, store } = await createLauncher({
+      initialViewChangeComplete: false,
+      beforeConnect: (native) => {
+        // The stub stops this test from proving where focus lands.
+        focus = vi.spyOn(native, 'requestFocus').mockImplementation(() => {});
+      },
+    });
+    // The titled starting state: the launcher shows before startup is done.
+    expect(hasState(view, 'hidden')).toBe(false);
+    store.dispatch(viewActions.setInitialViewChangeComplete(true));
+    await flush(view);
+    expect(focus).not.toHaveBeenCalled();
+    // Positive control: the same launcher asks once the window closes.
+    store.dispatch(
+      viewActions.setViewState({ mainWindow: true, launcher: true })
+    );
+    await flush(view);
+    expect(focus).not.toHaveBeenCalled();
+    store.dispatch(
+      viewActions.setViewState({ mainWindow: false, launcher: true })
+    );
+    await flush(view);
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 
   it('uses the existing launcher-click reason and collapses the greeting before opening', async () => {

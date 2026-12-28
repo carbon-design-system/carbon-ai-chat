@@ -208,23 +208,19 @@ class LauncherView extends NativeChatView {
     ) {
       owner.close();
     }
-    const focusInputs = [
-      this.initialViewChangeComplete,
-      this.isLauncherVisible,
-      this.isMainWindowOpen,
-    ];
+    // Startup shows the launcher before it marks the initial view change
+    // complete. Comparing only views seen after that mark keeps startup from
+    // moving focus, however long a host's view handler takes.
+    const focusInputs = this.initialViewChangeComplete
+      ? [this.isLauncherVisible, this.isMainWindowOpen]
+      : undefined;
     const changed =
       this.previousFocusInputs &&
-      focusInputs.some(
+      focusInputs?.some(
         (value, index) => value !== this.previousFocusInputs[index]
       );
     this.previousFocusInputs = focusInputs;
-    if (
-      changed &&
-      this.initialViewChangeComplete &&
-      this.isLauncherVisible &&
-      !this.isMainWindowOpen
-    ) {
+    if (changed && this.isLauncherVisible && !this.isMainWindowOpen) {
       this.requestFocus();
     }
   }
