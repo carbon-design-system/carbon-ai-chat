@@ -775,7 +775,8 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
       <MessageByline
         slot="byline"
         label={label}
-        data-cds-aichat-exclude-node-read>
+        data-cds-aichat-exclude-node-read
+        data-aichat-padded-label={isResponse(message) || undefined}>
         {avatar}
         {reasoning}
       </MessageByline>

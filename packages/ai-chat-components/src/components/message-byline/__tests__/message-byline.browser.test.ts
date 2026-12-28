@@ -8,6 +8,7 @@
  */
 
 import { fixture, html, expect } from '@open-wc/testing';
+import { nothing } from 'lit';
 import prefix from '../../../globals/settings.js';
 import '../index.js';
 import '../../user-avatar/index.js';
@@ -54,6 +55,31 @@ describe(blockClass, () => {
       expect(el.shadowRoot!.querySelector('[aria-label]')).to.not.exist;
       expect(el.hasAttribute('aria-label')).to.be.false;
     });
+  });
+
+  describe('height', () => {
+    const LONG_NAME = 'Assistant '.repeat(12);
+    const avatar = html`<span slot="avatar"></span>`;
+    // Name, avatar, then the height without the chat's attribute and with it.
+    const cases = [
+      ['a short name', 'You', nothing, 16, 32],
+      ['a short name and an avatar', 'You', avatar, 32, 32],
+      ['a wrapped name', LONG_NAME, nothing, 32, 48],
+      ['a wrapped name and an avatar', LONG_NAME, avatar, 32, 48],
+    ] as const;
+
+    for (const [name, label, content, height, paddedHeight] of cases) {
+      it(`is ${height}px with ${name}, and ${paddedHeight}px in the chat`, async () => {
+        const el = await fixture<CDSAIChatMessageByline>(html`
+          <cds-aichat-message-byline style="inline-size: 500px" label=${label}
+            >${content}</cds-aichat-message-byline
+          >
+        `);
+        expect(el.getBoundingClientRect().height).to.equal(height);
+        el.setAttribute('data-aichat-padded-label', 'true');
+        expect(el.getBoundingClientRect().height).to.equal(paddedHeight);
+      });
+    }
   });
 
   describe('avatar slot', () => {

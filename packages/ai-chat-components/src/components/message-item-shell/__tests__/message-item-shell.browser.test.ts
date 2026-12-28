@@ -390,6 +390,23 @@ describe('cds-aichat-message-item-shell', () => {
       });
     });
 
+    it('sets the start inset of a response with hide-avatar', async () => {
+      const unset = await fixture<CDSAIChatMessageItemShell>(html`
+        <cds-aichat-message-item-shell row-type="response" hide-avatar>
+        </cds-aichat-message-item-shell>
+      `);
+      expect(inset(unset)).to.equal('16px');
+
+      const set = await fixture<CDSAIChatMessageItemShell>(html`
+        <cds-aichat-message-item-shell
+          row-type="response"
+          hide-avatar
+          style="--cds-aichat-message-item-shell-inset-start: 0">
+        </cds-aichat-message-item-shell>
+      `);
+      expect(inset(set)).to.equal('0px');
+    });
+
     it('keeps the start inset of a full-width response', async () => {
       const el = await fixture<CDSAIChatMessageItemShell>(html`
         <cds-aichat-message-item-shell row-type="response">
