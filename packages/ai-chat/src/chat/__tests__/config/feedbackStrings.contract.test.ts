@@ -38,6 +38,14 @@ function openProps(
 
 const groupsNamed = (name: string) => allByRole('group', name);
 
+/** The text in the live regions under `root`, through open shadow roots. */
+function announcedText(root: ParentNode = document): string {
+  return Array.from(root.querySelectorAll('*'), (element) => {
+    const own = element.hasAttribute('aria-live') ? element.textContent : '';
+    return element.shadowRoot ? own + announcedText(element.shadowRoot) : own;
+  }).join(' ');
+}
+
 /** Adds a response that asks for feedback. */
 async function addFeedbackResponse(instance: ChatInstance) {
   const item = {
@@ -75,5 +83,16 @@ describe('the name of the feedback thumbs group', () => {
     await chat.rerender(openProps({ feedback_groupLabel: 'Group two' }));
     await waitFor(() => expect(groupsNamed('Group two')).toHaveLength(1));
     expect(groupsNamed('Group one')).toHaveLength(0);
+  });
+
+  it('is not read out with the response', async () => {
+    const { instance } = await contractChat(
+      openProps({ feedback_groupLabel: 'Contract group' })
+    );
+    await addFeedbackResponse(instance);
+    await waitFor(() => expect(groupsNamed('Contract group')).toHaveLength(1));
+    // One write carries everything the chat reads from the response.
+    await waitFor(() => expect(announcedText()).toContain('Rate me'));
+    expect(announcedText()).not.toContain('Contract group');
   });
 });

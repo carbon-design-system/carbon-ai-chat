@@ -310,6 +310,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
             positiveLabel={languagePack.feedback_positiveLabel}
             negativeLabel={languagePack.feedback_negativeLabel}
             groupLabel={languagePack.feedback_groupLabel}
+            data-cds-aichat-exclude-node-read
             panelID={feedbackPanelID}
             onClick={(event: CustomEvent<{ isPositive: boolean }>) =>
               onFeedbackClicked(event.detail.isPositive)
