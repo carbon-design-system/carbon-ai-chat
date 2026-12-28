@@ -361,8 +361,9 @@ describe('history panel item actions', () => {
       expect(state.events).to.have.length(0);
     });
 
-    it('enables the same item again in a closed menu', async () => {
+    it('enables the same item again in a closed menu and leaves focus on the trigger', async () => {
       const state = await setupDelete();
+      state.trigger.focus();
       await state.setDisabled(true);
       expect(button(state.deleteItem).disabled).to.be.true;
 
@@ -372,7 +373,10 @@ describe('history panel item actions', () => {
         state.body.querySelectorAll('cds-overflow-menu-item')[1] ===
           state.deleteItem
       ).to.be.true;
+      expect(state.deleteItem.disabled).to.be.false;
+      expect(button(state.deleteItem).disabled).to.be.false;
       expect(state.menu.open).to.be.false;
+      expect(state.menu.shadowRoot!.activeElement === state.trigger).to.be.true;
       await state.open();
       await click(state.deleteItem);
       expect(state.events.map((event) => event.detail.action)).to.deep.equal([
@@ -412,6 +416,8 @@ describe('history panel item actions', () => {
         state.body.querySelectorAll('cds-overflow-menu-item')[1] ===
           state.deleteItem
       ).to.be.true;
+      expect(state.deleteItem.disabled).to.be.false;
+      expect(button(state.deleteItem).disabled).to.be.false;
       expect(state.menu.open).to.be.true;
       expect(state.items[0].matches(':focus-within')).to.be.true;
       await click(state.deleteItem);
