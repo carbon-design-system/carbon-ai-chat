@@ -257,12 +257,17 @@ export class PanelManager {
     ) {
       return;
     }
-    // A body opener means nothing had focus when the panel opened.
+    // A body opener means nothing had focus when the panel opened. An opener
+    // with no box can't keep focus, such as one in a panel that has closed.
+    // WebKit focuses it for a moment, then drops focus to the body. One in a
+    // panel that is still closing has a box, but loses focus when that ends.
     if (
       target instanceof HTMLElement &&
       target !== document.body &&
-      target.isConnected &&
-      (!this.activePanel || composedContains(this.activePanel, target))
+      target.getClientRects().length > 0 &&
+      this.getAssignedPanelElements().find((assigned) =>
+        composedContains(assigned, target)
+      ) === this.activePanel
     ) {
       target.focus();
       if (composedContains(target, getDeepActiveElement())) {
