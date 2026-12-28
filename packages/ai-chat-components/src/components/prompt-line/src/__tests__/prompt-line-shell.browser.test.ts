@@ -15,10 +15,13 @@
  * the prompt-line, send-control, and consumer-level tests.
  */
 
-import { expect, fixture, html } from '@open-wc/testing';
+import { expect, fixture, html, waitUntil } from '@open-wc/testing';
 
+import '../../../file-uploads/index.js';
+import '../error-message.js';
 import '../prompt-line-shell.js';
 import type PromptLineShellElement from '../prompt-line-shell.js';
+import { FileStatusValue } from '../types.js';
 
 describe('<cds-aichat-prompt-line-shell>', () => {
   it('keeps collapsed message actions below the input row under a page margin reset', async () => {
@@ -297,6 +300,48 @@ describe('<cds-aichat-prompt-line-shell>', () => {
     const style = getComputedStyle(container);
     expect(style.borderTopWidth).to.equal('2px');
     expect(style.borderTopColor).to.equal('rgb(255, 0, 0)');
+  });
+
+  it('fades files and errors into its own background, not the page background', async () => {
+    const uploads = ['alpha', 'bravo', 'charlie', 'delta'].map((id) => ({
+      id,
+      file: new File(['x'], `${id}-with-a-long-file-name.txt`),
+      status: FileStatusValue.EDIT,
+    }));
+    // The two tokens differ in Gray 10 and Gray 90.
+    const el: PromptLineShellElement = await fixture(html`
+      <cds-aichat-prompt-line-shell
+        style="display: block; inline-size: 400px; --cds-background: rgb(1, 1, 1); --cds-chat-prompt-background: rgb(2, 2, 2)">
+        <cds-aichat-file-uploads
+          slot="file-uploads"
+          .uploads=${uploads}></cds-aichat-file-uploads>
+        <cds-aichat-error-message
+          slot="field-messaging"
+          title="Error"
+          description="Too long"></cds-aichat-error-message>
+      </cds-aichat-prompt-line-shell>
+    `);
+    // The fades are pseudo-elements, which only the internal markup reaches.
+    const fade = (host: string, selector: string) => {
+      const target = el
+        .querySelector(host)
+        ?.shadowRoot?.querySelector(selector);
+      return target ? getComputedStyle(target, '::after').backgroundImage : '';
+    };
+    const files = () =>
+      fade(
+        'cds-aichat-file-uploads',
+        '.cds-aichat--file-uploads-gradient-wrapper--overflow'
+      );
+
+    await waitUntil(files, 'the files should overflow');
+    expect(files()).to.include('rgb(2, 2, 2)');
+    expect(
+      fade(
+        'cds-aichat-error-message',
+        '.cds-aichat-error-message__text-overflow-gradient'
+      )
+    ).to.include('rgb(2, 2, 2)');
   });
 
   it('leaves the error outline in place when a prompt border is set', async () => {

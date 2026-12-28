@@ -61,7 +61,7 @@ $block-class: #{$prefix}-error-message;
 }
 
 .#{$block-class}__text-overflow-gradient::after {
-  @include gradient-bg(180deg, theme.$background);
+  @include gradient-bg(180deg, theme.$chat-prompt-background);
 
   position: absolute;
   z-index: 1;
