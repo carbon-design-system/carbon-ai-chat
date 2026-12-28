@@ -595,7 +595,7 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
         }`}
         ref={this.ref}>
         <VisuallyHidden>{this.getWidgetSaidMessage()}</VisuallyHidden>
-        <div className="cds-aichat--received cds-aichat--received--text">
+        <div className="cds-aichat--received cds-aichat--received--text cds-aichat--message-vertical-padding">
           <InlineError iconLabel={this.props.languagePack.errors_iconLabel}>
             <MarkdownWithDefaults
               removeHTML
