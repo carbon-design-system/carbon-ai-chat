@@ -118,7 +118,7 @@ The chat input is ready to use once `onAfterRender` runs. A first effect in cont
 
 ## User-defined responses
 
-This component can also manage `user_defined` responses (see {@link UserDefinedItem}). To learn what they are and how they're styled, see [Customizing responses](./Responses.md). You must pass a {@link ChatContainerProps.renderUserDefinedResponse | renderUserDefinedResponse} function as a render prop, which returns a React component that renders content for the message tied to that response.
+This component can also manage `user_defined` responses (see {@link UserDefinedItem}). To learn what they are and how they're styled, see [Customizing responses](./Responses.md). You must pass a {@link ChatContainerProps.renderUserDefinedResponse | renderUserDefinedResponse} function as a render prop, which returns a React component that renders content for the message tied to that response. The chat doesn't call it for [silent items](./Responses.md#silent-items), which only fire an event.
 
 Treat `renderUserDefinedResponse` like any typical React render prop. It runs on every app rerender and on every new `user_defined` message, so don't call functions inside it that you don't want run on every render. Put those calls inside the React component you render, with a `useEffect`.
 

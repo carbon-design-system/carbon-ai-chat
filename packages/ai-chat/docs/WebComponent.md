@@ -126,7 +126,7 @@ Capture the {@link ChatInstance} from {@link CdsAiChatContainerAttributes.onBefo
 
 For what `user_defined` responses are and how they're styled, see [Customizing responses](./Responses.md).
 
-Render `user_defined` responses with the {@link CdsAiChatContainerAttributes.renderUserDefinedResponse | renderUserDefinedResponse} callback property. It handles event listening, slot tracking, streaming state, and element lifecycle for you.
+Render `user_defined` responses with the {@link CdsAiChatContainerAttributes.renderUserDefinedResponse | renderUserDefinedResponse} callback property. It handles event listening, slot tracking, streaming state, and element lifecycle for you. The chat doesn't call it for [silent items](./Responses.md#silent-items), which only fire an event.
 
 ### Using the renderUserDefinedResponse callback
 
@@ -222,7 +222,7 @@ renderUserDefinedCallback = (
 
 See [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work.
 
-For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. The [chat-history-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-float) uses this approach.
+For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. Render only when `event.data.slot` is set: a [silent item](./Responses.md#silent-items) has none. The [chat-history-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-float) uses this approach.
 
 ## Slots
 

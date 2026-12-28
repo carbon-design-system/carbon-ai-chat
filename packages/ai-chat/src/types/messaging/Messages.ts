@@ -1008,6 +1008,10 @@ type GenericItem<TUserDefinedType = Record<string, unknown>> =
 /**
  * A user defined item returned in a message response from an assistant.
  *
+ * Set `silent: true` inside `user_defined` to send your app data without showing anything in the chat. The chat then
+ * only fires {@link BusEventType.USER_DEFINED_RESPONSE}, and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE} for each
+ * streamed chunk, with no `slot`.
+ *
  * @category Messaging
  * @category SDK
  */

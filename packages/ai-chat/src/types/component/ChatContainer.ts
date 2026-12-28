@@ -124,7 +124,8 @@ type RenderCustomRequestFooter = (
 
 /**
  * The type of the render function that is used to render user defined responses. This function should return a
- * component that renders the display for the message contained in the given event.
+ * component that renders the display for the message contained in the given event. The chat doesn't call it for an
+ * item with `user_defined.silent`.
  *
  * @param state The BusEventUserDefinedResponse that was originally fired by Carbon AI Chat when the user defined response
  * was first fired.
@@ -144,7 +145,7 @@ type RenderUserDefinedResponse = (
  *
  * The callback is invoked on every state update (new chunk, complete item, full message).
  * If you return the same element reference, the DOM is not disturbed. If you return a
- * new element, the previous content is replaced.
+ * new element, the previous content is replaced. The chat doesn't call it for an item with `user_defined.silent`.
  *
  * @param state The accumulated state for this user defined response slot.
  * @param instance The current instance of Carbon AI Chat.
@@ -726,7 +727,8 @@ interface ChatContainerProps extends Omit<PublicConfig, 'markdown'> {
 
   /**
    * Renders a user-defined response in page DOM, where page CSS reaches it. Both React hosts use this placement.
-   * The standalone custom element keeps this callback's output inside its shadow root.
+   * The standalone custom element keeps this callback's output inside its shadow root. The chat doesn't call it for
+   * an item with `user_defined.silent`, which only fires {@link BusEventType.USER_DEFINED_RESPONSE}.
    */
   renderUserDefinedResponse?: RenderUserDefinedResponse;
 

@@ -101,6 +101,7 @@ interface CdsAiChatCustomElementAttributes extends Omit<
    * tracking, streaming state, and element lifecycle. Its output and the instance's writeable elements stay
    * inside this element's shadow root. Page CSS does not reach them. Content you slot by hand stays in page DOM.
    * The container element and both React hosts use page DOM for callback output and writeable elements.
+   * The chat doesn't call it for an item with `user_defined.silent`, which only fires an event.
    */
   renderUserDefinedResponse?: WCRenderUserDefinedResponse;
 

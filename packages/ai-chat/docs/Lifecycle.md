@@ -48,7 +48,7 @@ Event handlers and state listeners you add through the instance belong to the ch
 - In React, add it in an effect that depends on the instance, and remove it with `off` in the effect's cleanup. The instance stays the same through a remount, so the effect runs once per chat.
 - Elsewhere, pass the same handler each time and remove it before you add it: `instance.off(handler)`, then `instance.on(handler)`. For a state listener, keep the function `state.subscribe` returns, and call it before you subscribe again.
 
-A user-defined response that arrives during the grace window has no view to render into. Your handlers get its {@link BusEventType.USER_DEFINED_RESPONSE | userDefinedResponse} event with no `slot`. The mount that picks the chat up fires the event again with a slot, so render only when `event.data.slot` is set.
+A user-defined response that arrives during the grace window has no view to render into. Your handlers get its {@link BusEventType.USER_DEFINED_RESPONSE | userDefinedResponse} event with no `slot`. The mount that picks the chat up fires the event again with a slot, so render only when `event.data.slot` is set. [Silent items](./Responses.md#silent-items) never get a slot, and that mount doesn't fire their event again.
 
 {@link ChatInstance.writeableElements | writeableElements} stay with the chat too. The next mount shows the same elements, with what you put in them. Fill them with `replaceChildren` rather than `appendChild`, so a remount doesn't add a second copy.
 
