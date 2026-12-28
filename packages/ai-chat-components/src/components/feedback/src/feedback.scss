@@ -15,15 +15,20 @@
 :host(#{$prefix}-feedback) {
   @include rounded-modifiers;
 
-  display: block;
-  inline-size: 100%;
-
   // Set corner properties so child elements can inherit them
   // These will be overridden if set from outside (e.g., from shell)
   --cds-aichat-border-radius-start-start: #{layout.$spacing-03};
   --cds-aichat-border-radius-start-end: #{layout.$spacing-03};
   --cds-aichat-border-radius-end-start: #{layout.$spacing-03};
   --cds-aichat-border-radius-end-end: #{layout.$spacing-03};
+}
+
+// Only an open panel fills its container. A closed one takes no space, so it
+// doesn't squeeze what a host puts beside it. A `display` here would override
+// the browser's own `[hidden]` rule, so leave a hidden panel alone.
+:host(#{$prefix}-feedback[is-open]:not([hidden])) {
+  display: block;
+  inline-size: 100%;
 }
 
 .#{$prefix}--container {
