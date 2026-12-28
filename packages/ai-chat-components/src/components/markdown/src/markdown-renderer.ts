@@ -493,6 +493,10 @@ export function renderTokenTree(
       codeSnippetAriaLabelEditable,
     } = options;
 
+    // markdown-it ends the content with a newline. The snippet would show and
+    // count the empty text after it as a line.
+    const code = (token.content ?? '').replace(/\n$/, '');
+
     const defaultTemplate = html`<cds-aichat-card is-flush>
       <div slot="body">
         <cds-aichat-code-snippet
@@ -508,7 +512,7 @@ export function renderTokenTree(
           .getLineCountText=${codeSnippetGetLineCountText}
           .ariaLabelReadOnly=${codeSnippetAriaLabelReadOnly}
           .ariaLabelEditable=${codeSnippetAriaLabelEditable}
-          .code=${token.content}></cds-aichat-code-snippet>
+          .code=${code}></cds-aichat-code-snippet>
       </div>
     </cds-aichat-card>`;
 

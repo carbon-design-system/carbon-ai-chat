@@ -623,6 +623,37 @@ HTTP: http://example.com
     });
   });
 
+  describe('fenced code blocks', () => {
+    async function renderFence(fence: string) {
+      const el = await fixture<MarkdownElementInstance>(
+        html`<cds-aichat-markdown .markdown=${fence}></cds-aichat-markdown>`
+      );
+      await el.updateComplete;
+      const snippet = el.shadowRoot?.querySelector('cds-aichat-code-snippet');
+      if (!snippet) {
+        throw new Error('Expected a code snippet to exist');
+      }
+      return snippet;
+    }
+
+    it("counts the code's lines, not the newline that ends the last one", async () => {
+      const snippet = await renderFence('```js\nconst a = 1;\na + 1;\n```');
+
+      // The count is only in the snippet's own markup, once the editor has loaded.
+      await waitUntil(
+        () => /\d+ lines/.test(snippet.shadowRoot?.textContent ?? ''),
+        'the line count should show',
+        { timeout: 5000 }
+      );
+      expect(snippet.shadowRoot?.textContent).to.include('2 lines');
+    });
+
+    it('keeps a blank line at the end of the code', async () => {
+      const snippet = await renderFence('```js\nconst a = 1;\n\n```');
+      expect(snippet.code).to.equal('const a = 1;\n');
+    });
+  });
+
   describe('markdown between HTML tags', () => {
     const detailsWithTableMarkdown = `<details open>
 
