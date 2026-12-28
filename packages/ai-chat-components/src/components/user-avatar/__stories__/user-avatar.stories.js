@@ -43,10 +43,9 @@ export const Default = {
       description: 'Height as a CSS length, such as 48px. Defaults to 2rem.',
     },
     backgroundColor: {
-      control: 'select',
-      description:
-        'Fills the icon with a background color. Empty for no background.',
-      options: ['', ...backgroundColors],
+      control: { type: 'select' },
+      description: 'Fills the icon with a background color.',
+      options: backgroundColors,
     },
   },
   args: {

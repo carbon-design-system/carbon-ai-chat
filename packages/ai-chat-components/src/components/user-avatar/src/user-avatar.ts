@@ -76,11 +76,9 @@ class CDSAIChatUserAvatar extends LitElement {
   height = '';
 
   /**
-   * Fills the icon with a background color. It takes the same `order-N-color`
-   * values as `background-color` on `cds-user-avatar` in
-   * `@carbon/web-components`, such as `order-2-gray`, and draws a 16px icon in
-   * the inverse icon color. It has no effect on the profile image or the
-   * initial.
+   * Fills the icon with a background color, one of `order-1-cyan` to
+   * `order-12-teal` such as `order-2-gray`, and draws a 16px icon in the
+   * inverse icon color. It has no effect on the profile image or the initial.
    */
   @property({ type: String, reflect: true, attribute: 'background-color' })
   backgroundColor = '';

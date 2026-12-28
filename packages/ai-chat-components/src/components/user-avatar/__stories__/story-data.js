@@ -16,7 +16,7 @@ export const profileImage = `data:image/svg+xml;utf8,${encodeURIComponent(
     '</svg>'
 )}`;
 
-// The `background-color` values.
+// Options for the `background-color` control.
 export const backgroundColors = [
   'order-1-cyan',
   'order-2-gray',
