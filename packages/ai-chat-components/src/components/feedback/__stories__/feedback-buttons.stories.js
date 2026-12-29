@@ -214,6 +214,7 @@ class FeedbackButtonsDetailsDemo extends LitElement {
     }
 
     this.requestUpdate();
+    this._returnFocus(isPositive);
   }
 
   _handlePanelSubmit(isPositive, details) {
@@ -221,6 +222,15 @@ class FeedbackButtonsDetailsDemo extends LitElement {
     this._isPositiveOpen = false;
     this._isNegativeOpen = false;
     this.requestUpdate();
+    this._returnFocus(isPositive);
+  }
+
+  // The closed panel hides, so send focus back to the thumb that opened it.
+  async _returnFocus(isPositive) {
+    await this.updateComplete;
+    this.renderRoot
+      .querySelector('cds-aichat-feedback-buttons')
+      ?.focusButton(isPositive);
   }
 
   _recordSubmission(isPositive, details) {
@@ -280,6 +290,10 @@ export default {
       control: 'text',
       description: 'Accessibility label for negative button',
     },
+    groupLabel: {
+      control: 'text',
+      description: 'Accessible name for the group that holds both buttons',
+    },
     // Panel-related properties - hidden by default, shown only in WithDetailsPanel story
     hasPositiveDetails: {
       control: 'boolean',
@@ -312,6 +326,7 @@ export const Default = {
     isNegativeDisabled: false,
     positiveLabel: 'I like this response',
     negativeLabel: 'I dislike this response',
+    groupLabel: 'Response feedback',
   },
   render: (args) => html`
     <div style="padding: 2rem;">
@@ -325,6 +340,7 @@ export const Default = {
         ?is-negative-disabled=${args.isNegativeDisabled}
         positive-label=${args.positiveLabel}
         negative-label=${args.negativeLabel}
+        group-label=${args.groupLabel}
         @feedback-buttons-click=${(event) => {
           const { isPositive } = event.detail;
           console.log(`${isPositive ? 'Positive' : 'Negative'} button clicked`);
