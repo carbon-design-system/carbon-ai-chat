@@ -210,7 +210,9 @@ function DatePickerComponent(props: DatePickerComponentProps) {
           (node) =>
             node instanceof Element &&
             (node.classList.contains('flatpickr-day') ||
-              node.classList.contains('cds--date-picker__calendar') ||
+              node.classList.contains(
+                `${carbonPrefix}--date-picker__calendar`
+              ) ||
               node.classList.contains('flatpickr-calendar') ||
               node.id === 'floating-menu-container')
         );
@@ -231,7 +233,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
         '#floating-menu-container'
       ) as HTMLElement | null;
       const calendar = container?.querySelector(
-        '.cds--date-picker__calendar'
+        `.${carbonPrefix}--date-picker__calendar`
       ) as HTMLElement | null;
 
       if (calendar) {
@@ -299,6 +301,11 @@ function DatePickerComponent(props: DatePickerComponentProps) {
         );
       if (isDay) {
         isSelectingDayRef.current = true;
+        if (event.type === 'mousedown') {
+          // Keep focus in the field. If it blurred here, flatpickr would parse the typed text again, roll it to
+          // another date, and redraw the days before the click lands.
+          event.preventDefault();
+        }
       }
     };
     const onEndSelectDay = () => {

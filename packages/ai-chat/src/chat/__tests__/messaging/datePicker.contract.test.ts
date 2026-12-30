@@ -258,13 +258,20 @@ describe('date response typed input', () => {
 
     expect(day).toBeDefined();
     await act(async () => {
-      day?.dispatchEvent(
-        new MouseEvent('mousedown', { bubbles: true, composed: true })
-      );
+      const press = new MouseEvent('mousedown', {
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      });
+      // In a browser, a press moves focus to the day unless a handler prevents it.
+      if (day?.dispatchEvent(press)) {
+        day.focus();
+      }
       day?.click();
     });
     await pause(20);
 
+    expect(box.value).toBe('03/20/2026');
     expect(box.getAttribute('aria-invalid')).toBeNull();
     expect(describedError(box)).toBeUndefined();
     await waitFor(() => expect(confirmButton()).toBeDefined());
