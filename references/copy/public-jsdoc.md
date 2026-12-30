@@ -32,7 +32,8 @@ The TypeDoc build, which fails on a broken `{@link}`. Review adds `@category` on
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [types/AGENTS.md](../../packages/ai-chat/src/types/AGENTS.md): the JSDoc mechanics this type is held to
 - [internal-comments.md](internal-comments.md): the inverse rules, for everything outside the types tree
 - [tone.md](../tone.md): the voice that does not vary by type

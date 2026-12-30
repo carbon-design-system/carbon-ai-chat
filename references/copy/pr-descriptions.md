@@ -20,6 +20,7 @@ It also outlives the branch. Commit bodies die at the squash ([commit-bodies.md]
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [caic-pr](../../.bob/skills/caic-pr/SKILL.md): the template, the commit range, and opening the PR
 - [commit-bodies.md](commit-bodies.md): the pre-merge copy this one has to outlive

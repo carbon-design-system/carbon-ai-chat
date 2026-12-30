@@ -21,6 +21,7 @@ Load this before drafting an issue or epic body into `.github/issue-drafts/`. St
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [caic-issue](../../.bob/skills/caic-issue/SKILL.md): body structure, Done when, and filing
 - [revision-pass.md](revision-pass.md): the tightening pass, and the claim-before-scaffolding rule

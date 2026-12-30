@@ -22,6 +22,7 @@ Load this before writing or editing a page under `packages/ai-chat/docs/`. For a
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [doc-style.md](../../packages/ai-chat/docs/references/doc-style.md): markdown structure, page anatomy, registration
 - [revision-pass.md](revision-pass.md): the tightening pass every page takes before its gate

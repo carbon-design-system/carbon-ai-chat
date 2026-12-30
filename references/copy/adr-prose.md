@@ -14,7 +14,7 @@ Load this before writing the body of a numbered ADR under `docs/adr/`. Structura
 - **Gloss an internal name on first use**, and in the clause that links another ADR, epic, or issue, say what it decided. Years later, half of those links are closed.
 - **Address the reader as "you."** Per [tone.md](../tone.md), write "this proposal", not "we propose".
 
-Apply [the shared skim-reading rule](README.md#write-for-readers-who-skip-to-code) before drafting. Keep the decision and its limits in the main text; put supporting research in an appendix per [caic-adr](../../.bob/skills/caic-adr/SKILL.md#write-reference-in-the-contracts-native-form).
+Apply [the shared skim-reading rule](drafting.md#write-for-readers-who-skip-to-code) before drafting. Keep the decision and its limits in the main text; put supporting research in an appendix per [caic-adr](../../.bob/skills/caic-adr/SKILL.md#write-reference-in-the-contracts-native-form).
 
 ## Gate
 
@@ -26,7 +26,8 @@ Apply [the shared skim-reading rule](README.md#write-for-readers-who-skip-to-cod
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [caic-adr](../../.bob/skills/caic-adr/SKILL.md): the sections, the review, and opening the discussion
 - [revision-pass.md](revision-pass.md): the tightening pass, and the claim-before-scaffolding rule
 - [issue-bodies.md](issue-bodies.md): the same plain-language opening, for issues

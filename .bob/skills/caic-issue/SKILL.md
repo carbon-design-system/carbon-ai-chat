@@ -5,7 +5,7 @@ description: Draft or file a GitHub issue with a problem, outcomes, and settled 
 
 How to write a good issue in this repo.
 
-**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
+**Before drafting any copy**, read [drafting.md](../../../references/copy/drafting.md) and follow its steps. The type is 10, [issue-bodies.md](../../../references/copy/issue-bodies.md). This includes local drafts. Reuse files already loaded, and skip the copy README.
 
 ## Read what the task needs
 

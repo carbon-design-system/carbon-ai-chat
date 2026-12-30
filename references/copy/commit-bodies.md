@@ -23,6 +23,7 @@ Review. commitlint checks the header's format and never reads the body, so nothi
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [conventions.md](../conventions.md#commits): commit format, hooks, and sequencing
 - [pr-descriptions.md](pr-descriptions.md): where anything a post-merge reader needs has to live instead

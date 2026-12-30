@@ -5,7 +5,7 @@ description: Draft, revise, or review an implementation plan, including plans ag
 
 Produce the requested plan or review. Keep planning local unless the user authorizes publication. Planning alone does not authorize implementation.
 
-**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
+**Before drafting any copy**, read [drafting.md](../../../references/copy/drafting.md) and [revision-pass.md](../../../references/copy/revision-pass.md). A plan has no copy type of its own. An epic draft is type 10, [issue-bodies.md](../../../references/copy/issue-bodies.md). Reuse files already loaded, and skip the copy README.
 
 ## Pick the artifact first
 

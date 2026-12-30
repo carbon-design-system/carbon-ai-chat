@@ -26,6 +26,7 @@ The `packages/ai-chat/` rows in [definition-of-done.md](../definition-of-done.md
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [accessibility.md](../accessibility.md): what an announced string owes a screen-reader user
 - [public-jsdoc.md](public-jsdoc.md): the type rules that follow a widened `PublicConfig.strings`

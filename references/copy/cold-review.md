@@ -6,15 +6,7 @@ Load this when copy you drafted is about to leave the machine, or when a workflo
 
 ## When to call it
 
-| Caller | When | Type |
-| --- | --- | --- |
-| [caic-pr](../../.bob/skills/caic-pr/SKILL.md) | Before hand-back or submit | 9 |
-| [caic-issue](../../.bob/skills/caic-issue/SKILL.md) | When the draft is finished, draft-only requests too; also amendment comments | 10 |
-| [caic-adr](../../.bob/skills/caic-adr/SKILL.md) | Review before the PR, beside the adr-review sub-agent | 11 |
-| [caic-review](../../.bob/skills/caic-review/SKILL.md), orchestrating | Beside the passes, when the diff changes shipped copy, per [review-passes.md](../../.bob/skills/caic-review/references/review-passes.md#start-the-cold-copy-reviewers) | Each changed type, at most three |
-| caic-review, posting | Before an authorized GitHub post, per [reviewing-a-pr.md](../../.bob/skills/caic-review/references/reviewing-a-pr.md#posting-the-review) | 14 |
-
-Not for plans, commit bodies, or conversation replies. A review that isn't posted, such as a self-review hand-back or findings returned in the conversation, keeps the in-context re-read in [review-comments.md](review-comments.md#gate).
+Your workflow skill says when: before a PR description, issue, amendment comment, ADR, or posted review leaves the machine. Inside a diff review, [review-passes.md](../../.bob/skills/caic-review/references/review-passes.md#start-the-cold-copy-reviewers) says when. Skip it for plans, commit bodies, conversation replies, and a review that isn't posted. An unposted review keeps the re-read in [review-comments.md](review-comments.md#gate).
 
 ## Pass three arguments, and nothing else
 
