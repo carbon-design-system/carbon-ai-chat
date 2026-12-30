@@ -84,16 +84,20 @@ $background-colors: (
 }
 
 .#{$block-class}__icon-svg {
-  block-size: 100%;
-  fill: currentcolor;
-  inline-size: 100%;
+  block-size: var(--#{$prefix}-user-avatar-icon-size, 100%);
+  fill: var(--#{$prefix}-user-avatar-icon-fill, currentcolor);
+  inline-size: var(--#{$prefix}-user-avatar-icon-size, 100%);
 }
 
-.#{$block-class}__icon--filled .#{$block-class}__icon-svg,
-.#{$block-class}__icon--filled ::slotted([slot='rendericon']) {
-  block-size: layout.$spacing-05;
-  fill: theme.$icon-inverse;
-  inline-size: layout.$spacing-05;
+::slotted([slot='rendericon']) {
+  block-size: var(--#{$prefix}-user-avatar-icon-size);
+  fill: var(--#{$prefix}-user-avatar-icon-fill);
+  inline-size: var(--#{$prefix}-user-avatar-icon-size);
+}
+
+.#{$block-class}__icon--filled {
+  --#{$prefix}-user-avatar-icon-size: #{layout.$spacing-05};
+  --#{$prefix}-user-avatar-icon-fill: #{theme.$icon-inverse};
 }
 
 @each $order, $color in $background-colors {

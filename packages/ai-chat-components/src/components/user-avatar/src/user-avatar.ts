@@ -20,6 +20,26 @@ import styles from './user-avatar.scss?lit';
 
 const blockClass = `${prefix}-user-avatar`;
 
+const BACKGROUND_COLOR_VALUES = [
+  'order-1-cyan',
+  'order-2-gray',
+  'order-3-green',
+  'order-4-magenta',
+  'order-5-purple',
+  'order-6-teal',
+  'order-7-cyan',
+  'order-8-gray',
+  'order-9-green',
+  'order-10-magenta',
+  'order-11-purple',
+  'order-12-teal',
+] as const;
+
+export type UserAvatarBackgroundColor =
+  (typeof BACKGROUND_COLOR_VALUES)[number];
+
+const BACKGROUND_COLORS = new Set<string>(BACKGROUND_COLOR_VALUES);
+
 /**
  * A name made only of characters from U+0020 to U+00FE can use its first
  * character as an initial. Browsers cannot reliably detect Latin script, so a
@@ -81,7 +101,7 @@ class CDSAIChatUserAvatar extends LitElement {
    * inverse icon color. It has no effect on the profile image or the initial.
    */
   @property({ type: String, reflect: true, attribute: 'background-color' })
-  backgroundColor = '';
+  backgroundColor: UserAvatarBackgroundColor | '' = '';
 
   /** Whether the current `image` failed to load. */
   @state()
@@ -134,12 +154,11 @@ class CDSAIChatUserAvatar extends LitElement {
       </div>`;
     }
 
+    const isFilled = BACKGROUND_COLORS.has(this.backgroundColor);
     const iconClasses = classMap({
       [`${blockClass}__icon`]: true,
-      [`${blockClass}__icon--filled`]: Boolean(this.backgroundColor),
-      [`${blockClass}__icon--${this.backgroundColor}`]: Boolean(
-        this.backgroundColor
-      ),
+      [`${blockClass}__icon--filled`]: isFilled,
+      [`${blockClass}__icon--${this.backgroundColor}`]: isFilled,
     });
 
     return html`<div
@@ -148,7 +167,7 @@ class CDSAIChatUserAvatar extends LitElement {
       aria-label=${label}
       aria-hidden=${hidden}>
       <slot name="rendericon">
-        ${iconLoader(this.backgroundColor ? User16 : UserAvatar32, {
+        ${iconLoader(isFilled ? User16 : UserAvatar32, {
           class: `${blockClass}__icon-svg`,
           'aria-hidden': 'true',
         })}

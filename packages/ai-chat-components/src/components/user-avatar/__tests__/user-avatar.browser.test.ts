@@ -167,18 +167,26 @@ describe(blockClass, () => {
       );
     });
 
-    it('fills the icon with the chosen color', async () => {
+    it('fills the icon with the chosen color and draws a 16px inverse icon', async () => {
       const el = await fixture<CDSAIChatUserAvatar>(html`
         <cds-aichat-user-avatar background-color="order-2-gray">
         </cds-aichat-user-avatar>
       `);
       const icon = el.shadowRoot!.querySelector<HTMLElement>(iconSelector)!;
+      expect(icon.classList.contains(`${blockClass}__icon--filled`)).to.be.true;
       expect(icon.classList.contains(`${blockClass}__icon--order-2-gray`)).to.be
         .true;
       // $gray-60
       expect(getComputedStyle(icon).backgroundColor).to.equal(
         'rgb(111, 111, 111)'
       );
+      const svg = el.shadowRoot!.querySelector<SVGElement>(
+        `.${blockClass}__icon-svg`
+      )!;
+      expect(svg.getAttribute('width')).to.equal('16');
+      expect(getComputedStyle(svg).inlineSize).to.equal('16px');
+      expect(getComputedStyle(svg).blockSize).to.equal('16px');
+      expect(getComputedStyle(svg).fill).to.equal('rgb(255, 255, 255)');
     });
 
     it('shows a slotted icon in place of the default icon', async () => {
@@ -202,6 +210,34 @@ describe(blockClass, () => {
       `);
       expect(el.shadowRoot!.querySelector(iconSelector)).to.not.exist;
       expect(el.shadowRoot!.querySelector(imageSelector)).to.exist;
+    });
+
+    it('does not fill an initial', async () => {
+      const el = await fixture<CDSAIChatUserAvatar>(html`
+        <cds-aichat-user-avatar name="Alice" background-color="order-2-gray">
+        </cds-aichat-user-avatar>
+      `);
+      expect(el.shadowRoot!.querySelector(iconSelector)).to.not.exist;
+      expect(el.shadowRoot!.querySelector(`.${blockClass}__icon--filled`)).to
+        .not.exist;
+      expect(el.shadowRoot!.querySelector(initialSelector)).to.exist;
+    });
+
+    it('ignores an unknown background-color value', async () => {
+      const el = await fixture<CDSAIChatUserAvatar>(html`
+        <cds-aichat-user-avatar background-color="gray">
+        </cds-aichat-user-avatar>
+      `);
+      const icon = el.shadowRoot!.querySelector<HTMLElement>(iconSelector)!;
+      expect(icon.classList.contains(`${blockClass}__icon--filled`)).to.be
+        .false;
+      expect(getComputedStyle(icon).backgroundColor).to.equal(
+        'rgba(0, 0, 0, 0)'
+      );
+      const svg = el.shadowRoot!.querySelector<SVGElement>(
+        `.${blockClass}__icon-svg`
+      )!;
+      expect(svg.getAttribute('width')).to.equal('32');
     });
   });
 

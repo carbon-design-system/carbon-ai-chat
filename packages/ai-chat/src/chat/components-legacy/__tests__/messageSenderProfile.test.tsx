@@ -246,4 +246,40 @@ describe('request sender attribution', () => {
       ])
     );
   });
+
+  it('renders the assistant avatar with order-2-gray background and slotted icon when AI theme is off', async () => {
+    const instance = await renderChatAndGetInstance({
+      ...createBaseConfig(),
+      aiEnabled: false,
+      strings: {
+        agent_ariaGenericAssistantAvatar: 'Assistant bot avatar',
+      },
+    });
+    await act(async () => {
+      await instance.messaging.addMessage({
+        id: 'assistant',
+        output: {
+          generic: [
+            {
+              response_type: MessageResponseTypes.TEXT,
+              text: 'Assistant reply',
+            },
+          ],
+        },
+      });
+    });
+    const root = getChatShadowRoot();
+    const responseMessage = root.querySelector(
+      '.cds-aichat--message--response'
+    );
+    const avatar = responseMessage?.querySelector(
+      'cds-aichat-user-avatar'
+    ) as any;
+    expect(avatar).not.toBeNull();
+    expect(avatar.getAttribute('background-color')).toBe('order-2-gray');
+    expect(avatar.label).toBe('Assistant bot avatar');
+    expect(avatar.width).toBe('28px');
+    expect(avatar.height).toBe('28px');
+    expect(avatar.querySelector('[slot="rendericon"]')).not.toBeNull();
+  });
 });
