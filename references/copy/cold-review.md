@@ -48,7 +48,7 @@ A `caic-review` reviewer sub-agent that can't start its own follows [review-pass
 
 These steps bind the authoring callers: caic-pr, caic-issue, caic-adr, and caic-review when it posts. Inside a caic-review run, the findings merge with the other passes' at synthesis instead, and a self-review follows [self-review.md](../../.bob/skills/caic-review/references/self-review.md).
 
-1. **Compare the restatement with your intent first.** A mismatch is the top defect, even when no finding names it. Fix the opening.
+1. **Compare the restatement, and any decisions explained back, with your intent first.** A mismatch is the top defect, even when no finding names it. Fix the opening, or the decision's own entry.
 2. **Fix each finding where the reader stalls**, not with a caveat somewhere else. Or decline it with a reason from context you hold. A decline that says "the reader has X" means the type's "reader arrives with" line was wrong for this case; say so.
 3. **Re-run once** when the restatement mismatched or a fix restructured the copy. Two runs at most; then hand back with the open findings listed.
 4. **Report one line in the hand-back**: "Cold review: restatement matched; 3 findings, 2 fixed, 1 declined (reason)." Nothing about the review goes into the artifact.

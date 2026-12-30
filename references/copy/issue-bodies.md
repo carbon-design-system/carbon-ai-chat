@@ -6,6 +6,7 @@ Load this before drafting an issue or epic body into `.github/issue-drafts/`. St
 
 - **Open with the problem, in plain language.** The first two or three sentences of Background say who is bitten and what goes wrong today. Keep type names, file paths, and script names out of them. Plain, not simplistic: write it for a colleague who doesn't work in this area.
 - **Leave the fix open.** Goal and Done when state outcomes. Only Possible approaches may sketch a fix, and it reads as one option among others. An issue that names the function to change has made the planner's decision before anyone opened the code.
+- **Write each decision for someone who has forgotten it.** Under Decisions so far, give a reason the reader can check: "some hosts hide the launcher", not "it's cleaner". "It works that way today" isn't a reason to keep it.
 - **Claim before scaffolding is the rule that bites here.** That opening, Goal, and Done when carry the ask, so they go ahead of the rest of Background, Out of scope, and Related, and together stay larger than them. [revision-pass.md](revision-pass.md#claim-before-scaffolding) carries the worked failure.
 - **The title names the change, not the area.** Short, descriptive, imperative: "Add an AGENTS guide for authoring epics".
 - **One instruction per sentence**, hardest in Done when. A box that needs an "and" is two boxes, and a half-true box can't be ticked.

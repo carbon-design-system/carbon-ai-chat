@@ -34,7 +34,7 @@ The overview, and the output of the shaping phase. Read once at the start of exe
 
 The execution detail for one step, on the work fork only — a plan producing issues has none of these. Written so an agent loading cold can implement without re-deriving the design.
 
-When evidence disproves a criterion, the plan's author records the correction and its reason. An executor that didn't write the plan stops and reports instead, unless the user authorized it to amend criteria. Preserve the agreed outcome; ask only if the change alters an approved requirement or unresolved design choice. If Done when must change, update the shaping plan and affected steps. For an issue-owned outcome, use the [amendment route](../../caic-issue/SKILL.md#amending-an-outcome) rather than silently changing its meaning locally.
+When evidence disproves a criterion, the plan's author records the correction and its reason. An executor that didn't write the plan stops and reports instead, unless the user authorized it to amend criteria. Preserve the agreed outcome; ask only if the change alters an approved requirement or unresolved design choice. If Done when must change, update the shaping plan and affected steps. For an issue-owned outcome, use the [amendment route](../../caic-issue/references/updating-issues.md#amending-an-outcome) rather than silently changing its meaning locally.
 
 - **Read-first / depends-on header** — pointer to `PLAN.md` plus any earlier steps that must merge first.
 - **Scope** — one paragraph: what this step does and what it explicitly does not. Resist the urge to repeat `PLAN.md` context here.
