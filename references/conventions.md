@@ -10,7 +10,7 @@ Conventional-commits, enforced by commitlint.
 - **Header** ≤ 72 chars (commitlint-enforced); body lines have no enforced limit.
 - **Subject**: imperative present tense, lowercase, no trailing period.
 - **Attribution**: the person running the session is the sole author. An agent never lists itself as author or co-author — no `Co-Authored-By` trailer, no "generated with" footer.
-- **Sign-off**: commit with `git commit -s`. DCO is a required check, so a commit without a `Signed-off-by` line blocks the merge.
+- **Sign-off**: commits need no `Signed-off-by` line. The DCO check stores each contributor's signature after they sign once, in a PR comment. An agent never signs for them. See [Sign the DCO](../.github/CONTRIBUTING.md#sign-the-dco).
 
 ### Commit bodies
 
