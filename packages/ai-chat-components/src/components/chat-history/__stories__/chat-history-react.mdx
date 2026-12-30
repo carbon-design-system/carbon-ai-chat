@@ -4,33 +4,154 @@ import * as ChatHistoryStories from './chat-history-react.stories';
 
 <Meta of={ChatHistoryStories} />
 
-# AI Chat History
+# Chat history
 
-## Disable an action
+[Source code](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/chat-history) &nbsp;|&nbsp; [Feedback](https://github.com/carbon-design-system/carbon-ai-chat/issues)
 
-Set an action's optional `disabled` field to `true` to keep it visible and prevent mouse or keyboard activation. Omitted or `false` values keep it enabled.
+## Table of Contents
 
-Pass a new `actions` array to update the rendered menu, including while it is open:
+- [Overview](#overview)
+- [Getting started](#getting-started)
+- [Custom Events](#custom-events)
+- [Feedback](#feedback)
 
-```jsx
-import HistoryPanelItem from '@carbon/ai-chat-components/es/react/history/history-panel-item.js';
+## Overview
 
-function Conversation({ actions, deleteDisabled }) {
-  return (
-    <HistoryPanelItem
-      id="chat-1"
-      name="My chat"
-      actions={actions.map((action) =>
-        action.text === 'Delete'
-          ? { ...action, disabled: deleteDisabled }
-          : action
-      )}
-    />
-  );
-}
-```
+The **`<HistoryShell>`** component provides a structured layout for displaying and managing chat conversation history. It defines three dedicated slots that organize the chat history interface:
 
-Disabled actions do not call `onMenuAction`. Enabled actions keep the same event detail.
+<table style={{ width: '100%' }}>
+  <thead>
+    <tr>
+      <th>Slot Name</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>header</code>
+      </td>
+      <td>Represents the header section, containing title and actions.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>toolbar</code>
+      </td>
+      <td>
+        Represents the toolbar area of the chat history component (includes
+        search, new chat button, etc).
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>content</code>
+      </td>
+      <td>List of the chat history items.</td>
+    </tr>
+  </tbody>
+</table>
+
+Each of these slots can accept **any element or component**, allowing you to freely construct and customize the chat history layout as needed. Alternatively, you can use the **provided subcomponents**, which are designed specifically for each section. These subcomponents offer consistent styling and default behaviors that align with the AI Chat design patterns.
+
+<table style={{ width: '100%' }}>
+  <thead>
+    <tr>
+      <th>Section</th>
+      <th>Subcomponent</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Header</td>
+      <td>
+        <code>{'<HistoryHeader>'}</code>
+      </td>
+      <td>Displays the chat history title with close and expand actions.</td>
+    </tr>
+    <tr>
+      <td>Toolbar</td>
+      <td>
+        <code>{'<HistoryToolbar>'}</code>
+      </td>
+      <td>Contains search functionality and new chat button.</td>
+    </tr>
+    <tr>
+      <td>Content</td>
+      <td>
+        <code>{'<HistoryContent>'}</code>
+      </td>
+      <td>Container for chat history items with optional results count.</td>
+    </tr>
+    <tr>
+      <td>Loading</td>
+      <td>
+        <code>{'<HistoryLoading>'}</code>
+      </td>
+      <td>Skeleton loading state for chat history.</td>
+    </tr>
+  </tbody>
+</table>
+
+### History Panel Components
+
+The chat history also includes specialized panel components for organizing and displaying conversation items:
+
+<table style={{ width: '100%' }}>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>{'<HistoryPanel>'}</code>
+      </td>
+      <td>Main container for organizing chat history items.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>{'<HistoryPanelMenu>'}</code>
+      </td>
+      <td>
+        Collapsible menu section for grouping related chat items (e.g.,
+        "Pinned", "Today", "Yesterday").
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>{'<HistoryPanelItems>'}</code>
+      </td>
+      <td>Container for panel items within a menu.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>{'<HistoryPanelItem>'}</code>
+      </td>
+      <td>
+        Individual chat conversation item with title, selection state, and
+        actions menu. Supports inline rename with optional validation via{' '}
+        <code>renameInvalid</code> and <code>renameInvalidMessage</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>{'<HistorySearchItem>'}</code>
+      </td>
+      <td>Search result item displaying chat title and date.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>{'<HistoryDeletePanel>'}</code>
+      </td>
+      <td>Delete confirmation overlay panel with cancel and delete actions.</td>
+    </tr>
+  </tbody>
+</table>
+
+Using these subcomponents ensures visual consistency and predictable structure while still giving you the flexibility to build a fully customized chat history experience.
 
 ## Getting started
 
@@ -153,6 +274,32 @@ function ChatHistory() {
   <HistoryContent></HistoryContent>
 </HistoryShell>
 ```
+
+### Disable an action
+
+Set an action's optional `disabled` field to `true` to keep it visible and prevent mouse or keyboard activation. Omitted or `false` values keep it enabled.
+
+Pass a new `actions` array to update the rendered menu, including while it is open:
+
+```jsx
+import HistoryPanelItem from '@carbon/ai-chat-components/es/react/history/history-panel-item.js';
+
+function Conversation({ actions, deleteDisabled }) {
+  return (
+    <HistoryPanelItem
+      id="chat-1"
+      name="My chat"
+      actions={actions.map((action) =>
+        action.text === 'Delete'
+          ? { ...action, disabled: deleteDisabled }
+          : action
+      )}
+    />
+  );
+}
+```
+
+Disabled actions do not call `onMenuAction`. Enabled actions keep the same event detail.
 
 ### Delete confirmation panel
 

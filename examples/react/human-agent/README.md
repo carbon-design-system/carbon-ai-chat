@@ -5,7 +5,7 @@
 ## What this example shows
 
 - Providing a `serviceDeskFactory` that returns a `MockServiceDesk` implementing the `ServiceDesk` interface.
-- Using `useMemo` to keep the factory reference stable (because changing it tears down active agent sessions).
+- Using `useMemo` to keep the factory reference stable (because a new factory rebuilds an idle service desk integration).
 - Passing runtime user data into the factory so the `MockServiceDesk` can identify the user.
 - Integrating service desk hand-off with a standard `customSendMessage` mock backend.
 

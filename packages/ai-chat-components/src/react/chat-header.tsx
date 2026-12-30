@@ -21,25 +21,53 @@ export interface ChatHeaderProps {
   /** Enable overflow behavior for actions. */
   overflow?: boolean;
 
-  /** Optional header title text to display. */
+  /**
+   * Optional header title text to display.
+   *
+   * @deprecated Removed in 2.0.0. Put the title and name in the `title` slot instead.
+   */
   headerTitle?: string;
 
-  /** Optional name text to display after the title. */
+  /**
+   * Optional name text to display after the title.
+   *
+   * @deprecated Removed in 2.0.0. Put the title and name in the `title` slot instead.
+   */
   headerName?: string;
 
-  /** Type of navigation to display: 'back', 'overflow', or 'none'. */
+  /**
+   * Type of navigation to display: 'back', 'overflow', or 'none'.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
+   */
   navigationType?: 'back' | 'overflow' | 'none';
 
-  /** Icon for the back button (CarbonIcon object). */
+  /**
+   * Icon for the back button (CarbonIcon object).
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
+   */
   navigationBackIcon?: any;
 
-  /** Label/tooltip text for the back button. */
+  /**
+   * Label/tooltip text for the back button.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
+   */
   navigationBackLabel?: string;
 
-  /** Click handler for the back button. */
+  /**
+   * Click handler for the back button.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
+   */
   navigationBackOnClick?: () => void;
 
-  /** Array of overflow menu items with text and onClick handlers. */
+  /**
+   * Array of overflow menu items with text and onClick handlers.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
+   */
   navigationOverflowItems?: Array<{
     text: string;
     onClick?: () => void;
@@ -50,19 +78,30 @@ export interface ChatHeaderProps {
      * A `data-testid` attribute for the menu item, so tests can find it.
      *
      * @experimental
-     * @deprecated In tests, select the menu item by its visible text instead.
-     * Removed in a 2.x minor release.
+     * @deprecated Removed in 2.0.0. In tests, select the menu item by its visible text instead.
      */
     testId?: string;
   }>;
 
-  /** Label/tooltip text for the overflow menu button. */
+  /**
+   * Label/tooltip text for the overflow menu button.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
+   */
   navigationOverflowLabel?: string;
 
-  /** ARIA label for the overflow menu. */
+  /**
+   * ARIA label for the overflow menu.
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
+   */
   navigationOverflowAriaLabel?: string;
 
-  /** Click handler for when the overflow menu button is clicked (menu opened). */
+  /**
+   * Click handler for when the overflow menu button is clicked (menu opened).
+   *
+   * @deprecated Removed in 2.0.0. Put your navigation controls in the `navigation` slot instead.
+   */
   navigationOverflowOnClick?: () => void;
 }
 

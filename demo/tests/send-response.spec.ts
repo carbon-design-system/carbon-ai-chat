@@ -181,7 +181,7 @@ test.describe('demo send mode in the chat', () => {
     await openDemoChat(page);
     const { calls } = await spyOnMessaging(page);
     await page.evaluate(() => {
-      void window.chatInstance!.send('text (stream)');
+      void window.chatInstance!.messaging.send('text (stream)');
     });
     const stop = page.getByRole('button', {
       name: 'Stop response',
@@ -239,7 +239,7 @@ test.describe('demo send mode in the chat', () => {
         })
     );
     await page.evaluate(() => {
-      void window.chatInstance!.send('card (stream)');
+      void window.chatInstance!.messaging.send('card (stream)');
     });
 
     await finalHeld;

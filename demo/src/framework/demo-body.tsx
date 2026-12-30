@@ -41,6 +41,7 @@ import './demo-keyboard-shortcut-switcher';
 import '@carbon/web-components/es/components/button/index.js';
 import './demo-chat-avatar-switcher';
 import './demo-markdown-custom-renderers-switcher';
+import './demo-lifecycle-switcher';
 
 const { defaultConfig, defaultSettings } = getSettings();
 
@@ -90,6 +91,7 @@ export class DemoBody extends LitElement {
     demo-homescreen-switcher,
     demo-writeable-elements-switcher,
     demo-markdown-custom-renderers-switcher,
+    demo-lifecycle-switcher,
     demo-direction-switcher,
     demo-upsert-message-switcher,
     demo-chat-version-switcher {
@@ -180,6 +182,11 @@ export class DemoBody extends LitElement {
   private configManager: ConfigManager;
   private reactAppManager: ReactAppManager;
   private chatInstance: ChatInstance | null = null;
+  /**
+   * Counts mounts. A chat with reuse on hands every mount the same instance,
+   * so this tells the instance switcher a mount happened.
+   */
+  private chatMount = 0;
 
   constructor() {
     super();
@@ -229,6 +236,7 @@ export class DemoBody extends LitElement {
    */
   private _setChatInstance(instance: ChatInstance | null) {
     this.chatInstance = instance;
+    this.chatMount += 1;
 
     if (instance) {
       window.chatInstance = instance;
@@ -610,6 +618,16 @@ export class DemoBody extends LitElement {
                       <demo-markdown-custom-renderers-switcher
                         .settings=${this.settings}></demo-markdown-custom-renderers-switcher>
                     </div>
+                    <div
+                      class="config-section"
+                      role="group"
+                      aria-labelledby="lifecycle-heading">
+                      <div class="config-section__title" id="lifecycle-heading">
+                        Lifecycle
+                      </div>
+                      <demo-lifecycle-switcher
+                        .config=${this.config}></demo-lifecycle-switcher>
+                    </div>
                   </cds-accordion-item>
                   <cds-accordion-item title="Chat Configuration">
                     <div
@@ -750,7 +768,10 @@ export class DemoBody extends LitElement {
                     this.chatInstance
                       ? html`<cds-accordion-item title="Chat instance methods">
                           <demo-chat-instance-switcher
-                            .chatInstance=${this.chatInstance}></demo-chat-instance-switcher>
+                            .chatInstance=${this.chatInstance}
+                            .chatMount=${
+                              this.chatMount
+                            }></demo-chat-instance-switcher>
                         </cds-accordion-item>`
                       : null
                   }

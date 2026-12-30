@@ -32,7 +32,7 @@ New-file length comes from the selected source; neighbors come from `<base>`, ex
 
 **Blind spots.** Importers use `git grep -lw`; common words over-count. Comment ratios measure lines, not value. A clean run proves shape, not correctness or the need for a change.
 
-The advisory `contract` row lists changed runtime lines and branch arms missed by contract tests. Missing or stale coverage is unverified. No runtime source diff skips the producer. Read the [coverage workflow](../packages/ai-chat/references/tests.md#check-contract-execution) for source matching, report reuse, and planted proof.
+The advisory `contract` row lists changed runtime lines and branch arms missed by contract tests. Missing or stale coverage is unverified. No runtime source diff skips the producer. Read the [coverage workflow](../packages/ai-chat/references/contract-manifest.md#check-contract-execution) for source matching, report reuse, and planted proof.
 
 ## Measuring PR size
 
@@ -47,7 +47,7 @@ Use the [reviewability policy](pr-reviewability.md) for the size bands. Rules ap
 | snapshots | `**/__snapshots__/**`, `**/*.snap` | No |
 | fixtures | `**/fixtures/**`, `**/__fixtures__/**` | No |
 | test cases | Basenames matching `*_spec.*`, `*.test.*`, `*.spec.*` | No |
-| shared test infrastructure | `examples/shared/playwright/**`; outside `examples/`: `{jest,web-test-runner,playwright,vitest}.config.*`, `packages/ai-chat/tests/{setup.ts,test_helpers.ts}`, `packages/ai-chat-components/src/testing/**`, non-spec files in `**/__tests__/` or `demo/tests/` | Yes |
+| shared test infrastructure | `examples/shared/playwright/**`; outside `examples/`: `{jest,web-test-runner,playwright,vitest}.config.*`, `packages/ai-chat/tests/setup/**`, `packages/ai-chat-components/src/testing/**`, non-spec files in `**/__tests__/` or `demo/tests/` | Yes |
 | examples and demo | Remaining `examples/**`, `demo/**`, including example-local configs and helpers | No |
 | docs | `.md` and `.mdx` at any depth, plus root `docs/**` | No |
 | code | Everything else: production code, public types, styles, tooling, CI, manifests, and stories | Yes |

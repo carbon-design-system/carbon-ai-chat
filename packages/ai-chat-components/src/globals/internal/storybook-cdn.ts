@@ -12,18 +12,12 @@ import packageJson from '../../../package.json';
 /**
  * Renders the component(s) script tag content and returns back the string
  *
- * @param {Array} components array of component names
+ * @param {string[]} components CDN entry names: folders under `src/components` that have an `index.ts`
  * @param {string} tag tag folder
  */
-function _renderScript(components: Array<any>, tag: string) {
-  const list = Array.isArray(components)
-    ? components
-    : components
-      ? [components] // wrap string/object into array
-      : [];
-
+function _renderScript(components: string[], tag: string) {
   let scripts = '';
-  list.forEach((component) => {
+  components.forEach((component) => {
     scripts += `<script type="module" src="https://chat.carbondesignsystem.com/components/version/${tag}/${component}.min.js"></script>\n`;
   });
 
@@ -33,9 +27,9 @@ function _renderScript(components: Array<any>, tag: string) {
 /**
  * This is the markdown block for JS via CDN
  *
- * @param {Array} components array of components to render
+ * @param {string[]} components CDN entry names: folders under `src/components` that have an `index.ts`
  */
-export const cdnJs = (components: Array<any>) => {
+export const cdnJs = (components: string[]) => {
   return `
 ## JS (via CDN)
 

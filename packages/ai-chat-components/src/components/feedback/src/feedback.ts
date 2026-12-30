@@ -11,6 +11,7 @@ import '../../markdown/index.js';
 import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/checkbox/index.js';
 import '@carbon/web-components/es/components/tag/index.js';
+import type CDSSelectableTag from '@carbon/web-components/es/components/tag/selectable-tag.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 import '@carbon/web-components/es/components/layer/index.js';
 import '@carbon/web-components/es/components/textarea/index.js';
@@ -163,6 +164,34 @@ class CDSAIChatFeedback extends LitElement {
     if (changedProperties.has('disclaimerCheckbox')) {
       this._isSubmitDisabled = Boolean(this.disclaimerCheckbox);
     }
+
+    this._syncCategoryStates();
+  }
+
+  /**
+   * Puts the pressed state on the `cds-tag` inside each category tag, since
+   * that inner tag is what takes focus. Carbon's `cds-selectable-tag` writes
+   * an empty `aria-pressed` while selected and none otherwise, so a screen
+   * reader can't tell which categories are chosen.
+   */
+  private async _syncCategoryStates() {
+    const tags = Array.from(
+      this.shadowRoot?.querySelectorAll<CDSSelectableTag>(
+        'cds-selectable-tag'
+      ) ?? []
+    );
+    // Each tag re-renders its inner tag in its own update, which rewrites
+    // aria-pressed, so set it after that update.
+    await Promise.all(tags.map((tag) => tag.updateComplete));
+    for (const tag of tags) {
+      const category = tag.getAttribute('data-content') ?? '';
+      tag.shadowRoot
+        ?.querySelector('cds-tag')
+        ?.setAttribute(
+          'aria-pressed',
+          String(this._selectedCategories.has(category))
+        );
+    }
   }
 
   /**
@@ -222,24 +251,28 @@ class CDSAIChatFeedback extends LitElement {
   }
 
   /**
-   * Called when a category button is clicked.
+   * Called after a category tag toggles, by pointer, Space, or Enter. Reads
+   * the tag's own `selected` value rather than flipping ours, so the panel
+   * and the tag can't drift apart.
    */
-  _handleCategoryClick(event: MouseEvent) {
-    if (this.isReadonly) {
+  _handleCategoryClick(event: Event) {
+    const tag = event.currentTarget as CDSSelectableTag | null;
+    const category = tag?.getAttribute('data-content');
+    if (!tag || !category) {
       return;
     }
 
-    const button = event.currentTarget as HTMLElement | null;
-    const category = button?.getAttribute('data-content');
-    if (!category) {
+    if (this.isReadonly) {
+      // Put the tag back to the recorded selection.
+      tag.selected = this._selectedCategories.has(category);
       return;
     }
 
     const nextSelection = new Set(this._selectedCategories);
-    if (nextSelection.has(category)) {
-      nextSelection.delete(category);
-    } else {
+    if (tag.selected) {
       nextSelection.add(category);
+    } else {
+      nextSelection.delete(category);
     }
 
     this._selectedCategories = nextSelection;
@@ -299,7 +332,7 @@ class CDSAIChatFeedback extends LitElement {
                             data-content="${value}"
                             ?selected=${this._selectedCategories.has(value)}
                             ?disabled=${this.isReadonly}
-                            @click=${this._handleCategoryClick}></cds-selectable-tag>`
+                            @cds-selectable-tag-selected=${this._handleCategoryClick}></cds-selectable-tag>`
                       )}
                     </div>
                   </div>`

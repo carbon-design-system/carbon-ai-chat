@@ -7,6 +7,13 @@ on:
   merge_group:
     types: [checks_requested]
 
+# The token gets only what the DCO Assistant uses. The signatures file lives in
+# another repository, so this token never needs write access to contents.
+permissions:
+  actions: write # re-runs this check after a contributor signs
+  contents: read
+  pull-requests: write # posts and updates the DCO comment
+
 jobs:
   DCO:
     runs-on: ubuntu-latest

@@ -110,6 +110,19 @@ slot[name='error'] {
   flex-shrink: 0;
 }
 
+// Hidden live regions that read out a row's label on request.
+.#{$block-class}__live-region {
+  position: absolute;
+  overflow: hidden;
+  padding: 0;
+  border-width: 0;
+  margin: -1px;
+  block-size: 1px;
+  clip: rect(0, 0, 0, 0);
+  inline-size: 1px;
+  white-space: nowrap;
+}
+
 // The built-in scroll-to-bottom button is sticky inside the scroller.
 // Hosts can customise appearance via the `scroll-down-button` CSS part;
 // we only enforce stickiness and z-index here.

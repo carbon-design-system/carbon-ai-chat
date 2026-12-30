@@ -36,6 +36,7 @@ import {
   ViewType,
   WCMarkdown,
   RenderCustomRequestFooterState,
+  TypeAndHandler,
   WriteableElementName,
 } from '@carbon/ai-chat';
 // Raw CSS text of the shipped sidebar layout. demo-app keeps its shadow DOM, so
@@ -44,9 +45,11 @@ import {
 import sidebarLayoutCss from '@carbon/ai-chat/css/chat-sidebar-layout.css?raw';
 import { css, html, LitElement, PropertyValues, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { keyed } from 'lit/directives/keyed.js';
 import { DeepPartial } from '../types/DeepPartial';
 
 import { addCustomFooterSlots } from '../framework/custom-footer-slots';
+import { REMOUNT_CHAT_EVENT } from '../framework/demo-lifecycle-switcher';
 import { Settings } from '../framework/types';
 import { MockServiceDesk } from '../mockServiceDesk/mockServiceDesk';
 
@@ -149,6 +152,20 @@ export class DemoApp extends LitElement {
   @state()
   accessor valueFromParent: string = Date.now().toString();
 
+  /** Changing it renders a new chat element; see the lifecycle switcher. */
+  @state()
+  accessor mountKey: number = 0;
+
+  private remountChat = () => {
+    this.mountKey += 1;
+  };
+
+  /**
+   * The handlers the last mount added. A chat with reuse on keeps them through
+   * a remount, so onBeforeRender removes them before it adds them again.
+   */
+  private addedHandlers: TypeAndHandler[] = [];
+
   /**
    * Tracks user-defined-response elements created by the callback so we can
    * push parent-state updates (like valueFromParent) to them reactively.
@@ -231,8 +248,14 @@ export class DemoApp extends LitElement {
     }
   }
 
+  connectedCallback(): void {
+    super.connectedCallback();
+    window.addEventListener(REMOUNT_CHAT_EVENT, this.remountChat);
+  }
+
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.removeEventListener(REMOUNT_CHAT_EVENT, this.remountChat);
     if (this._interval) {
       clearInterval(this._interval);
     }
@@ -312,66 +335,72 @@ export class DemoApp extends LitElement {
       popoverActionsNode.appendChild(el);
     }
 
-    this.instance.on({
-      type: BusEventType.MESSAGE_ITEM_CUSTOM,
-      handler: this.customButtonHandler,
-    });
-    // User defined responses are handled by the renderUserDefinedResponse callback
-    // on the container/custom-element, so no manual event handlers needed here.
-    this.instance.on({
-      type: BusEventType.CUSTOM_FOOTER_SLOT,
-      handler: this.customFooterHandler,
-    });
-    // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
-    // ones on history:begin, which never passes through pre:receive.
-    this.instance.on({
-      type: BusEventType.PRE_RECEIVE,
-      handler: (event: BusEvent) => {
-        if (this.settings.writeableElements === 'true') {
-          addCustomFooterSlots((event as BusEventPreReceive).data);
-        }
+    instance.off(this.addedHandlers);
+    this.addedHandlers = [
+      {
+        type: BusEventType.MESSAGE_ITEM_CUSTOM,
+        handler: this.customButtonHandler,
       },
-    });
-    this.instance.on({
-      type: BusEventType.HISTORY_BEGIN,
-      handler: (event: BusEvent) => {
-        if (this.settings.writeableElements === 'true') {
-          (event as BusEventHistoryBegin).messages.forEach(
-            addCustomFooterSlots
-          );
-        }
+      // User defined responses are handled by the renderUserDefinedResponse callback
+      // on the container/custom-element, so no manual event handlers needed here.
+      {
+        type: BusEventType.CUSTOM_FOOTER_SLOT,
+        handler: this.customFooterHandler,
       },
-    });
+      // With the slots shown, replies get a footer slot before the chat reads them: live ones on pre:receive, restored
+      // ones on history:begin, which never passes through pre:receive.
+      {
+        type: BusEventType.PRE_RECEIVE,
+        handler: (event: BusEvent) => {
+          if (this.settings.writeableElements === 'true') {
+            addCustomFooterSlots((event as BusEventPreReceive).data);
+          }
+        },
+      },
+      {
+        type: BusEventType.HISTORY_BEGIN,
+        handler: (event: BusEvent) => {
+          if (this.settings.writeableElements === 'true') {
+            (event as BusEventHistoryBegin).messages.forEach(
+              addCustomFooterSlots
+            );
+          }
+        },
+      },
 
-    // Listen for workspace pre-open event to expand sidebar
-    this.instance.on({
-      type: BusEventType.WORKSPACE_PRE_OPEN,
-      handler: () => {
-        if (this.settings.layout === 'sidebar') {
-          console.log('Web Component: Expanding sidebar - workspace opening');
-          this.workspaceAnimating = 'expanding';
-          this.workspaceExpanded = true;
-        }
+      // Listen for workspace pre-open event to expand sidebar
+      {
+        type: BusEventType.WORKSPACE_PRE_OPEN,
+        handler: () => {
+          if (this.settings.layout === 'sidebar') {
+            console.log('Web Component: Expanding sidebar - workspace opening');
+            this.workspaceAnimating = 'expanding';
+            this.workspaceExpanded = true;
+          }
+        },
       },
-    });
 
-    // Listen for workspace pre-close event to contract sidebar
-    this.instance.on({
-      type: BusEventType.WORKSPACE_PRE_CLOSE,
-      handler: () => {
-        if (this.settings.layout === 'sidebar') {
-          console.log('Web Component: Contracting sidebar - workspace closing');
-          this.workspaceAnimating = 'contracting';
-          this.workspaceExpanded = false;
-        }
+      // Listen for workspace pre-close event to contract sidebar
+      {
+        type: BusEventType.WORKSPACE_PRE_CLOSE,
+        handler: () => {
+          if (this.settings.layout === 'sidebar') {
+            console.log(
+              'Web Component: Contracting sidebar - workspace closing'
+            );
+            this.workspaceAnimating = 'contracting';
+            this.workspaceExpanded = false;
+          }
+        },
       },
-    });
 
-    // Listen for when new chat option is selected from the chat header overflow menu
-    instance.on({
-      type: BusEventType.HISTORY_PANEL_NEW_CHAT,
-      handler: () => window.alert('Creating new chat from header menu'),
-    });
+      // Listen for when new chat option is selected from the chat header overflow menu
+      {
+        type: BusEventType.HISTORY_PANEL_NEW_CHAT,
+        handler: () => window.alert('Creating new chat from header menu'),
+      },
+    ];
+    instance.on(this.addedHandlers);
   };
 
   /**
@@ -581,6 +610,10 @@ export class DemoApp extends LitElement {
 
   // Depending on which layout is setting in settings, render the right version of AI chat.
   render() {
+    return keyed(this.mountKey, this.renderChat());
+  }
+
+  private renderChat() {
     return html`
       ${
         this.settings.layout === 'float'

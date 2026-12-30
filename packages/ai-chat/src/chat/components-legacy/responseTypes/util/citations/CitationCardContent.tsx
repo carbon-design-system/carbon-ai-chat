@@ -14,7 +14,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 
 import { useSelector } from '../../../../hooks/useSelector';
 import { useWindowSize } from '../../../../hooks/useWindowSize';
-import { shallowEqual } from '../../../../store/appStore';
+import { shallowEqual } from '../../../../../sdk/store/appStore';
 import {
   ConversationalSearchItemCitation,
   SearchResult,
@@ -132,9 +132,9 @@ function CitationCardContent({
   return (
     <>
       <div className="cds-aichat--citation-card-header">
-        <div className="cds-aichat--citation-card-title cds-aichat--widget__text-ellipsis">
+        <h5 className="cds-aichat--citation-card-title cds-aichat--widget__text-ellipsis">
           {citation.title}
-        </div>
+        </h5>
         <div ref={ref} className="cds-aichat--citation-card-text">
           {text}
         </div>

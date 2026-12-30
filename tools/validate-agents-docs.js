@@ -215,6 +215,8 @@ function shouldSkipDocReference(referencePath) {
     referencePath === 'PR.md' ||
     referencePath === 'PLAN.md' ||
     /^PLAN-\d+.*\.md$/.test(referencePath) || // PLAN-1-title.md, PLAN-1.md, etc.
+    referencePath === 'STATUS.md' ||
+    referencePath === 'LOG.md' ||
     referencePath === 'src/foo/Bar.ts' ||
     referencePath === '../AGENTS.md' ||
     referencePath === '../docs/AGENTS.md' ||

@@ -11,7 +11,8 @@
 
 import { LitElement, html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
-import { Link16, Maximize16 } from '@carbon/icons';
+import Link16 from '@carbon/icons/es/link/16.js';
+import Maximize16 from '@carbon/icons/es/maximize/16.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import '../../card/src/card.js';
 import { carbonElement } from '../../../globals/decorators/index.js';

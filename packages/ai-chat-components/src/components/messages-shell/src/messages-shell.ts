@@ -12,6 +12,10 @@ import { property, query } from 'lit/decorators.js';
 import throttle from 'lodash-es/throttle.js';
 import { carbonElement } from '../../../globals/decorators/index.js';
 import prefix from '../../../globals/settings.js';
+import { AriaAnnouncerManager } from '../../../globals/utils/aria-announcer-manager.js';
+import { IS_MOBILE } from '../../../globals/utils/browser-utils.js';
+import { getDeepActiveElement } from '../../../globals/utils/focus-utils.js';
+import { isHiddenFromFocus } from '../../shared/is-hidden-from-focus.js';
 import commonStyles from '../../../globals/scss/common.scss?lit';
 import styles from './messages-shell.scss?lit';
 import {
@@ -25,6 +29,10 @@ import {
   clearSelector,
   setVarsForSelector,
 } from '../../shared/dynamic-css-var-sheet.js';
+import CDSAIChatMessageItemShell, {
+  type MessageItemShellAnnounceDetail,
+  type MessageItemShellMoveFocusDetail,
+} from '../../message-item-shell/src/message-item-shell.js';
 
 const blockClass = `${prefix}-messages-shell`;
 const focusClass = `${blockClass}__scroller--handle-focused`;
@@ -54,6 +62,31 @@ const SCROLL_DOWN_BUTTON_THROTTLE_MS = 200;
 let instanceCount = 0;
 
 /**
+ * A message row the list can move focus to. `cds-aichat-message-item-shell`
+ * is one; custom rows need a `focusHandle()` method that behaves the same way.
+ */
+interface FocusableRow extends HTMLElement {
+  focusHandle(): boolean;
+}
+
+/**
+ * The row most recently focused through the list, kept so focus can return to
+ * it if the browser drops focus while the row is replaced or moved.
+ */
+interface NavigatedRow {
+  id: string;
+  element: HTMLElement;
+}
+
+/**
+ * The id shared by the rows of one message, or the row's own id when it
+ * stands alone.
+ */
+function rowMessageId(row: HTMLElement): string {
+  return row.dataset.messageId || row.id || '';
+}
+
+/**
  * Details sent with each scroll event from the message list.
  */
 export interface MessagesShellScrollDetail {
@@ -80,6 +113,11 @@ export interface MessagesShellScrollDetail {
  * attributes come from `cds-aichat-message-item-shell`; custom rows must add
  * them manually.
  *
+ * Rows must be direct children of the shell. The shell moves focus between
+ * rows that have a `focusHandle()` method, as `cds-aichat-message-item-shell`
+ * does. A row that is `inert`, has `aria-hidden="true"`, or sits inside a
+ * subtree that does, is skipped.
+ *
  * @experimental
  * @element cds-aichat-messages-shell
  *
@@ -91,6 +129,9 @@ export interface MessagesShellScrollDetail {
  *
  * @fires {CustomEvent<MessagesShellScrollDetail>} cds-aichat-messages-shell-scroll -
  *   Fired on every scroll event. Detail carries position and geometry readings.
+ * @fires {CustomEvent} cds-aichat-messages-shell-exit -
+ *   Fired when the user presses Escape on a row. The host moves focus out of
+ *   the list, such as to its input.
  */
 @carbonElement(blockClass)
 class CDSAIChatMessagesShell extends LitElement {
@@ -99,6 +140,11 @@ class CDSAIChatMessagesShell extends LitElement {
   /** Name of the event fired when the list scrolls. */
   static get eventScroll() {
     return `${blockClass}-scroll`;
+  }
+
+  /** Name of the event fired when the user asks to leave the list. */
+  static get eventExit() {
+    return `${blockClass}-exit`;
   }
 
   // --------------------------------------------------------------------------
@@ -168,6 +214,12 @@ class CDSAIChatMessagesShell extends LitElement {
   /** scrollTop captured just before rebuilding the portable-message list, passed to the engine as the pre-commit snapshot for Safari scroll-anchoring restore. */
   private _lastScrollTop: number | null = null;
 
+  /** Reads out a row's label when the user re-requests it with Enter or Space. */
+  private _announcer = new AriaAnnouncerManager();
+
+  /** The row focus last moved to through this list, or null once focus moved elsewhere. */
+  private _navigatedRow: NavigatedRow | null = null;
+
   /** MutationObserver that watches for data-aichat-streaming / data-aichat-pinnable changes on slotted rows. Rebuilt on every slotchange. */
   private _rowObserver: MutationObserver | null = null;
 
@@ -227,6 +279,18 @@ class CDSAIChatMessagesShell extends LitElement {
   connectedCallback() {
     super.connectedCallback();
 
+    this.addEventListener(
+      CDSAIChatMessageItemShell.eventMoveFocus,
+      this._onRowMoveFocus
+    );
+    this.addEventListener(
+      CDSAIChatMessageItemShell.eventAnnounce,
+      this._onRowAnnounce
+    );
+    this.addEventListener('focusin', this._onFocusIn);
+    this.addEventListener('focusout', this._onFocusOut);
+    document.addEventListener('pointerdown', this._forgetNavigatedRow, true);
+
     // Create the engine immediately so onHostUpdated calls before first render
     // are safely buffered (the engine guards with `this.disconnected`). The
     // observer and scroll-listener are attached in firstUpdated once the
@@ -267,10 +331,31 @@ class CDSAIChatMessagesShell extends LitElement {
     this._portableMessages = this._buildPortableMessages();
     this._scroll.connect();
     this._connectRowObserver();
+
+    this._announcer.connect(
+      Array.from(
+        this.renderRoot.querySelectorAll<HTMLDivElement>(
+          `.${blockClass}__live-region`
+        )
+      )
+    );
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.removeEventListener(
+      CDSAIChatMessageItemShell.eventMoveFocus,
+      this._onRowMoveFocus
+    );
+    this.removeEventListener(
+      CDSAIChatMessageItemShell.eventAnnounce,
+      this._onRowAnnounce
+    );
+    this.removeEventListener('focusin', this._onFocusIn);
+    this.removeEventListener('focusout', this._onFocusOut);
+    document.removeEventListener('pointerdown', this._forgetNavigatedRow, true);
+    this._announcer.disconnect();
+    this._navigatedRow = null;
     this._scroll?.disconnect();
     this._updateScrollDownButton.cancel();
     // Stop watching slotted rows for attribute changes.
@@ -305,19 +390,21 @@ class CDSAIChatMessagesShell extends LitElement {
     this._portableMessages = this._buildPortableMessages();
     this._scroll?.onHostUpdated(this._lastScrollTop);
     this._connectRowObserver();
+    void this._restoreNavigatedFocus();
   };
 
-  private _buildPortableMessages(): PortableMessage[] {
+  /** The rows now slotted into the list, in document order. */
+  private _getRows(): HTMLElement[] {
     const slot =
       this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
-    if (!slot) {
-      return [];
-    }
-    return slot.assignedElements({ flatten: true }).map((el) => {
-      const elem = el as HTMLElement;
+    return (slot?.assignedElements({ flatten: true }) ?? []) as HTMLElement[];
+  }
+
+  private _buildPortableMessages(): PortableMessage[] {
+    return this._getRows().map((elem) => {
       return {
         id: elem.id || '',
-        messageId: elem.dataset.messageId || elem.id || '',
+        messageId: rowMessageId(elem),
         element: elem,
         isPinnable: elem.hasAttribute('data-aichat-pinnable'),
         isStreaming: elem.hasAttribute('data-aichat-streaming'),
@@ -453,6 +540,178 @@ class CDSAIChatMessagesShell extends LitElement {
   };
 
   // --------------------------------------------------------------------------
+  // Keyboard navigation between rows
+  // --------------------------------------------------------------------------
+
+  /**
+   * A row can take focus when it has a `focusHandle()` method and sits outside
+   * any `inert` or `aria-hidden="true"` subtree. A row that is not displayed
+   * is skipped later, because its `focusHandle()` returns `false`.
+   */
+  private _isNavigable(row: HTMLElement): row is FocusableRow {
+    return (
+      typeof (row as Partial<FocusableRow>).focusHandle === 'function' &&
+      !isHiddenFromFocus(row)
+    );
+  }
+
+  /** Focuses a row's handle. Returns whether it took focus. */
+  private _focusRow(row: HTMLElement): boolean {
+    return this._isNavigable(row) && row.focusHandle();
+  }
+
+  /** Focuses the first row that accepts focus, scanning from the top or the bottom. */
+  private _focusEdgeRow(fromTop: boolean): boolean {
+    const rows = this._getRows();
+    return (fromTop ? rows : [...rows].reverse()).some((row) =>
+      this._focusRow(row)
+    );
+  }
+
+  /**
+   * Moves focus to the nearest row that accepts it, or leaves focus where it
+   * is at either end of the list. Navigation never wraps.
+   */
+  private _onRowMoveFocus = (event: Event): void => {
+    const { direction } = (
+      event as CustomEvent<MessageItemShellMoveFocusDetail>
+    ).detail;
+    if (direction === 'exit') {
+      this._navigatedRow = null;
+      this.dispatchEvent(
+        new CustomEvent(CDSAIChatMessagesShell.eventExit, {
+          bubbles: true,
+          composed: true,
+        })
+      );
+      return;
+    }
+    const rows = this._getRows();
+    const current = rows.indexOf(event.target as HTMLElement);
+    if (current === -1) {
+      return;
+    }
+    const step = direction === 'next' ? 1 : -1;
+    for (let i = current + step; i >= 0 && i < rows.length; i += step) {
+      if (this._focusRow(rows[i])) {
+        return;
+      }
+    }
+  };
+
+  private _onRowAnnounce = (event: Event): void => {
+    this._announcer.announce(
+      (event as CustomEvent<MessageItemShellAnnounceDetail>).detail.message
+    );
+  };
+
+  /**
+   * Tracks the row whose handle has focus, however focus got there. A handle
+   * inside a row's shadow root reports the row as the target. Focus on
+   * anything else in the list, such as a button in a row's content, ends the
+   * tracking.
+   */
+  private _onFocusIn = (event: FocusEvent): void => {
+    const row = event.target as HTMLElement;
+    this._navigatedRow =
+      this._getRows().includes(row) && this._isNavigable(row)
+        ? { id: row.id, element: row }
+        : null;
+  };
+
+  /**
+   * Stops tracking when focus moves to a known element outside the list, such
+   * as Tab to the next control or the host focusing its input. A `null`
+   * target means focus went to `<body>`, which is also what happens when the
+   * focused row is removed, so that case keeps the tracking.
+   */
+  private _onFocusOut = (event: FocusEvent): void => {
+    const next = event.relatedTarget as Node | null;
+    if (next && next !== this && !this.contains(next)) {
+      this._navigatedRow = null;
+    }
+  };
+
+  /** A click anywhere means the user chose where focus goes, so don't return it. */
+  private _forgetNavigatedRow = (): void => {
+    this._navigatedRow = null;
+  };
+
+  /**
+   * Returns focus to the row the user was on after the browser dropped it.
+   * Removing or moving a focused element sends focus to `<body>` before the
+   * list hears about it. Only that case is restored, so a new message arriving
+   * never pulls focus from somewhere the user chose. A pointer press anywhere,
+   * or focus landing on another element, ends the tracking before then.
+   */
+  private async _restoreNavigatedFocus(): Promise<void> {
+    const tracked = this._navigatedRow;
+    if (!tracked || !this._focusWasDropped()) {
+      return;
+    }
+    const rows = this._getRows();
+    const row = rows.includes(tracked.element)
+      ? tracked.element
+      : rows.find((candidate) => tracked.id && candidate.id === tracked.id);
+    if (!row) {
+      return;
+    }
+    // A replacement row has no handle until it first renders.
+    await (row as Partial<LitElement>).updateComplete;
+    if (this._navigatedRow === tracked && this._focusWasDropped()) {
+      this._focusRow(row);
+    }
+  }
+
+  private _focusWasDropped(): boolean {
+    const active = getDeepActiveElement();
+    return !active || active === document.body;
+  }
+
+  private _onTopHandleClick = (): void => {
+    this._focusEdgeRow(true);
+  };
+
+  private _onBottomHandleClick = (): void => {
+    this._focusEdgeRow(false);
+  };
+
+  // --------------------------------------------------------------------------
+  // Public focus API
+  // --------------------------------------------------------------------------
+
+  /**
+   * Moves focus to the row with the given `id`.
+   *
+   * @param id - The `id` of a row in the default slot.
+   * @returns Whether that row now has focus. `false` if no row has the `id`,
+   *   or the row is hidden or skipped.
+   */
+  focusMessage(id: string): boolean {
+    const row = this._getRows().find((candidate) => candidate.id === id);
+    return row ? this._focusRow(row) : false;
+  }
+
+  /**
+   * Moves focus to the first row of the last message. Rows from one response
+   * share a `data-message-id`; a row without one stands alone.
+   *
+   * @returns Whether a row now has focus. `false` when the list has no row that
+   *   accepts focus.
+   */
+  focusFirstItemOfLastMessage(): boolean {
+    const rows = this._getRows().filter((row) => this._isNavigable(row));
+    const last = rows[rows.length - 1];
+    if (!last) {
+      return false;
+    }
+    // A row with no id and no `data-message-id` stands alone.
+    const key = rowMessageId(last);
+    const first = key ? rows.find((row) => rowMessageId(row) === key) : last;
+    return first ? this._focusRow(first) : false;
+  }
+
+  // --------------------------------------------------------------------------
   // Public scroll API (thin pass-throughs to the engine)
   // --------------------------------------------------------------------------
 
@@ -518,7 +777,7 @@ class CDSAIChatMessagesShell extends LitElement {
   // Render helpers
   // --------------------------------------------------------------------------
 
-  private _renderScrollHandle(label: string) {
+  private _renderScrollHandle(label: string, onClick: () => void) {
     if (!label) {
       return nothing;
     }
@@ -527,6 +786,7 @@ class CDSAIChatMessagesShell extends LitElement {
         type="button"
         class="${blockClass}__scroll-handle"
         aria-label=${label}
+        @click=${IS_MOBILE ? nothing : onClick}
         @focus=${this._onHandleFocus}
         @blur=${this._onHandleBlur}
         @keydown=${this._onHandleKeyDown}>
@@ -554,7 +814,7 @@ class CDSAIChatMessagesShell extends LitElement {
   render() {
     return html`
       <slot name="notifications" class="${blockClass}__notifications"></slot>
-      ${this._renderScrollHandle(this.topHandleLabel)}
+      ${this._renderScrollHandle(this.topHandleLabel, this._onTopHandleClick)}
       <div class="${blockClass}__scroller" @scroll=${this._handleScroll}>
         <div class="${blockClass}__content">
           <slot @slotchange=${this._onDefaultSlotChange}></slot>
@@ -564,8 +824,10 @@ class CDSAIChatMessagesShell extends LitElement {
           <slot name="scroll-down"></slot>
         </div>
       </div>
-      ${this._renderScrollHandle(this.bottomHandleLabel)}
+      ${this._renderScrollHandle(this.bottomHandleLabel, this._onBottomHandleClick)}
       <slot name="error" class="${blockClass}__error"></slot>
+      <div class="${blockClass}__live-region" aria-live="polite"></div>
+      <div class="${blockClass}__live-region" aria-live="polite"></div>
     `;
   }
 }
