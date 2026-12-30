@@ -19,6 +19,7 @@ Use the reading-level score to spot dense prose. Read the workflow too: a low sc
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [authoring-agents-md.md](../authoring-agents-md.md): file budgets, routing, and the skill-vs-reference split
 - [.bob/skills/README.md](../../.bob/skills/README.md): the skill collection and its mirror rules

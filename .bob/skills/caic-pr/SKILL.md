@@ -5,7 +5,7 @@ description: Draft a PR description from the selected changes, or submit it when
 
 Workflow for drafting a pull-request description. Do **not** trigger on a plain commit/push request.
 
-**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
+**Before drafting any copy**, read [drafting.md](../../../references/copy/drafting.md) and follow its steps. The type is 9, [pr-descriptions.md](../../../references/copy/pr-descriptions.md). This includes local drafts. Reuse files already loaded, and skip the copy README.
 
 ## Output
 

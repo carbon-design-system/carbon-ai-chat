@@ -2,7 +2,7 @@
 
 When to group work under an umbrella epic, how to structure one, and how to track its children.
 
-Load this when the user asks to "open an epic" or "plan out a big effort", when deciding whether a chunk of work is one issue or many, or when a plan's per-step breakdown needs projecting onto GitHub. Sub-issue mechanics live in the parent [caic-issue](../SKILL.md) skill.
+Load this when the user asks to "open an epic" or "plan out a big effort", when deciding whether a chunk of work is one issue or many, or when a plan's per-step breakdown needs projecting onto GitHub. Sub-issue commands are in [filing-issues.md](filing-issues.md).
 
 ## Epic vs. plain issue
 
@@ -18,15 +18,13 @@ Fail either test and it is **not** an epic:
 
 ## Structuring an epic
 
-File epics with the [EPIC.yaml](../../../../.github/ISSUE_TEMPLATE/EPIC.yaml) form. The body holds:
+Fill in the [EPIC.yaml](../../../../.github/ISSUE_TEMPLATE/EPIC.yaml) form's sections the way [Body structure](../SKILL.md#body-structure) says. Three of them take more than the form can say:
 
-- **Value proposition** — why we're doing this, framed from the user/stakeholder's side. Open with the problem in plain language, the same rule an issue follows: what goes wrong today, before any file, script, or type name. See [issue-bodies.md](../../../../references/copy/issue-bodies.md).
-- **Expected outcomes** — the done-state as a `- [ ]` list: the observable results that let this epic close. These are the shaping plan's Done when items carried over, not rewritten — see [caic-plan](../../caic-plan/SKILL.md#the-spine). For internal engineering work these are engineering outcomes, not KPIs, whatever the form's prompt suggests. Every child's Done when traces back to one of them.
-- **Decisions** — the ADRs governing this epic, one line each. Optional, and empty for most epics. An epic states _what work_; an ADR states _why this shape_. When the epic asserts a choice a consumer can feel — an API removed, a default reversed, a behavior dropped — consider an ADR for that choice. Without one the reasoning lives only in this epic's Details and in PR descriptions, and reviewers tend to re-argue it in child PRs. Whether to write it is the developer's call. See [caic-adr](../../caic-adr/SKILL.md).
-- **Out of scope** — what this epic deliberately excludes. This boundary is what keeps an epic from drifting into a feature-area bucket.
-- **Details / child work** — the parent link, plus what the sub-issue list can't show. See below.
+- **Expected outcomes**: if a plan shaped the epic, carry over its Done when items without rewriting them — see [caic-plan](../../caic-plan/SKILL.md#the-spine). Every child's Done when traces back to one.
+- **Decisions so far**: carry over each `D<n>` in the shaping plan that a user or host would notice, with its reason and what it rejected. Link accepted ADRs here too, since the epic form has no Constraints. Plan files are git-ignored, so this is the only copy the team sees. When the epic removes an API, reverses a default, or drops a behavior, suggest an [ADR](../../caic-adr/SKILL.md) and let the developer decide. Other fixed limits, and ways to build it, go under Details.
+- **Out of scope**: name real exclusions. This boundary keeps an epic from drifting into a feature-area bucket.
 
-If you can't write a crisp "out of scope" and a concrete done-state, the work is probably a label, not an epic — see the test above.
+If you can't write a crisp "out of scope" and a concrete done-state, the work is probably a label, not an epic — see the test above. An epic nobody has started may leave Out of scope empty until grooming. It still needs one outcome that could close it.
 
 ## Writing the Details section
 
@@ -45,11 +43,11 @@ Children that share a surface get a sub-epic. The rest stay flat.
 | #1931    | Event bus and send pipeline |
 ```
 
-Keep the prose that carries judgment: sequencing, decisions settled so children don't re-litigate them, and known risks. That's the reason the section exists. Blockers between children are dependency links, not prose — see [Recording blockers](../SKILL.md#recording-blockers).
+Keep the prose that carries judgment: sequencing and known risks. That's the reason the section exists. Blockers between children are dependency links, not prose — see [Recording blockers](filing-issues.md#recording-blockers).
 
 ## Adding children
 
-- Sub-issue creation and the database-**id** linking gotcha: see [caic-issue](../SKILL.md).
+- Sub-issue creation and the database-**id** linking gotcha: see [filing-issues.md](filing-issues.md).
 - A sub-issue may have only **one** parent — a child can't belong to two epics at once.
 - Each child should be independently closeable and map to one PR's worth of work.
 
@@ -72,12 +70,12 @@ The summary count can lag a cached read; when the summary and the paginated list
 ## Grouping and ordering
 
 - Keep related children together and order them roughly in the sequence they'll be tackled, so the epic reads as a plan.
-- Ordering is intent; a hard blocker is a dependency link. Record it with the `blocked_by` API — see [Recording blockers](../SKILL.md#recording-blockers) — and keep the epic body for the reason, not `Blocked by: #N` in place of the link.
+- Ordering is intent; a hard blocker is a dependency link. Record it with the `blocked_by` API — see [Recording blockers](filing-issues.md#recording-blockers) — and keep the epic body for the reason, not `Blocked by: #N` in place of the link.
 - When a child grows its own multi-issue scope, spin it into its **own** epic and link the two — don't nest sub-issues arbitrarily deep or overload one epic past its bounded scope.
 
 ## Related guidance
 
-- [caic-issue](../SKILL.md) — writing the child issues and wiring the sub-issue link
+- [caic-issue](../SKILL.md) — writing the child issues
 - [caic-plan](../../caic-plan/SKILL.md) — shaping the effort into a plan first; the epic is projected from it
 - [issue-bodies.md](../../../../references/copy/issue-bodies.md) — how to word an epic body, and the gate before filing
 - [tone.md](../../../../references/tone.md) — voice and quick rules for the epic body

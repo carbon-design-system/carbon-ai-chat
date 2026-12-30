@@ -23,6 +23,7 @@ Load this before editing `README.md` at the repo root or under `packages/`. Stru
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [docs-pages.md](docs-pages.md): the docs site a README links to instead of restating
 - [revision-pass.md](revision-pass.md): the tightening pass every README takes before its gate

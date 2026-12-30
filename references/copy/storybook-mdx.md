@@ -24,6 +24,7 @@ A clean `@storybook/addon-a11y` panel on both port 6006 and port 7007.
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [storybook.md](../../packages/ai-chat-components/references/storybook.md): story and docs-page structure
 - [revision-pass.md](revision-pass.md): the tightening pass, which does the whole job where the number can't

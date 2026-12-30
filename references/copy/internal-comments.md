@@ -23,6 +23,7 @@ Review. [caic-review](../../.bob/skills/caic-review/SKILL.md) flags a comment th
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [code-patterns.md](../code-patterns.md): the no-comment-by-default rule this type comes from
 - [public-jsdoc.md](public-jsdoc.md): the inverse rules, for the public types tree

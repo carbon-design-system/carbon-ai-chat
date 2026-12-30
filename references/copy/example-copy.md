@@ -20,6 +20,7 @@ A comment in an example is not [internal-comments.md](internal-comments.md)'s no
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [examples/AGENTS.md](../../examples/AGENTS.md): example README shape and comment rules
 - [indexer-contract.md](../../examples/references/indexer-contract.md): the section and table formats the indexer reads

@@ -1,6 +1,6 @@
 # revision-pass.md: the revision pass and word economy (every type)
 
-Load this at step 4 of the loop, on every draft, including one whose reading-level score came back green. Apply it alongside [the shared skim-reading rule](README.md#write-for-readers-who-skip-to-code) to all copy, including git-ignored working docs such as plan files and session notes.
+Load this at step 4 of [drafting.md](drafting.md#the-steps), on every draft, including one whose reading-level score came back green. Apply it alongside [the shared skim-reading rule](drafting.md#write-for-readers-who-skip-to-code) to all copy, including git-ignored working docs such as plan files and session notes.
 
 ## How to revise
 
@@ -77,6 +77,6 @@ Length hides the idea. Cut until only the idea is left.
 
 ## Related guidance
 
-- [README.md](README.md): the routing table that says which type you are writing, and the loop this pass sits in
+- [README.md](README.md): the routing table that says which type you are writing
 - [tone.md](../tone.md): the voice and quick rules underneath these mechanics, including the dash rule
 - [caic-review](../../.bob/skills/caic-review/SKILL.md): holding a diff's copy to this pass

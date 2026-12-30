@@ -28,6 +28,7 @@ Review, plus the `packages/ai-chat/` rows in [definition-of-done.md](../definiti
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [code-patterns.md](../code-patterns.md): error handling is one of the things never traded for fewer lines
 - [ui-strings.md](ui-strings.md): the other runtime-visible copy, written for a person instead

@@ -6,15 +6,7 @@ Load this when copy you drafted is about to leave the machine, or when a workflo
 
 ## When to call it
 
-| Caller | When | Type |
-| --- | --- | --- |
-| [caic-pr](../../.bob/skills/caic-pr/SKILL.md) | Before hand-back or submit | 9 |
-| [caic-issue](../../.bob/skills/caic-issue/SKILL.md) | When the draft is finished, draft-only requests too; also amendment comments | 10 |
-| [caic-adr](../../.bob/skills/caic-adr/SKILL.md) | Review before the PR, beside the adr-review sub-agent | 11 |
-| [caic-review](../../.bob/skills/caic-review/SKILL.md), orchestrating | Beside the passes, when the diff changes shipped copy, per [review-passes.md](../../.bob/skills/caic-review/references/review-passes.md#start-the-cold-copy-reviewers) | Each changed type, at most three |
-| caic-review, posting | Before an authorized GitHub post, per [reviewing-a-pr.md](../../.bob/skills/caic-review/references/reviewing-a-pr.md#posting-the-review) | 14 |
-
-Not for plans, commit bodies, or conversation replies. A review that isn't posted, such as a self-review hand-back or findings returned in the conversation, keeps the in-context re-read in [review-comments.md](review-comments.md#gate).
+Your workflow skill says when: before a PR description, issue, amendment comment, ADR, or posted review leaves the machine. Inside a diff review, [review-passes.md](../../.bob/skills/caic-review/references/review-passes.md#start-the-cold-copy-reviewers) says when. Skip it for plans, commit bodies, conversation replies, and a review that isn't posted. An unposted review keeps the re-read in [review-comments.md](review-comments.md#gate).
 
 ## Pass three arguments, and nothing else
 
@@ -48,7 +40,7 @@ A `caic-review` reviewer sub-agent that can't start its own follows [review-pass
 
 These steps bind the authoring callers: caic-pr, caic-issue, caic-adr, and caic-review when it posts. Inside a caic-review run, the findings merge with the other passes' at synthesis instead, and a self-review follows [self-review.md](../../.bob/skills/caic-review/references/self-review.md).
 
-1. **Compare the restatement with your intent first.** A mismatch is the top defect, even when no finding names it. Fix the opening.
+1. **Compare the restatement, and any decisions explained back, with your intent first.** A mismatch is the top defect, even when no finding names it. Fix the opening, or the decision's own entry.
 2. **Fix each finding where the reader stalls**, not with a caveat somewhere else. Or decline it with a reason from context you hold. A decline that says "the reader has X" means the type's "reader arrives with" line was wrong for this case; say so.
 3. **Re-run once** when the restatement mismatched or a fix restructured the copy. Two runs at most; then hand back with the open findings listed.
 4. **Report one line in the hand-back**: "Cold review: restatement matched; 3 findings, 2 fixed, 1 declined (reason)." Nothing about the review goes into the artifact.

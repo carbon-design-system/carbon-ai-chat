@@ -39,6 +39,8 @@ For types 8 and 9 the reader has the diff. Read it with `git show <ref>` for a c
 
 Before you open any link, skim the copy the way its reader does: headings, tables, and code first, then the opening. Write three sentences: the point, what the reader does next, and the main limit. If you can't form one, the verdict is **Rewrite the opening.**
 
+**For type 10**, also explain each entry under Decisions so far in one sentence: why the choice beat what was rejected. An entry you can't explain from the copy is an **Important**. For an entry that links an ADR, say what the ADR decides or proposes instead; it needs no rejected option. A part marked "not recorded" is honest, so it isn't a finding.
+
 ## 3. Read it cold
 
 Read the whole copy and mark each place the reader stalls or goes wrong:
@@ -82,6 +84,7 @@ Skip this step with `cold-only`. Otherwise hold the copy to the type's rules fil
 
 **Restatement, from the copy alone:** <the point>. <What the reader does next>. <The main limit>.
 **After following links:** <unchanged, or what changed>.
+**Decisions, explained back:** <type 10 only: one sentence per entry, or what's missing>.
 
 **Blocker** at <line or heading>: "<quoted words>". <What the reader can't do or gets wrong>. <The missing context, and whether a link supplied it>. <The fix: the words to add, or the rewrite>.
 

@@ -5,7 +5,7 @@ description: Review a local diff, branch, or pull request and return severity-ta
 
 This rubric governs every code review in this repo: both user-requested reviews and the self-review an agent runs against its own diff before marking a task done (see [AGENTS.md](../../../AGENTS.md)).
 
-**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
+**Before drafting any copy**, read [drafting.md](../../../references/copy/drafting.md) and follow its steps. The type is 14, [review-comments.md](../../../references/copy/review-comments.md). This includes local drafts. Reuse files already loaded. You need the copy README only to judge the diff's own copy.
 
 ## Scope the review first
 
@@ -23,7 +23,7 @@ This rubric governs every code review in this repo: both user-requested reviews 
 
 - Read the actual diff (`git diff`, `gh pr diff`, etc.) and referenced files, never a summary of what changed.
 - When reading it all at one depth would mean reading all of it shallowly, rank the files by risk first ([large-diffs.md](references/large-diffs.md)).
-- **Score the diff against what it had to satisfy:** the issue's Done when, Constraints, and comments, the proofs, any API proposal, and any ADR it cites. That check runs on every review, and [review-passes.md](references/review-passes.md#the-check-that-runs-every-time) carries each one and the severity a miss earns.
+- **Score the diff against what it had to satisfy:** the issue's Done when, Constraints, Decisions so far, and comments, the proofs, any API proposal, and any ADR it cites. That check runs on every review, and [review-passes.md](references/review-passes.md#the-check-that-runs-every-time) carries each one and the severity a miss earns.
 - **Verify what changed and reuse current evidence.** [repo-checks.md](references/repo-checks.md) selects the gates, coordinates builds, and lists conventions no gate catches.
 - For each new runtime branch, ask: **Which contract test fails if this line breaks?** Check the advisory coverage row and a narrow planted break, or a specific reason it has no public effect.
 - Tag every finding by **what it costs if it merges as written**:
@@ -103,19 +103,10 @@ Target `abc1234`; supersedes the 3 inline suggestions. <apply steps, then the di
 
 ## Related guidance
 
-Cross-reference these for the "why" behind what you enforce.
-
-| Read when | Read |
-| --- | --- |
-| A pass needs its checklist: docs, code, or tests | [evaluating-changes.md](references/evaluating-changes.md) |
-| Splitting the review into passes, or merging them | [review-passes.md](references/review-passes.md) |
-| Self-reviewing your own work before calling it done | [self-review.md](references/self-review.md) |
-| Filing a finding, or unsure an observation is one | [writing-findings.md](references/writing-findings.md) |
-| Running the gates, or flagging a repo convention | [repo-checks.md](references/repo-checks.md) |
-| The target is a PR, or the diff is too big to read evenly | [reviewing-a-pr.md](references/reviewing-a-pr.md), [large-diffs.md](references/large-diffs.md) |
-| Wording your findings, or judging the diff's copy | [review-comments.md](../../../references/copy/review-comments.md) (type 14), [tone.md](../../../references/tone.md), [references/copy/](../../../references/copy/README.md) |
-| Citing the rule a finding breaks, or reading a `measure` run | [code-patterns.md](../../../references/code-patterns.md), [conventions.md](../../../references/conventions.md), [measuring.md](../../../references/measuring.md) |
-| Orienting in the monorepo, or finding a package's own rules | [AGENTS.md](../../../AGENTS.md), plus each package's own `AGENTS.md` |
-| Drafting the PR description, or reviewing a plan instead | [caic-pr](../caic-pr/SKILL.md), [plan-review.md](../caic-plan/references/plan-review.md) |
+- [code-patterns.md](../../../references/code-patterns.md), [conventions.md](../../../references/conventions.md): read when citing the rule a finding breaks
+- [measuring.md](../../../references/measuring.md): read when reading a `measure` run
+- [tone.md](../../../references/tone.md), [the copy rules](../../../references/copy/README.md): read when judging the diff's copy
+- [AGENTS.md](../../../AGENTS.md): read when finding a package's own rules
+- [caic-pr](../caic-pr/SKILL.md), [plan-review.md](../caic-plan/references/plan-review.md): read when drafting the PR description or reviewing a plan instead
 
 Task input from the user, if any: $ARGUMENTS

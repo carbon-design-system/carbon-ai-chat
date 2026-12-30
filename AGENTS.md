@@ -45,7 +45,7 @@ Read that package's `AGENTS.md` before your first edit. Each one routes onward t
 | Adding a root-level Node script (`scripts/` vs `tools/`) | [commands.md](references/commands.md#scripts-vs-tools) |
 | Choosing a gate before shipping, and reporting its result | [definition-of-done.md](references/definition-of-done.md) |
 | Measuring a diff before review (PR size, complexity, coupling, smells, size vs precedent) | [measuring.md](references/measuring.md) |
-| Writing copy of any kind: JSDoc, comments, docs, UI strings, errors, and commit, PR, issue, or ADR bodies | [references/copy/README.md](references/copy/README.md) for the rules per copy type; [tone.md](references/tone.md) for voice |
+| Writing copy of any kind: JSDoc, comments, docs, UI strings, errors, and commit, PR, issue, or ADR bodies | [references/copy/README.md](references/copy/README.md) for the rules per copy type, unless your skill already names the type; [tone.md](references/tone.md) for voice |
 | Sizing a change, splitting it into PRs or a stack, or updating a stack | [pr-reviewability.md](references/pr-reviewability.md) |
 | Editing an `AGENTS.md`, `references/`, or skill file | [authoring-agents-md.md](references/authoring-agents-md.md) |
 

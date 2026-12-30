@@ -3,52 +3,67 @@ description: A unit of internal development work, often a sub-issue of an epic
 title: '[Task]: '
 type: 'task'
 body:
+  - type: markdown
+    attributes:
+      value: Only the first three fields are required. Leave a field empty when you have nothing for it. You don't need a plan or a fix to file this.
   - type: textarea
     id: background
     attributes:
       label: Background
-      description: 'Why this work matters. Open with who is bitten and what goes wrong today, in plain language, before any file, script, or type name. A reader without your context decides from that first sentence whether this issue concerns them. Then the links: the parent epic if this is a sub-issue, and the ADR if this implements a recorded decision.'
+      description: 'Who is affected, and what goes wrong today? Use plain language first, before any file or type name. Then link the parent epic, and any decision record (ADR) this carries out.'
+      placeholder: 'Example: when someone closes the chat, keyboard focus is lost. Screen reader users have to find their place on the page again.'
     validations:
       required: true
   - type: textarea
     id: goal
     attributes:
       label: Goal
-      description: 'The outcome this task exists for, not the mechanism that delivers it. Leave the fix to whoever plans the work.'
+      description: 'The result you want, not how to build it.'
+      placeholder: 'Example: closing the chat leaves people where they were on the page.'
     validations:
       required: true
   - type: textarea
     id: done-when
     attributes:
       label: Done when
-      description: 'The outcomes that must hold before this can close, as a checkbox list. One observable outcome per box: what a user, a host developer, the type surface, or the build sees. No spec paths, test names, or commands. The developer picks the proof when they plan the work.'
+      description: 'One result per box: something a user, a host developer, the public types, or the build shows. Leave out file paths and test names. If a box could be read two ways, add an example under it: "Given the chat was opened from the host''s own button, when the user closes it, then focus returns to that button."'
       value: |
         - [ ]
         - [ ]
     validations:
       required: true
   - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions so far
+      description: 'Optional. Choices you already made about what people will see or what is in scope, so you can explain them at grooming. Give the reason and what you turned down. The team can still change these. Choices about code go under Possible approaches.'
+      placeholder: |
+        Example:
+        - Chose: focus returns to whatever opened the chat.
+          Because: hosts can open the chat from their own button.
+          Rejected: always focus the launcher. Some hosts hide it.
+  - type: textarea
     id: constraints
     attributes:
       label: Constraints
-      description: 'What is already settled and binds any fix: an accepted ADR, a compatibility promise, an accessibility requirement. Leave empty when nothing is. A preference belongs under Possible approaches.'
+      description: 'Optional. What nobody can change here: an accepted ADR, a compatibility promise, an accessibility requirement.'
   - type: textarea
     id: possible-approaches
     attributes:
       label: Possible approaches
-      description: "Optional. Fixes you can see, each with its tradeoff. These are options for whoever plans the work, not a decision, so don't pick one."
+      description: "Optional. Ways to build it, each with its tradeoff. Whoever picks up the work chooses, so don't pick one."
   - type: textarea
     id: open-questions
     attributes:
       label: Open questions
-      description: "Optional. What you don't know and the developer has to find out."
+      description: "Optional. What you don't know yet, and who can answer it."
   - type: textarea
     id: out-of-scope
     attributes:
       label: Out of scope
-      description: 'What this task deliberately does not cover. One line per excluded item, with the reason it is excluded. If an exclusion needs a paragraph, the reasoning belongs in an ADR or a sibling issue. Link to it from one line here.'
+      description: 'Optional. What this leaves out, one line each, with the reason.'
   - type: textarea
     id: related
     attributes:
       label: Related
-      description: 'Parent epic, sibling issues, PRs, designs.'
+      description: 'Optional. Sibling issues, PRs, and designs. For a blocker, say why it blocks: "Depends on: #123 (adds the event this listens to)".'

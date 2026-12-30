@@ -71,7 +71,8 @@ No command reads a review. **Before a review is posted to GitHub**, have it read
 
 ## Related guidance
 
-- [README.md](README.md): the routing table and the draft-measure-revise loop
+- [drafting.md](drafting.md): the draft, measure, revise steps
+- [README.md](README.md): the routing table
 - [caic-review](../../.bob/skills/caic-review/SKILL.md): severities, the finding shape, the caps, and the summary's order
 - [tone.md](../tone.md): the voice, and the lead-with-the-task rule a finding applies
 - [commit-bodies.md](commit-bodies.md): the other pre-merge type, aimed at the same two people from the other side

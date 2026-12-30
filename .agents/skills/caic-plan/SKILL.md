@@ -5,7 +5,7 @@ description: Draft, revise, or review an implementation plan, including plans ag
 
 Produce the requested plan or review. Keep planning local unless the user authorizes publication. Planning alone does not authorize implementation.
 
-**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
+**Before drafting any copy**, read [drafting.md](../../../references/copy/drafting.md) and [revision-pass.md](../../../references/copy/revision-pass.md). A plan has no copy type of its own. An epic draft is type 10, [issue-bodies.md](../../../references/copy/issue-bodies.md). Reuse files already loaded, and skip the copy README.
 
 ## Pick the artifact first
 
@@ -29,10 +29,11 @@ Read the source needed to verify the approach before making claims about it. Mar
 
 ## Planning against an issue
 
-When the user names an issue, read its body and comments with `gh issue view <N> --repo <owner>/<repo> --comments`. Resolve the repository from the task and remotes. If access fails, use supplied content and identify what remains unverified.
+When the user names an issue, read its body and comments with `gh issue view <N> --repo <owner>/<repo> --json title,body,state,comments`. Resolve the repository from the task and remotes. If access fails, use supplied content and identify what remains unverified.
 
+- **Check that the team has groomed it**, unless you're shaping an epic, which comes before grooming. The user or the board tells you; Needs Refined means not yet. If you can't read the board, ask the user. If it isn't groomed, say so and offer to improve the issue instead: check that it's feasible, ask the user to make the choices a user or host would notice, and add those to its [Decisions so far](../caic-issue/SKILL.md#where-a-choice-goes). To edit the live issue, follow [the steps for an existing issue](../caic-issue/references/updating-issues.md#steps). Write the full plan if the user still wants it.
 - Cite Done-when items by positional IDs and short labels, such as `O1 | Partial config inherits defaults`. Do not duplicate the full outcome text.
-- Respect Constraints. Route material changes to agreed outcomes through [the amendment procedure](../caic-issue/SKILL.md#amending-an-outcome); draft locally before any authorized publication.
+- Respect Constraints and Decisions so far. Route material changes to agreed outcomes through [the amendment procedure](../caic-issue/references/updating-issues.md#amending-an-outcome); draft locally before any authorized publication.
 - Verify a suggested fix against the code. Compare alternatives when the choice is unsettled, and record the deciding evidence under `D<n>`.
 - Resolve questions that block implementation. Carry nonblocking uncertainty as a risk with a next step.
 - Prefix the plan folder with the issue number: `<N>-<slug>`.
@@ -69,7 +70,7 @@ A required proposal can live in the plan. Publication is a separate action, not 
 
 ## Acceptance criteria
 
-Write one observable outcome and its proof per criterion, tied to an `O<n>`. Use a named test, command with an expected result, or a manual check suited to the change. Include relevant regression cases without turning every small task into an exhaustive test matrix.
+Write one observable outcome and its proof per criterion, tied to an `O<n>`. Use a named test, command with an expected result, or a manual check suited to the change. Label each criterion a host can notice as added, changed, deprecated, or removed, per [Acceptance criteria](references/writing-plans-well.md#acceptance-criteria). Include relevant regression cases without turning every small task into an exhaustive test matrix.
 
 For detailed criteria or wording questions, read [writing-plans-well.md](references/writing-plans-well.md#acceptance-criteria). Keep proofs in implementation plans, not issue outcomes or epic drafts.
 

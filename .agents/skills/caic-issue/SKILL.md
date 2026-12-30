@@ -3,19 +3,32 @@ name: caic-issue
 description: Draft or file a GitHub issue with a problem, outcomes, and settled constraints. Use when asked to write up a task, file an issue, or break an epic into sub-issues; implementation and proofs belong in the plan.
 ---
 
-How to write a good issue in this repo and how to wire a sub-issue to its parent.
+How to write a good issue in this repo.
 
-**Before drafting any copy**, read the copy rules in [references/copy/](../../../references/copy/README.md) and apply their shared skim-reading rule and workflow. This includes local drafts and final artifacts. Reuse them if already loaded.
+**Before drafting any copy**, read [drafting.md](../../../references/copy/drafting.md) and follow its steps. The type is 10, [issue-bodies.md](../../../references/copy/issue-bodies.md). This includes local drafts. Reuse files already loaded, and skip the copy README.
 
-If the work is an umbrella that splits into multiple children, author it as an epic instead — see [epic-authoring.md](references/epic-authoring.md). An epic is shaped with [caic-plan](../caic-plan/SKILL.md) first, and its children are filed here.
+## Read what the task needs
+
+| Task | Read |
+| --- | --- |
+| Draft an issue | This file |
+| Draft an epic, for work that splits into several issues | This file and [epic-authoring.md](references/epic-authoring.md). Shape the epic with [caic-plan](../caic-plan/SKILL.md) first |
+| File on GitHub, link a sub-issue, or record a blocker | [filing-issues.md](references/filing-issues.md), before the first `gh` command |
+| Amend an agreed outcome, or move an old issue onto the current form | [updating-issues.md](references/updating-issues.md) |
 
 ## What an issue is
 
 An issue states a problem, the outcomes that close it, and anything already settled. It does not choose the fix. The developer who picks it up owns the design: they plan against the issue with [caic-plan](../caic-plan/SKILL.md), and that plan holds the acceptance criteria, their proofs, and any API contract.
 
-So a single issue needs no plan before it is filed. Write down what you know about the problem and stop there. A fix you have in mind can go under Possible approaches as one option, and the planner treats it as a hypothesis to check against the code, not an instruction.
+Work in this order:
 
-This skill owns the body's structure and the `gh` calls that file it. **How the words go is [issue-bodies.md](../../../references/copy/issue-bodies.md)** — type 10 — including the title, the reading-level gate on the draft, and the claim-before-scaffolding rule that bites hardest here.
+1. **Write the issue.** State the problem, the outcomes, and the choices you already made. Read enough code to know the work is possible, then stop.
+2. **The team grooms it.** They agree on behavior and scope.
+3. **Plan it at pickup**, once someone starts the work.
+
+If you explored or planned first, copy each choice a user or host would notice into [Decisions so far](#where-a-choice-goes). Plan files are git-ignored, so the team never sees a reason left in one.
+
+The issue forms own the sections. This skill owns the procedure. **How the words go is [issue-bodies.md](../../../references/copy/issue-bodies.md)** — type 10 — including the title, the reading-level gate on the draft, and the claim-before-scaffolding rule that bites hardest here.
 
 ## Title style
 
@@ -23,15 +36,14 @@ How to word one: [issue-bodies.md](../../../references/copy/issue-bodies.md). Th
 
 ## Body structure
 
-Internal development work uses these sections, in this order — the same ones the [DEVELOPMENT_TASK.yaml](../../../.github/ISSUE_TEMPLATE/DEVELOPMENT_TASK.yaml) form prompts, so a `gh`-filed issue and a form-filed one read identically. Read that form's `description:` text for what each section has to contain; it is the per-field instruction for both paths, and `gh` never renders it.
+**The form is the only list of sections.** Open [DEVELOPMENT_TASK.yaml](../../../.github/ISSUE_TEMPLATE/DEVELOPMENT_TASK.yaml), or [EPIC.yaml](../../../.github/ISSUE_TEMPLATE/EPIC.yaml) for an epic, and follow it, so your issue reads like one a teammate files by hand:
 
-- **Background** — the _why_, opening with the problem in plain language: who is bitten and what goes wrong today, before any file, script, or type name — see [issue-bodies.md](../../../references/copy/issue-bodies.md). Then the links: the parent epic if this is a sub-issue, and the ADR if this implements a recorded decision — [caic-review](../caic-review/SKILL.md) checks the diff against it.
-- **Goal** — the outcome this issue exists for, not the mechanism that delivers it.
-- **Done when** — a `- [ ]` list of observable outcomes. See [Done when](#done-when).
-- **Constraints** _(optional)_ — what is already settled and binds any fix: an accepted ADR, a compatibility promise, an accessibility requirement. A preference is not a constraint; it is a possible approach.
-- **Possible approaches** _(optional)_ and **Open questions** _(optional)_ — see [below](#possible-approaches-and-open-questions).
-- **Out of scope** — what this deliberately does not cover.
-- **Related** — parent epic, siblings, PRs, designs. A `Depends on: #N (reason)` line carries the _reason_ a blocker blocks; the relationship itself is a dependency link, not prose — see [Recording blockers](#recording-blockers).
+1. Write one `### <label>` section per `textarea` field, in file order.
+2. Do what the field's `description` says. Its `placeholder` is a sample, not text to copy.
+3. Leave out an optional field you have nothing for. Don't write "None."
+4. Skip `markdown` and `checkboxes` fields.
+
+The rules below add what the form has no room for.
 
 ## Done when
 
@@ -39,19 +51,28 @@ Each box is one outcome that has to hold before the issue closes. The developer'
 
 - **One outcome per box.** If it needs an "and", split it — a half-true box can't be ticked.
 - **Observable from outside.** Say what a user, a host developer, the type surface, or the build sees — not which function changes. "A partial config still inherits the default field by field" is an outcome; "route all three sites through the merged config" is a fix.
-- **No proofs.** Leave out spec paths, test names, commands, and the definition-of-done gate. Choosing the proof is part of planning, and a named test is usually a named fix in disguise.
+- **Add an example when the result depends on a starting state, order, timing, or a failure.** Indent one line under the box: "Given <state>, when <action>, then <result>." Add a second only when a failure or a repeat ends differently. Skip it when the box is already plain.
+- **No proofs.** An example shows the outcome; it doesn't name a test. Leave out spec paths, test names, commands, and the definition-of-done gate. Choosing the proof is part of planning, and a named test is usually a named fix in disguise.
+- **No box answers an open question.** Settle the question first, or name the case the box leaves out.
 - **Nothing new here.** Every outcome projects a parent one level up — an epic outcome, or the Goal on a standalone issue. The rule is [the spine](../caic-plan/SKILL.md#the-spine).
 
-### Amending an outcome
+## Where a choice goes
 
-When a developer finds an outcome wrong, missing, or open to two readings, they say so in a **comment** on the issue — what should change, and why. The issue author or a lead agrees in the thread before the PR relies on the change. Never rewrite the body; the original has to stay readable beside the correction. An agent drafts the comment into `.github/issue-drafts/<N>-amendment.md` and posts it only under the gate in [Before anything is filed](#before-anything-is-filed).
+| What you have | Section |
+| --- | --- |
+| A choice about what a user or host sees, or what is in scope, that the team can still change | Decisions so far |
+| A rule nobody can change here, such as an accepted ADR | Constraints |
+| A way to build it, such as which module or type to change | Possible approaches, with its tradeoff. Don't pick one |
+| Something you don't know | Open questions |
 
-## Possible approaches and open questions
+An issue may choose an outcome. It never chooses the fix.
 
-Both are optional, and most small issues need neither.
+Write each entry under Decisions so far in three parts, as the form's sample shows: Chose, Because, Rejected.
 
-- **Possible approaches** — fixes you can see, each with its tradeoff. They are input to planning, not a decision: don't pick one, and don't restate one as the Goal. A single approach is fine; present it as an option anyway.
-- **Open questions** — what you don't know and the planner has to find out: a behavior you couldn't confirm, a consumer you're unsure depends on this.
+- **Record only what a person or a written source decided.** That means the user, a comment, a plan the user approved, or an ADR. Never add a choice, a reason, or a rejected option of your own. If a part is missing, ask the user. If they don't know, write "not recorded" for that part.
+- **Skip the entry only when the user says nothing was rejected.** Then it wasn't a choice.
+- **A proposed ADR covers it?** Link the ADR and say in one line what it proposes. With no ADR, suggest one if the choice passes the [ADR test](../../../docs/adr/README.md#when-to-write-one).
+- **After grooming, keep the entries.** They are the record of why.
 
 ## Public API
 
@@ -59,86 +80,25 @@ An issue doesn't lock an API shape. Material, unresolved public behavior takes a
 
 ## Drafting the body
 
-Draft the body into `.github/issue-drafts/<kebab-case-slug>.md` and file it with `--body-file`. That directory is git-ignored, so drafts stay local. Rename to `<issue#>-<slug>.md` once filed, so the draft and the live issue are findable from either side. Use `###` headings: the form emits `### <label>` per field, so a form-filed issue is `###` by construction and a `gh`-filed one has to match.
+Draft the body into `.github/issue-drafts/<kebab-case-slug>.md` and file it with `--body-file`. That directory is git-ignored, so drafts stay local. Use `###` headings: the form emits `### <label>` per field, so a form-filed issue is `###` by construction and a `gh`-filed one has to match.
 
 Keep the draft in sync with the live issue whenever you edit one — correcting only the GitHub copy means the next edit from the draft silently reverts it.
 
-**When the draft is finished, have it read cold**, even for a draft-only request: run the cold review on it, type 10, per [cold-review.md](../../../references/copy/cold-review.md). Wait for its findings and act on them before you hand back or file. An amendment comment gets one too.
+**When the draft is finished, have it read cold**, even for a draft-only request: run the cold review on it, type 10, per [cold-review.md](../../../references/copy/cold-review.md). The reviewer also explains each entry under Decisions so far back to you. Rewrite any entry it can't explain, because the team won't follow it at grooming either. If the reason is what's missing, ask the user. Leave "not recorded" as it is. Wait for its findings and act on them before you hand back or file. An amendment comment gets one too.
 
 ## Before anything is filed
 
-For a draft request, stop at the file. When filing is requested, finish the body and checks before posting. Use authorization already given for that action and destination; ask only about missing scope or a new external action. The same rule covers amendment comments.
+For a draft request, stop at the file. When filing is requested, finish the body and checks before posting. Use authorization already given for that action and destination; ask only about missing scope or a new external action. The same rule covers amendment comments and edits to a live issue.
 
-Then, before the command:
-
-- **Resolve the repo.** Every call below takes an explicit `<owner>/<repo>`. Use the user's selection; otherwise inspect `git remote -v` and ask if the destination is ambiguous. Multiple remotes alone do not invalidate a supplied destination.
-- **Carry it through.** The examples below use one repository for the related issues. If the request spans repositories, resolve each issue's repository and database ID instead of silently changing its destination.
-- **No agent attribution** in the title or body.
-- **Confirm the board fields.** Propose the new issue's Status, Role, Effort, and design label, and ask the user to accept or edit them alongside the draft. The defaults and the commands that set them after filing are in [project-fields.md](references/project-fields.md).
-
-## Filing a sub-issue via `gh`
-
-The sub-issues REST API links by the child's database **id**, not its issue number — the common mistake. The flow:
-
-```bash
-# 1. Create the child; note the new issue number N from the output.
-gh issue create --repo <owner>/<repo> --title "<title>" --body-file <file>
-
-# 2. Resolve the child's database id (NOT the issue number N).
-CHILD_ID=$(gh api repos/<owner>/<repo>/issues/N --jq .id)
-
-# 3. Link it under the parent.
-gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id="$CHILD_ID"
-```
-
-- The POST response echoes the **parent** issue, not the child — that's expected.
-- A `422 "duplicate sub-issue"` just means a prior POST already succeeded; treat it as done.
-- A sub-issue may have only **one** parent.
-
-## Verifying the link
-
-```bash
-gh api --paginate "repos/<owner>/<repo>/issues/<parent>/sub_issues?per_page=100"
-```
-
-Check the children list, and `sub_issues_summary.total` on the parent. The summary count can lag a cached read — trust the paginated list if the two disagree.
-
-## Recording blockers
-
-Record a blocker with the dependencies API. GitHub then banners the blocked issue, lists it in the blocker's sidebar, and clears the banner when the blocker closes — body prose does none of that.
-
-The API mirrors sub-issues, including the gotcha: it keys on the blocker's database **id**, not its issue number.
-
-```bash
-# 1. Resolve the BLOCKER's database id (NOT its issue number).
-BLOCKER_ID=$(gh api repos/<owner>/<repo>/issues/<blocker> --jq .id)
-
-# 2. Link it: <blocked> is now blocked by <blocker>.
-gh api --method POST repos/<owner>/<repo>/issues/<blocked>/dependencies/blocked_by \
-  -F issue_id="$BLOCKER_ID"
-
-# 3. Verify from either side.
-gh api repos/<owner>/<repo>/issues/<blocked>/dependencies/blocked_by
-gh api repos/<owner>/<repo>/issues/<blocker>/dependencies/blocking
-```
-
-- Unlink with `DELETE repos/<owner>/<repo>/issues/<blocked>/dependencies/blocked_by/$BLOCKER_ID` — database id again.
-- Keep the `Depends on: #N (reason)` prose for the _why_, but never in place of the link.
-- Bulk linking in a burst trips secondary rate limits. Pace the calls.
+Then read [filing-issues.md](references/filing-issues.md) before the first `gh` command.
 
 ## Internal vs. external
 
 - **Internal work** → the [DEVELOPMENT_TASK.yaml](../../../.github/ISSUE_TEMPLATE/DEVELOPMENT_TASK.yaml) form, or a blank issue following the body structure above.
 - **External reporters** → the typed forms ([BUG_REPORT.yaml](../../../.github/ISSUE_TEMPLATE/BUG_REPORT.yaml), [FEATURE_REQUEST_OR_ENHANCEMENT.yaml](../../../.github/ISSUE_TEMPLATE/FEATURE_REQUEST_OR_ENHANCEMENT.yaml), and siblings). Don't route internal tasks through these.
 
-## Labels
-
-Apply labels only when they drive a workflow (triage queue, release notes, a board filter). The issue **type** (`Task`) and the parent-epic link already carry most categorization, so skip decorative labels.
-
 ## Related guidance
 
-- [epic-authoring.md](references/epic-authoring.md) — when to group sub-issues under an epic, and how to track them
-- [project-fields.md](references/project-fields.md) — read when filing: the board-field defaults and how to set them
 - [caic-plan](../caic-plan/SKILL.md) — planning against an issue once someone picks it up
 - [issue-bodies.md](../../../references/copy/issue-bodies.md) — how to word the body and the title, and the gate before filing
 - [tone.md](../../../references/tone.md) — voice and quick rules for the issue body
