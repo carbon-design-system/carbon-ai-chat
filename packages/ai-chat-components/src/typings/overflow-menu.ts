@@ -36,10 +36,10 @@ export interface BaseOverflowMenuItem {
   text: string;
 
   /**
-   * Click handler for the menu item.
-   * Optional to allow for link-only items (using href).
+   * Click handler for the menu item. It may return a promise, so an `async`
+   * function fits. Optional to allow for link-only items (using href).
    */
-  onClick?: () => void;
+  onClick?: (() => void) | (() => Promise<void>);
 
   /**
    * Link target attribute (e.g., '_blank', '_self').

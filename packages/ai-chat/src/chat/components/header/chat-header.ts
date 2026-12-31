@@ -38,8 +38,9 @@ import {
   deriveHeaderActions,
   deriveHeaderNavigation,
   type HeaderProps,
-} from '../../utils/headerView';
+} from './headerView';
 import { writeableElementsOf } from '../../utils/writeableElements';
+import { runToolbarAction } from '../../utils/runToolbarAction';
 
 type HeaderLanguage = Pick<
   AppState['languagePack'],
@@ -218,6 +219,9 @@ class HeaderView extends NativeChatView implements HeaderProps {
     ];
     if (inputsChanged(this.actionInputs, inputs)) {
       this.actionInputs = inputs;
+      // `deriveHeaderActions` passes the host's own action objects through, so
+      // identity tells them from the chat's, whatever the order.
+      const hostActions = new Set<ToolbarAction>(headerConfig?.actions);
       this.actions = deriveHeaderActions({
         headerConfig,
         isOpen: this.isOpen,
@@ -228,6 +232,16 @@ class HeaderView extends NativeChatView implements HeaderProps {
         restartButtonLabel: this.languagePack.buttons_restart,
       }).map((action) => ({
         ...action,
+        // A host action's failure reaches onError and stops only that action.
+        ...(hostActions.has(action) &&
+          action.onClick && {
+            onClick: () => {
+              const { serviceManager } = this;
+              if (serviceManager) {
+                runToolbarAction(serviceManager, action);
+              }
+            },
+          }),
         icon:
           action.icon && this.transformIcon
             ? this.transformIcon(action.icon)

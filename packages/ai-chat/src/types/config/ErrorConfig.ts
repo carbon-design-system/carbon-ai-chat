@@ -34,7 +34,9 @@ export enum OnErrorType {
   /**
    * This indicates a known error in the chat's configuration. Fired when a connect_to_agent response type is
    * received but no service desk is configured, and when a chat with {@link LifecycleConfig.reuseInstance} on
-   * doesn't start because another chat on the page holds its namespace.
+   * doesn't start because another chat on the page holds its namespace. Also fired when the `onClick` of an
+   * {@link InputConfig.actions} or {@link HeaderConfig.actions} entry throws or rejects; `otherData` then holds
+   * `error`, the value thrown or rejected, and `action`, a copy of the entry the user activated.
    */
   INTEGRATION_ERROR = 'INTEGRATION_ERROR',
 
