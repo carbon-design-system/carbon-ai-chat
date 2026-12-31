@@ -131,7 +131,11 @@ class ChatInstanceService {
     try {
       await this.send(message, source, options, ignoreHydration);
     } catch (error) {
-      consoleError('An error occurred sending the message', error);
+      if (
+        !this.serviceManager.messageCoordinator.takeReportedGateFailure(error)
+      ) {
+        consoleError('An error occurred sending the message', error);
+      }
     }
   }
 
@@ -338,8 +342,8 @@ class ChatInstanceService {
    * is not connected or connecting to a human agent, this function has no effect. You can determine if the user is
    * connected or connecting by calling {@link ChatInstance.getState}. Note that this function
    * returns a Promise that only resolves when the conversation has ended. This includes after the
-   * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} and {@link BusEventType.HUMAN_AGENT_END_CHAT} events have been fired and
-   * resolved.
+   * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} handlers have settled and {@link BusEventType.HUMAN_AGENT_END_CHAT}
+   * has fired.
    */
   agentEndConversation(endedByUser: boolean) {
     return this.serviceManager.humanAgentService.endChat(endedByUser);

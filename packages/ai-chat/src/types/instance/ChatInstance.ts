@@ -123,9 +123,8 @@ interface ChatActions {
    * `customSendMessage` resolves, without waiting for a reply, and rejects when the send fails, times
    * out, or can't start.
    *
-   * A send made while the chat loads waits until every `chat:ready` handler
-   * settles. A handler that never settles holds those sends, so they never
-   * reach `customSendMessage`. Sends made after `chat:ready` fires don't wait.
+   * A send made while the chat loads waits for the load. The chat doesn't wait
+   * for `chat:ready` handlers.
    *
    * @param message The message to send.
    * @param options Options for the message sent.
@@ -151,8 +150,10 @@ interface ChatActions {
    * includes all of the views then all of the views will be changed accordingly. If a partial {@link ViewState} is
    * provided then only the views provided will be changed.
    *
-   * The promise rejects if another view change is still running, for example when a view event handler calls
-   * `changeView`. It also rejects with the error a view event handler throws.
+   * The chat waits for {@link BusEventType.VIEW_PRE_CHANGE} handlers, but not for {@link BusEventType.VIEW_CHANGE}
+   * handlers. The promise resolves once the view has changed, or once a `view:pre:change` handler cancels the change.
+   * It rejects with the value a `view:pre:change` handler throws, and the view stays as it was. It also rejects if
+   * another view change is still running, for example when a `view:pre:change` handler calls `changeView`.
    *
    * @example Open the main window
    * ```ts
@@ -161,9 +162,9 @@ interface ChatActions {
    * await instance.changeView(ViewType.MAIN_WINDOW);
    * ```
    *
-   * @example Set both views explicitly with a ViewState
+   * @example Close the main window with a partial ViewState
    * ```ts
-   * await instance.changeView({ launcher: false, mainWindow: true });
+   * await instance.changeView({ mainWindow: false });
    * ```
    */
   changeView: (newView: ViewType | Partial<ViewState>) => Promise<void>;
@@ -185,7 +186,8 @@ interface ChatActions {
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link LauncherConfig.showUnreadIndicator}.
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
+   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
   updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
 
@@ -342,6 +344,12 @@ interface ChatActions {
    *
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
    * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
+   *
+   * @deprecated Removed in 2.0.0. To start over with the same user, call
+   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
+   * state. For a new user, such as on logout, remount the chat with {@link LifecycleConfig.reuseInstance} on and
+   * {@link LifecycleConfig.onUnmount} set to `'destroy'`. That ends a live human agent chat, clears saved session
+   * state, and starts a new chat.
    *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *

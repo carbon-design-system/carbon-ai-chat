@@ -79,7 +79,10 @@ export interface PublicInputState {
  * @category Instance
  */
 export interface PublicDefaultCustomPanelState {
-  /** Indicates if the default custom panel overlay is currently open. */
+  /**
+   * Indicates if the default custom panel overlay is currently open. Another panel that covers it, such as the error
+   * panel, doesn't change this.
+   */
   isOpen: boolean;
 }
 /**
@@ -114,7 +117,13 @@ export interface PublicWorkspaceCustomPanelState {
  * @category Instance
  */
 export interface PublicHistoryPanelState {
-  /** Indicates if the history panel is currently open. */
+  /**
+   * Indicates if the history panel is currently open.
+   *
+   * If the history panel shows inside the chat ({@link PublicHistoryPanelState.isMobile} is `true`), another
+   * panel that opens over it, such as the custom panel or the loading panel, only covers it. This stays `true`,
+   * and the history panel shows again once that panel closes.
+   */
   isOpen: boolean;
 
   /** Indicates if the history panel should open in chat panel. */

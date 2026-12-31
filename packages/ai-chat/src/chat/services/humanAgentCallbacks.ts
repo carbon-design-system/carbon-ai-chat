@@ -29,7 +29,12 @@ export class HumanAgentCallbacks {
     openPrompt(
       chatStore(serviceManager),
       { kind: 'endChat' },
-      { onConfirm: () => serviceManager.humanAgentService.endChat(true) }
+      {
+        // Only a failed pre:endChat handler rejects the end, and the bus already logged it.
+        onConfirm: () => {
+          serviceManager.humanAgentService.endChat(true).catch(() => {});
+        },
+      }
     );
   };
 
