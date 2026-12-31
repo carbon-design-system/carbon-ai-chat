@@ -303,6 +303,16 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## Two families draw Carbon's card
+
+The citation card and the markdown code block are drawn with Carbon's `cds-card` instead of `cds-aichat-card`:
+
+- The `aichat-conversational-search` and `aichat-markdown` barrels no longer register `cds-aichat-card`. They register Carbon's `cds-card` and its parts instead. If your own markup uses `cds-aichat-card`, write `cds-card` instead and import `@carbon/web-components/es/components/card/index.js`. Put the title in `cds-card-header` > `cds-card-title`, the content in `cds-card-body`, and buttons in `cds-card-footer`.
+- A markdown code block sits in `cds-card` > `cds-card-body is-flush`. CSS that targeted `cds-aichat-card` around it no longer matches.
+- `cds-aichat-citation-card` keeps its own title link or button, so its accessible name is still the title. A click anywhere on the card activates it.
+
+The prebuilt chat in `@carbon/ai-chat` moves its other cards to Carbon's card too. An expandable citation and an image choice are now Carbon's clickable card. Carbon's card names its button from the card's `aria-label`, so an expandable citation is named by its title (its text when it has none), and an image choice by its title, alt text, or description. An image button that opens a panel uses the panel's title when it has no label or alt text. An image choice has no selected state and no `aria-pressed`. Text choice buttons keep theirs.
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -327,3 +337,4 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `cds-aichat-card` registered by the `aichat-conversational-search` and `aichat-markdown` barrels | Carbon's `cds-card`. Import it from `@carbon/web-components` and move your own markup to it. See [Two families draw Carbon's card](#two-families-draw-carbons-card) | No |

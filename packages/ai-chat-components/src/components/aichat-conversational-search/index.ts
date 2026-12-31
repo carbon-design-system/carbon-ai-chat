@@ -7,7 +7,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import '../aichat-card/index.js';
+import '@carbon/web-components/es/components/card/index.js';
 import { defineCustomElement } from '../../globals/register.js';
 import CitationCard from './aichat-citation-card.js';
 import ConversationalSearchShell from './aichat-conversational-search-shell.js';

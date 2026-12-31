@@ -7,10 +7,10 @@
  *  @license
  */
 
-import Card from '@carbon/ai-chat-components/es/react/card.js';
 import cx from 'classnames';
 import React from 'react';
 
+import { Card, CardBody } from '../../carbon/Card';
 import { useSelector } from '../../../hooks/useSelector';
 import { useServiceManager } from '../../../hooks/useServiceManager';
 import { selectInputIsReadonly } from '../../../../sdk/store/selectors';
@@ -73,7 +73,7 @@ function CardItemComponent(props: CardItemComponentProps) {
         'cds-aichat--max-width-large':
           !ignoreMaxWidth && item.max_width === WidthOptions.LARGE,
       })}>
-      <div slot="body">
+      <CardBody>
         <BodyMessageComponents
           message={localMessageItem}
           originalMessage={fullMessage}
@@ -87,22 +87,21 @@ function CardItemComponent(props: CardItemComponentProps) {
           allowNewFeedback={false}
           renderMessageComponent={renderMessageComponent}
         />
-      </div>
-      <div slot="footer">
-        <FooterButtonComponents
-          message={localMessageItem}
-          originalMessage={fullMessage}
-          requestInputFocus={requestFocus}
-          disableUserInputs={isInputReadonly}
-          isMessageForInput={isMessageForInput}
-          scrollElementIntoView={THROW_ERROR}
-          serviceManager={serviceManager}
-          hideFeedback
-          showChainOfThought={false}
-          allowNewFeedback={false}
-          renderMessageComponent={renderMessageComponent}
-        />
-      </div>
+      </CardBody>
+      <FooterButtonComponents
+        inCard
+        message={localMessageItem}
+        originalMessage={fullMessage}
+        requestInputFocus={requestFocus}
+        disableUserInputs={isInputReadonly}
+        isMessageForInput={isMessageForInput}
+        scrollElementIntoView={THROW_ERROR}
+        serviceManager={serviceManager}
+        hideFeedback
+        showChainOfThought={false}
+        allowNewFeedback={false}
+        renderMessageComponent={renderMessageComponent}
+      />
     </Card>
   );
 }

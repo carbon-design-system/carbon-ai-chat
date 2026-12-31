@@ -28,6 +28,7 @@ import { PageObjectId } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
 import { NativeChatView } from '../shared/NativeChatView';
 import { writeableElementsOf } from '../../utils/writeableElements';
+import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 
 interface HomeScreenProps {
   isHydrated: boolean;

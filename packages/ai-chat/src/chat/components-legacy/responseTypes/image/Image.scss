@@ -8,12 +8,10 @@
 @use '@carbon/layout';
 @use '@carbon/styles/scss/motion';
 @use '@carbon/styles/scss/theme';
+@use '@carbon/styles/scss/type';
 @use '../../../../globals/scss/chat-theme';
 
 .cds-aichat--image {
-  overflow: hidden;
-  padding: 0;
-  min-block-size: 0;
   min-inline-size: 0;
 }
 
@@ -71,97 +69,29 @@
   margin: auto;
 }
 
-.cds-aichat--image__icon-only .cds-aichat--image__icon {
-  padding: layout.$spacing-04;
-  border-radius: layout.$spacing-03;
-  background-color: theme.$overlay;
-  block-size: calc(#{layout.$spacing-05} + #{layout.$spacing-04} * 2);
-  color: theme.$icon-on-color;
-  fill: theme.$icon-on-color;
-  inline-size: calc(#{layout.$spacing-05} + #{layout.$spacing-04} * 2);
+.cds-aichat--image__title-end {
+  @include type.type-style('label-01');
+
+  display: inline-flex;
+  align-items: center;
+  color: theme.$text-secondary;
+  gap: layout.$spacing-03;
 }
 
-svg.cds-aichat--image__icon {
-  display: block;
-  margin-block-end: layout.$spacing-05;
-  margin-inline: auto layout.$spacing-05;
+.cds-aichat--image__icon {
+  flex-shrink: 0;
+  fill: currentcolor;
 }
 
-.cds-aichat--image__icon-only .cds-aichat--image__icon,
-svg.cds-aichat--image__icon--link {
-  position: absolute;
-  margin: 0;
-  inset-block-end: layout.$spacing-05;
-  inset-inline-end: layout.$spacing-05;
-}
-
-svg.cds-aichat--image__icon--link {
+.cds-aichat--image__icon--link {
   color: theme.$link-primary;
 }
 
-.cds-aichat--container--render[dir='rtl'] svg.cds-aichat--image__icon--link {
-  inset-inline: layout.$spacing-03 unset;
-}
-
-/*
-  Clickable image styles
-*/
-
 .cds-aichat--clickable-image {
-  position: relative;
-  overflow: hidden;
-  padding: 0;
-  border: none;
-  border-radius: chat-theme.$card-border-radius;
-  background-color: unset;
-  color: unset;
-  cursor: pointer;
   inline-size: 100%;
   max-inline-size: chat-theme.$card-max-width;
-  outline: none;
-  outline-offset: -2px;
-  text-align: unset;
-}
-
-@media screen and (prefers-reduced-motion: no-preference) {
-  .cds-aichat--clickable-image {
-    transition: motion.$duration-moderate-01 motion.motion(standard, productive);
-  }
-}
-
-.cds-aichat--clickable-image .cds-aichat--image {
-  position: unset;
-}
-
-@media screen and (prefers-reduced-motion: no-preference) {
-  .cds-aichat--clickable-image .cds-aichat--image {
-    transition: motion.$duration-moderate-01 motion.motion(standard, productive);
-  }
 }
 
 .cds-aichat--clickable-image .cds-aichat--image__image {
   user-select: none;
-}
-
-.cds-aichat--clickable-image:disabled {
-  cursor: not-allowed;
-}
-
-.cds-aichat--clickable-image:disabled .cds-aichat--image {
-  opacity: 0.5;
-}
-
-.cds-aichat--clickable-image:enabled:focus {
-  outline: 2px solid theme.$focus;
-}
-
-a.cds-aichat--clickable-image:hover .cds-aichat--image,
-.cds-aichat--clickable-image:enabled:hover .cds-aichat--image {
-  background-color: theme.$layer-hover;
-  text-decoration: underline;
-}
-
-a.cds-aichat--clickable-image:hover .cds-aichat--image__image,
-.cds-aichat--clickable-image:enabled:hover .cds-aichat--image__image {
-  opacity: 0.8;
 }
