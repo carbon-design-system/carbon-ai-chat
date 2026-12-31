@@ -6,7 +6,7 @@ Floating-widget replica of `<cds-aichat-custom-element>` whose bundle is dynamic
 
 - Lazy-loading the `cds-aichat-custom-element` bundle via `await import(...)` the first time the user opens the chat.
 - Pre-registering `<cds-aichat-button>` and `<cds-aichat-shell>` from `@carbon/ai-chat-components` so the launcher and loading shell are available before the heavy bundle arrives.
-- Checking `readCarbonChatSession()` on page load to auto-mount the chat if it was open in the previous session.
+- Remembering in `sessionStorage` whether the chat was open, from `onViewChange`, and auto-mounting it after a reload when it was.
 - Driving open/close state with a `FloatPhase` machine plus `animationend` for entrance/exit animations.
 - Overlaying `<cds-aichat-shell>` during load, then unmounting it once `onAfterRender` resolves and `changeView(ViewType.MAIN_WINDOW)` completes.
 - Suppressing the built-in launcher with `launcher: { isOn: false }` so the `<cds-aichat-button>` is the only launcher.
@@ -25,13 +25,12 @@ Floating-widget replica of `<cds-aichat-custom-element>` whose bundle is dynamic
 | `<cds-aichat-custom-element>` | custom element | Lazy-loaded chat host, animated via float-layout classes. |
 | `<cds-aichat-button>` | custom element | Custom launcher button. |
 | `<cds-aichat-shell>` | custom element | Placeholder skeleton shown during bundle load. |
-| `readCarbonChatSession()` | function | Reads prior session state to decide whether to auto-open. |
 | `@carbon/ai-chat/css/chat-float-layout.css` | stylesheet | Supplies float-layout classes. |
 | `@carbon/ai-chat/css/chat-launcher-layout.css` | stylesheet | Supplies launcher classes. |
 | `messaging.customSendMessage` | property | Mock backend. |
 | `launcher.isOn` | property | Disabled so the custom button is the only launcher. |
 | `onAfterRender` | property | Fires when chat is fully initialized; drops the shell overlay. |
-| `onViewChange` | property | Drives phase transitions on open/close. |
+| `onViewChange` | property | Drives phase transitions on open/close, and records whether the chat is open. |
 | `instance.changeView(ViewType.MAIN_WINDOW)` | method | Forces the chat into the main window after mount. |
 | `animationend` | DOM event | Advances the phase machine. |
 | `has-icon-only`, `icon-description`, `kind`, `size` | attributes | Configure `<cds-aichat-button>`. |

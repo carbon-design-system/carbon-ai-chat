@@ -37,7 +37,7 @@ function humanAgentStateConfig(config: object) {
  * restore anything else, such as view state saved beside it.
  */
 function pickHumanAgentState(
-  value: PersistedHumanAgentState
+  value: Partial<PersistedHumanAgentState>
 ): Partial<PersistedHumanAgentState> {
   const picked: Partial<Record<keyof PersistedHumanAgentState, unknown>> = {};
   HUMAN_AGENT_STATE_KEYS.forEach((key) => {

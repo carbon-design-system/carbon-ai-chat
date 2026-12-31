@@ -13,15 +13,15 @@
  * Demonstrates: code-splitting the `<cds-aichat-custom-element>` bundle
  * via dynamic import on first launcher click, with `<cds-aichat-shell>`
  * acting as a crossfade fallback covering both bundle download and chat
- * initialization. Uses `readCarbonChatSession` to auto-mount when an
- * existing session is found.
+ * initialization. Remembers in `sessionStorage` whether the chat was open,
+ * to auto-mount it after a reload.
  *
  * APIs exercised:
  *   - Dynamic `import()` of the chat custom-element bundle
  *   - `<cds-aichat-shell>` (overlay during bundle + init)
  *   - `<cds-aichat-launcher>` (standalone launcher component)
  *   - `BusEventType.VIEW_CHANGE` (phase machine)
- *   - `readCarbonChatSession` for auto-mount
+ *   - `onViewChange`, to remember whether the chat was open for auto-mount
  *
  * Start reading at: the `Demo` element and the `loadChatBundle()` call.
  */
@@ -36,17 +36,37 @@ import {
   type ChatInstance,
   type PublicConfig,
   ViewType,
-  readCarbonChatSession,
 } from '@carbon/ai-chat';
 import { LitElement, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-// Check once at page load whether the chat was open in the previous session.
+// The chat keeps nothing across a reload, so the page remembers on its own
+// whether the chat was open, in its own sessionStorage key. On load it reads
+// the flag to decide whether to fetch and mount the chat at once.
+const WAS_OPEN_KEY = 'custom-element-as-float-lazy-load:was-open';
+
+function readWasOpen(): boolean {
+  try {
+    return window.sessionStorage.getItem(WAS_OPEN_KEY) === 'true';
+  } catch {
+    // Storage is blocked, as in some embedded frames: wait for a click.
+    return false;
+  }
+}
+
+function saveWasOpen(isOpen: boolean) {
+  try {
+    window.sessionStorage.setItem(WAS_OPEN_KEY, String(isOpen));
+  } catch {
+    // Storage is blocked: the next load waits for a click.
+  }
+}
+
+// Check once at page load whether the chat was open before the reload.
 // If so, auto-mount immediately (no launcher click required); otherwise wait.
-const previousSession = readCarbonChatSession();
-const chatWasPreviouslyOpen = previousSession?.viewState.mainWindow === true;
+const chatWasPreviouslyOpen = readWasOpen();
 
 type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
 
@@ -88,9 +108,9 @@ export class Demo extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    // readCarbonChatSession told us at module load that the chat was open in
-    // the prior session, so kick off the lazy import without waiting for a
-    // launcher click — the user expects the chat to still be there.
+    // The page's flag said at module load that the chat was open before the
+    // reload, so kick off the lazy import without waiting for a launcher
+    // click — the user expects the chat to still be there.
     if (this._phase !== 'idle') {
       void this._loadChat();
     }
@@ -118,7 +138,7 @@ export class Demo extends LitElement {
     await new Promise((resolve) => setTimeout(resolve, 3000));
     // Dynamic import is the entire point of this example: the bundle stays
     // out of the initial page load and is only fetched on first launcher
-    // click (or auto-mount via readCarbonChatSession).
+    // click (or auto-mount after a reload).
     await import('@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js');
     this._chatLoaded = true;
   }
@@ -152,8 +172,10 @@ export class Demo extends LitElement {
   _onViewChange = (event: BusEventViewChange) => {
     if (event.newViewState.mainWindow) {
       this._hasEverOpened = true;
+      saveWasOpen(true);
       this._phase = 'opening';
     } else if (this._hasEverOpened) {
+      saveWasOpen(false);
       this._phase = 'closing';
     }
   };

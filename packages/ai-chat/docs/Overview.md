@@ -60,7 +60,7 @@ Translate built-in text, format dates for a region, and support right-to-left la
 
 ## Cookies and GDPR
 
-The Carbon AI Chat does not use any cookies. It uses the browser's temporary session storage for required behavior to track the Carbon AI Chat's state as you move from page to page — for example, whether the home screen should be visible, and so on.
+The Carbon AI Chat uses no cookies and no browser storage. To keep its session state as the user moves from page to page, such as whether the home screen is open, save it yourself and decide where it goes. See [Session state persistence](./StatePersistence.md).
 
 ## Related
 

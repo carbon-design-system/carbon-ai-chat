@@ -24,13 +24,6 @@ function freezeClone<T>(value: T): T {
  */
 const viewPublicFields: readonly PublicStateFieldDefinition<AppState>[] = [
   {
-    name: 'wasLoadedFromBrowser',
-    sources: (state) => [
-      state.view.persistedToBrowserStorage.wasLoadedFromBrowser,
-    ],
-    project: ([value]) => value,
-  },
-  {
     name: 'version',
     sources: (state) => [state.view.persistedToBrowserStorage.version],
     project: ([value]) => value,

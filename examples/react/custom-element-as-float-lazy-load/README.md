@@ -1,12 +1,12 @@
 # Custom element / As float (lazy load)
 
-Code-split `ChatCustomElement` rendered as a floating widget with a custom launcher, a `ChatShell` overlay covering both bundle-download and initialization phases, and session-based auto-mount.
+Code-split `ChatCustomElement` rendered as a floating widget with a custom launcher, a `ChatShell` overlay covering both bundle-download and initialization phases, and auto-mount after a reload when the chat was open.
 
 ## What this example shows
 
 - Code-splitting `ChatCustomElement` with `React.lazy` + dynamic `import("@carbon/ai-chat")`, deferred 3 s for demo purposes.
 - Driving a float-phase state machine (`idle`, `opening`, `open`, `closing`, `closed`) via `onViewChange` and `onAnimationEnd`.
-- Reading the prior session with `readCarbonChatSession()` to auto-mount when the user had the chat open before.
+- Remembering in `sessionStorage` whether the chat was open, from `onViewChange`, and auto-mounting it after a reload when it was.
 - Covering both loading phases with a `ChatShell` fixed overlay (Suspense fallback is `null`).
 - Using `@carbon/ai-chat-components`' React `ChatButton` and `ChatShell` wrappers.
 - Honoring `prefers-reduced-motion` by skipping intermediate animation phases.
@@ -22,7 +22,6 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component (lazy) | Dynamically imported; hosts the float chat. |
-| `readCarbonChatSession` | `@carbon/ai-chat` function | Reads prior `viewState.mainWindow` to decide auto-mount. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender`. |
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
@@ -38,7 +37,7 @@ Code-split `ChatCustomElement` rendered as a floating widget with a custom launc
 | `className` | component prop | Applies float phase classes. |
 | `onAfterRender` | component prop | Captures the instance; calls `changeView(MAIN_WINDOW)`. |
 | `onAnimationEnd` | component prop | Advances the phase. |
-| `onViewChange` | component prop | Triggers opening/closing animations. |
+| `onViewChange` | component prop | Triggers opening/closing animations, and records whether the chat is open. |
 | `showFrame` / `aiEnabled` / `cornerAll` | `ChatShell` props | Configure the loading-state shell. |
 
 ## Run it

@@ -276,13 +276,16 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
   persistedState(): TPersistedStateType;
 
   /**
-   * Allows the service desk to store state that may be retrieved when Carbon AI Chat is reloaded on a page. This information
-   * is stored in browser session storage which has a total limit of 5MB per origin so the storage should be used
-   * sparingly. Also, the value provided here must be JSON serializable.
+   * Allows the service desk to store state that may be retrieved when Carbon AI Chat is reloaded on a page. The chat
+   * keeps it in `humanAgentState.serviceDeskState` of its session state, so it survives a reload only when the host
+   * saves that state through {@link PublicConfig.persistedState}. The value provided here must be JSON serializable.
    *
-   * When Carbon AI Chat is reloaded, the data provided here will be returned to the service desk via the
-   * ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
+   * When Carbon AI Chat is reloaded from that saved state, the data provided here will be returned to the service desk
+   * via the ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
    * {@link persistedState} method.
+   *
+   * In 2.0.0 this state survives a reload only when the host saves `humanAgentState` through
+   * {@link PublicConfig.persistedState}.
    *
    * @param state The state to update.
    * @param mergeWithCurrent Indicates if the new state should be merged into the existing state. If false, then the

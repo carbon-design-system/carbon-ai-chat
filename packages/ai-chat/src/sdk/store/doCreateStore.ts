@@ -91,42 +91,33 @@ function createInitialState(config: ConversationAppConfig): ConversationState {
 }
 
 /**
- * The saved session the chat restores at boot, or null for a new one. When
- * the host owns persistence (`config.persistedState`), it's the host's
- * `initialState`; otherwise it's the session storage copy, if any. The shell
- * reads the view half of the same value.
+ * A saved session the chat boots from: only the fields the host's value
+ * gives. Each half of the boot fills the rest.
+ */
+type SavedSession = Partial<PersistedState>;
+
+/**
+ * The saved session the chat restores at boot: the host's
+ * `persistedState.initialState`, or null for a new session. The conversation
+ * restores its half when it creates the store, and the shell reads the view
+ * half of the same value.
  */
 function loadSavedSession(
   publicConfig: ConversationConfig,
   serviceManager: ServiceManager
-): PersistedState | null {
-  // Load once per chat: loading can clear a stale session from storage.
+): SavedSession | null {
+  // Convert once per chat, so both halves read one value.
   if (savedSessions.has(serviceManager)) {
     return savedSessions.get(serviceManager);
   }
-  const saved = readSavedSession(publicConfig, serviceManager);
+  const { initialState } = publicConfig.persistedState ?? {};
+  const saved = initialState ? fromPersistableState(initialState) : null;
   savedSessions.set(serviceManager, saved);
   return saved;
 }
 
 /** The saved session each chat loaded at boot. */
-const savedSessions = new WeakMap<object, PersistedState | null>();
-
-function readSavedSession(
-  publicConfig: ConversationConfig,
-  serviceManager: ServiceManager
-): PersistedState | null {
-  const persistedStateConfig = publicConfig.persistedState;
-  const externallyPersisted = Boolean(
-    persistedStateConfig?.initialState || persistedStateConfig?.onStateChange
-  );
-  if (externallyPersisted) {
-    return persistedStateConfig?.initialState
-      ? fromPersistableState(persistedStateConfig.initialState)
-      : null;
-  }
-  return serviceManager.userSessionStorageService?.loadSession() ?? null;
-}
+const savedSessions = new WeakMap<object, SavedSession | null>();
 
 /**
  * Creates the conversation's store. The prebuilt chat passes its whole
