@@ -11,8 +11,12 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { chatStore } from '../services/attachChatView';
 import { getDeepActiveElement } from './domUtils';
 
-/** The scroll-to-bottom button goes about 200 ms after the messages. */
+/**
+ * The scroll-to-bottom button goes about 200 ms after the messages. Wait for
+ * both: a long task can use up the time, and a fast display the frames.
+ */
 const REMOVAL_FRAMES = 60;
+const REMOVAL_MS = 500;
 
 /** Whether the element renders inside the container, following slots, and isn't inert. */
 function isUsableWithin(element: Element, container: Element): boolean {
@@ -43,7 +47,8 @@ function watchClearedFocus(
   const store = chatStore(manager);
   const { hydrationService } = manager;
   let wasRestarting = store.getState().isRestarting;
-  return store.subscribe(() => {
+  let isStopped = false;
+  const unsubscribe = store.subscribe(() => {
     const { isRestarting } = store.getState();
     const isStarting = isRestarting && !wasRestarting;
     wasRestarting = isRestarting;
@@ -60,7 +65,12 @@ function watchClearedFocus(
     }
     const { loadCount } = hydrationService;
     let framesLeft = REMOVAL_FRAMES;
+    const deadline = performance.now() + REMOVAL_MS;
     const checkFocus = () => {
+      // A restart loads the chat again, which moves focus on its own.
+      if (isStopped || hydrationService.loadCount !== loadCount) {
+        return;
+      }
       const state = store.getState();
       const active = getDeepActiveElement();
       // An app's own control stays in the page after a clear, but loses its
@@ -68,21 +78,24 @@ function watchClearedFocus(
       const isRemoved = !isUsableWithin(focused, container);
       if (
         state.isRestarting ||
-        (!isRemoved && active === focused && framesLeft-- > 0)
+        (!isRemoved &&
+          active === focused &&
+          (framesLeft-- > 0 || performance.now() < deadline))
       ) {
         requestAnimationFrame(checkFocus);
         return;
       }
-      // A restart loads the chat again, which moves focus on its own.
-      const wasCleared =
-        state.isHydrated && hydrationService.loadCount === loadCount;
       const isLost = !active || active === document.body || active === focused;
-      if (isRemoved && wasCleared && isLost) {
+      if (isRemoved && state.isHydrated && isLost) {
         requestFocus();
       }
     };
     requestAnimationFrame(checkFocus);
   });
+  return () => {
+    isStopped = true;
+    unsubscribe();
+  };
 }
 
 export { watchClearedFocus };
