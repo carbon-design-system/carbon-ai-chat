@@ -433,7 +433,7 @@ export class ShellLifecycle {
     }
     const manager = this.viewState.serviceManager;
     this.releases.push(this.window.subscribe(this.invalidate));
-    if (chatStore(manager).getState().isHydrated) {
+    if (!manager.hydrationService.isHydrating) {
       this.window.skipLoad(manager.hydrationService.loadCount);
     }
     this.window.connect();

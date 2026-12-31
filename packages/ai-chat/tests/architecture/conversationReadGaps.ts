@@ -342,6 +342,19 @@ const conversationReadGaps: ConversationReadGap[] = [
     count: 1,
     owner: '#2969',
   },
+  // Whether a clear is running, and whether it left a loaded chat.
+  {
+    file: 'src/chat/utils/clearedFocus.ts',
+    read: 'isHydrated',
+    count: 1,
+    owner: '#2824',
+  },
+  {
+    file: 'src/chat/utils/clearedFocus.ts',
+    read: 'isRestarting',
+    count: 3,
+    owner: '#2824',
+  },
   {
     file: 'src/chat/utils/customPromptLine.ts',
     read: 'selectCustomPromptLineVisible()',
@@ -437,6 +450,12 @@ const conversationReadGaps: ConversationReadGap[] = [
     file: 'src/chat/utils/shellLifecycle.ts',
     read: 'selectStopStreamingButtonVisible()',
     count: 2,
+    owner: '#2824',
+  },
+  {
+    file: 'src/chat/utils/shellLifecycle.ts',
+    read: 'watchClearedFocus()',
+    count: 1,
     owner: '#2824',
   },
 ];
