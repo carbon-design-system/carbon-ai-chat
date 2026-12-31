@@ -320,6 +320,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
     picker.addEventListener('pointerdown', onStartSelectDay, true);
     picker.addEventListener('mousedown', onStartSelectDay, true);
     window.addEventListener('pointerup', onEndSelectDay);
+    window.addEventListener('pointercancel', onEndSelectDay);
     window.addEventListener('mouseup', onEndSelectDay);
     return () => {
       picker.removeEventListener('keydown', onKeydown, true);
@@ -327,6 +328,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
       picker.removeEventListener('pointerdown', onStartSelectDay, true);
       picker.removeEventListener('mousedown', onStartSelectDay, true);
       window.removeEventListener('pointerup', onEndSelectDay);
+      window.removeEventListener('pointercancel', onEndSelectDay);
       window.removeEventListener('mouseup', onEndSelectDay);
     };
   }, [isDateInfoReady, checkTypedText]);

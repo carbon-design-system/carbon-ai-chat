@@ -276,4 +276,38 @@ describe('date response typed input', () => {
     expect(describedError(box)).toBeUndefined();
     await waitFor(() => expect(confirmButton()).toBeDefined());
   });
+
+  it('validates typed text after a calendar touch gesture is canceled', async () => {
+    const { box } = await showDatePicker();
+    await act(async () => {
+      box.focus();
+      box.click();
+    });
+    const day = [...walk(panel())].find(
+      (element) =>
+        element.classList.contains('flatpickr-day') &&
+        !element.classList.contains('flatpickr-disabled')
+    ) as HTMLElement | undefined;
+
+    expect(day).toBeDefined();
+    await act(async () => {
+      day.dispatchEvent(
+        new Event('pointerdown', {
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+        })
+      );
+      day.dispatchEvent(
+        new Event('pointercancel', { bubbles: true, composed: true })
+      );
+    });
+    await pause(20);
+    await typeAndEnter(box, '14/40/2025');
+
+    expect(box.getAttribute('aria-invalid')).toBe('true');
+    expect(describedError(box)).toBe(ERROR);
+    expect(confirmButton()).toBeUndefined();
+    expect(box.value).toBe('14/40/2025');
+  });
 });
