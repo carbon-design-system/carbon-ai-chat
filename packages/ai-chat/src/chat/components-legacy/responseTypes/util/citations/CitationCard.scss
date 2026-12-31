@@ -85,8 +85,9 @@
   color: theme.$text-secondary;
   @include type.type-style('body-01');
 
+  // Not the standard `line-clamp` too: it lays out nothing past the last line,
+  // so the text would never overflow for the card to measure.
   -webkit-line-clamp: 5;
-  line-clamp: 5;
   text-align: start;
   white-space: normal;
 }
