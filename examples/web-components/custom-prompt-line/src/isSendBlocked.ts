@@ -16,9 +16,9 @@ import type { PublicChatState } from '@carbon/ai-chat';
 
 export function isSendBlocked(state: PublicChatState) {
   return (
-    state.isHydratingCounter > 0 ||
+    state.status === 'loading' ||
     state.isMessageLoadingCounter > 0 ||
-    state.input.hasInFlightUploads ||
+    state.hasInFlightUploads ||
     state.humanAgent.isConnecting ||
     state.humanAgent.isConnected
   );
