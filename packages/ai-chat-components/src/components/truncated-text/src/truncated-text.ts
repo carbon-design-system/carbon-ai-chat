@@ -189,6 +189,16 @@ class CDSAIChatTruncatedText extends LitElement {
       return;
     }
     this._updateMaxHeight();
+
+    // Open text never overflows, and closing text hardly does at first. Counting
+    // either would hide the toggle as it collapses, and lose its focus.
+    const isClosing = this._textElement.classList.contains(
+      `${blockClass}_content--closing`
+    );
+    if (this._isExpanded || isClosing) {
+      return;
+    }
+
     const { scrollHeight, clientHeight } = this._textElement;
     const buffer = this._lineHeight / 2; // buffer of at least half of line height for a stable outcome
 
@@ -210,11 +220,6 @@ class CDSAIChatTruncatedText extends LitElement {
     this._isExpanded = !this._isExpanded;
     this._updateMaxHeight();
     this._textElement?.classList.add(`${blockClass}_transition`);
-    const onTransitionEnd = () => {
-      this._textElement?.querySelector('button')?.focus();
-      this._textElement?.removeEventListener('transitionend', onTransitionEnd);
-    };
-    this._textElement?.addEventListener('transitionend', onTransitionEnd);
 
     /**
      * currently you cannot animate line-clamping
@@ -225,6 +230,7 @@ class CDSAIChatTruncatedText extends LitElement {
       this._textElement?.classList.add(`${blockClass}_content--closing`);
       setTimeout(() => {
         this._textElement?.classList.remove(`${blockClass}_content--closing`);
+        this._updateOverflowStatus();
       }, 100);
     }
   }
