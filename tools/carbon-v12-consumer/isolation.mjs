@@ -30,7 +30,6 @@ const requiredChildren = {
     'cds-loading',
   ],
   'aichat-carousel': ['cds-icon-button'],
-  'aichat-chain-of-thought': ['cds-inline-loading'],
   'aichat-conversational-search': ['cds-aichat-card'],
   'aichat-history': [
     'cds-search',
@@ -241,7 +240,7 @@ export async function prepareIsolationProofs({ consumer, manifest, runNpm }) {
         path: module.path,
       }))
   );
-  assert.equal(actual.length, 62);
+  assert.equal(actual.length, 58);
   for (const expected of componentEntries) {
     const declaration = actual.find(({ tag }) => tag === expected.tag);
     assert.deepEqual(

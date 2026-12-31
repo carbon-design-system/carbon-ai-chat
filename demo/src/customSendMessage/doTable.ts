@@ -23,7 +23,6 @@ function doTable(instance: ChatInstance, requestID?: MessageRequest['id']) {
     undefined,
     undefined,
     undefined,
-    undefined,
     requestID
   );
 }
@@ -37,7 +36,6 @@ async function doTableStreaming(
     instance,
     `A periodic table in markdown format.\n\n${TABLE}`,
     true,
-    undefined,
     undefined,
     undefined,
     undefined,

@@ -113,27 +113,6 @@ Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-containe
 
 </details>
 
-### [Chain of thought](./chain-of-thought/README.md)
-
-Mocks a chain-of-thought tool trace: the assistant ships a complete `chain_of_thought` array on the final response, and the chat renders a drawer where each step's `request`, `response`, and `status` are inspectable.
-
-**Start command:** `npm run start --workspace=@carbon/ai-chat-examples-web-components-chain-of-thought`
-
-<details>
-<summary>APIs and props demonstrated</summary>
-
-| Symbol | Kind | Role in this example |
-| --- | --- | --- |
-| `<cds-aichat-custom-element>` | custom element | Mounts the chat UI. |
-| `messaging.customSendMessage` | property | Runs the chain-of-thought scenario. |
-| `onBeforeRender` | property | Captures the `ChatInstance`. |
-| `ChainOfThoughtStep` / `ChainOfThoughtStepStatus` | types | Tool-trace payloads + status badge values. |
-| `MessageResponseOptions` | type | `message_options` carrying `chain_of_thought`. |
-| `ChatInstance` | type | Type of the instance handle. |
-| `PublicConfig` | type | Types the chat configuration object. |
-
-</details>
-
 ### [Custom element / As float](./custom-element-as-float/README.md)
 
 Replicates the built-in float view by combining `<cds-aichat-custom-element>` with the shipped float/launcher CSS classes and a `<cds-aichat-button>` custom launcher.
@@ -1024,7 +1003,6 @@ Workspace feature wrapped in a right-hand sliding sidebar — built on the shipp
 | `BusEventType.WORKSPACE_CLOSE` | enum | Clears workspace data. |
 | `BusEventType.VIEW_CHANGE` | enum | Syncs sidebar open/closed state. |
 | `BusEventType.VIEW_PRE_CHANGE` | enum | Plays close animation before view transition. |
-| `ViewType.LAUNCHER` | enum | Launcher view target for `changeView`. |
 | `ViewType.MAIN_WINDOW` | enum | Main-window view target for `changeView`. |
 | `PanelType.WORKSPACE` | enum | Panel key for `customPanels.getPanel`. |
 | `CornersType.SQUARE` | enum | Layout corner style. |

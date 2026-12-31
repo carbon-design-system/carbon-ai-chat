@@ -246,10 +246,6 @@ const WELCOME_TEXT = `Welcome to this example of a custom back-end. This back-en
 
 You can type **help** to see this message again.`;
 
-const CHAIN_OF_THOUGHT_TEXT = `Carbon's versatile bonding properties have been analyzed through multiple chemical databases to present this comprehensive overview.`;
-
-const CHAIN_OF_THOUGHT_TEXT_STREAM = `Carbon's versatile bonding properties have been analyzed through multiple chemical databases to present this comprehensive overview. As this analysis streams in, various computational chemistry tools are querying molecular structures and periodic trends.`;
-
 const WORD_DELAY = timing.wordDelay;
 
 // Delay between successive upsert-only streaming items (e.g. each card in a
@@ -258,8 +254,6 @@ const WORD_DELAY = timing.wordDelay;
 const UPSERT_ITEM_DELAY = 1500;
 
 export {
-  CHAIN_OF_THOUGHT_TEXT_STREAM,
-  CHAIN_OF_THOUGHT_TEXT,
   WELCOME_TEXT,
   TEXT,
   WORD_DELAY,

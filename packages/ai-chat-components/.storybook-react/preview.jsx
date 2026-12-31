@@ -130,7 +130,6 @@ export const parameters = {
         [
           'Card',
           'Chat shell',
-          'Chain of thought',
           'Chat button',
           'Code snippet',
           [

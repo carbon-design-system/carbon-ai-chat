@@ -8,8 +8,6 @@
  */
 
 import {
-  ChainOfThoughtStep,
-  ChainOfThoughtStepStatus,
   ChatInstance,
   CompleteItemChunk,
   CustomSendMessageOptions,
@@ -26,14 +24,7 @@ import {
 } from '@carbon/ai-chat';
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 
-import {
-  CHAIN_OF_THOUGHT_TEXT,
-  CHAIN_OF_THOUGHT_TEXT_STREAM,
-  HTML,
-  MARKDOWN,
-  WELCOME_TEXT,
-  WORD_DELAY,
-} from './constants';
+import { HTML, MARKDOWN, WELCOME_TEXT, WORD_DELAY } from './constants';
 import { RESPONSE_MAP } from './responseMap';
 import { createResponseStream, sendResponse } from './sendResponse';
 
@@ -60,64 +51,6 @@ const defaultWatsonAgentProfile: ResponseUserProfile = {
   nickname: 'Carbon',
   user_type: UserType.WATSONX,
 };
-
-const fullChainOfThought: ChainOfThoughtStep[] = [
-  {
-    title: 'Querying molecular structure database for carbon compounds',
-    tool_name: 'chem_db_query',
-    description: `This step queries chemical databases for carbon structures.\n\n*chem_db_query* accesses the *ChemSpider* database maintained by the *Royal Society of Chemistry*. This contains molecular data used to identify carbon allotropes and organic compounds.\n\nSee more information on [ChemSpider](https://ibm.com).`,
-    request: {
-      args: {
-        element: 'carbon',
-        query_type: 'allotropes',
-        filters: {
-          bonding_type: 'covalent',
-        },
-        include: [
-          'diamond',
-          'graphite',
-          'fullerenes',
-          {
-            name: 'carbon nanotubes',
-          },
-        ],
-      },
-    },
-    response: {
-      content: `{ "allotropes_found": 4, "primary_structures": ["diamond", "graphite", "fullerenes", "nanotubes"] }`,
-    },
-  },
-  {
-    title: 'Checking results',
-  },
-  {
-    title: 'Calculating carbon bond energies and molecular stability metrics',
-    tool_name: 'bond_analyzer',
-    request: {
-      args: {
-        molecule: 'benzene',
-      },
-    },
-    response: {
-      content: `Benzene shows **aromatic stability** with delocalized π electrons. The C-C bond length is *1.39 Å*, intermediate between single and double bonds.`,
-    },
-  },
-  {
-    title: 'Periodic trend analysis',
-    tool_name: 'periodic_analyzer',
-    request: {
-      args: {
-        group: 14,
-      },
-    },
-    response: {
-      content: {
-        trend: 'atomic_radius_increases_down_group',
-        elements: ['C', 'Si', 'Ge', 'Sn', 'Pb'],
-      },
-    },
-  },
-];
 
 // The demo streams reasoning word by word, so it only uses plain-text content.
 type TextReasoningStep = ReasoningStep & { content?: string };
@@ -161,7 +94,7 @@ Called **search_docs** tool:
       },
       {
         "id": "doc-2048",
-        "title": "Streaming responses with chain of thought",
+        "title": "Streaming responses with reasoning steps",
         "published": "2025-01-18"
       },
       {
@@ -224,48 +157,12 @@ function buildReasoningPayload(
   return payload;
 }
 
-/**
- * A function that just mocks the chain of thought steps coming in live.
- */
-function returnChainOfStepByStatus(
-  chainOfThought: ChainOfThoughtStep[],
-  currentIndex: number,
-  state: ChainOfThoughtStepStatus
-) {
-  const currentChainOfThought = [];
-
-  for (let i = 0; i < chainOfThought.length; i++) {
-    const step = {
-      ...chainOfThought[i],
-    };
-    if (
-      i < currentIndex ||
-      (i === currentIndex && state === ChainOfThoughtStepStatus.SUCCESS)
-    ) {
-      step.status = ChainOfThoughtStepStatus.SUCCESS;
-      currentChainOfThought.push(step);
-    } else if (
-      i === currentIndex &&
-      state === ChainOfThoughtStepStatus.PROCESSING
-    ) {
-      step.response = undefined;
-      step.status = state;
-      currentChainOfThought.push(step);
-    } else {
-      break;
-    }
-  }
-
-  return currentChainOfThought;
-}
-
 async function doTextStreaming(
   instance: ChatInstance,
   text: string = MARKDOWN,
   cancellable = true,
   wordDelay = WORD_DELAY,
   userProfile?: ResponseUserProfile,
-  chainOfThought?: ChainOfThoughtStep[],
   reasoning?: TextReasoningSteps,
   feedback?: GenericItemMessageFeedbackOptions,
   requestOptions?: CustomSendMessageOptions,
@@ -277,7 +174,6 @@ async function doTextStreaming(
   const words = text.split(' ');
   const totalWords = words.length;
 
-  const chainOfThoughtStreamingSteps: any = {};
   const reasoningSteps = reasoning?.steps;
   const reasoningContent = reasoning?.content;
   const reasoningOpenState = reasoning?.open_state;
@@ -291,26 +187,6 @@ async function doTextStreaming(
           reasoningContent
         )
       : undefined;
-
-  // Setup mocking chain of thought steps coming in as the text renders.
-  if (typeof chainOfThought !== 'undefined') {
-    const numberOfSteps = chainOfThought.length * 2;
-    const stepWordAmount = Math.floor(totalWords / numberOfSteps);
-    for (let i = 0; i < chainOfThought.length - 1; i++) {
-      const word = Math.max(stepWordAmount * 2 * i, 1);
-      chainOfThoughtStreamingSteps[word] = returnChainOfStepByStatus(
-        chainOfThought,
-        i,
-        ChainOfThoughtStepStatus.PROCESSING
-      );
-      chainOfThoughtStreamingSteps[word + stepWordAmount] =
-        returnChainOfStepByStatus(
-          chainOfThought,
-          i,
-          ChainOfThoughtStepStatus.SUCCESS
-        );
-    }
-  }
 
   let isCanceled = false;
   let lastWordIndex = 0;
@@ -480,11 +356,6 @@ async function doTextStreaming(
       chunk.partial_response.message_options.response_user_profile =
         userProfile;
 
-      if (chainOfThoughtStreamingSteps[index]) {
-        chunk.partial_response.message_options.chain_of_thought =
-          chainOfThoughtStreamingSteps[index];
-      }
-
       stream.partial(chunk);
     }
 
@@ -513,7 +384,6 @@ async function doTextStreaming(
     chunk.partial_response = {
       message_options: {
         response_user_profile: userProfile,
-        chain_of_thought: chainOfThought,
       },
     };
 
@@ -545,7 +415,6 @@ async function doTextStreaming(
       },
       message_options: {
         response_user_profile: userProfile,
-        chain_of_thought: chainOfThought,
         reasoning: undefined,
       },
     };
@@ -592,7 +461,6 @@ function doText(
   instance: ChatInstance,
   text: string = MARKDOWN,
   userProfile?: ResponseUserProfile,
-  chainOfThought?: ChainOfThoughtStep[],
   feedback?: GenericItemMessageFeedbackOptions,
   reasoning?: ReasoningSteps,
   requestID?: MessageRequest['id']
@@ -611,7 +479,6 @@ function doText(
   };
 
   message.message_options = {
-    chain_of_thought: chainOfThought,
     reasoning,
   };
 
@@ -684,7 +551,6 @@ function doTextWithHumanProfile(
     responseUserProfile,
     undefined,
     undefined,
-    undefined,
     requestID
   );
 }
@@ -701,7 +567,6 @@ function doTextWithNonWatsonAssistantProfile(
     responseUserProfile,
     undefined,
     undefined,
-    undefined,
     requestID
   );
 }
@@ -716,7 +581,6 @@ function doTextWithWatsonAgentProfile(
     instance,
     text,
     responseUserProfile,
-    undefined,
     undefined,
     undefined,
     requestID
@@ -739,49 +603,7 @@ async function doTextStreamingWithNonWatsonAssistantProfile(
     userProfile,
     undefined,
     undefined,
-    undefined,
     requestOptions,
-    requestID
-  );
-}
-
-async function doTextChainOfThoughtStreaming(
-  instance: ChatInstance,
-  text: string = CHAIN_OF_THOUGHT_TEXT_STREAM,
-  cancellable = true,
-  userProfile?: ResponseUserProfile,
-  chainOfThought: ChainOfThoughtStep[] = fullChainOfThought,
-  requestOptions?: CustomSendMessageOptions,
-  requestID?: MessageRequest['id']
-) {
-  doTextStreaming(
-    instance,
-    text,
-    cancellable,
-    300,
-    userProfile,
-    chainOfThought,
-    undefined,
-    undefined,
-    requestOptions,
-    requestID
-  );
-}
-
-function doTextChainOfThought(
-  instance: ChatInstance,
-  text: string = CHAIN_OF_THOUGHT_TEXT,
-  userProfile?: ResponseUserProfile,
-  chainOfThought: ChainOfThoughtStep[] = fullChainOfThought,
-  requestID?: MessageRequest['id']
-) {
-  return doText(
-    instance,
-    text,
-    userProfile,
-    chainOfThought,
-    undefined,
-    undefined,
     requestID
   );
 }
@@ -796,7 +618,6 @@ async function doTextWithReasoningStepsStreaming(
     MARKDOWN,
     true,
     WORD_DELAY,
-    undefined,
     undefined,
     {
       steps: defaultReasoningSteps,
@@ -818,7 +639,6 @@ async function doTextWithReasoningTraceStreaming(
     true,
     WORD_DELAY,
     undefined,
-    undefined,
     {
       content: defaultReasoningTraceContent,
     },
@@ -832,7 +652,6 @@ async function doHTML(
   instance: ChatInstance,
   text: string = HTML,
   userProfile?: ResponseUserProfile,
-  chainOfThought?: ChainOfThoughtStep[],
   requestID?: MessageRequest['id']
 ) {
   // Make sure simple standalone html works as well.
@@ -842,18 +661,9 @@ async function doHTML(
     userProfile,
     undefined,
     undefined,
-    undefined,
     requestID
   );
-  await doText(
-    instance,
-    text,
-    userProfile,
-    chainOfThought,
-    undefined,
-    undefined,
-    requestID
-  );
+  await doText(instance, text, userProfile, undefined, undefined, requestID);
 }
 
 async function doHTMLStreaming(
@@ -862,7 +672,6 @@ async function doHTMLStreaming(
   cancellable = true,
   wordDelay = WORD_DELAY,
   userProfile?: ResponseUserProfile,
-  chainOfThought?: ChainOfThoughtStep[],
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {
@@ -872,7 +681,6 @@ async function doHTMLStreaming(
     cancellable,
     wordDelay,
     userProfile,
-    chainOfThought,
     undefined,
     undefined,
     requestOptions,
@@ -902,7 +710,6 @@ function doTextWithFeedback(
   return doText(
     instance,
     feedbackText,
-    undefined,
     undefined,
     feedback,
     undefined,
@@ -935,7 +742,6 @@ async function doTextWithFeedbackStreaming(
     feedbackText,
     true,
     WORD_DELAY,
-    undefined,
     undefined,
     undefined,
     feedback,
@@ -1053,8 +859,6 @@ async function doTextStreamingEarlyResolve(
 }
 
 export {
-  doTextChainOfThoughtStreaming,
-  doTextChainOfThought,
   doTextStreaming,
   doTextStreamingEarlyResolve,
   doTextWithReasoningStepsStreaming,

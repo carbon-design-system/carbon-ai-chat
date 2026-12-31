@@ -8,7 +8,6 @@
 import './components/aichat-audio-player/index.js';
 import './components/aichat-card/index.js';
 import './components/aichat-carousel/index.js';
-import './components/aichat-chain-of-thought/index.js';
 import './components/aichat-button/index.js';
 import './components/aichat-history/index.js';
 import './components/aichat-shell/index.js';
@@ -41,10 +40,6 @@ export { default as CardFooter } from './components/aichat-card/aichat-card-foot
 export { default as CardSteps } from './components/aichat-card/aichat-card-steps.js';
 export { default as Card } from './components/aichat-card/aichat-card.js';
 export { default as CDSAICarousel } from './components/aichat-carousel/aichat-carousel.js';
-export { default as CDSAIChatChainOfThoughtStep } from './components/aichat-chain-of-thought/aichat-chain-of-thought-step.js';
-export { default as CDSAIChatChainOfThoughtToggle } from './components/aichat-chain-of-thought/aichat-chain-of-thought-toggle.js';
-export { default as CDSAIChatChainOfThought } from './components/aichat-chain-of-thought/aichat-chain-of-thought.js';
-export { default as CDSAIChatToolCallData } from './components/aichat-chain-of-thought/aichat-tool-call-data.js';
 export { default as CDSAIChatButtonSkeleton } from './components/aichat-button/aichat-button-skeleton.js';
 export { default as CDSAIChatButton } from './components/aichat-button/aichat-button.js';
 export { default as CDSAIChatHistoryContent } from './components/aichat-history/aichat-history-content.js';

@@ -10,7 +10,6 @@ import { act, render } from '@testing-library/react';
 import Autocomplete from '@carbon/ai-chat-components/es/react/autocomplete.js';
 import AutocompleteController from '@carbon/ai-chat-components/es/react/autocomplete-controller.js';
 import CodeSnippet from '@carbon/ai-chat-components/es/react/code-snippet.js';
-import ChainOfThought from '@carbon/ai-chat-components/es/react/chain-of-thought.js';
 import HistoryShell from '@carbon/ai-chat-components/es/react/history/history-shell.js';
 import PromptLineShell from '@carbon/ai-chat-components/es/react/prompt-line-shell.js';
 import ReasoningStep from '@carbon/ai-chat-components/es/react/reasoning-step.js';
@@ -26,18 +25,6 @@ type Binding = {
 };
 
 const bindings: Binding[] = [
-  {
-    name: 'chain-of-thought-toggled',
-    tag: 'cds-aichat-chain-of-thought',
-    detail: { open: true },
-    view: (handler) => <ChainOfThought onToggle={handler} />,
-  },
-  {
-    name: 'chain-of-thought-step-toggled',
-    tag: 'cds-aichat-chain-of-thought',
-    detail: { open: true },
-    view: (handler) => <ChainOfThought onStepToggle={handler} />,
-  },
   {
     name: 'code-snippet-render-end',
     tag: 'cds-aichat-code-snippet',
@@ -133,8 +120,8 @@ const bindings: Binding[] = [
 test.each(bindings)(
   '$tag forwards $name and updates its listener',
   async ({ name, tag, detail, view }) => {
-    const first = jest.fn((_event: Event) => {});
-    const second = jest.fn((_event: Event) => {});
+    const first = vi.fn((_event: Event) => {});
+    const second = vi.fn((_event: Event) => {});
     const { container, rerender } = render(view(first));
     const host = container.querySelector(tag)!;
     expect(host).not.toBeNull();

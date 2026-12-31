@@ -217,13 +217,6 @@ export async function propsFor(tag) {
     },
     'reasoning-step': { title: 'Isolated reasoning', open: true },
     'reasoning-steps': { open: true },
-    'chain-of-thought': { open: true },
-    'chain-of-thought-step': {
-      title: 'Isolated thought',
-      open: true,
-      status: 'processing',
-    },
-    'tool-call-data': { toolName: 'Isolated tool' },
     'message-byline': { label: 'Isolated sender' },
     'conversational-search-shell': {
       citationsOpen: true,
