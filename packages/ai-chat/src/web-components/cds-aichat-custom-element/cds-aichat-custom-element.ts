@@ -296,7 +296,7 @@ class ChatCustomElement extends FlattenedConfigElement {
    * and a render per name would cost the whole list each time.
    */
   private syncPluginForwarders() {
-    const inner = this.renderRoot?.querySelector('cds-aichat-container');
+    const inner = this.renderRoot?.querySelector(`${prefix}-aichat-container`);
     if (!inner) {
       return;
     }

@@ -56,6 +56,7 @@ import { doFocus, isDirectionRTL } from '../../utils/domUtils';
 import type { IntlShape } from '../../../sdk/utils/i18n';
 
 import { viewActions } from '../../state';
+import '@carbon/web-components/es/components/button/index.js';
 
 type LauncherLanguage = Pick<
   AppState['languagePack'],

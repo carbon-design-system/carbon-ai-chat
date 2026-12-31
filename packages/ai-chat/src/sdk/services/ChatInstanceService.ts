@@ -346,6 +346,36 @@ class ChatInstanceService {
   }
 
   /**
+   * `messaging.loadHistory()`. Starts the load or joins the one running, with
+   * `agentStartConversation`'s rules: it rejects on a removed chat, on a restart
+   * during the load, and on a failed load only when the chat hadn't loaded
+   * before the call.
+   */
+  async loadHistoryOnRequest() {
+    const { serviceManager } = this;
+    const removed = () =>
+      new Error('The chat was removed, so loadHistory loaded nothing.');
+    if (serviceManager.isShutdown) {
+      throw removed();
+    }
+    const { restartCount } = serviceManager;
+    const wasLoaded = serviceManager.store.getState().isHydrated;
+    const failure = await serviceManager.hydrationService.hydrateChat();
+    if (serviceManager.isShutdown) {
+      throw removed();
+    }
+    if (restartCount !== serviceManager.restartCount) {
+      throw new Error(
+        'The conversation restarted while history loaded, so loadHistory finished nothing.'
+      );
+    }
+    // A load that failed before this call is the host's to retry by restarting.
+    if (failure && !wasLoaded) {
+      throw failure.error;
+    }
+  }
+
+  /**
    * `serviceDesk.startConversation()`. The desk is created while the chat
    * loads, so a chat that hasn't loaded loads first, with no welcome turn for
    * the start to wait on. The service is looked up after the load, since a

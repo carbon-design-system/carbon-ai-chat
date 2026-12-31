@@ -8,7 +8,7 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. Fields added to state and to the
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. Fields added to state and to the
  * objects hosts receive are optional in 1.x, so a host's object written against the older types,
  * with none of them, still compiles. 2.0.0 makes the state fields required.
  */
@@ -26,11 +26,20 @@ import {
 export const olderSdkState: ChatState = {
   messages: [],
   status: 'ready',
+  // 2.0.0 requires these fields, so this object has them; the 1.x optional fields stay left out.
+  isReadonly: false,
+  isHistoryLoaded: true,
+  canStop: false,
   humanAgent: {
     isConnected: false,
     isConnecting: false,
     isSuspended: false,
     responseUserProfiles: {},
+    capabilities: {
+      allowFileUploads: false,
+      allowMultipleFileUploads: false,
+      allowedFileUploadTypes: '',
+    },
   },
   activeResponseId: null,
 };

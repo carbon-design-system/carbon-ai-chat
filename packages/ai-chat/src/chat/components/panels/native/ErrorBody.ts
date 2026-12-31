@@ -28,6 +28,7 @@ import {
   isSamePanelContent,
   type PanelBodyContentDetail,
 } from './panelBodyContent';
+import '@carbon/ai-chat-components/es/components/aichat-button/index.js';
 
 interface CatastrophicErrorPanelProps {
   title?: string;
