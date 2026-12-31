@@ -14,6 +14,7 @@ function setup(overrides: Partial<WindowOpenStateOptions> = {}) {
   const options = {
     viewStateMainWindow: true,
     isHydrated: false,
+    loadCount: 1,
     useCustomHostElement: false,
     requestFocus: vi.fn(),
     ...overrides,
@@ -106,6 +107,24 @@ describe('WindowOpenState', () => {
       open: false,
       closing: false,
     });
+    controller.disconnect();
+  });
+
+  it('requests focus after each load, but not after a clear', () => {
+    const { controller, options } = setup({ isHydrated: true });
+    controller.connect();
+    vi.runAllTimers();
+    vi.mocked(options.requestFocus).mockClear();
+
+    controller.update({ ...options, isHydrated: false });
+    controller.update(options);
+    vi.runAllTimers();
+    expect(options.requestFocus, 'cleared').not.toHaveBeenCalled();
+
+    controller.update({ ...options, isHydrated: false });
+    controller.update({ ...options, loadCount: 2 });
+    vi.runAllTimers();
+    expect(options.requestFocus, 'restarted').toHaveBeenCalledTimes(1);
     controller.disconnect();
   });
 

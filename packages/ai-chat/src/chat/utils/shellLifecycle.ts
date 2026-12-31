@@ -96,6 +96,7 @@ import {
 import { matchesShortcut } from './keyboardUtils';
 
 import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils';
+import { watchClearedFocus } from './clearedFocus';
 
 import {
   consoleError,
@@ -440,6 +441,13 @@ export class ShellLifecycle {
     this.releases.push(() =>
       document.removeEventListener('focusin', trackFocus, true)
     );
+    this.releases.push(
+      watchClearedFocus(
+        manager,
+        () => this.targets?.container,
+        this.requestReadyFocus
+      )
+    );
     // The custom prompt line's presence arrives from React through
     // `options.customPromptLinePresent`; only the header is observed here.
     this.releases.push(
@@ -468,6 +476,7 @@ export class ShellLifecycle {
       viewStateMainWindow:
         state.view.persistedToBrowserStorage.viewState.mainWindow,
       isHydrated: state.isHydrated,
+      loadCount: this.viewState.serviceManager.hydrationService.loadCount,
       useCustomHostElement: Boolean(this.options?.hostElement),
       requestFocus: this.requestReadyFocus,
     };

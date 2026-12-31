@@ -211,5 +211,36 @@ describe('native shell lifecycle', () => {
       expect(deepAll('[aria-live]')).toHaveLength(liveRegions);
       await host.unmount();
     });
+
+    it(`${framework} keeps the keyboard closed when a clear removes the focused message link`, async () => {
+      const url = 'https://www.ibm.com/phone-clear';
+      const { instance, unmount } = await mountPanelHost(framework, 'float', {
+        openChatByDefault: true,
+        homescreen: { isOn: false },
+        messaging: { skipWelcome: true },
+      });
+      await act(() =>
+        instance.messaging.addMessage({
+          output: {
+            generic: [
+              {
+                response_type: MessageResponseTypes.TEXT,
+                text: `Read [the guide](${url}).`,
+              },
+            ],
+          },
+        })
+      );
+      const link = () => deep<HTMLElement>(`a[href="${url}"]`);
+      await waitFor(() => expect(link()).not.toBeNull());
+      const removed = link();
+      removed.focus();
+      expect(deepActive()).toBe(removed);
+      await act(() => instance.messaging.clearConversation());
+      await waitFor(() => expect(removed.isConnected).toBe(false));
+      await frames(10);
+      expect(inputFocused()).toBe(false);
+      await unmount();
+    });
   }
 });

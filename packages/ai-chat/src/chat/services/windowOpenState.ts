@@ -12,6 +12,8 @@ import { prefersReducedMotion } from '../utils/prefersReducedMotion';
 export interface WindowOpenStateOptions {
   viewStateMainWindow: boolean;
   isHydrated: boolean;
+  /** Which load of the chat this is. Each load takes focus once. */
+  loadCount: number;
   useCustomHostElement: boolean;
   requestFocus: () => void;
 }
@@ -30,6 +32,7 @@ export class WindowOpenState {
   private listeners = new Set<() => void>();
   private connected = false;
   private wasHydrated = false;
+  private loadCount = 0;
   private closeElement: HTMLElement | null = null;
   private closeTimeout: ReturnType<typeof setTimeout> | null = null;
   private focusFrame: number | null = null;
@@ -65,6 +68,12 @@ export class WindowOpenState {
     if (!this.connected) {
       return;
     }
+    // Clearing the conversation also turns `isHydrated` off and on, but that
+    // isn't a load, so focus stays where the user has it.
+    if (options.loadCount !== this.loadCount) {
+      this.loadCount = options.loadCount;
+      this.wasHydrated = false;
+    }
     if (!this.wasHydrated && options.isHydrated) {
       this.setIsHydrationAnimationComplete(true);
       if (this.focusFrame !== null) {
@@ -78,7 +87,7 @@ export class WindowOpenState {
       });
       this.focusFrame = frame;
     }
-    this.wasHydrated = options.isHydrated;
+    this.wasHydrated ||= options.isHydrated;
     if (options.viewStateMainWindow) {
       const opening = !this.snapshot.open || this.snapshot.closing;
       this.cancelClose();
