@@ -33,6 +33,14 @@ import { viewActions } from '../state/index.js';
 import { chatStore } from './attachChatView.js';
 
 /**
+ * Keeps only the fields a {@link ViewState} has, so a closed chat always has the same value. A saved session or an
+ * event handler can hand over an object with others, such as the `launcher` that 1.x saved.
+ */
+function normalizeViewState({ mainWindow }: ViewState): ViewState {
+  return { mainWindow: Boolean(mainWindow) };
+}
+
+/**
  * Take a newView, either in string format or as a partial {@link ViewState}, and combine it with the current viewState
  * to form a complete view state that is then returned.
  */
@@ -57,7 +65,7 @@ function constructViewState(
     newViewState = { ...viewState, ...newView };
   }
 
-  return newViewState;
+  return normalizeViewState(newViewState);
 }
 
 class ViewService {
@@ -181,7 +189,7 @@ class ViewService {
       }
 
       // If there were no issues with the new view state then use it.
-      newViewState = preViewChangeEvent.newViewState;
+      newViewState = normalizeViewState(preViewChangeEvent.newViewState);
 
       // Actually change the viewState in store.
       store.dispatch(viewActions.setViewState(deepFreeze(newViewState)));
@@ -205,7 +213,7 @@ class ViewService {
       }
 
       // If there were no issues with the new view state then use it.
-      newViewState = viewChangeEvent.newViewState;
+      newViewState = normalizeViewState(viewChangeEvent.newViewState);
 
       // Actually change the viewState in store for the last time.
       store.dispatch(viewActions.setViewState(deepFreeze(newViewState)));

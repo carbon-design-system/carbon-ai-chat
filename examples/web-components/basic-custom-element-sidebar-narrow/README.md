@@ -26,7 +26,7 @@ Docked-sidebar chat driven by `<cds-aichat>` narrowed to a 320px side panel — 
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |
 | `ChatInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
-| `ViewType` | enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
+| `ViewType` | enum | `MAIN_WINDOW` passed to `changeView` to open the chat. |
 | `layout.corners` | property | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | property | Opens the chat on mount. |
 | `messaging.customSendMessage` | property | Mock backend that echoes user input. |

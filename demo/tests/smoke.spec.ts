@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { PageObjectId, ViewType } from '@carbon/ai-chat/server';
+import { PageObjectId } from '@carbon/ai-chat/server';
 import { test, expect } from './fixtures';
 import {
   setupAccessibilityChecker,
@@ -50,7 +50,7 @@ test.beforeEach(async ({ page }) => {
 
   await page.evaluate(() => {
     if (window.chatInstance) {
-      window.chatInstance.changeView('launcher' as ViewType);
+      window.chatInstance.changeView({ mainWindow: false });
     }
   });
 });

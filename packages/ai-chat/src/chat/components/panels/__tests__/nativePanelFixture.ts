@@ -75,9 +75,7 @@ export async function fixture(
     disclaimer: { isOn: true, disclaimerHTML: '<p>Terms</p>' },
     history: { isOn: true },
   });
-  store.dispatch(
-    viewActions.setViewState({ mainWindow: true, launcher: false })
-  );
+  store.dispatch(viewActions.setViewState({ mainWindow: true }));
   const subscriptions = new Set<() => void>();
   const originalSubscribe = store.subscribe;
   store.subscribe = (listener) => {

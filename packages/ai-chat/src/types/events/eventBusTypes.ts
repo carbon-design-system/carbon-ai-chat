@@ -274,7 +274,7 @@ export enum BusEventType {
 
   /**
    * This event is fired whenever the public state returned by ChatInstance.getState() changes.
-   * This includes changes to viewState, showUnreadIndicator, and other persisted state.
+   * This includes changes to viewState and other persisted state.
    *
    * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
    */
@@ -298,17 +298,10 @@ export enum BusEventType {
  */
 export enum ViewChangeReason {
   /**
-   * Indicates the Carbon AI Chat has loaded for the first time and a view is trying to open. If openChatByDefault is
-   * true then the main window will be trying to open, otherwise the launcher will be trying to open.
+   * Indicates the Carbon AI Chat has loaded for the first time. The main window opens if openChatByDefault is true or
+   * the restored session had it open. Otherwise it stays closed, and the event's old and new view states are equal.
    */
   WEB_CHAT_LOADED = 'webChatLoaded',
-
-  /**
-   * Indicates the user clicked on our built-in launcher button that opened the main window.
-   *
-   * @deprecated Removed in 2.0.0, with the built-in launcher.
-   */
-  LAUNCHER_CLICKED = 'launcherClicked',
 
   /**
    * Indicates the user clicked the built-in minimize button in the chat header, which closed the main window.
@@ -1294,7 +1287,7 @@ export interface BusEventFeedback extends BusEvent {
 
 /**
  * This event is fired whenever the public state returned by ChatInstance.getState() changes.
- * This includes changes to viewState, showUnreadIndicator, and other persisted state.
+ * This includes changes to viewState and other persisted state.
  *
  * @category Events
  * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
@@ -1400,12 +1393,12 @@ export enum MainWindowOpenReason {
  */
 export enum MainWindowCloseReason {
   /**
-   * Indicates the user clicked on our built-in minimize button that closed to the launcher.
+   * Indicates the user clicked on our built-in minimize button, which closed the main window.
    */
   DEFAULT_MINIMIZE = 'default_minimize',
 
   /**
-   * Indicates the user clicked the close and restart button that minimized to the launcher.
+   * Indicates the user clicked the close and restart button, which closed the main window.
    */
   MAIN_WINDOW_CLOSED_AND_RESTARTED = 'main_window_closed_and_restarted',
 }

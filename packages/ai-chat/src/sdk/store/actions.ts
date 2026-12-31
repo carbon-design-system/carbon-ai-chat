@@ -234,9 +234,8 @@ const actions = {
   },
 
   /**
-   * Returns the saved session state to its defaults. The main window and
-   * launcher keep their state when `keepOpenState` is true; otherwise the
-   * launcher shows.
+   * Returns the saved session state to its defaults. The main window keeps
+   * its state when `keepOpenState` is true; otherwise it closes.
    */
   resetPersistedState(keepOpenState: boolean) {
     return {

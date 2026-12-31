@@ -11,7 +11,6 @@ import { setVarsForSelector } from '@carbon/ai-chat-components/es/globals/utils/
 
 import type { ServiceManager } from '../../sdk/services/ServiceManager.js';
 import { slotSource } from '../../sdk/services/slotTracking.js';
-import { viewActions } from '../state/index.js';
 import { ChatMountState } from '../services/chatMountState.js';
 import { createViewBindings } from '../services/createViewBindings.js';
 import { ExtensionHosts } from '../services/extensionHosts.js';
@@ -175,29 +174,16 @@ function attachMountView({
   };
 }
 
-/** Feeds window size to the view state and page visibility to the store. */
+/** Feeds window size to the view state. */
 function listenToWindow(viewState: ChatMountState) {
-  const { serviceManager } = viewState;
   const onResize = () => {
     viewState.setWindowSize(getWindowSize());
-  };
-  const onVisibilityChange = () => {
-    serviceManager.store.dispatch(
-      viewActions.setIsBrowserPageVisible(
-        document.visibilityState === 'visible'
-      )
-    );
   };
   // Held here: the release runs a microtask after disconnect, and a closing
   // page (or test environment) may have dropped its globals by then.
   const view = window;
-  const doc = document;
   view.addEventListener('resize', onResize);
-  doc.addEventListener('visibilitychange', onVisibilityChange);
-  return () => {
-    view.removeEventListener('resize', onResize);
-    doc.removeEventListener('visibilitychange', onVisibilityChange);
-  };
+  return () => view.removeEventListener('resize', onResize);
 }
 
 export { attachMountView };

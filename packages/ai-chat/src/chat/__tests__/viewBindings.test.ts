@@ -38,7 +38,7 @@ describe('a mounted chat', () => {
     await Promise.resolve();
     expect(manager.view.current).toBeUndefined();
     await expect(
-      instance.changeView(ViewType.LAUNCHER)
+      instance.changeView({ mainWindow: false })
     ).resolves.toBeUndefined();
     expect(instance.getState().viewState.mainWindow).toBe(true);
     // The other view members do nothing, and don't throw, with no view.

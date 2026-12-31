@@ -91,7 +91,7 @@ describe('cds-aichat-container element', () => {
     expect(hiding()).toEqual(none);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(hiding()).toEqual(none);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect(hiding()).toEqual(none);
   });
 

@@ -165,7 +165,7 @@ describe('a config change leaves the conversation alone', () => {
     );
     const after = chat.instance.getState();
     expect(after.messages).toEqual(before.messages);
-    expect(after.viewState).toEqual({ launcher: false, mainWindow: true });
+    expect(after.viewState).toEqual({ mainWindow: true });
     expect(after.input.rawValue).toBe('my draft');
     expect(after.status).toBe('ready');
     expect(events.types()).toEqual([]);
@@ -562,7 +562,7 @@ describe('customLoadHistory updates', () => {
     );
     await waitFor(() => expect(first).toHaveBeenCalledTimes(1));
     await chat.rerender(openProps({ messaging: { customLoadHistory: later } }));
-    await changeView(chat.instance, ViewType.LAUNCHER);
+    await changeView(chat.instance, { mainWindow: false });
     await changeView(chat.instance, ViewType.MAIN_WINDOW);
     await pause();
     expect(first).toHaveBeenCalledTimes(1);
@@ -583,7 +583,6 @@ describe('openChatByDefault after mount', () => {
     await pause();
     // On `main` the field is read only when the chat starts.
     expect(chat.instance.getState().viewState).toEqual({
-      launcher: true,
       mainWindow: false,
     });
   });

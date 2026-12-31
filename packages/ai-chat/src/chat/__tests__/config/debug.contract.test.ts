@@ -8,7 +8,7 @@
  */
 
 import type { MockInstance } from 'vitest';
-import { ChatInstance, ViewType } from '../../../aiChatEntry.js';
+import { ChatInstance, ViewState, ViewType } from '../../../aiChatEntry.js';
 import {
   changeView,
   contractChat,
@@ -19,7 +19,7 @@ import {
 async function logsDuringChangeView(
   log: MockInstance,
   instance: ChatInstance,
-  view = ViewType.MAIN_WINDOW
+  view: ViewType | Partial<ViewState> = ViewType.MAIN_WINDOW
 ): Promise<number> {
   log.mockClear();
   await changeView(instance, view);
@@ -57,7 +57,7 @@ describe('debug', () => {
       messaging: { skipWelcome: true },
     });
     expect(
-      await logsDuringChangeView(log, debug.instance, ViewType.LAUNCHER)
+      await logsDuringChangeView(log, debug.instance, { mainWindow: false })
     ).toBeGreaterThan(0);
     expect(
       await logsDuringChangeView(log, concurrent.instance)

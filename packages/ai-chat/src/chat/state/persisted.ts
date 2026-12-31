@@ -24,7 +24,6 @@ function createDefaultViewPersistedState(): ViewPersistedState {
     wasLoadedFromBrowser: false,
     version: VERSION,
     viewState: { ...VIEW_STATE_ALL_CLOSED },
-    showUnreadIndicator: false,
   };
 }
 
@@ -54,7 +53,6 @@ function joinPersistedState(
     wasLoadedFromBrowser: view.wasLoadedFromBrowser,
     version: view.version,
     viewState: view.viewState,
-    showUnreadIndicator: view.showUnreadIndicator,
   };
 }
 

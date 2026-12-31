@@ -79,7 +79,7 @@ describe('the cds-aichat-custom-element alias', () => {
     expect(element.classList.contains(HIDDEN)).toBe(true);
     await changeView(instance, ViewType.MAIN_WINDOW);
     expect(element.classList.contains(HIDDEN)).toBe(false);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     expect(element.classList.contains(HIDDEN)).toBe(true);
   });
 

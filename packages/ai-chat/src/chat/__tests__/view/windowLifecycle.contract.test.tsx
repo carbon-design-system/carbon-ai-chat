@@ -66,13 +66,13 @@ describe('public host window lifecycle', () => {
     // A close requests focus itself. Positive control: that request has
     // landed and the host button holds focus before the reopen, still well
     // inside the close.
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     await focusHostAfterChatSettles();
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(focusIsInInput()).toBe(true));
     expect(instance.getState().viewState.mainWindow).toBe(true);
 
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     await pause(CLOSE_SETTLED);
     await focusHostAfterChatSettles();
     await changeView(instance, ViewType.MAIN_WINDOW);
@@ -135,7 +135,7 @@ describe('public host window lifecycle', () => {
       expect(instance.getState().viewState.mainWindow).toBe(true);
 
       // Positive control: the revealed chat still moves focus on a reopen.
-      await changeView(instance, ViewType.LAUNCHER);
+      await changeView(instance, { mainWindow: false });
       await pause(CLOSE_SETTLED);
       await focusHostAfterChatSettles();
       await changeView(instance, ViewType.MAIN_WINDOW);

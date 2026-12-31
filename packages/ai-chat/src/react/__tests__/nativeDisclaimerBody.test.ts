@@ -46,9 +46,7 @@ async function flush(view: DisclaimerBody) {
 
 async function createBody() {
   const store = makeConfigStore({});
-  store.dispatch(
-    viewActions.setViewState({ mainWindow: true, launcher: false })
-  );
+  store.dispatch(viewActions.setViewState({ mainWindow: true }));
   const subscriptions = new Set<() => void>();
   const subscribe = store.subscribe;
   store.subscribe = (listener) => {

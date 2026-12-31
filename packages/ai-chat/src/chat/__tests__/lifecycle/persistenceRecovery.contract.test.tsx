@@ -65,20 +65,18 @@ describe('public saved-state callback recovery', () => {
       await waitFor(() =>
         expect(mount.instance.state.get().viewState).toEqual({
           mainWindow: true,
-          launcher: false,
         })
       );
       throwNext = true;
       await act(async () => {
         await expect(
-          mount.instance.changeView(ViewType.LAUNCHER)
+          mount.instance.changeView({ mainWindow: false })
         ).resolves.toBeUndefined();
       });
       expect(failedSave).toMatchObject({ viewState: { mainWindow: false } });
       await waitFor(() =>
         expect(mount.instance.state.get().viewState).toEqual({
           mainWindow: false,
-          launcher: true,
         })
       );
       await act(async () => {
@@ -87,7 +85,6 @@ describe('public saved-state callback recovery', () => {
       await waitFor(() =>
         expect(mount.instance.state.get().viewState).toEqual({
           mainWindow: true,
-          launcher: false,
         })
       );
       await typeText('Recover after save failure');

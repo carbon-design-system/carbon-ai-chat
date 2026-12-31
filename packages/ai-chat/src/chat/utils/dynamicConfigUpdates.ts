@@ -180,7 +180,7 @@ function clearDisclaimerAcceptance(store: AppStore<AppState>) {
     store.getState().view.persistedToBrowserStorage.disclaimersAccepted;
   if (accepted[hostname] !== false) {
     store.dispatch(
-      viewActions.setLauncherProperty('disclaimersAccepted', {
+      viewActions.setSavedViewProperty('disclaimersAccepted', {
         ...accepted,
         [hostname]: false,
       })

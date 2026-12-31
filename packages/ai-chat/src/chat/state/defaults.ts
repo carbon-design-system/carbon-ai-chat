@@ -109,15 +109,8 @@ const DEFAULT_MESSAGE_PANEL_STATE: MessagePanelState<any> = {
 
 deepFreeze(DEFAULT_MESSAGE_PANEL_STATE);
 
-const VIEW_STATE_LAUNCHER_OPEN: ViewState = {
-  launcher: true,
-  mainWindow: false,
-};
-deepFreeze(VIEW_STATE_LAUNCHER_OPEN);
-
 const VIEW_STATE_MAIN_WINDOW_OPEN: ViewState = {
   mainWindow: true,
-  launcher: false,
 };
 deepFreeze(VIEW_STATE_MAIN_WINDOW_OPEN);
 
@@ -133,6 +126,5 @@ export {
   DEFAULT_IFRAME_PANEL_STATE,
   DEFAULT_CITATION_PANEL_STATE,
   DEFAULT_MESSAGE_PANEL_STATE,
-  VIEW_STATE_LAUNCHER_OPEN,
   VIEW_STATE_MAIN_WINDOW_OPEN,
 };

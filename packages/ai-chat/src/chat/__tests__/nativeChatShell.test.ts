@@ -156,7 +156,7 @@ describe('native shell readiness and lifetime', () => {
     expect(editor).not.toBeNull();
     await waitFor(() => expect(getDeepActiveElement()).toBe(editor));
     await act(async () => {
-      await f.instance.changeView(ViewType.LAUNCHER);
+      await f.instance.changeView({ mainWindow: false });
     });
     await waitFor(() =>
       expect(
@@ -413,7 +413,7 @@ describe('native shell failure surface', () => {
 describe('native shell while the chat is closed', () => {
   it('hides the window and draws no launcher of its own', async () => {
     const f = await boot({ openChatByDefault: false });
-    await act(() => f.instance.changeView(ViewType.LAUNCHER));
+    await act(() => f.instance.changeView({ mainWindow: false }));
     await waitFor(() =>
       expect(
         f.view.querySelector('.cds-aichat--widget__layer--hidden')

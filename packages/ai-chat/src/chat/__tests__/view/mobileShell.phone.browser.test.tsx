@@ -115,7 +115,7 @@ describe('native shell lifecycle', () => {
       });
       const { instance, root } = host;
       await act(async () => {
-        await instance.changeView({ mainWindow: true, launcher: false });
+        await instance.changeView({ mainWindow: true });
       });
       const native = root.querySelector<
         HTMLElement & {
@@ -188,11 +188,11 @@ describe('native shell lifecycle', () => {
       expect(inputFocused()).toBe(false);
 
       await act(async () => {
-        await instance.changeView({ mainWindow: false, launcher: true });
+        await instance.changeView({ mainWindow: false });
       });
       await waitFor(() => expect(isVisible(widget)).toBe(false));
       await act(async () => {
-        await instance.changeView({ mainWindow: true, launcher: false });
+        await instance.changeView({ mainWindow: true });
       });
       await waitFor(() => expect(isVisible(widget)).toBe(true));
       // The reopen's focus request waits for readiness; let it settle first.

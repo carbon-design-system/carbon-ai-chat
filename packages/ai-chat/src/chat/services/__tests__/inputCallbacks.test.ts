@@ -80,10 +80,13 @@ it('cancels deferred scroll on disconnect and delegates navigation and disclaime
   await controller.onClose();
   controller.onAcceptDisclaimer();
   expect(manager.actions.restartConversation).toHaveBeenCalledTimes(1);
-  expect(manager.actions.changeView).toHaveBeenCalledWith('launcher', {
-    viewChangeReason: 'main_window_minimized',
-    mainWindowCloseReason: 'default_minimize',
-  });
+  expect(manager.actions.changeView).toHaveBeenCalledWith(
+    { mainWindow: false },
+    {
+      viewChangeReason: 'main_window_minimized',
+      mainWindowCloseReason: 'default_minimize',
+    }
+  );
   expect(manager.fire).toHaveBeenCalledWith({
     type: BusEventType.DISCLAIMER_ACCEPTED,
   });

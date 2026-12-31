@@ -127,7 +127,7 @@ describe('Chat hiding its element', () => {
     await waitFor(() => expect(wrapper.classList.contains(HIDDEN)).toBe(true));
     await changeView(instance, ViewType.MAIN_WINDOW);
     await waitFor(() => expect(wrapper.classList.contains(HIDDEN)).toBe(false));
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     await waitFor(() => expect(wrapper.classList.contains(HIDDEN)).toBe(true));
   });
 
@@ -141,7 +141,7 @@ describe('Chat hiding its element', () => {
     expect(wrapper.classList.contains(HIDDEN)).toBe(false);
     const calls = onViewChange.mock.calls.length;
     await changeView(instance, ViewType.MAIN_WINDOW);
-    await changeView(instance, ViewType.LAUNCHER);
+    await changeView(instance, { mainWindow: false });
     await waitFor(() => expect(onViewChange).toHaveBeenCalledTimes(calls + 2));
     expect(wrapper.classList.contains(HIDDEN)).toBe(false);
   });

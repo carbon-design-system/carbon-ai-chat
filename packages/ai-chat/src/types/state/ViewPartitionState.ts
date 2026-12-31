@@ -105,7 +105,6 @@ interface ViewPartitionState {
   targetViewState: ViewState;
   showNonHeaderBackgroundCover: boolean;
   suspendScrollDetection: boolean;
-  isBrowserPageVisible: boolean;
 
   /** The confirmation the chat is asking, if any. It outlives a mount. */
   prompt: ChatPrompt | null;

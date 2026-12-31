@@ -185,12 +185,6 @@ interface ChatActions {
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
-   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
-   */
-  updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
-
-  /**
    * Scrolls to the (original) message with the given ID. Since there may be multiple message items in a given
    * message, this will scroll the first message to the top of the message window.
    *
@@ -334,7 +328,7 @@ interface ChatActions {
    * the reset goes to {@link PersistedStateConfig.onStateChange} like any other change.
    *
    * It also does the following:
-   * - Closes the main window to the launcher, unless `keepOpenState` is true. This fires
+   * - Closes the main window, unless `keepOpenState` is true. This fires
    *   {@link BusEventType.STATE_CHANGE}, but not {@link BusEventType.VIEW_PRE_CHANGE} or
    *   {@link BusEventType.VIEW_CHANGE}.
    * - Cancels any in-flight send with {@link CancellationReason.CONVERSATION_RESTARTED} and adds a message that says
@@ -345,12 +339,12 @@ interface ChatActions {
    * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
    *
    * @deprecated Removed in 2.0.0. To start over with the same user, call
-   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
-   * state. For a new user, such as on logout, remount the chat with {@link LifecycleConfig.reuseInstance} on and
+   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the window state. For
+   * a new user, such as on logout, remount the chat with {@link LifecycleConfig.reuseInstance} on and
    * {@link LifecycleConfig.onUnmount} set to `'destroy'`. That ends a live human agent chat, clears saved session
    * state, and starts a new chat.
    *
-   * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
+   * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it.
    *
    * @example Clear the persisted session
    * ```ts

@@ -14,13 +14,6 @@
  */
 export interface ViewState {
   /**
-   * Whether the launcher is visible or not.
-   *
-   * @deprecated Removed in 2.0.0, with the built-in launcher.
-   */
-  launcher: boolean;
-
-  /**
    * Whether the main window is visible or not.
    */
   mainWindow: boolean;
@@ -32,14 +25,6 @@ export interface ViewState {
  * @category Instance
  */
 export enum ViewType {
-  /**
-   * Closes the main window.
-   *
-   * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
-   * {@link ChatInstance.changeView} with `{ mainWindow: false }`.
-   */
-  LAUNCHER = 'launcher',
-
   /**
    * The main window view is used to ask WA questions and converse with an agent, as well as many other things. The
    * string value is kept camel case to align with the viewState mainWindow property.

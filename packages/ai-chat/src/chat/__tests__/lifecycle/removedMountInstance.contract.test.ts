@@ -13,7 +13,6 @@ import {
   BusEventType,
   type ChatInstance,
   type PublicConfig,
-  ViewType,
 } from '../../../aiChatEntry.js';
 import {
   type ContractElementTag,
@@ -162,9 +161,8 @@ describe.each(HOSTS)('the instance of a removed %s, with reuse on', (host) => {
     });
     expect(next.instance.state.get().customPanels.default.isOpen).toBe(true);
 
-    await changeView(removed.instance, ViewType.LAUNCHER);
+    await changeView(removed.instance, { mainWindow: false });
     expect(next.instance.state.get().viewState).toMatchObject({
-      launcher: true,
       mainWindow: false,
     });
   });
