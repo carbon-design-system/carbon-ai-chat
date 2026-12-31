@@ -25,6 +25,16 @@ Hosts that set `debug` in the config, on `ChatContainer` or `ChatCustomElement`,
 
 Every host also sees less in the console. In 1.x the chat printed warnings in every build. In 2.0 a production build prints errors only.
 
+Five messages that 1.x printed as errors are now warnings, so a production build no longer shows them:
+
+- `upload.isOn` is set without `onFileUpload`, so file upload stays off.
+- The chat doesn't support the `locale` you asked for and uses English.
+- The date picker doesn't support a message's locale and uses English.
+- An agent message names an agent who never joined.
+- A color has a format that the chat can't read.
+
+If you watch `console.error` in production for any of these, check for it in a development build instead.
+
 ### What to do
 
 Remove `debug`. To see the chat's warnings, run a development build:
