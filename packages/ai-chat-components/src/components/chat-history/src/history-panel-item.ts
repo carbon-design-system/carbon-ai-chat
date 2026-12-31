@@ -392,6 +392,18 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   private _handleClick(event: Event) {
     const composedPath = event.composedPath();
 
+    // Enter and clicks in the rename field and on its buttons don't choose the
+    // chat. Saving or cancelling has already ended the rename by now, so check
+    // the path rather than `rename`.
+    const isRenameEvent = composedPath.some(
+      (element) =>
+        element instanceof HTMLElement &&
+        element.localName === `${prefix}-history-panel-item-input`
+    );
+    if (isRenameEvent) {
+      return;
+    }
+
     // Check if the click originated from an interactive element (overflow menu, etc.)
     // by checking the composed path for any overflow menu elements
     const isOverflowMenuClick = composedPath.some((element) => {

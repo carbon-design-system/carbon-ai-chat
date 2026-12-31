@@ -410,6 +410,51 @@ describe('history focus after rename', () => {
     expect(isRowFocused(item)).to.be.true;
   });
 
+  it.each([
+    ['Enter in the unchanged field', [], 'My chat'],
+    ['Enter in the changed field', ['X'], 'X'],
+    ['Enter on Cancel', ['X', 'Tab'], 'My chat'],
+    ['Enter on Save', ['X', 'Tab', 'Tab'], 'X'],
+  ])(
+    'ends the rename without choosing the chat on %s',
+    async (_name, keys, name) => {
+      const { item } = await setup();
+      let selections = 0;
+      item.addEventListener('history-item-selected', () => selections++);
+      for (const press of [...keys, 'Enter']) {
+        await sendKeys({ press });
+      }
+      await item.updateComplete;
+      await nextFrame();
+      expect(item.rename).to.be.false;
+      expect(item.name).to.equal(name);
+      expect(selections).to.equal(0);
+      expect(isRowFocused(item)).to.be.true;
+
+      await sendKeys({ press: 'Enter' });
+      expect(selections, 'Enter on the row').to.equal(1);
+    }
+  );
+
+  it('keeps renaming when the user clicks in the field', async () => {
+    const { item, input } = await setup();
+    let selections = 0;
+    item.addEventListener('history-item-selected', () => selections++);
+    const { left, top, width, height } = input
+      .shadowRoot!.querySelector('input')!
+      .getBoundingClientRect();
+    await sendMouse({
+      type: 'click',
+      position: [Math.round(left + width / 2), Math.round(top + height / 2)],
+    });
+    await item.updateComplete;
+    await nextFrame();
+    expect(selections).to.equal(0);
+    expect(item.rename).to.be.true;
+    expect(input.matches(':focus-within')).to.be.true;
+    await resetMouse();
+  });
+
   it('returns focus to the row button after Escape cancels a rename', async () => {
     const { item } = await setup();
     await sendKeys({ press: 'Escape' });
