@@ -60,8 +60,10 @@ export class DemoHeader extends LitElement {
 
   onClick = async () => {
     if (this.chatInstance) {
-      const state = this.chatInstance?.getState();
+      const state = this.chatInstance?.state.get();
       if (state.viewState.mainWindow) {
+        // The demo still shows the built-in launcher, so it uses the
+        // deprecated LAUNCHER view to bring it back.
         await this.chatInstance.changeView(ViewType.LAUNCHER);
       } else {
         await this.chatInstance.changeView(ViewType.MAIN_WINDOW);
@@ -99,7 +101,7 @@ export class DemoHeader extends LitElement {
     if (!this.chatInstance) {
       return 'Open AI Chat';
     }
-    const state = this.chatInstance.getState();
+    const state = this.chatInstance.state.get();
     return state.viewState.mainWindow ? 'Close AI Chat' : 'Open AI Chat';
   }
 

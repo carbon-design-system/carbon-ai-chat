@@ -189,6 +189,8 @@ function renderUserDefinedResponse(
 
 The renderer can also read your app's state, or drive streaming. Wrap the prop in `useCallback` so it changes only when your state does, and read {@link RenderUserDefinedState.partialItems | partialItems} for streaming — see [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work. For runnable versions, see the [basic](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/basic) and [streaming](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/upsert-message-reasoning-with-streaming-generic-items) examples.
 
+{@link RenderUserDefinedState.isActiveResponse | isActiveResponse} is `true` while this response is the one the turn in flight is filling ({@link ChatState.activeResponseId | activeResponseId}). When the turn ends, a later response of the same turn takes over, or the next send starts, the chat calls your renderer again with `false`. So you don't need your own state subscription to turn off controls that only make sense while the reply is coming in.
+
 ## Slots
 
 The chat has several elements you can add content to with a slot. The {@link ChatContainerProps.renderWriteableElements | renderWriteableElements} prop is an object whose key is the area to render into and whose value is the component to render there. See [Slots](./WriteableElements.md) for the available slots and the corner-alignment attributes (`data-rounded`/`data-stacked`).

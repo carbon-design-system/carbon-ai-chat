@@ -141,19 +141,6 @@ class HistoryWorkflow {
       }
     }
 
-    const mergedIDs = newAppStateMessages.assistantMessageState.messageIDs;
-    // The active response is simply the last message response in order (requests are ignored).
-    const lastId =
-      mergedIDs.length > 0 ? mergedIDs[mergedIDs.length - 1] : null;
-    const lastMessage = lastId
-      ? newAppStateMessages.allMessagesByID[lastId]
-      : null;
-    const activeResponseId =
-      lastMessage && isResponse(lastMessage) ? lastMessage.id : null;
-
-    this.serviceManager.store.dispatch(
-      actions.setActiveResponseId(activeResponseId)
-    );
     await this.serviceManager.messageCoordinator.createElementsForUserDefinedResponses(
       history.messageHistory
     );
@@ -173,16 +160,6 @@ class HistoryWorkflow {
         history.messageHistory,
         false,
         history.optionsSelected
-      )
-    );
-    const { messageIDs } = history.messageHistory.assistantMessageState;
-    const lastId = messageIDs[messageIDs.length - 1];
-    const lastMessage = lastId
-      ? history.messageHistory.allMessagesByID[lastId]
-      : null;
-    serviceManager.store.dispatch(
-      actions.setActiveResponseId(
-        lastMessage && isResponse(lastMessage) ? lastMessage.id : null
       )
     );
     await serviceManager.actions.createElementsForUserDefinedResponses(

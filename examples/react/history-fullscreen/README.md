@@ -6,7 +6,7 @@
 
 - Hosting the chat in a full-screen `ChatCustomElement` with `layout.showFrame: false` and a max-width custom property.
 - Enabling the built-in history panel via `history.isOn: true`.
-- Reacting to `STATE_CHANGE` events to track `customPanels.history.isMobile` for responsive history UI.
+- Selecting `customPanels.history.isMobile` with `instance.state.select` for responsive history UI.
 - Rendering a custom history list into the `historyPanelElement` slot.
 - Swapping conversations using `instance.messaging.clearConversation()` and `instance.messaging.insertHistory()`.
 
@@ -23,7 +23,6 @@
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
 | `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
 | `ChatInstance` | `@carbon/ai-chat` type | Captured in `onBeforeRender`. |
-| `BusEventType` | `@carbon/ai-chat` enum | Subscribes to `STATE_CHANGE`. |
 | `history.isOn` | config prop | Turns on the history panel. |
 | `layout.showFrame` | config prop | Disables the chat frame so it fills the host. |
 | `layout.customProperties` | config prop | Sets `messages-max-width` for the full-screen layout. |
@@ -33,7 +32,8 @@
 | `className` | component prop | Host class name applied to the custom element. |
 | `onBeforeRender` | component prop | Captures the instance and subscribes to state. |
 | `renderWriteableElements.historyPanelElement` | component prop | React node rendered into the history panel slot. |
-| `instance.getState` | instance method | Reads `customPanels.history.isMobile`. |
+| `instance.state.get` | instance method | Reads the initial `customPanels.history.isMobile`. |
+| `instance.state.select` | instance method | Tracks `customPanels.history.isMobile`. |
 | `instance.messaging.clearConversation` | instance method | Clears the conversation before insertion. |
 | `instance.messaging.insertHistory` | instance method | Inserts the loaded history. |
 

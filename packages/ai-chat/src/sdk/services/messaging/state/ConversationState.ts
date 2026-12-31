@@ -23,6 +23,8 @@ class ConversationState {
   private failure: { messageID?: string; generation: number } | null = null;
   private respondedRequests = new Set<string>();
   private stoppedResponses = new Set<string>();
+  /** The request that started last in this generation, whose turn a new reply belongs to. */
+  private newestRequest: string | undefined;
 
   get currentGeneration() {
     return this.generation;
@@ -44,6 +46,7 @@ class ConversationState {
     this.partialDroppingRequests.clear();
     this.respondedRequests.clear();
     this.stoppedResponses.clear();
+    this.newestRequest = undefined;
     this.failure = null;
     return this.generation;
   }
@@ -71,6 +74,7 @@ class ConversationState {
       this.activeRequests.set(messageID, request);
       this.startedRequests.set(messageID, request);
       this.requestAliases.set(messageID, messageID);
+      this.newestRequest = messageID;
       this.failure = null;
       return true;
     }
@@ -315,6 +319,37 @@ class ConversationState {
     return false;
   }
 
+  /** True while a send's request is in flight or a response streams. */
+  isTurnInFlight() {
+    return this.activeRequests.size > 0 || this.activeResponses.size > 0;
+  }
+
+  /**
+   * True when the response belongs to the turn in flight: it streams, the request that owns it
+   * is in flight, or no request owns it and a turn is in flight. A response an earlier request
+   * owns never does once a later request has started, even while it still streams.
+   * `requestID` is the write's own request, the owner when none was recorded: a write for a
+   * stopped request records none.
+   */
+  belongsToTurnInFlight(messageID: string, requestID?: string) {
+    const owner = this.responseOwners.has(messageID)
+      ? this.responseOwners.get(messageID)
+      : requestID && this.resolveRequestID(requestID);
+    if (
+      owner !== undefined &&
+      this.newestRequest !== undefined &&
+      owner !== this.newestRequest
+    ) {
+      return false;
+    }
+    if (this.activeResponses.has(messageID)) {
+      return true;
+    }
+    return owner === undefined
+      ? this.isTurnInFlight()
+      : this.activeRequests.has(owner);
+  }
+
   getStatus(): ConversationStatus {
     if (this.failure) {
       return 'error';
@@ -322,17 +357,17 @@ class ConversationState {
     if (this.hydrating) {
       return 'loading';
     }
+    if (!this.isTurnInFlight()) {
+      return 'ready';
+    }
     if (this.activeResponses.size) {
       return 'streaming';
     }
-    if (this.activeRequests.size) {
-      return [...this.activeRequests.keys()].some((id) =>
-        this.respondedRequests.has(id)
-      )
-        ? 'streaming'
-        : 'submitted';
-    }
-    return 'ready';
+    return [...this.activeRequests.keys()].some((id) =>
+      this.respondedRequests.has(id)
+    )
+      ? 'streaming'
+      : 'submitted';
   }
 }
 

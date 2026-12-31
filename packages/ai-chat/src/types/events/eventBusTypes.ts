@@ -25,7 +25,6 @@ import {
 import { ViewState } from '../instance/apiTypes';
 import { FileUpload } from '../config/ServiceDeskConfig';
 import { HumanAgentsOnlineStatus } from '../config/ServiceDeskConfig';
-import { PublicChatState } from '../instance/PublicChatState';
 import { MessageState } from '../config/MessagingConfig';
 
 /**
@@ -33,14 +32,6 @@ import { MessageState } from '../config/MessagingConfig';
  * @category SDK
  */
 export enum BusEventType {
-  /**
-   * When a panel has been closed.
-   *
-   * @deprecated The chat never fires this event. Listen for {@link BusEventType.CUSTOM_PANEL_CLOSE} or
-   * {@link BusEventType.WORKSPACE_CLOSE} instead. Removed in 2.0.0.
-   */
-  CLOSE_PANEL_BUTTON_TOGGLED = 'closePanelButton:toggled',
-
   /**
    * Fired before a message is received. Can take mutations to the message.
    */
@@ -94,11 +85,17 @@ export enum BusEventType {
 
   /**
    * Fired when history begins to load.
+   *
+   * @deprecated Removed in 2.0.0. To edit restored messages in 2.0.0, use the `history:pre:load` event,
+   * which fires before the chat adds them to the conversation.
    */
   HISTORY_BEGIN = 'history:begin',
 
   /**
    * Fired after history is loaded.
+   *
+   * @deprecated Removed in 2.0.0. In 2.0.0, listen for the `history:load` event instead, which fires after
+   * the chat adds the restored messages to the conversation.
    */
   HISTORY_END = 'history:end',
 
@@ -126,28 +123,51 @@ export enum BusEventType {
 
   /**
    * When the chat has finished hydrating from history or welcome node request.
+   *
+   * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
+   * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
+   * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
+   * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
+   * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
    */
   CHAT_READY = 'chat:ready',
 
   /**
    * Fired as the default custom panel starts to draw open. It fires after `open()` resolves, when
    * `customPanels.default.isOpen` already reads `true`, so a handler can't run before the change.
+   *
+   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
+   * custom panel shows again, with no `open()` call. In 2.0.0, covering or uncovering the custom
+   * panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_PRE_OPEN = 'customPanel:pre:open',
 
   /**
    * Fired after a custom panel opens.
+   *
+   * It also fires when a panel that covered the custom panel, such as the error panel, closes and the
+   * custom panel shows again. In 2.0.0, covering or uncovering the custom panel fires none of the
+   * `customPanel` events.
    */
   CUSTOM_PANEL_OPEN = 'customPanel:open',
 
   /**
-   * Fired as the default custom panel starts to draw closed. It fires after `close()` resolves, when
-   * `customPanels.default.isOpen` already reads `false`, so a handler can't run before the change.
+   * Fired as the default custom panel starts to draw closed. After a `close()` call, it fires once
+   * `close()` resolves, when `customPanels.default.isOpen` already reads `false`, so a handler can't run
+   * before the change.
+   *
+   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
+   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
+   * uncovering the custom panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_PRE_CLOSE = 'customPanel:pre:close',
 
   /**
    * Fired after a custom panel closes.
+   *
+   * It also fires when another panel, such as the error panel, opens over the custom panel. Then
+   * `customPanels.default.isOpen` stays `true`, because the panel is only covered. In 2.0.0, covering or
+   * uncovering the custom panel fires none of the `customPanel` events.
    */
   CUSTOM_PANEL_CLOSE = 'customPanel:close',
 
@@ -233,6 +253,8 @@ export enum BusEventType {
   /**
    * This event is fired when the user interacts with the feedback controls on a message. This includes both the feedback
    * buttons (thumbs up/down) as well as the details popup where the user can submit additional information.
+   *
+   * In 2.0.0, editing this event doesn't change the saved feedback. See {@link BusEventFeedback}.
    */
   FEEDBACK = 'feedback',
 
@@ -240,14 +262,6 @@ export enum BusEventType {
    * This event is fired when the "stop streaming" button in the input field is clicked.
    */
   STOP_STREAMING = 'stopStreaming',
-
-  /**
-   * This event is fired whenever the public state returned by ChatInstance.getState() changes.
-   * This includes changes to viewState, showUnreadIndicator, and other persisted state.
-   *
-   * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
-   */
-  STATE_CHANGE = 'state:change',
 
   /**
    * Fired if the disclaimer is accepted.
@@ -274,6 +288,8 @@ export enum ViewChangeReason {
 
   /**
    * Indicates the user clicked on our built-in launcher button that opened the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   LAUNCHER_CLICKED = 'launcherClicked',
 
@@ -317,19 +333,9 @@ export enum MessageSendSource {
   OPTION_DROP_DOWN = 'optionDropDown',
 
   /**
-   * The message was sent as an event history update.
-   */
-  HISTORY_UPDATE = 'historyUpdate',
-
-  /**
-   * Your code called `instance.messaging.send`, or the deprecated `instance.send`.
+   * Your code called `instance.messaging.send`.
    */
   INSTANCE_SEND = 'instanceSend',
-
-  /**
-   * The user chose a value from the date picker.
-   */
-  DATE_PICKER = 'datePicker',
 
   /**
    * The user clicked a post back button from a button response.
@@ -345,16 +351,6 @@ export enum MessageSendSource {
    * A default request for the welcome message was made.
    */
   WELCOME_REQUEST = 'welcomeRequest',
-
-  /**
-   * This is used for message events.
-   */
-  EVENT = 'event',
-
-  /**
-   * Some other source.
-   */
-  OTHER = 'other',
 }
 
 /**
@@ -370,21 +366,18 @@ export interface BusEvent {
 }
 
 /**
- * @deprecated The chat never fires {@link BusEventType.CLOSE_PANEL_BUTTON_TOGGLED}. Listen for
- * {@link BusEventType.CUSTOM_PANEL_CLOSE} or {@link BusEventType.WORKSPACE_CLOSE} instead. Removed in 2.0.0.
- *
- * @category Events
- */
-export interface BusEventClosePanelButtonClicked extends BusEvent {
-  type: BusEventType.CLOSE_PANEL_BUTTON_TOGGLED;
-}
-
-/**
  * @category Events
  * @category SDK
  */
 export interface BusEventPreReceive extends BusEvent {
   type: BusEventType.PRE_RECEIVE;
+
+  /**
+   * The message the chat is about to receive. A handler can edit it before the chat adds it.
+   *
+   * In 2.0.0, changing its `id` or `request_id` fails the call that added the message with a `TypeError`,
+   * on every path. {@link ChatInstanceMessaging.upsertMessage} already fails this way when `id` changes.
+   */
   data: MessageResponse;
 
   /**
@@ -502,6 +495,8 @@ export interface BusEventHumanAgentSend extends BusEvent {
  * 2. View state is updated in store
  * 3. VIEW_CHANGE fires (awaited)
  *
+ * In 2.0.0, the chat doesn't wait for VIEW_CHANGE handlers in step 3.
+ *
  * **Use cases:**
  * - Run animations before the view changes
  * - Modify the new view state before it's applied
@@ -555,6 +550,10 @@ export interface BusEventViewPreChange extends BusEvent {
  * - Run cleanup or follow-up animations
  * - Cancel and revert the view change (causes immediate revert without firing events)
  *
+ * In 2.0.0, the chat doesn't wait for these handlers, and a handler can't change or revert the view. Put
+ * work that must finish first in a {@link BusEventType.VIEW_PRE_CHANGE} handler, and change or cancel the
+ * view there.
+ *
  * @category Events
  */
 export interface BusEventViewChange extends BusEvent {
@@ -573,6 +572,8 @@ export interface BusEventViewChange extends BusEvent {
   /**
    * The new view state that Carbon AI Chat has switched to. The object is frozen, so a handler can't edit it in place.
    * To change the view, replace `newViewState` with a new object.
+   *
+   * In 2.0.0, replacing it doesn't change the view. Edit {@link BusEventViewPreChange.newViewState} instead.
    */
   newViewState: ViewState;
 
@@ -580,6 +581,9 @@ export interface BusEventViewChange extends BusEvent {
    * This is used by the event handler to indicate that the view change should be cancelled and Carbon AI Chat's view should
    * not be changed. Since the view has already changed when this event is fired, this property will cause the view to
    * change back. Note that the view change events are *not* fired when the view changes back.
+   *
+   * @deprecated Removed in 2.0.0. Set {@link BusEventViewPreChange.cancel} instead, which stops the change
+   * before it happens.
    */
   cancelViewChange: boolean;
 }
@@ -593,6 +597,12 @@ export interface BusEventReset extends BusEvent {
 }
 
 /**
+ * @deprecated Removed in 2.0.0. To run code once the chat first renders, use
+ * {@link ChatContainerProps.onAfterRender | onAfterRender}. For restored messages, listen for
+ * {@link BusEventType.HISTORY_END}, or the `history:load` event in 2.0.0. To know when loading ends, watch
+ * {@link ChatState.status | status} through {@link ChatInstance.state}: it reads `loading` while the chat
+ * loads history and the welcome. In 2.0.0, read the `isHistoryLoaded` state field instead.
+ *
  * @category Events
  */
 export interface BusEventChatReady extends BusEvent {
@@ -761,6 +771,9 @@ export interface BusEventCustomRequestFooterSlot extends BusEvent {
  * This event is fired when this process begins, before {@link BusEventType.HISTORY_END}. Messages loaded from history
  * fire no {@link BusEventType.PRE_RECEIVE} or {@link BusEventType.RECEIVE} events.
  *
+ * @deprecated Removed in 2.0.0. To edit restored messages in 2.0.0, use the `history:pre:load` event,
+ * which fires before the chat adds them to the conversation.
+ *
  * @category Events
  * @category SDK
  */
@@ -779,6 +792,8 @@ export interface BusEventHistoryBegin extends BusEvent {
    * Indicates that modifications were made to the given messages and that updates to those messages should be saved in
    * the history store. This is similar to the update behavior of the "pre:receive" event that is handled
    * automatically.
+   *
+   * @deprecated The chat never reads this field. Removed in 2.0.0.
    */
   updateMessageIDs?: string[];
 }
@@ -790,6 +805,9 @@ export interface BusEventHistoryBegin extends BusEvent {
  *
  * This event is fired when this process ends, after {@link BusEventType.HISTORY_BEGIN}. Messages loaded from history
  * fire no {@link BusEventType.PRE_RECEIVE} or {@link BusEventType.RECEIVE} events.
+ *
+ * @deprecated Removed in 2.0.0. In 2.0.0, listen for the `history:load` event instead, which fires after
+ * the chat adds the restored messages to the conversation.
  *
  * @category Events
  * @category SDK
@@ -1179,6 +1197,10 @@ export enum FeedbackInteractionType {
  * This event is fired when the user interacts with the feedback controls on a message. This includes both the feedback
  * buttons (thumbs up/down) as well as the details popup where the user can submit additional information.
  *
+ * In 2.0.0, editing this event doesn't change the saved feedback, and `isPositive` is read-only. To change the
+ * saved `text` or `categories` in 2.0.0, edit them in the `pre:feedback` event. It fires before the chat saves a
+ * submission and before the details popup opens, but not when the popup closes.
+ *
  * @category Events
  */
 export interface BusEventFeedback extends BusEvent {
@@ -1211,30 +1233,6 @@ export interface BusEventFeedback extends BusEvent {
    * When submitting feedback details, this is the list of categories the user selected (if visible).
    */
   categories?: string[];
-}
-
-/**
- * This event is fired whenever the public state returned by ChatInstance.getState() changes.
- * This includes changes to viewState, showUnreadIndicator, and other persisted state.
- *
- * @category Events
- * @deprecated Use {@link ChatInstance.state} and call `state.select()` or `state.subscribe()` — removed in 2.0.0.
- */
-export interface BusEventStateChange extends BusEvent {
-  /**
-   * The type of the event.
-   */
-  type: BusEventType.STATE_CHANGE;
-
-  /**
-   * The previous state before the change.
-   */
-  previousState: PublicChatState;
-
-  /**
-   * The new state after the change.
-   */
-  newState: PublicChatState;
 }
 
 /**

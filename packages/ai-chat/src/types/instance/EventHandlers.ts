@@ -18,7 +18,6 @@ import type { ChatInstance } from './ChatInstance';
  * the event, such as {@link ChatInstance.changeView}, that call rejects with the error. When the user fired it, such
  * as by pressing the stop button or a feedback button, no call of yours rejects. The chat logs the error to the console
  * and carries on, so catch the error in the handler if you need it.
- * {@link BusEventType.STATE_CHANGE} is the exception: the chat logs the error and still runs the other handlers.
  *
  * @category Instance
  */

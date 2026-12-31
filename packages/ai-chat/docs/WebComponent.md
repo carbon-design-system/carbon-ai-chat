@@ -234,7 +234,23 @@ renderUserDefinedCallback = (
 
 See [the streaming model](./Responses.md#streaming-and-updates) for how `partialItems` and chunk correlation work.
 
-For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. The [chat-history-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-float) uses this approach.
+### Knowing which response is active
+
+{@link RenderUserDefinedState.isActiveResponse | isActiveResponse} is `true` while this response is the one the turn in flight is filling ({@link ChatState.activeResponseId | activeResponseId}). It turns `false` when the turn ends, a later response of the same turn takes over, or the next send starts. Then the callback runs again for each response whose flag changed, even though no new event arrived for it. Use the flag for controls that only make sense while the reply is still coming in.
+
+```typescript
+renderUserDefinedCallback = (
+  state: RenderUserDefinedState
+): HTMLElement | null => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Approve';
+  button.disabled = !state.isActiveResponse;
+  return button;
+};
+```
+
+For fine-grained control, subscribe to the {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} and {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | CHUNK_USER_DEFINED_RESPONSE} events directly and manage the slots yourself. The [chat-history-float example](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/chat-history-float) uses this approach. The raw events don't carry `isActiveResponse`, so on that path, read {@link ChatState.activeResponseId | activeResponseId} from state yourself.
 
 ## Slots
 

@@ -20,35 +20,6 @@ import type { Editor, JSONContent } from '@tiptap/core';
  */
 export interface ChatInstanceInput {
   /**
-   * @deprecated Use {@link ChatInstanceInput.updateContent} instead, which now
-   * covers every case this method does — including writes before the input is
-   * mounted. The equivalent plain-text updater, using {@link getRawText} and
-   * {@link textToDoc}, is:
-   *
-   * ```ts
-   * instance.input.updateContent((prev) =>
-   *   textToDoc(updater(getRawText(prev))),
-   * );
-   * ```
-   *
-   * Throws if the editor doc contains any node type other than
-   * `paragraph`, `text`, or `hardBreak`, or if any text node carries
-   * marks. Also throws `"Input content is host-owned while CUSTOM_PROMPT_LINE has content."`
-   * before calling the updater while the custom prompt line has content.
-   * Empty paragraphs pass through. In 1.x, `previous` uses one newline for both paragraph and hard breaks.
-   * The rich editor's `rawValue` uses two newlines between paragraphs, so it can differ from `previous`.
-   * Returned text keeps literal characters and newlines. In the plain field, each newline starts a paragraph;
-   * a rich write uses hard breaks in one paragraph to preserve the exact text.
-   * Emits one deprecation warning per session.
-   *
-   * @example Replace a plain-text draft
-   * ```ts
-   * instance.input.updateRawValue(() => "Summarize this report");
-   * ```
-   */
-  updateRawValue: (updater: (previous: string) => string) => void;
-
-  /**
    * Replace the entire input content with the result of an updater that
    * receives the current Tiptap JSONContent doc and returns the next.
    *
@@ -170,7 +141,7 @@ export interface ChatInstanceInput {
    *   dispatch — the host owns the `aichatOrigin` meta tagging
    * - `editor.state.doc` for the live PMNode
    * - `editor.getJSON()` for a JSONContent snapshot (equivalent to
-   *   `getState().input.content` but live, not the immutable store copy)
+   *   `state.get().input.content` but live, not the immutable store copy)
    * - `editor.extensionStorage` for per-extension state
    * - `editor.on(...)` for low-level event subscriptions
    *

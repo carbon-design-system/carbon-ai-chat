@@ -26,7 +26,7 @@ interface ChatMessagesState {
   messageIDs: string[];
 
   /**
-   * The id of the most recently active response (including streaming).
+   * The ID of the response the turn in flight is filling, or `null` between turns.
    */
   activeResponseId: string | null;
 }

@@ -89,8 +89,6 @@ export const wrapperEntries = {
     import('../../../packages/ai-chat/src/chat/components/carbon/Button'),
   ClickableTile: () =>
     import('../../../packages/ai-chat/src/chat/components/carbon/ClickableTile'),
-  DatePicker: () =>
-    import('../../../packages/ai-chat/src/chat/components/carbon/DatePicker'),
   Dropdown: () =>
     import('../../../packages/ai-chat/src/chat/components/carbon/Dropdown'),
   Link: () =>
