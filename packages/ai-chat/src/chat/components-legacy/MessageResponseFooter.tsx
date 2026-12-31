@@ -7,8 +7,9 @@
  *  @license
  */
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import FeedbackButtons from '@carbon/ai-chat-components/es/react/feedback-buttons.js';
+import type { CDSAIChatFeedbackButtons } from '@carbon/ai-chat-components/es/components/feedback/src/feedback-buttons.js';
 import Feedback, {
   type FeedbackInitialValues,
   type FeedbackSubmitDetails,
@@ -41,6 +42,7 @@ const selectFeedbackStrings = (state: AppState) => ({
   feedback_defaultPlaceholder: state.languagePack.feedback_defaultPlaceholder,
   feedback_defaultPrompt: state.languagePack.feedback_defaultPrompt,
   feedback_defaultTitle: state.languagePack.feedback_defaultTitle,
+  feedback_groupLabel: state.languagePack.feedback_groupLabel,
   feedback_negativeLabel: state.languagePack.feedback_negativeLabel,
   feedback_positiveLabel: state.languagePack.feedback_positiveLabel,
   feedback_submitLabel: state.languagePack.feedback_submitLabel,
@@ -95,6 +97,21 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
   const feedbackPanelID = useUUID();
   const feedbackDetailsRef = useRef<HTMLDivElement>(null);
+  const feedbackButtonsRef = useRef<CDSAIChatFeedbackButtons>(null);
+  // Which thumb gets focus back once its details panel closes from inside the
+  // panel; null when the panel didn't close that way.
+  const focusThumbOnCloseRef = useRef<boolean | null>(null);
+
+  // The panel hides as it closes, which would drop focus to the page. Return
+  // focus to the thumb that opened it once the buttons show their new state.
+  useEffect(() => {
+    const isPositive = focusThumbOnCloseRef.current;
+    if (isFeedbackOpen || isPositive === null) {
+      return;
+    }
+    focusThumbOnCloseRef.current = null;
+    feedbackButtonsRef.current?.focusButton(isPositive);
+  }, [isFeedbackOpen]);
 
   const feedbackInitialValues: FeedbackInitialValues = useMemo(
     () => ({
@@ -200,6 +217,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
   }
 
   function onSubmit(isPositive: boolean, details: FeedbackSubmitDetails) {
+    focusThumbOnCloseRef.current = isPositive;
     setIsFeedbackSubmitted(true);
     setIsFeedbackOpen(false);
 
@@ -246,7 +264,10 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
         isOpen={isOpen}
         isReadonly={isFeedbackSubmitted}
         maxLength={max_length}
-        onClose={() => onFeedbackClicked(isPositive)}
+        onClose={() => {
+          focusThumbOnCloseRef.current = isPositive;
+          onFeedbackClicked(isPositive);
+        }}
         onSubmit={(event: CustomEvent<FeedbackSubmitDetails>) =>
           onSubmit(isPositive, event.detail)
         }
@@ -273,6 +294,7 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
       <div className="cds-aichat--message-footer">
         {shouldRenderFeedback && (
           <FeedbackButtons
+            ref={feedbackButtonsRef}
             isPositiveOpen={isFeedbackOpen && isPositiveFeedbackSelected}
             isNegativeOpen={isFeedbackOpen && isNegativeFeedbackSelected}
             isPositiveSelected={isPositiveFeedbackSelected}
@@ -287,6 +309,8 @@ function MessageResponseFooter(props: MessageResponseFooterProps) {
             }
             positiveLabel={languagePack.feedback_positiveLabel}
             negativeLabel={languagePack.feedback_negativeLabel}
+            groupLabel={languagePack.feedback_groupLabel}
+            data-cds-aichat-exclude-node-read
             panelID={feedbackPanelID}
             onClick={(event: CustomEvent<{ isPositive: boolean }>) =>
               onFeedbackClicked(event.detail.isPositive)
