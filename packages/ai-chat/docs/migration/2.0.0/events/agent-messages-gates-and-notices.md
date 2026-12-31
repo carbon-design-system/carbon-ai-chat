@@ -46,6 +46,8 @@ Most hosts get no warning. In strict-mode code, such as a module, a handler that
 
 **`human_agent:pre:send` and `human_agent:pre:receive` are the places to edit or stop a message.** The chat waits for each handler. Edits to `data` show, and so do edits to `responseUserProfile` in `human_agent:pre:receive`. The `files` in `human_agent:pre:send` are frozen.
 
+A message typed in the input carries `input.display_content`, and the user's bubble draws that first. Changing only `input.text` in `human_agent:pre:send` changes what your service desk gets, but not what the bubble shows.
+
 - Setting `cancel`, now or after an `await`, keeps the message out. Nothing shows, and the post event doesn't fire.
 - A handler that throws or rejects keeps the message out too. The chat logs the error once. A message your desk passed to `sendMessageToUser` makes that call reject with the value you threw.
 - Changing `data.id` keeps the message out. `sendMessageToUser` rejects with a `TypeError`. A user's message isn't sent, and the chat logs the `TypeError`.
@@ -61,6 +63,7 @@ In 1.x, edits made in these notices were stored. A `human_agent:send` handler th
 ### What to do
 
 - Make your changes to a message in `human_agent:pre:send` or `human_agent:pre:receive`.
+- To hide something the user typed, such as an account number, change both `input.text` and `input.display_content` in `human_agent:pre:send`.
 - To keep a message out, set `cancel`. Throw only for a real error.
 - Don't change `data.id`. If you need your own ID, keep it in your own state.
 - Read `human_agent:send` and `human_agent:receive` data, but don't change it.
