@@ -131,7 +131,11 @@ class ChatInstanceService {
     try {
       await this.send(message, source, options, ignoreHydration);
     } catch (error) {
-      consoleError('An error occurred sending the message', error);
+      if (
+        !this.serviceManager.messageCoordinator.takeReportedGateFailure(error)
+      ) {
+        consoleError('An error occurred sending the message', error);
+      }
     }
   }
 
@@ -445,6 +449,9 @@ interface RestartConversationOptions {
    * Indicates if the "pre:restartConversation" and "restartConversation" events should be fired. This defaults to true.
    */
   fireEvents?: boolean;
+
+  /** Logs a failure that isn't logged yet, for a caller that has no one to pass the rejection to. */
+  logFailure?: boolean;
 }
 
 export { ChatInstanceService };
