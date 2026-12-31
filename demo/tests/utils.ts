@@ -283,13 +283,18 @@ export const prepareDemoPage = async (
 };
 
 /**
- * Clears the chat session if one exists to ensure no state leaks between tests.
+ * Removes the chat's saved sessions from sessionStorage so no state leaks
+ * between tests. The demo's own keys stay. A page that never navigated has no
+ * storage to read, so a skipped test's cleanup does nothing.
  */
 export const destroyChatSession = async (page: Page) => {
+  if (page.url() === 'about:blank') {
+    return;
+  }
   await page.evaluate(() => {
-    if (window.chatInstance) {
-      window.chatInstance.destroySession();
-    }
+    Object.keys(window.sessionStorage)
+      .filter((key) => key.startsWith('CARBON_CHAT_SESSION'))
+      .forEach((key) => window.sessionStorage.removeItem(key));
   });
 };
 

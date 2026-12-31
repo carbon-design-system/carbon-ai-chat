@@ -265,6 +265,8 @@ class ServiceManager {
       runStep(() => closeStore(this.store));
     }
     runStep(() => this.eventBus?.clear());
+    // Calls held for the disclaimer end with the chat.
+    runStep(() => this.hydrationService?.releaseHeldCalls());
     // Before anything aborts: an abort listener that ends the agent chat must
     // not reach the real desk.
     runStep(() => this.humanAgentService?.shutdown());

@@ -57,7 +57,7 @@ export interface LayoutConfig {
    * Two token layers are supported, distinguished by the key:
    *
    * - **Chat shell tokens** — a value from `LayoutCustomProperties` (e.g. `"width"` or
-   *   `"launcher-color-background"`) maps to the matching `--cds-aichat-…` custom property.
+   *   `"messages-max-width"`) maps to the matching `--cds-aichat-…` custom property.
    * - **Carbon theme tokens** — any Carbon token name prefixed with `$` (e.g. `"$button-primary"`)
    *   maps to the matching `--cds-…` custom property (`--cds-button-primary`). Use this to recolor
    *   the Carbon components rendered inside the chat. `$`-prefixed values must be hexadecimal colors.
@@ -68,7 +68,7 @@ export interface LayoutConfig {
    * ```ts
    * {
    *   width: "420px",
-   *   "launcher-color-background": "#1a1a2e",
+   *   "messages-max-width": "640px",
    *   "$button-primary": "#1a1a2e",
    * }
    * ```

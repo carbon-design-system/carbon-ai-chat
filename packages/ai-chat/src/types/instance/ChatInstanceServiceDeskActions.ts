@@ -36,11 +36,15 @@ export interface ChatInstanceServiceDeskActions {
    * desk's `startChat` resolves, which doesn't mean an agent has joined. Read
    * `state.get().humanAgent` to follow the connection.
    *
+   * While the disclaimer holds the chat's load, the start waits until the user accepts it, and
+   * its promise stays pending until then. See {@link DisclaimerPublicConfig}.
+   *
    * Rejects when no service desk is configured, when `messageID` names no response with a
    * `connect_to_agent` item, or when a conversation with an agent is connecting, connected, or
    * suspended. Call {@link ChatInstanceServiceDeskActions.endConversation} first to replace one. It
-   * also rejects when the history fails to load, when the conversation restarts while it loads,
-   * when your service desk's `startChat` throws, or after the chat was removed.
+   * also rejects when the history fails to load, when the conversation restarts while it loads or
+   * waits for the disclaimer, when your service desk's `startChat` throws, or after the chat was
+   * removed.
    *
    * @param options Optional. Leave it out to start a conversation without a response.
    * @param options.messageID The ID of a response in the conversation that holds a `connect_to_agent`

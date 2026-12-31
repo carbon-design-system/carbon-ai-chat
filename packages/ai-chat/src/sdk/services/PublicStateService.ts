@@ -131,6 +131,20 @@ export class PublicStateService {
   }
 
   /**
+   * The lookup {@link messageItemIDOf} reads: each drawn item's public ID, keyed by the ID of the
+   * local item it draws. Internal: the prebuilt list selects it with the view flags it keys, so
+   * both come from one state. The same map comes back while the plan of `messageItems` doesn't
+   * change.
+   *
+   * @param state The store state to read, the chat's current state by default.
+   */
+  messageItemIDsByLocalID(
+    state: ConversationState = this.serviceManager.store.getState()
+  ): ReadonlyMap<string, string> {
+    return this.cache.messageItemIDsByLocalID(state);
+  }
+
+  /**
    * The ID of the local item (`ui_state.id`) a public item draws, or `undefined` when the state has
    * no such item. Internal: the prebuilt list draws the items in `messageItems`, and finds the local
    * item behind each one with it.

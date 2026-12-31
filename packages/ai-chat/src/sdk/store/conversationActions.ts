@@ -14,11 +14,7 @@ import {
   RESTART_CONVERSATION,
   UPSERT_MESSAGE,
 } from './messageActionTypes';
-import {
-  MESSAGE_SET_OPTION_SELECTED,
-  RESET_PERSISTED_STATE,
-  UPDATE_PERSISTED_STATE,
-} from './actions';
+import { MESSAGE_SET_OPTION_SELECTED, UPDATE_PERSISTED_STATE } from './actions';
 import { HA_SET_IS_CONNECTING } from './humanAgentActions';
 
 /**
@@ -49,8 +45,6 @@ const conversationActions = {
   MESSAGE_SET_OPTION_SELECTED,
   /** An agent chat started or stopped connecting: `{ isConnecting }`. */
   HA_SET_IS_CONNECTING,
-  /** Saved state went back to its defaults: `{ keepOpenState }`. */
-  RESET_PERSISTED_STATE,
   /** Saved fields were set: `{ chatState }`, any saved field. */
   UPDATE_PERSISTED_STATE,
 } as const;

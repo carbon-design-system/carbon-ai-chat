@@ -64,6 +64,8 @@ interface InstanceViewPort {
   hasCustomPromptLine(): boolean;
   /** True while the main window is open. */
   isMainWindowOpen?(): boolean;
+  /** True while the view holds the chat's load, such as for a disclaimer. */
+  holdsLoad?(): boolean;
   /** Shows the error screen the chat can't recover from. */
   showCatastrophicError?(): void;
 
@@ -127,4 +129,4 @@ class ViewConnection {
   }
 }
 
-export { InputViewPort, InstanceViewPort, ViewBindings, ViewConnection };
+export { ViewBindings, ViewConnection };

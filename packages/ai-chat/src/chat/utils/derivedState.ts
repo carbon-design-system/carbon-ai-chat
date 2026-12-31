@@ -27,6 +27,20 @@ export interface DerivedState {
   isHydratingComplete: boolean;
 }
 
+/**
+ * True while the disclaimer is on and this hostname hasn't accepted it. The
+ * disclaimer shows then, and the chat loads nothing until the user accepts.
+ */
+export function loadWaitsForDisclaimer(
+  publicConfig: PublicConfig,
+  disclaimersAccepted: PersistedState['disclaimersAccepted'],
+  hostname: string
+): boolean {
+  return Boolean(
+    publicConfig.disclaimer?.isOn && !disclaimersAccepted[hostname]
+  );
+}
+
 export function getDerivedState(
   {
     publicConfig,
@@ -37,9 +51,11 @@ export function getDerivedState(
   }: DerivedStateOptions,
   hostname: string
 ): DerivedState {
-  const showDisclaimer =
-    publicConfig.disclaimer?.isOn &&
-    !persistedToBrowserStorage.disclaimersAccepted[hostname];
+  const showDisclaimer = loadWaitsForDisclaimer(
+    publicConfig,
+    persistedToBrowserStorage.disclaimersAccepted,
+    hostname
+  );
   const showHomeScreen =
     publicConfig.homescreen?.isOn &&
     persistedToBrowserStorage.homeScreenState.isHomeScreenOpen &&

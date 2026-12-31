@@ -61,7 +61,7 @@ export interface PublicConfig extends Omit<
   openChatByDefault?: boolean;
 
   /**
-   * Disclaimer screen configuration.
+   * Disclaimer screen configuration. While it shows, the chat loads nothing; see {@link DisclaimerPublicConfig}.
    *
    * If `disclaimerHTML` changes after the disclaimer has been accepted, we request a user to accept again.
    */
@@ -71,6 +71,9 @@ export interface PublicConfig extends Omit<
    * This value is only used when a custom element is being used to render the widget. By default, a number of
    * enhancements to the widget are activated on mobile devices which can interfere with a custom element. This
    * value can be used to disable those enhancements while using a custom element.
+   *
+   * @deprecated Removed in 2.0.0, where the chat adds no phone layout of its own and your page
+   * applies it. Set it to `true` now, and lay out the chat for phones on your page.
    */
   disableCustomElementMobileEnhancements?: boolean;
 
@@ -136,13 +139,16 @@ export interface PublicConfig extends Omit<
   shouldTakeFocusIfOpensAutomatically?: boolean;
 
   /**
-   * An optional namespace that can be added to the Carbon AI Chat that must be 30 characters or under. This value is
+   * An optional namespace that can be added to the Carbon AI Chat that must be 64 characters or under. This value is
    * intended to enable multiple instances of the Carbon AI Chat to be used on the same page. The namespace for this web
    * chat. This value is used to generate a value to append to anything unique (id, session keys, etc) to allow
    * multiple Carbon AI Chats on the same page.
    *
    * Note: this value is used in the aria region label for the Carbon AI Chat. This means this value will be read out loud
    * by users using a screen reader.
+   *
+   * 1.x doesn't check the length. In 2.0.0 a longer namespace is truncated to 64 characters, with a
+   * console warning.
    */
   namespace?: string;
 
@@ -166,6 +172,9 @@ export interface PublicConfig extends Omit<
    * the browser's `sessionStorage`; set this to boot from your own
    * {@link PersistedStateConfig.initialState} and receive changes via
    * {@link PersistedStateConfig.onStateChange} instead. See {@link PersistedStateConfig}.
+   *
+   * In 2.0.0 the chat has no built-in storage, so this is the only way to keep session state across
+   * a reload.
    */
   persistedState?: PersistedStateConfig;
 
@@ -224,7 +233,11 @@ export interface PublicConfig extends Omit<
   homescreen?: HomeScreenConfig;
 
   /**
-   * Configuration for the launcher.
+   * Configuration for the built-in launcher.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Use your own launcher instead: set `isOn` to `false`,
+   * render the `cds-aichat-launcher` component or your own button, and open the chat with
+   * {@link ChatInstance.changeView}.
    */
   launcher?: LauncherConfig;
 

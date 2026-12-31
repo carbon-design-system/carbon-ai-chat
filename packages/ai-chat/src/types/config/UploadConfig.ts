@@ -73,10 +73,9 @@ export interface UploadConfig extends ChatSDKUploadConfig {
    *
    * @param file - The `File` object selected by the user.
    * @param abortSignal - Fires if the user removes the pending upload before it
-   *   completes, if the conversation restarts or clears, or its session is
-   *   destroyed ({@link ChatInstanceMessaging.restartConversation},
-   *   {@link ChatInstanceMessaging.clearConversation},
-   *   {@link ChatInstance.destroySession}), or with reason
+   *   completes, if the conversation restarts or clears
+   *   ({@link ChatInstanceMessaging.restartConversation},
+   *   {@link ChatInstanceMessaging.clearConversation}), or with reason
    *   {@link CancellationReason.CHAT_REMOVED} if the chat is removed from the page.
    */
   onFileUpload?: (
