@@ -72,17 +72,17 @@ entity names or migration keywords.
 
 **Key entity names:**
 
-- `PublicChatState`
-- `ChatInstance`
-- `PublicConfig`
+- `ChatUIState`
+- `ChatUIInstance`
+- `ChatUIConfig`
 - `migration-1.0.0`
 
 **Example queries:**
 
 ```json
-{"query": "PublicChatState", "size": 3}
-{"query": "ChatInstance methods", "size": 3}
-{"query": "PublicConfig baseUrl", "size": 3}
+{"query": "ChatUIState", "size": 3}
+{"query": "ChatUIInstance methods", "size": 3}
+{"query": "ChatUIConfig baseUrl", "size": 3}
 {"query": "migration-1.0.0 breaking changes", "size": 3}
 {"query": "upgrade removed breaking instead", "size": 3}
 ```
@@ -104,14 +104,14 @@ to route to the AI Chat docs index:
 | Trigger                          | When to use                                            |
 | -------------------------------- | ------------------------------------------------------ |
 | `ai chat` / `ai-chat`            | General questions — setup, configuration, integration  |
-| `ChatInstance`                   | Questions about the instance API or its methods        |
-| `PublicChatState`                | Questions about chat state shape or properties         |
-| `PublicConfig`                   | Questions about configuration options (base URL, etc.) |
+| `ChatUIInstance`                   | Questions about the instance API or its methods        |
+| `ChatUIState`                | Questions about chat state shape or properties         |
+| `ChatUIConfig`                   | Questions about configuration options (base URL, etc.) |
 | `migration-1.0.0`                | Upgrade, breaking changes, or "what changed in v1"     |
 | `custom server` / `service desk` | Custom backend or service desk integration             |
 
 > **⚠ `"chat"` alone does NOT trigger AI Chat docs routing** — neither does `"React"` alone.
-> Always include `"ai chat"` or a specific entity name like `ChatInstance`.
+> Always include `"ai chat"` or a specific entity name like `ChatUIInstance`.
 >
 > **⚠ `"assistant"` alone does NOT trigger AI Chat docs routing** — it was removed from
 > the routing regex to prevent false positives on general Carbon queries.
@@ -122,8 +122,8 @@ to route to the AI Chat docs index:
 | -------------------------------------- | ---------------------------------------------------------- |
 | "How do I set up Carbon AI Chat?"      | `{"query": "ai chat setup", "size": 3}`                    |
 | "How do I use AI Chat with React?"     | `{"query": "ai chat react integration", "size": 3}`        |
-| "What methods does ChatInstance have?" | `{"query": "ChatInstance methods", "size": 3}`             |
-| "How do I set the base URL?"           | `{"query": "ai chat PublicConfig baseUrl", "size": 3}`     |
+| "What methods does ChatInstance have?" | `{"query": "ChatUIInstance methods", "size": 3}`             |
+| "How do I set the base URL?"           | `{"query": "ai chat ChatUIConfig baseUrl", "size": 3}`     |
 | "What changed in the v1 upgrade?"      | `{"query": "migration-1.0.0 breaking changes", "size": 3}` |
 | "How do I connect a custom server?"    | `{"query": "custom server configuration", "size": 3}`      |
 

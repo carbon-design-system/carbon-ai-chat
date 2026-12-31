@@ -7,19 +7,21 @@
  *  @license
  */
 
-import type { OnErrorType } from './ErrorConfig';
+import type { ErrorType } from './ErrorConfig';
 
 /**
- * Describes an error in a conversation with no interface. {@link OnErrorData} extends it with the
- * prebuilt chat's catastrophic-error flag.
+ * Describes an error, as the prebuilt chat and a conversation with no interface share it.
+ * {@link ChatConfig.onError} receives it. {@link ChatUIErrorData} extends it with the prebuilt
+ * chat's catastrophic-error flag.
  *
+ * @category Config
  * @category SDK
  */
 export interface ErrorData {
   /**
    * The type of error that occurred.
    */
-  errorType: OnErrorType;
+  errorType: ErrorType;
 
   /**
    * A message associated with the error.

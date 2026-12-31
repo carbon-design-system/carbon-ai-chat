@@ -317,7 +317,7 @@ unavailable and the skill degrades to static guidance only.
 | Icons & Pictograms        | Finds icons/pictograms by name, slug, or keyword                                       |
 | Accessibility guidance    | Retrieves targeted a11y documentation per component                                    |
 | AI Chat examples          | Fetches complete AI Chat example file sets (React or Web Components)                   |
-| AI Chat API docs          | Retrieves `PublicChatState`, `ChatInstance`, `PublicConfig`, migration docs            |
+| AI Chat API docs          | Retrieves `ChatUIState`, `ChatUIInstance`, `ChatUIConfig`, migration docs            |
 | IBM Plex font             | Enforces correct IBM Plex font application via SCSS tokens                             |
 | Multi-component           | Handles requests spanning multiple Carbon components                                   |
 | Carbon Charts             | Retrieves chart source code, data/options schemas, and assembly hints via `get_charts` |

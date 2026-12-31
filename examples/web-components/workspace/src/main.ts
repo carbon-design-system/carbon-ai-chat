@@ -34,8 +34,8 @@ import {
   type BusEventWorkspaceClose,
   type BusEventWorkspaceOpen,
   type BusEventWorkspacePreOpen,
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type RenderUserDefinedState,
   type UserDefinedItem,
 } from '@carbon/ai-chat';
@@ -50,7 +50,7 @@ import './outstanding-orders-example';
 import './outstanding-orders-card';
 import './sql-editor-example';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Route every outgoing message through the local mock so the example runs without a backend.
     customSendMessage,
@@ -77,7 +77,7 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor workspaceType: string | null = null;
@@ -88,7 +88,7 @@ export class Demo extends LitElement {
   @state()
   accessor workspaceAdditionalData: any = null;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Capture the instance so panel actions (open/close) can call back into customPanels.
     this.instance = instance;
 

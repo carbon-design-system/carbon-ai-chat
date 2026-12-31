@@ -20,7 +20,7 @@ import {
   MessageResponse,
 } from '../../../types/messaging/Messages';
 import type { ConversationAppConfig } from '../../../types/state/ConversationState';
-import type { ChatInstanceServiceDeskActions } from '../../../types/instance/ChatInstanceServiceDeskActions';
+import type { ChatInstanceServiceDesk } from '../../../types/instance/ChatInstanceServiceDeskActions';
 import { JSONContent } from '@tiptap/core';
 
 /**
@@ -201,7 +201,7 @@ interface HumanAgentService {
 
 /** The options of `serviceDesk.startConversation()`. */
 type StartConversationOptions = Parameters<
-  ChatInstanceServiceDeskActions['startConversation']
+  ChatInstanceServiceDesk['startConversation']
 >[0];
 
 /**

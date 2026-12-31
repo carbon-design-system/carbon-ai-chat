@@ -17,14 +17,14 @@
  * APIs exercised:
  *   - `customSendMessage` (signature `(request, options, instance)`)
  *   - `MessageRequest.input.structured_data.user_defined`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `customSendMessage` function below.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -39,7 +39,7 @@ Click a tile on the left — it drops a copy of the tile into the input below. P
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const text = request.input.text?.trim();
 

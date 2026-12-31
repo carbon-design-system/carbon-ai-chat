@@ -16,20 +16,20 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-container>` (custom element)
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant and the `Demo` element below.
  */
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-container/index.js';
 
-import { type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIConfig } from '@carbon/ai-chat';
 import { html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // route every outbound user turn through a local mock so the example runs
     // with no network dependency. Replace with a real production implementation.

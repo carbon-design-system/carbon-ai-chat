@@ -13,7 +13,7 @@
  * Verifies: that the React `ChatContainer` mounts a shadow-rooted custom
  * element, that the launcher click opens the main panel, that
  * `renderWriteableElements` slots authored React nodes into the widget,
- * and that `PageObjectId` selectors resolve inside the shadow tree.
+ * and that `PageObjectID` selectors resolve inside the shadow tree.
  * Snapshots use the serializer registered by `vitest.setup.ts`.
  */
 
@@ -21,7 +21,7 @@ import React from 'react';
 import { render, act, waitFor, cleanup } from '@testing-library/react';
 import {
   ChatContainer,
-  PageObjectId,
+  PageObjectID,
   MessageResponseTypes,
 } from '@carbon/ai-chat';
 import { deepQuerySelector } from '@carbon/ai-chat-components/es/globals/utils/dom-utils.js';
@@ -68,7 +68,7 @@ describe('ChatContainer', () => {
       )
     );
 
-    // waitForChatElement finds the host element by locating PageObjectId.CHAT_WIDGET inside
+    // waitForChatElement finds the host element by locating PageObjectID.CHAT_WIDGET inside
     // its shadow root, so the assertion below confirms the widget is fully rendered.
     const customElement = await waitForChatElement(container);
     expect(customElement).toBeInTheDocument();
@@ -105,12 +105,12 @@ describe('ChatContainer', () => {
     // `closeChat` runs in `finally` so that a failing assertion (e.g. a stale
     // snapshot) can't skip teardown and leak an open widget into later tests.
     try {
-      // Everything inside the widget uses PageObjectId-based data-testids, so look for those
+      // Everything inside the widget uses PageObjectID-based data-testids, so look for those
       // markers to make sure the critical interactive pieces are present.
       const mainPanel = await waitFor(
         () =>
           shadowRoot.querySelector(
-            `[data-testid="${PageObjectId.MAIN_PANEL}"]`
+            `[data-testid="${PageObjectID.MAIN_PANEL}"]`
           ),
         { timeout: WAIT_FOR_TIMEOUT }
       );
@@ -118,13 +118,13 @@ describe('ChatContainer', () => {
 
       const inputField = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.INPUT}"]`
+        `[data-testid="${PageObjectID.INPUT}"]`
       );
       expect(inputField).toBeTruthy();
 
       const sendButton = deepQuerySelector(
         shadowRoot,
-        `[data-testid="${PageObjectId.INPUT_SEND}"]`
+        `[data-testid="${PageObjectID.INPUT_SEND}"]`
       );
       expect(sendButton).toBeTruthy();
 
@@ -171,7 +171,7 @@ describe('ChatContainer', () => {
   });
 
   it('should render PageObjectId elements in shadow DOM', async () => {
-    // Minimal render that only needs the launcher so we can document how PageObjectId
+    // Minimal render that only needs the launcher so we can document how PageObjectID
     // selectors map to real DOM elements inside the custom element's shadow tree.
     const { container } = await act(() =>
       render(
@@ -209,7 +209,7 @@ describe('ChatContainer', () => {
       () => {
         const el = deepQuerySelector(
           shadowRoot,
-          `[data-testid="${PageObjectId.LAUNCHER}"]`
+          `[data-testid="${PageObjectID.LAUNCHER}"]`
         );
         if (!el) {
           throw new Error('Launcher not rendered yet');

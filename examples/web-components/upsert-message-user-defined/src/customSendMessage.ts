@@ -10,7 +10,7 @@
 /**
  * Mock back end for the Upsert message user defined example (Web components).
  *
- * Demonstrates: how `ChatInstance.messaging.upsertMessage` keeps a user_defined
+ * Demonstrates: how `ChatUIInstance.messaging.upsertMessage` keeps a user_defined
  * widget mounted while its data progressively changes. Any user text replies
  * with a welcome message (a TEXT response plus a POST_BACK button); clicking
  * the button kicks off a long-running scenario that creates one assistant
@@ -22,7 +22,7 @@
  * serialize, different-ID upserts run in parallel).
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.upsertMessage`
+ *   - `ChatUIInstance.messaging.upsertMessage`
  *   - `MessageState.STREAMING` / `MessageState.COMPLETE`
  *   - `MessageResponseTypes.TEXT` / `BUTTON` / `USER_DEFINED`
  *   - `ButtonItemType.POST_BACK`
@@ -33,7 +33,7 @@
 
 import {
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponse,
@@ -184,7 +184,7 @@ function sleep(milliseconds: number, signal?: AbortSignal) {
 }
 
 async function completeStepsScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   messageID: string,
   requestID: string,
   signal?: AbortSignal
@@ -212,7 +212,7 @@ async function completeStepsScenario(
 }
 
 async function runStepsScenario(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID: string,
   signal?: AbortSignal
 ) {
@@ -236,7 +236,7 @@ async function runStepsScenario(
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   if (request.input.text === START_TRIGGER) {
     await runStepsScenario(instance, request.id, requestOptions.signal);

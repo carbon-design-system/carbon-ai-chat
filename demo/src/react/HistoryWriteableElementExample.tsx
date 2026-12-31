@@ -33,10 +33,10 @@ import { focusElementAfterRepaint } from '@carbon/ai-chat-components/es/globals/
 
 import { PinFilled, Search, Time } from '@carbon/icons-react';
 import React, { useState, useCallback, useRef } from 'react';
-import { ChatInstance, PanelType } from '@carbon/ai-chat';
+import { ChatUIInstance, PanelType } from '@carbon/ai-chat';
 
 interface HistoryExampleProps {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   isMobile: boolean;
 }
 
@@ -68,7 +68,7 @@ const findSelectedItemId = (
   return undefined;
 };
 
-const loadChat = async (event: CustomEvent, instance: ChatInstance) => {
+const loadChat = async (event: CustomEvent, instance: ChatUIInstance) => {
   if (!instance) {
     return;
   }

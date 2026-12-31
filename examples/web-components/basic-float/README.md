@@ -4,7 +4,7 @@ Minimal Lit example of the float / launcher layout: mounts `<cds-aichat-containe
 
 ## What this example shows
 
-- Mounting the chat UI via `<cds-aichat-container>` with a `PublicConfig`.
+- Mounting the chat UI via `<cds-aichat-container>` with a `ChatUIConfig`.
 - A mock `customSendMessage` that streams a response one word at a time using `addMessageChunk`.
 
 ## When to use this pattern

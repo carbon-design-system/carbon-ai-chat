@@ -36,7 +36,7 @@ import {
   type PauseItem,
 } from '../../../types/messaging/Messages';
 import type { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+import { ErrorType } from '../../../types/config/ErrorConfig';
 import {
   MessageState,
   type UpsertMessageUpdater,
@@ -250,7 +250,7 @@ class FullResponseWorkflow {
     }
 
     this.serviceManager.actions.errorOccurred({
-      errorType: OnErrorType.INTEGRATION_ERROR,
+      errorType: ErrorType.INTEGRATION_ERROR,
       message:
         'Web chat received a "connect_to_agent" message but there is no service desk configured. Check your chat configuration.',
     });

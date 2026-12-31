@@ -9,7 +9,7 @@
 
 import { WriteableElementName } from '../../sdk/utils/constants';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { ChatInstance } from '../../types/instance/ChatInstance';
+import type { ChatUIInstance } from '../../types/instance/ChatInstance';
 import type { WriteableElements } from '../../types/instance/WriteableElements';
 
 /**
@@ -58,8 +58,8 @@ function writeableElementsOf(
   serviceManager: ServiceManager
 ): Partial<WriteableElements> {
   return (
-    (serviceManager.instance as ChatInstance | undefined)?.writeableElements ??
-    {}
+    (serviceManager.instance as ChatUIInstance | undefined)
+      ?.writeableElements ?? {}
   );
 }
 

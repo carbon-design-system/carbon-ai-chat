@@ -26,7 +26,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -51,7 +51,7 @@ function isScenarioKey(value: string): value is ScenarioKey {
   return Object.prototype.hasOwnProperty.call(scenarios, value);
 }
 
-function sendWelcome(instance: ChatInstance) {
+function sendWelcome(instance: ChatUIInstance) {
   // A fresh `messageID` per call means repeated welcomes never collide; COMPLETE
   // makes this a one-shot insert (the chat assigns the id to the returned
   // message since it has none of its own).
@@ -86,7 +86,7 @@ function sendWelcome(instance: ChatInstance) {
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const trimmedText = request.input.text?.trim() ?? '';
 

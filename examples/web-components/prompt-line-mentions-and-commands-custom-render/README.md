@@ -6,7 +6,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 
 - Replacing the default mention chip with a custom inline element via `mention.renderCustomToken`, returning a `<cds-tooltip>`-wrapped `<cds-tag>`.
 - Rendering the same chip in the sent message bubble via `renderUserDefinedInputNode`, which the chat calls for each `mention` and `command` node. Returning `null` for commands keeps their default chip.
-- Mixing custom and default token rendering across the two slots — only `input.mention` sets `renderCustomToken`, so commands fall back to the built-in chip.
+- Mixing custom and default token rendering across the two slots — only `promptLine.mention` sets `renderCustomToken`, so commands fall back to the built-in chip.
 - Using `<cds-tooltip autoalign>` so the popover escapes the editor's `overflow: auto` clip via `position: fixed`. With `align="top"` we request placement above the chip; on this chat-input surface the popover currently flips to the side — a Carbon WC behavior difference from the React `Tooltip` tracked at [carbon-ai-chat#1449](https://github.com/carbon-design-system/carbon-ai-chat/issues/1449) (sub-issue of #731).
 - Persisting selections via `instance.input.updateStructuredData` (same flow as the non-custom example) so the custom rendering does not change the structured-data wire format, with a symmetric `onRemove` that drops a chip's field when it is deleted before sending.
 
@@ -23,11 +23,11 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<cds-tag>` | custom element | Visual chip used inside the custom token renderer. |
 | `<cds-tooltip>` | custom element | Hover affordance wrapping the custom mention chip. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
-| `ChatInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIInstance` | type | Captured in `onBeforeRender` so `onSelect` can update structured data. |
 | `SuggestionItem` | type | Shape of each entry; passed to `renderCustomToken`. |
-| `.input` (`input.mention`) | property | Registers the `@`-mention trigger config on the input. |
-| `.input` (`input.command`) | property | Registers the `/`-command trigger config on the input. |
+| `.promptLine` (`promptLine.mention`) | property | Registers the `@`-mention trigger config on the input. |
+| `.promptLine` (`promptLine.command`) | property | Registers the `/`-command trigger config on the input. |
 | `mention.renderCustomToken` | property | Returns an `HTMLElement` rendered in place of the default mention chip. |
 | `.renderUserDefinedInputNode` | property | Renders the custom mention chip inside the sent user message bubble. |
 | `WCRenderUserDefinedInputNode` | type | Types the `renderUserDefinedInputNode` callback. |
@@ -36,7 +36,7 @@ The Mentions & Commands example with a `renderCustomToken` supplied for mentions
 | `mention.items` / `command.items` | property | Async filter (or static list) narrowing items as the user types. |
 | `mention.onSelect` / `command.onSelect` | property | Hook that runs when the user picks a suggestion. |
 | `mention.onRemove` / `command.onRemove` | property | Mirror of `onSelect`, fired when a user deletes a chip from the input. |
-| `.onBeforeRender` | property | Captures the `ChatInstance` ref used in `onSelect` / `onRemove`. |
+| `.onBeforeRender` | property | Captures the `ChatUIInstance` ref used in `onSelect` / `onRemove`. |
 | `instance.input.updateStructuredData` | method | Adds and removes mention/command picks on the message's structured data. |
 | `.layout` (`layout.showFrame`) | property | Hides the default frame so the chat fills the host. |
 | `.openChatByDefault` | property | Mounts straight into the conversation, no launcher. |

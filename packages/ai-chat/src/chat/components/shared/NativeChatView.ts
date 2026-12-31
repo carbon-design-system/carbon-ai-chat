@@ -10,7 +10,7 @@
 import { ContextConsumer } from '@lit/context';
 import { LitElement, nothing } from 'lit';
 import type { AppState } from '../../../types/state/AppState';
-import type { PublicChatState } from '../../../types/instance/PublicChatState';
+import type { ChatUIState } from '../../../types/instance/PublicChatState';
 import type { ServiceManager } from '../../../sdk/services/ServiceManager';
 import type {
   ChatMountState,
@@ -109,7 +109,7 @@ abstract class NativeChatView extends LitElement {
 
   /** Selects from the chat's public state, as an SDK host reads it. */
   protected selectChat<Value>(
-    selector: (state: PublicChatState) => Value,
+    selector: (state: ChatUIState) => Value,
     onChange: (value: Value) => void,
     isEqual: (left: Value, right: Value) => boolean = Object.is
   ): void {

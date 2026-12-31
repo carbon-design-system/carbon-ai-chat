@@ -24,10 +24,10 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` (custom element)
- *   - `PublicConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customLoadHistory` (see `./customLoadHistory.ts`)
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
  *
  * Start reading at: `./customLoadHistory.ts`, which holds the attachment fixture,
  * then the `config` constant below.
@@ -35,14 +35,14 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import { type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { customLoadHistory } from './customLoadHistory';
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Called once on boot. Whatever this returns becomes the transcript, so the
     // attachment chip is rendered straight from the restored message.

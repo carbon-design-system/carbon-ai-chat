@@ -11,14 +11,14 @@ import type { AnnounceMessage } from './AnnounceMessage';
 import type { ChatWidthBreakpoint } from './ChatWidthBreakpoint';
 import type { PersistedState } from './PersistedState';
 import type { ViewState } from '../instance/apiTypes';
-import type { MarkdownConfig } from '../config/MarkdownConfig';
+import type { ResolvedMarkdownConfig } from '../config/MarkdownConfig';
 import type { DerivedConfig } from './AppConfig';
 import type { CatastrophicErrorPanelState } from './panels/CatastrophicErrorPanelState';
 import type { IFramePanelState } from './panels/IFramePanelState';
 import type { ViewSourcePanelState } from './panels/ViewSourcePanelState';
 import type { CustomPanelState } from './panels/CustomPanelState';
 import type { WorkspacePanelState } from './panels/WorkspacePanelState';
-import type { HistoryPanelState } from './panels/HistoryPanelState';
+import type { HistoryPanelSlice } from './panels/HistoryPanelState';
 import type { MessagePanelState } from './panels/MessagePanelState';
 import type { MessageRequest } from '../messaging/Messages';
 
@@ -93,7 +93,7 @@ interface ViewPartitionState {
   viewSourcePanelState: ViewSourcePanelState;
   customPanelState: CustomPanelState;
   workspacePanelState: WorkspacePanelState;
-  historyPanelState: HistoryPanelState;
+  historyPanelState: HistoryPanelSlice;
   responsePanelState: MessagePanelState;
 
   // Layout
@@ -122,7 +122,7 @@ interface ViewPartitionState {
   announceMessage?: AnnounceMessage;
 
   /** Host markdown renderers and plugins. */
-  markdownConfig?: MarkdownConfig;
+  markdownConfig?: ResolvedMarkdownConfig;
 
   /** The values the chat computes from its public config: header, layout, theme, and the like. */
   derivedConfig: DerivedConfig;

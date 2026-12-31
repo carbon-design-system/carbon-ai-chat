@@ -6,7 +6,7 @@ title: Message format
 
 Build the two payloads your server trades with Carbon AI Chat: the chat sends you a request, and your server returns a response. This page is for whoever writes the server, assistant, or API that builds those payloads. To wire the chat to that server in your host app, start with [Server communication](./CustomServer.md) and the delivery guides it links to.
 
-When someone sends a message, the chat hands a {@link MessageRequest | request} to your {@link PublicConfigMessaging.customSendMessage | customSendMessage} function. Your code builds a {@link MessageResponse | response} and sends it back. Follow the links below to reach each type's full field reference.
+When someone sends a message, the chat hands a {@link MessageRequest | request} to your {@link ChatUIMessagingConfig.customSendMessage | customSendMessage} function. Your code builds a {@link MessageResponse | response} and sends it back. Follow the links below to reach each type's full field reference.
 
 ## Requests
 
@@ -20,7 +20,7 @@ A {@link MessageRequest | request} is an outgoing user message. The fields you r
 
 A {@link MessageResponse | response} is what your server returns. Its core shape:
 
-- `id` — a unique identifier for the response. When you stream, it must match the `response_id` on your chunks (see [Streaming](#streaming)). To update the message later, this is the key you pass to {@link ChatInstanceMessaging.upsertMessage | upsertMessage}.
+- `id` — a unique identifier for the response. When you stream, it must match the `response_id` on your chunks (see [Streaming](#streaming)). To update the message later, this is the key you pass to {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage}.
 - `output` ({@link MessageOutput}) — `output.generic` is an ordered array of response items, and each item is a {@link GenericItem | generic item}. Open that type to see its properties and every `response_type` it supports; those types ({@link MessageResponseTypes}) include text, image, button, card, user_defined, conversational search, and more.
 - `message_options` ({@link MessageResponseOptions}) — message-level options such as `response_user_profile` and `reasoning`.
 - `history` ({@link MessageResponseHistory}) — response metadata (timestamps, labels, error states, and feedback) that you persist and replay through [Conversation history](./CustomHistory.md).

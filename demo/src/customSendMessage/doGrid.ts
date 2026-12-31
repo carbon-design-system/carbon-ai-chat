@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
   WidthOptions,
@@ -17,7 +17,7 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 
 import { sendResponse } from './sendResponse';
 
-function doGrid(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doGrid(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   return sendResponse(instance, {
     id: uuid(),
     request_id: requestID,

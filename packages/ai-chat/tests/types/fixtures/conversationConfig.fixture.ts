@@ -8,14 +8,14 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. The prebuilt chat stores its
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. The prebuilt chat stores its
  * `PublicConfig` where conversation code reads `ConversationConfig`, so each field must have the
  * same type in both. The package's own compile checks function parameters loosely, so this checks
  * each field for exact equality instead.
  */
 
-import type { InputConfig } from '../../../src/types/config/InputConfig';
-import type { PublicConfig } from '../../../src/types/config/PublicConfig';
+import type { PromptLineConfig } from '../../../src/types/config/InputConfig';
+import type { ChatUIConfig } from '../../../src/types/config/PublicConfig';
 import type {
   ConversationAppConfig,
   ConversationConfig,
@@ -30,12 +30,12 @@ type Equal<A, B> =
 type SdkOnly = 'humanAgentState';
 
 /** Restated as the three flags conversation code reads; checked below. */
-type Narrowed = 'input';
+type Narrowed = 'promptLine';
 
 type Matches = {
   [K in Exclude<keyof ConversationConfig, SdkOnly | Narrowed>]-?: Equal<
     ConversationConfig[K],
-    PublicConfig[K]
+    ChatUIConfig[K]
   >;
 };
 
@@ -57,18 +57,21 @@ export const fieldsMatch: Matches = {
   lifecycle: true,
 };
 
-type ConversationInput = NonNullable<ConversationConfig['input']>;
+type ConversationPromptLine = NonNullable<ConversationConfig['promptLine']>;
 
-export const inputFlagsMatch: {
-  [K in keyof ConversationInput]-?: Equal<ConversationInput[K], InputConfig[K]>;
+export const promptLineFlagsMatch: {
+  [K in keyof ConversationPromptLine]-?: Equal<
+    ConversationPromptLine[K],
+    PromptLineConfig[K]
+  >;
 } = {
-  isVisible: true,
+  isOn: true,
   isDisabled: true,
   showStopStreamingButton: true,
 };
 
 export const sdkOnlyIsAbsent: Equal<
-  Extract<keyof PublicConfig, SdkOnly>,
+  Extract<keyof ChatUIConfig, SdkOnly>,
   never
 > = true;
 

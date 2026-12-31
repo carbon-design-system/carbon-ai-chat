@@ -19,7 +19,7 @@
  * Start reading at `WorkspaceTable()`.
  */
 
-import { type ChatInstance, PanelType } from '@carbon/ai-chat';
+import { type ChatUIInstance, PanelType } from '@carbon/ai-chat';
 import Table from '@carbon/ai-chat-components/es/react/table';
 import WorkspaceShell, {
   WorkspaceShellBody,
@@ -31,7 +31,7 @@ import React from 'react';
 import { type TableData } from './tableData';
 
 interface WorkspaceTableProps {
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   data: TableData;
 }
 

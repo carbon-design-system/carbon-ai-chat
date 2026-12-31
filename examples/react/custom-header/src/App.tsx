@@ -19,16 +19,16 @@
  *   - `ChatCustomElement` from `@carbon/ai-chat`
  *   - `WriteableElementName.CUSTOM_HEADER`
  *   - `renderWriteableElements` prop
- *   - `PublicConfig.header.isOn` (set to `false` to hide the area entirely)
- *   - `PublicConfig.layout.showFrame`, `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.header.isOn` (set to `false` to hide the area entirely)
+ *   - `ChatUIConfig.layout.showFrame`, `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `renderWriteableElements` map, then `App()`.
  */
 
 import {
   ChatCustomElement,
-  PublicConfig,
+  ChatUIConfig,
   WriteableElementName,
 } from '@carbon/ai-chat';
 import React from 'react';
@@ -38,7 +38,7 @@ import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 import './App.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Wire a client-side mock so the example runs with no backend; swap this
     // for a real handler that calls your service in production.

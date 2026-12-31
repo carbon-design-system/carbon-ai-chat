@@ -27,7 +27,7 @@ import {
   RenderCustomRequestFooter,
   RenderWriteableElementResponse,
 } from '../types/component/ChatContainer';
-import { ChatInstance } from '../types/instance/ChatInstance';
+import { ChatUIInstance } from '../types/instance/ChatInstance';
 import AppShell from './AppShell';
 
 /**
@@ -40,7 +40,7 @@ import AppShell from './AppShell';
 interface ChatAppEntryProps {
   serviceManager: ServiceManager;
   viewState: ChatMountState;
-  instance: ChatInstance;
+  instance: ChatUIInstance;
   hosts: ExtensionHosts;
   /** False until `onBeforeRender` settles. Nothing renders before then. */
   renderReady: boolean;

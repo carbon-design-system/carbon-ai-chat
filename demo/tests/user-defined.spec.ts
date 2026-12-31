@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { test, expect } from './fixtures';
 import {
   destroyChatSession,
@@ -44,11 +44,11 @@ test.describe('user_defined responses - callback path (web component)', () => {
     });
 
     // Open the chat
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+    await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible({
       timeout: 15000,
     });
-    await page.getByTestId(PageObjectId.LAUNCHER).click();
-    await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+    await page.getByTestId(PageObjectID.LAUNCHER).click();
+    await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
 
     // Send a message that triggers a user_defined response
     await sendChatMessage(page, 'user_defined');
@@ -74,11 +74,11 @@ test.describe('user_defined responses - callback path (web component)', () => {
       timeout: 10000,
     });
 
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+    await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible({
       timeout: 15000,
     });
-    await page.getByTestId(PageObjectId.LAUNCHER).click();
-    await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+    await page.getByTestId(PageObjectID.LAUNCHER).click();
+    await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
 
     // Send a streaming user_defined message
     await sendChatMessage(page, 'user_defined (stream)');
@@ -105,7 +105,7 @@ test.describe('user_defined responses - callback path (web component)', () => {
     });
 
     await openChatViaLauncher(page);
-    await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible({
+    await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible({
       timeout: 10000,
     });
 
@@ -131,11 +131,11 @@ test.describe('user_defined responses - legacy event path (React)', () => {
       timeout: 10000,
     });
 
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+    await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible({
       timeout: 15000,
     });
-    await page.getByTestId(PageObjectId.LAUNCHER).click();
-    await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+    await page.getByTestId(PageObjectID.LAUNCHER).click();
+    await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
 
     await sendChatMessage(page, 'user_defined');
 
@@ -159,11 +159,11 @@ test.describe('user_defined responses - legacy event path (React)', () => {
       timeout: 10000,
     });
 
-    await expect(page.getByTestId(PageObjectId.LAUNCHER)).toBeVisible({
+    await expect(page.getByTestId(PageObjectID.LAUNCHER)).toBeVisible({
       timeout: 15000,
     });
-    await page.getByTestId(PageObjectId.LAUNCHER).click();
-    await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+    await page.getByTestId(PageObjectID.LAUNCHER).click();
+    await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
 
     await sendChatMessage(page, 'user_defined (stream)');
 
@@ -184,7 +184,7 @@ test.describe('user_defined responses - legacy event path (React)', () => {
     });
 
     await openChatViaLauncher(page);
-    await expect(page.getByTestId(PageObjectId.MAIN_PANEL)).toBeVisible();
+    await expect(page.getByTestId(PageObjectID.MAIN_PANEL)).toBeVisible();
     await sendChatMessage(page, 'user_defined');
     await expect(page.locator('.external').first()).toBeVisible({
       timeout: 15000,

@@ -15,7 +15,7 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 ## When to use this pattern
 
 - Your host already uses Redux Toolkit for shared application state.
-- Components without a `ChatInstance` reference need transcript or progress data.
+- Components without a `ChatUIInstance` reference need transcript or progress data.
 - You want to mirror only the chat values that your host renders.
 
 ## APIs and props demonstrated
@@ -23,15 +23,15 @@ Shows how to select public messages and conversation status into Redux Toolkit w
 | Symbol | Package / kind | Role in example |
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the chat UI as a float launcher. |
-| `instance.state.get()` | `ChatInstance` method | Seeds messages and status. |
-| `instance.state.select()` | `ChatInstance` method | Dispatches messages and status separately. |
-| `PublicChatState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
-| `PublicChatState.activeResponseId` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
-| `PublicChatState.status` | `@carbon/ai-chat` state field | Supplies the current conversation phase. |
+| `instance.state.get()` | `ChatUIInstance` method | Seeds messages and status. |
+| `instance.state.select()` | `ChatUIInstance` method | Dispatches messages and status separately. |
+| `ChatUIState.messages` | `@carbon/ai-chat` state field | Supplies the public transcript. |
+| `ChatUIState.activeResponseId` | `@carbon/ai-chat` state field | Identifies the response for the host to complete. |
+| `ChatUIState.status` | `@carbon/ai-chat` state field | Supplies the current conversation phase. |
 | `configureStore` | `@reduxjs/toolkit` function | Creates the narrow host store. |
 | `createSlice` | `@reduxjs/toolkit` function | Defines messages and status actions. |
 | `useSelector` (typed) | `react-redux` hook | Reads mirrored values in the host panel. |
-| `instance.messaging.upsertMessage()` | `ChatInstance` method | Publishes partial and complete response snapshots. |
+| `instance.messaging.upsertMessage()` | `ChatUIInstance` method | Publishes partial and complete response snapshots. |
 
 ## Run it
 

@@ -28,13 +28,13 @@
  * APIs exercised:
  *   - `UploadConfig.onFileUpload`
  *   - `ExternalFileReference`, `StructuredData`, `StructuredField`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *
  * Start reading at: `mockOnFileUpload`, then `doFileUploadResponse`.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   ExternalFileReference,
   MessageRequest,
   MessageResponseTypes,
@@ -142,7 +142,7 @@ function formatBytes(bytes: number): string {
 // metadata so the demo is self-contained.
 function doFileUploadResponse(
   request: MessageRequest,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ): void {
   const fields = request.input.structured_data?.fields ?? [];
   const fileFields = fields.filter((f) => f.type === 'file');

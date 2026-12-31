@@ -15,14 +15,14 @@
  * every message the user sends — so this file only replies with text.
  *
  * APIs exercised:
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the exported `customSendMessage` function near the bottom.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -37,7 +37,7 @@ const REPLY_TEXT =
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // The chat sends one empty-input turn when it opens. Greet the user, then
   // reply the same way to everything else.

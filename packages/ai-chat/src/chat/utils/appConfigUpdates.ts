@@ -11,7 +11,7 @@ import isEqual from 'lodash-es/isEqual.js';
 
 import { ServiceManager } from '../../sdk/services/ServiceManager';
 
-import { PublicConfig } from '../../types/config/PublicConfig';
+import { ChatUIConfig } from '../../types/config/PublicConfig';
 
 import { mergePublicConfig, reportNamespaceError } from './chatBoot';
 
@@ -31,15 +31,15 @@ import type { ChatClaim } from '../../sdk/registry';
  */
 interface AppliedConfig {
   /** The config as the chat merged it, for change detection. */
-  effective: PublicConfig;
+  effective: ChatUIConfig;
   /** The host config it was built from, compared by identity. */
-  source: PublicConfig;
+  source: ChatUIConfig;
   warned: Set<string>;
 }
 
 function createAppliedConfig(
-  effective: PublicConfig,
-  source: PublicConfig
+  effective: ChatUIConfig,
+  source: ChatUIConfig
 ): AppliedConfig {
   return { effective, source, warned: new Set() };
 }
@@ -78,9 +78,9 @@ function warnUnstableProp(
  */
 function syncMarkdownConfig(
   applied: AppliedConfig,
-  markdown: PublicConfig['markdown'],
+  markdown: ChatUIConfig['markdown'],
   serviceManager: ServiceManager,
-  previousMarkdown?: PublicConfig['markdown']
+  previousMarkdown?: ChatUIConfig['markdown']
 ) {
   const current = chatStore(serviceManager).getState().view.markdownConfig;
   if (isEqual(current, markdown)) {
@@ -102,7 +102,7 @@ function syncMarkdownConfig(
  */
 function applyBootConfig(
   applied: AppliedConfig,
-  config: PublicConfig,
+  config: ChatUIConfig,
   serviceManager: ServiceManager
 ) {
   syncMarkdownConfig(applied, config.markdown, serviceManager);
@@ -118,7 +118,7 @@ function applyBootConfig(
  */
 function applyConfigUpdate(
   applied: AppliedConfig,
-  config: PublicConfig,
+  config: ChatUIConfig,
   serviceManager: ServiceManager,
   claim?: ChatClaim<ServiceManager>
 ) {
@@ -152,8 +152,8 @@ function applyConfigUpdate(
  */
 function moveClaim(
   claim: ChatClaim<ServiceManager> | undefined,
-  previous: PublicConfig,
-  next: PublicConfig
+  previous: ChatUIConfig,
+  next: ChatUIConfig
 ) {
   if (!claim || previous.namespace === next.namespace) {
     return true;

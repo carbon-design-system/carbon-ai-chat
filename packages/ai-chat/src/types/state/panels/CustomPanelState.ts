@@ -9,7 +9,7 @@
 
 import {
   CustomPanelConfigOptions,
-  DefaultCustomPanelConfigOptions,
+  DefaultCustomPanelOpenOptions,
 } from '../../instance/apiTypes';
 
 /**
@@ -29,7 +29,7 @@ interface CustomPanelState {
   /**
    * Config options for the custom panels.
    */
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions;
+  options: CustomPanelConfigOptions | DefaultCustomPanelOpenOptions;
 }
 
 export type { CustomPanelState };

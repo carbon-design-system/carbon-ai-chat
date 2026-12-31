@@ -10,14 +10,15 @@
 import type { StructuredData } from '../messaging/Messages';
 
 /**
- * Upload settings for a conversation with no interface: the limits
+ * The upload settings the prebuilt chat and a conversation with no interface share: the limits
  * {@link ChatInstanceMessaging.addFile} checks, and the `onFileUpload` that transfers each file.
- * Setting `onFileUpload` turns uploads on. {@link UploadConfig} extends it with the prebuilt
+ * Setting `onFileUpload` turns uploads on. {@link ChatUIUploadConfig} extends it with the prebuilt
  * chat's attach button.
  *
+ * @category Config
  * @category SDK
  */
-export interface ChatSDKUploadConfig {
+export interface UploadConfig {
   /**
    * Accepted MIME types or file extensions, in the format of the HTML `accept` attribute, such as
    * `"image/*"` or `".pdf,.docx"`. All types are accepted when it's left out.

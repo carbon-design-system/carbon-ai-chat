@@ -7,41 +7,42 @@
  *  @license
  */
 
-import { CustomPanels, ViewState, ViewType } from './apiTypes';
-import { ChatInstanceMessaging } from '../config/MessagingConfig';
+import { ChatUIInstanceCustomPanels, ViewState, ViewType } from './apiTypes';
+import { ChatUIInstanceMessaging } from '../config/MessagingConfig';
 import type { CatastrophicErrorPanelState } from '../state/panels/CatastrophicErrorPanelState';
 import { MessageRequest } from '../messaging/Messages';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { AutoScrollOptions } from '../utilities/HasDoAutoScroll';
-import type { EventHandlers, TypeAndHandler } from './EventHandlers';
-import type { PublicChatState } from './PublicChatState';
-import type { ChatInstanceInput } from './ChatInstanceInput';
-import type { ChatInstanceServiceDeskActions } from './ChatInstanceServiceDeskActions';
+import type { EventBus, EventBusSubscription } from './EventHandlers';
+import type { ChatUIState } from './PublicChatState';
+import type { ChatUIInstanceInput } from './ChatInstanceInput';
+import type { ChatInstanceServiceDesk } from './ChatInstanceServiceDeskActions';
 import type { WriteableElements } from './WriteableElements';
-import type { ChatSDKInstance } from './ChatSDKInstance';
+import type { ChatInstance } from './ChatSDKInstance';
 
 /**
  * The interface represents the API contract with the chat widget and contains all the public methods and properties
- * that can be used with Carbon AI Chat. It has the members of a conversation with no interface, plus the members that
- * control views, panels, input, focus, and scrolling.
+ * that can be used with Carbon AI Chat. It extends {@link ChatInstance}, the members it shares with a conversation with
+ * no interface, with the members that control views, panels, input, focus, and scrolling. Its event handlers accept
+ * every {@link BusEventType} and receive this instance.
  *
  * @category Instance
  */
-export interface ChatInstance
-  extends EventHandlers, ChatActions, ChatSDKInstance {
+export interface ChatUIInstance
+  extends EventBus<ChatUIInstance>, ChatActions, ChatInstance {
   /**
    * Reads and observes immutable public state snapshots for this chat instance.
    */
   readonly state: {
     /** {@inheritDoc ChatStateAccess.get} */
-    get(): PublicChatState;
+    get(): ChatUIState;
 
     /** {@inheritDoc ChatStateAccess.subscribe} */
     subscribe(listener: () => void): () => void;
 
     /** {@inheritDoc ChatStateAccess.select} */
     select<Selected>(
-      selector: (state: PublicChatState) => Selected,
+      selector: (state: ChatUIState) => Selected,
       listener: (value: Selected) => void,
       options?: {
         /** Returns `true` when two selected values are equal. */
@@ -53,16 +54,16 @@ export interface ChatInstance
   /**
    * Messaging actions for a chat instance.
    */
-  messaging: ChatInstanceMessaging;
+  messaging: ChatUIInstanceMessaging;
 
-  /** {@inheritDoc EventHandlers.on} */
-  on: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
+  /** {@inheritDoc EventBus.on} */
+  on: (handlers: EventBusSubscription | EventBusSubscription[]) => this;
 
-  /** {@inheritDoc EventHandlers.off} */
-  off: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
+  /** {@inheritDoc EventBus.off} */
+  off: (handlers: EventBusSubscription | EventBusSubscription[]) => this;
 
-  /** {@inheritDoc EventHandlers.once} */
-  once: (handlers: TypeAndHandler | TypeAndHandler[]) => this;
+  /** {@inheritDoc EventBus.once} */
+  once: (handlers: EventBusSubscription | EventBusSubscription[]) => this;
 
   /**
    * Returns state information of the Carbon AI Chat that could be useful.
@@ -70,21 +71,21 @@ export interface ChatInstance
    * @example Read the current state snapshot
    * ```ts
    * const state = instance.getState();
-   * console.log(state); // => the current PublicChatState
+   * console.log(state); // => the current ChatUIState
    * ```
    *
-   * @deprecated Use {@link ChatInstance.state} and call `state.get()` — removed in 2.0.0.
+   * @deprecated Use {@link ChatUIInstance.state} and call `state.get()` — removed in 2.0.0.
    */
-  getState: () => PublicChatState;
+  getState: () => ChatUIState;
 
   /**
    * Manager for accessing and controlling custom panels.
    */
-  customPanels?: CustomPanels;
+  customPanels?: ChatUIInstanceCustomPanels;
 
   /**
    * Internal testing property that exposes the serviceManager.
-   * Only available when exposeServiceManagerForTesting is set to true in PublicConfig.
+   * Only available when exposeServiceManagerForTesting is set to true in ChatUIConfig.
    *
    * @internal
    */
@@ -101,12 +102,12 @@ interface ChatActions {
   /**
    * Messaging actions for a chat instance.
    */
-  messaging: ChatInstanceMessaging;
+  messaging: ChatUIInstanceMessaging;
   /**
    * Moves focus into the chat. The chat decides where focus belongs, such as the input or an open panel. Returns
    * true when it moved focus there, or when that place is a disabled input, which can't take focus. Returns false
    * when it found nothing to focus, such as while the main window is closed. Returns false when
-   * {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is false.
+   * {@link ChatUIConfig.shouldTakeFocusIfOpensAutomatically} is false.
    * On a phone the chat never moves focus, so this moves nothing and returns false.
    *
    * @example Move focus into the chat
@@ -119,7 +120,7 @@ interface ChatActions {
 
   /**
    * Sends the given message to the assistant. It does the same thing as
-   * {@link ChatInstanceMessaging.send}, with the same events, queue, and promise: it resolves after
+   * {@link ChatUIInstanceMessaging.send}, with the same events, queue, and promise: it resolves after
    * `customSendMessage` resolves, without waiting for a reply, and rejects when the send fails, times
    * out, or can't start.
    *
@@ -138,7 +139,7 @@ interface ChatActions {
    * await instance.messaging.send("What is the weather today?");
    * ```
    *
-   * @deprecated Use {@link ChatInstanceMessaging.send} instead — removed in 2.0.0.
+   * @deprecated Use {@link ChatUIInstanceMessaging.send} instead — removed in 2.0.0.
    */
   send: (
     message: MessageRequest | string,
@@ -161,9 +162,9 @@ interface ChatActions {
    * await instance.changeView(ViewType.MAIN_WINDOW);
    * ```
    *
-   * @example Set both views explicitly with a ViewState
+   * @example Close the main window with a partial ViewState
    * ```ts
-   * await instance.changeView({ launcher: false, mainWindow: true });
+   * await instance.changeView({ mainWindow: false });
    * ```
    */
   changeView: (newView: ViewType | Partial<ViewState>) => Promise<void>;
@@ -174,18 +175,19 @@ interface ChatActions {
   writeableElements: Partial<WriteableElements>;
 
   /**
-   * @deprecated Configure via {@link InputConfig.isVisible}.
+   * @deprecated Configure via {@link PromptLineConfig.isOn}.
    */
   updateInputFieldVisibility: (isVisible: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link InputConfig.isDisabled}
-   * or {@link PublicConfig.isReadonly}.
+   * @deprecated Configure via {@link PromptLineConfig.isDisabled}
+   * or {@link ChatUIConfig.isReadonly}.
    */
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link LauncherConfig.showUnreadIndicator}.
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
+   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
   updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
 
@@ -206,10 +208,10 @@ interface ChatActions {
   /**
    * Opens or closes the Catastrophic Error Panel in the chat. This also accepts a custom title and body text
    * (markdown supported) to be displayed in the Catastrophic Error Panel. The call fires no event, and the panel's
-   * state isn't part of {@link ChatInstance.state}.
+   * state isn't part of {@link ChatUIInstance.state}.
    *
    * Each call merges its fields into the panel's state. Omitted title, body text, and `hideRetryButton` fields retain
-   * their prior values. Until you set them, the panel uses {@link PublicConfig.strings} and shows the retry button.
+   * their prior values. Until you set them, the panel uses {@link ChatUIConfig.strings} and shows the retry button.
    * Restarting the conversation closes the panel and clears what earlier calls set.
    *
    * @param panelState The new state of the Catastrophic Error Panel, optionally including a custom title and body text.
@@ -238,7 +240,7 @@ interface ChatActions {
    * messages. This will also clear the current assistant session which will force a new session to start on the
    * next message.
    *
-   * @deprecated Use {@link ChatInstanceMessaging.restartConversation} instead — removed in 2.0.0.
+   * @deprecated Use {@link ChatUIInstanceMessaging.restartConversation} instead — removed in 2.0.0.
    */
   restartConversation: () => Promise<void>;
 
@@ -281,7 +283,7 @@ interface ChatActions {
    * increase or decrease the value. "reset" will set the value back to 0. You may pass undefined as the first value
    * if you just wish to update the message.
    *
-   * You can access the current value via {@link ChatInstance.getState}.
+   * You can access the current value via {@link ChatUIInstance.getState}.
    *
    * @param message You can also, optionally, pass a plain text string as the second argument. It will display next to the loading indicator for
    * you to give meaningful feedback while the message is loading (or simple strings like "Thinking...", etc). The most
@@ -304,9 +306,9 @@ interface ChatActions {
    * Either increases or decreases the internal counter that indicates whether the hydration fullscreen loading state is
    * shown. If the count is greater than zero, then the indicator is shown. Values of "increase" or "decrease" will
    * increase or decrease the value. "reset" will set the value back to 0. It leaves the message-loading counter from
-   * {@link ChatInstance.updateIsMessageLoadingCounter} alone.
+   * {@link ChatUIInstance.updateIsMessageLoadingCounter} alone.
    *
-   * You can access the current value via {@link ChatInstance.getState}.
+   * You can access the current value via {@link ChatUIInstance.getState}.
    *
    * @example Show, then clear, the fullscreen hydration loading state
    * ```ts
@@ -320,16 +322,16 @@ interface ChatActions {
   /**
    * Actions for mutating the chat input contents.
    */
-  input: ChatInstanceInput;
+  input: ChatUIInstanceInput;
 
   /**
    * Actions that are related to a service desk integration.
    */
-  serviceDesk: ChatInstanceServiceDeskActions;
+  serviceDesk: ChatInstanceServiceDesk;
 
   /**
    * Resets the saved session to its defaults and removes its record from the browser's sessionStorage. The chat saves
-   * a new record at its next change. With {@link PublicConfig.persistedState} set, nothing touches sessionStorage:
+   * a new record at its next change. With {@link ChatUIConfig.persistedState} set, nothing touches sessionStorage:
    * the reset goes to {@link PersistedStateConfig.onStateChange} like any other change.
    *
    * It also does the following:
@@ -341,7 +343,13 @@ interface ChatActions {
    * - Cancels each file upload still in progress: the upload's abort signal fires and its attachment leaves the input.
    *
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
-   * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
+   * {@link ChatUIMessagingConfig.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
+   *
+   * @deprecated Removed in 2.0.0. To start over with the same user, call
+   * {@link ChatUIInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
+   * state. For a new user, such as on logout, remount the chat with {@link ChatUILifecycleConfig.reuseInstance} on and
+   * {@link ChatUILifecycleConfig.onUnmount} set to `'destroy'`. That ends a live human agent chat, clears saved session
+   * state, and starts a new chat.
    *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *
@@ -360,7 +368,7 @@ export type IncreaseOrDecrease = 'increase' | 'decrease' | 'reset' | undefined;
 
 /**
  * This interface represents the options for when a MessageRequest is sent to the server with
- * {@link ChatInstanceMessaging.send}.
+ * {@link ChatUIInstanceMessaging.send}.
  *
  * @category Instance
  * @category SDK

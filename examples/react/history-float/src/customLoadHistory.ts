@@ -25,7 +25,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
@@ -74,7 +74,7 @@ function generateHistoryItem(isResponse: boolean, text: string): HistoryItem {
 // Replace with a real production implementation that fetches the selected
 // conversation transcript from your backend.
 async function customLoadHistory(
-  _instance: ChatInstance,
+  _instance: ChatUIInstance,
   requestText = pinnedHistoryItems[1].name
 ) {
   const responseTexts = [

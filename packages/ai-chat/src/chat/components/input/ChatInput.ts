@@ -42,7 +42,7 @@ import type { IntlShape } from '../../../sdk/utils/i18n';
 import type { LanguagePack } from '../../../types/config/LanguagePack';
 import { ChatWidthBreakpoint } from '../../../types/state/AppState';
 import { WriteableElementName } from '../../../types/instance/WriteableElements';
-import { PageObjectId } from '../../../testing/PageObjectId';
+import { PageObjectID } from '../../../testing/PageObjectId';
 import { shallowEqual } from '../../../sdk/store/appStore';
 import actions from '../../../sdk/store/actions';
 import {
@@ -55,13 +55,13 @@ import {
   buildInputExtensions,
 } from '../../services/inputExtensions';
 import { resolvePromptLineMode } from './promptLineMode';
-import { createInputImperativeHandle } from '../../utils/inputImperativeHandle';
+import { createInputImperativeHandle } from './inputImperativeHandle';
 import {
   changeInputValue,
   mirrorInputValue,
   sendInputValue,
-} from '../../utils/inputValueSync';
-import { hasInFlightUpload, hasSendableInput } from '../../utils/sendableInput';
+} from './inputValueSync';
+import { hasInFlightUpload, hasSendableInput } from './sendableInput';
 import { restoreInputDraft } from '../../utils/restoreInputDraft';
 import { validateFileSelection } from '../../../sdk/utils/fileUploadValidation';
 import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
@@ -220,10 +220,10 @@ class ChatInput extends NativeChatView {
     );
     this.selectStore(
       (next) => ({
-        rich: resolvePromptLineMode(next.config.public.input) === 'rich',
-        disabled: Boolean(next.config.public.input?.isSendDisabled),
-        expanded: Boolean(next.config.public.input?.expanded),
-        extensions: next.config.public.input?.tiptap?.extensions,
+        rich: resolvePromptLineMode(next.config.public.promptLine) === 'rich',
+        disabled: Boolean(next.config.public.promptLine?.isSendDisabled),
+        expanded: Boolean(next.config.public.promptLine?.expanded),
+        extensions: next.config.public.promptLine?.tiptap?.extensions,
       }),
       (config) => {
         this.configRich = config.rich;
@@ -803,7 +803,7 @@ class ChatInput extends NativeChatView {
       .disabled=${props.disableInput}
       .placeholder=${props.placeholder || (props.disableInput ? undefined : pack.input_placeholder) || ''}
       aria-label=${pack.input_ariaLabel}
-      .testId=${PageObjectId.INPUT}
+      .testId=${PageObjectID.INPUT}
       @cds-aichat-prompt-change=${this.change}
       @cds-aichat-prompt-focus=${(event: Event) => {
         if (current() && event.currentTarget === this.prompt) {
@@ -876,7 +876,7 @@ class ChatInput extends NativeChatView {
         .isStopStreamingButtonDisabled=${props.isStopStreamingButtonDisabled || this.stopPending}
         .buttonLabel=${pack.input_buttonLabel}
         .stopResponseLabel=${pack.input_stopResponse}
-        .testId=${PageObjectId.INPUT_SEND}
+        .testId=${PageObjectID.INPUT_SEND}
         @cds-aichat-input-send=${(event: Event) => {
           if (
             current() &&

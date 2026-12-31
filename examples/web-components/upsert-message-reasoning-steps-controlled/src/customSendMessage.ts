@@ -30,7 +30,7 @@ import {
   ButtonItemType,
   MessageResponseTypes,
   MessageState,
-  type ChatInstance,
+  type ChatUIInstance,
   type CustomSendMessageOptions,
   type MessageRequest,
 } from '@carbon/ai-chat';
@@ -50,7 +50,7 @@ const START_TRIGGER = 'Show me the reasoning demo';
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   // Empty input is dispatched on first open as the welcome handshake — reply
   // with help text plus a post-back button instead of running the reasoning

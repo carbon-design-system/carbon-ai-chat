@@ -11,7 +11,7 @@
  * Example: Carbon AI Chat — Prompt Line Conversation Starters (Web components)
  *
  * Demonstrates: surfacing conversation-starter prompts in the prompt line using
- * `input.starters` with a `renderCustomList` that adds a "Prompt suggestions"
+ * `promptLine.starters` with a `renderCustomList` that adds a "Prompt suggestions"
  * header by setting `headerConfig` on `<cds-aichat-autocomplete>`.
  *
  * The starters appear immediately when the editor is focused and empty (no
@@ -23,13 +23,13 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.expanded`
- *   - `PublicConfig.input.starters` as `StartersConfig` (items + renderCustomList + isOn)
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.promptLine.expanded`
+ *   - `ChatUIConfig.promptLine.starters` as `StartersConfig` (items + renderCustomList + isOn)
  *   - `starters.renderCustomList` (adds the "Prompt suggestions" header)
  *   - `starters.isOn` (toggled by the Chat action button)
- *   - `PublicConfig.input.actions` (one toggle action that enables/disables starters)
+ *   - `ChatUIConfig.promptLine.actions` (one toggle action that enables/disables starters)
  *   - `<cds-aichat-autocomplete>` from `@carbon/ai-chat-components`
  *   - `cds-aichat-prompt-change` event (tracks whether the input has text)
  *
@@ -40,7 +40,7 @@ import '@carbon/styles/css/styles.css';
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 import '@carbon/ai-chat-components/es/components/aichat-autocomplete/index.js';
 
-import { type CustomListProps, type PublicConfig } from '@carbon/ai-chat';
+import { type CustomListProps, type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -118,7 +118,7 @@ export class Demo extends LitElement {
     this.inputHasText = e.detail.rawValue.length > 0;
   };
 
-  get config(): PublicConfig {
+  get config(): ChatUIConfig {
     return {
       // Route outbound turns through a local mock — swap for a real backend.
       messaging: { customSendMessage },
@@ -129,7 +129,7 @@ export class Demo extends LitElement {
       },
       // Auto-open on mount so readers land directly in the chat view.
       openChatByDefault: true,
-      input: {
+      promptLine: {
         // Expanded layout: the editor occupies its own full-width row, with
         // the action buttons and send control on a second row beneath it.
         expanded: true,
@@ -172,7 +172,7 @@ export class Demo extends LitElement {
         .messaging=${cfg.messaging}
         .layout=${cfg.layout}
         .openChatByDefault=${cfg.openChatByDefault}
-        .input=${cfg.input}
+        .promptLine=${cfg.promptLine}
         @cds-aichat-prompt-change=${this._onPromptChange}></cds-aichat-custom-element>
     `;
   }

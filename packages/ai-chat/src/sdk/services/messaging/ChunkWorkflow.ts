@@ -48,7 +48,7 @@ import {
   StreamChunk,
 } from '../../../types/messaging/Messages';
 import { DeepPartial } from '../../../types/utilities/DeepPartial';
-import { OnErrorType } from '../../../types/config/ErrorConfig';
+import { ErrorType } from '../../../types/config/ErrorConfig';
 import type { ServiceManager } from '../ServiceManager';
 
 interface RequestChunkErrors {
@@ -388,7 +388,7 @@ class ChunkWorkflow {
 
       if (isCurrent()) {
         runCoreOperation(() =>
-          this.resetStopStreamingIfNeeded(isCompleteItem, chunk, messageID)
+          this.resetStopStreamingAtFinalResponse(chunk, messageID)
         );
       }
 
@@ -436,7 +436,7 @@ class ChunkWorkflow {
       requestID ??
       (responseID && messageCoordinator.responseRequestID(responseID));
     const chunkError = {
-      errorType: OnErrorType.MESSAGE_COMMUNICATION,
+      errorType: ErrorType.MESSAGE_COMMUNICATION,
       message: 'The chat could not process a streamed response.',
       otherData: error,
       ...(ownerID && { messageID: ownerID }),
@@ -684,12 +684,16 @@ class ChunkWorkflow {
     };
   }
 
-  private resetStopStreamingIfNeeded(
-    isCompleteItem: boolean,
+  /**
+   * Ends the stop button's run for a chunk reply at its `final_response`. A
+   * `complete_item` ends one item while later items can still stream, so it
+   * leaves the button, and the reply's `cancellable: false` mark, as they are.
+   */
+  private resetStopStreamingAtFinalResponse(
     chunk: StreamChunk,
     messageID?: string
   ) {
-    if (isCompleteItem || isStreamFinalResponse(chunk)) {
+    if (isStreamFinalResponse(chunk)) {
       this.serviceManager.messageCoordinator.clearStreamingCancellation(
         messageID ??
           this.serviceManager.messageCoordinator.inboundStreaming

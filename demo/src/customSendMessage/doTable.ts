@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   CustomSendMessageOptions,
 } from '@carbon/ai-chat';
@@ -16,7 +16,7 @@ import {
 import { TABLE } from './constants';
 import { doText, doTextStreaming } from './doText';
 
-function doTable(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doTable(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   doText(
     instance,
     `A periodic table in markdown format.\n\n${TABLE}`,
@@ -29,7 +29,7 @@ function doTable(instance: ChatInstance, requestID?: MessageRequest['id']) {
 }
 
 async function doTableStreaming(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestOptions?: CustomSendMessageOptions,
   requestID?: MessageRequest['id']
 ) {

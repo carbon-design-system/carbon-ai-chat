@@ -16,8 +16,8 @@ import {
   AppStateMessages,
   ChatMessagesState,
 } from '../../types/state/ChatMessagesState';
-import { HumanAgentState } from '../../types/state/HumanAgentState';
-import { InputState } from '../../types/state/InputState';
+import { HumanAgentSlice } from '../../types/state/HumanAgentState';
+import { InputSlice } from '../../types/state/InputState';
 import { ViewState } from '../../types/instance/apiTypes';
 import { PersistedState } from '../../types/state/PersistedState';
 import { deepFreeze } from '../utils/lang/objectUtils';
@@ -54,6 +54,11 @@ import {
   streamItemID,
 } from '../utils/messageUtils';
 import { withChangedKeys } from '../utils/messageChanges';
+import {
+  collectNestedLocalIDs,
+  messageLocalItemIDs,
+  topLevelLocalIDsOf,
+} from '../utils/messageScans';
 
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 
@@ -67,7 +72,7 @@ const VIEW_STATE_ALL_CLOSED: ViewState = {
 };
 deepFreeze(VIEW_STATE_ALL_CLOSED);
 
-const DEFAULT_INPUT_STATE: InputState = {
+const DEFAULT_INPUT_STATE: InputSlice = {
   rawValue: '',
   content: { type: 'doc', content: [{ type: 'paragraph' }] },
   focused: false,
@@ -112,7 +117,7 @@ const DEFAULT_PERSISTED_TO_BROWSER: PersistedState = {
 };
 deepFreeze(DEFAULT_PERSISTED_TO_BROWSER);
 
-const DEFAULT_HUMAN_AGENT_STATE: HumanAgentState = {
+const DEFAULT_HUMAN_AGENT_STATE: HumanAgentSlice = {
   // Volatile state (not persisted)
   isConnecting: false,
   isReconnecting: false,
@@ -193,34 +198,6 @@ function applyLocalMessageUIState<
     };
   }
   return state;
-}
-
-/**
- * Walks the nested local-item IDs referenced by `localItem` (body, footer, items,
- * gridLocalMessageItemIDs) and adds every reachable local-item ID to `out`.
- */
-function collectNestedLocalIDs(
-  localItem: LocalMessageItem | undefined,
-  byID: ObjectMap<LocalMessageItem>,
-  out: Set<string>
-) {
-  if (!localItem) {
-    return;
-  }
-  const id = localItem.ui_state.id;
-  if (out.has(id)) {
-    return;
-  }
-  out.add(id);
-  const ui = localItem.ui_state;
-  const walk = (childID: string) =>
-    collectNestedLocalIDs(byID[childID], byID, out);
-  ui.bodyLocalMessageItemIDs?.forEach(walk);
-  ui.footerLocalMessageItemIDs?.forEach(walk);
-  ui.itemsLocalMessageItemIDs?.forEach(walk);
-  ui.gridLocalMessageItemIDs?.forEach((row) =>
-    row.forEach((cell) => cell.forEach(walk))
-  );
 }
 
 /**
@@ -430,6 +407,13 @@ function rebuildLocalItemsForUpsert(
 ): {
   newLocalItemsByID: ObjectMap<LocalMessageItem>;
   newLocalIDsForMessage: string[];
+  /** The message's top-level local IDs before the upsert, in list order. */
+  prevTopLevelLocalIDs: string[];
+  /**
+   * Every local ID the upsert could have written or removed: the message's items now, nested
+   * ones included, and the orphans it pruned.
+   */
+  changedLocalIDs: string[];
 } {
   const messageID = message.id;
   const newLocalItemsByID: ObjectMap<LocalMessageItem> = {
@@ -437,13 +421,11 @@ function rebuildLocalItemsForUpsert(
   };
 
   // Capture the previous top-level local items for this message in order.
-  const prevTopLevelLocalIDs: string[] = [];
-  for (const localID of state.assistantMessageState.localMessageIDs) {
-    const localItem = state.allMessageItemsByID[localID];
-    if (localItem && localItem.fullMessageID === messageID) {
-      prevTopLevelLocalIDs.push(localID);
-    }
-  }
+  const prevTopLevelLocalIDs = topLevelLocalIDsOf(
+    state,
+    messageID,
+    'previous items'
+  ).filter((localID) => state.allMessageItemsByID[localID]);
   const prevTopLevelItems = prevTopLevelLocalIDs.map(
     (id) => state.allMessageItemsByID[id]
   );
@@ -512,19 +494,25 @@ function rebuildLocalItemsForUpsert(
       stillReferenced
     );
   }
-  for (const [localID, candidate] of Object.entries(
-    state.allMessageItemsByID
-  )) {
+  const removedLocalIDs: string[] = [];
+  messageLocalItemIDs(state, messageID, 'orphans').forEach((localID) => {
+    const candidate = state.allMessageItemsByID[localID];
     if (
       candidate &&
       candidate.fullMessageID === messageID &&
       !stillReferenced.has(localID)
     ) {
       delete newLocalItemsByID[localID];
+      removedLocalIDs.push(localID);
     }
-  }
+  });
 
-  return { newLocalItemsByID, newLocalIDsForMessage };
+  return {
+    newLocalItemsByID,
+    newLocalIDsForMessage,
+    prevTopLevelLocalIDs,
+    changedLocalIDs: [...stillReferenced, ...removedLocalIDs],
+  };
 }
 
 /**
@@ -562,6 +550,14 @@ function keepStreamedItemsOnly(
         if (itemIDsInNewMessage.includes(itemID)) {
           existingItemIDs.push(itemID);
         } else {
+          // The items nested in it go too, so none is left that no listed item reaches.
+          const nested = new Set<string>();
+          collectNestedLocalIDs(
+            state.allMessageItemsByID[itemID],
+            state.allMessageItemsByID,
+            nested
+          );
+          nested.forEach((localID) => delete newAllMessageItemsByID[localID]);
           delete newAllMessageItemsByID[itemID];
         }
       }
@@ -629,6 +625,33 @@ function keepMessageRefIfUnchanged(
   return prevMessage && everyLocalItemReused && isEqual(prevMessage, message)
     ? prevMessage
     : message;
+}
+
+/**
+ * Whether an upsert leaves the local ID list as it was: the message keeps the same top-level local
+ * IDs, in the same order, and they sit together in the list. The list then needs no rebuild.
+ */
+function keepsLocalIDList(
+  localMessageIDs: readonly string[],
+  prevTopLevelLocalIDs: readonly string[],
+  newLocalIDsForMessage: readonly string[]
+): boolean {
+  if (
+    !newLocalIDsForMessage.length ||
+    prevTopLevelLocalIDs.length !== newLocalIDsForMessage.length ||
+    prevTopLevelLocalIDs.some(
+      (id, index) => id !== newLocalIDsForMessage[index]
+    )
+  ) {
+    return false;
+  }
+  const start = localMessageIDs.indexOf(newLocalIDsForMessage[0]);
+  return (
+    start !== -1 &&
+    newLocalIDsForMessage.every(
+      (id, index) => localMessageIDs[start + index] === id
+    )
+  );
 }
 
 /**
@@ -841,8 +864,9 @@ function applyUpsertErrorState(
   messageID: string,
   isError: boolean
 ): ConversationState {
-  let items = state.allMessageItemsByID;
-  for (const id of state.assistantMessageState.localMessageIDs) {
+  const items = state.allMessageItemsByID;
+  const changed: ObjectMap<LocalMessageItem> = {};
+  for (const id of topLevelLocalIDsOf(state, messageID, 'error state')) {
     const local = items[id];
     if (
       local?.fullMessageID !== messageID ||
@@ -850,17 +874,15 @@ function applyUpsertErrorState(
     ) {
       continue;
     }
-    if (items === state.allMessageItemsByID) {
-      items = { ...items };
-    }
-    items[id] = {
+    changed[id] = {
       ...local,
       ui_state: { ...local.ui_state, upsertError: isError },
     };
   }
-  return items === state.allMessageItemsByID
-    ? state
-    : { ...state, allMessageItemsByID: items };
+  // Recorded, so the public state compares only this message.
+  return Object.keys(changed).length
+    ? { ...state, allMessageItemsByID: withChangedKeys(items, changed) }
+    : state;
 }
 
 export {
@@ -876,6 +898,7 @@ export {
   applyFullMessageWithIdentity,
   applyLocalMessageUIState,
   computeLocalIDInsertionPoint,
+  keepsLocalIDList,
   rebuildLocalItemsForUpsert,
   keepStreamedItemsOnly,
   keepPriorUIStateInternal,

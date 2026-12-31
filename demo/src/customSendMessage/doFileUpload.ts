@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   ExternalFileReference,
   MessageRequest,
   MessageResponseTypes,
@@ -100,7 +100,7 @@ function formatBytes(bytes: number): string {
  */
 async function doFileUploadResponse(
   request: MessageRequest,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ): Promise<void> {
   const fields = request.input.structured_data?.fields ?? [];
   const fileFields = fields.filter((f) => f.type === 'file');

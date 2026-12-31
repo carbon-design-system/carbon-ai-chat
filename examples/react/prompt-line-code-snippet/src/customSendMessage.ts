@@ -17,14 +17,14 @@
  *
  * APIs exercised:
  *   - `customSendMessage` (signature `(request, options, instance)`)
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `customSendMessage` function below.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -39,7 +39,7 @@ Type \`\`\` in the input — the paragraph is swapped for an editable code-snipp
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const text = request.input.text?.trim();
 

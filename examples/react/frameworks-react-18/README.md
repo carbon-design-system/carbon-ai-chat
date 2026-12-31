@@ -19,7 +19,7 @@ Runs `ChatContainer` and `ChatCustomElement` on React 18, mounted from the app's
 | --- | --- | --- |
 | `ChatContainer` | `@carbon/ai-chat` component | Mounts the floating chat UI. |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat in a sized element. |
-| `PublicConfig` | `@carbon/ai-chat` type | Config shape. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Config shape. |
 | `customSendMessage` | `messaging` prop | Minimal echo mock backend. |
 | `createRoot` | `react-dom/client` | React 18 mount. |
 

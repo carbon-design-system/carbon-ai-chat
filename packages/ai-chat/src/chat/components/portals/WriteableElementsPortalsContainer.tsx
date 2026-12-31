@@ -10,7 +10,7 @@
 import React, { ReactNode } from 'react';
 import ReactDOM from 'react-dom';
 
-import { ChatInstance } from '../../../types/instance/ChatInstance';
+import { ChatUIInstance } from '../../../types/instance/ChatInstance';
 import { WriteableElements } from '../../../types/instance/WriteableElements';
 import { RenderWriteableElementResponse } from '../../../types/component/ChatContainer';
 
@@ -18,7 +18,7 @@ interface WriteableElementsPortalsContainer {
   /**
    * The instance of a Carbon AI Chat that this component will register listeners on.
    */
-  chatInstance: ChatInstance;
+  chatInstance: ChatUIInstance;
 
   /**
    * The function that this component will use to request the actual React content to display for each user defined

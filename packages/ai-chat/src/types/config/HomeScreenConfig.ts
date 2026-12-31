@@ -30,7 +30,7 @@ interface HomeScreenStarterButton {
  *
  * @category Config
  */
-interface HomeScreenStarterButtons {
+interface HomeScreenStartersConfig {
   isOn?: boolean;
   buttons?: HomeScreenStarterButton[];
 }
@@ -54,7 +54,7 @@ interface HomeScreenConfig {
   /**
    * Optional conversation starter utterances that are displayed as buttons.
    */
-  starters?: HomeScreenStarterButtons;
+  starters?: HomeScreenStartersConfig;
 
   /**
    * Do not show the greeting or starters.
@@ -88,7 +88,7 @@ interface HomeScreenState {
 
 export {
   HomeScreenConfig,
-  HomeScreenStarterButtons,
+  HomeScreenStartersConfig,
   HomeScreenState,
   HomeScreenStarterButton,
 };

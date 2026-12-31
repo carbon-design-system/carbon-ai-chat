@@ -18,16 +18,16 @@
  * Stop leaves the old card unchanged without a completion toast; a fresh card finishes.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('stops a card without late completion and finishes a fresh card', async ({
@@ -55,7 +55,7 @@ test('stops a card without late completion and finishes a fresh card', async ({
     cards.getByText('Completed successfully', { exact: true })
   ).toHaveCount(0);
   await expect(view).toHaveCount(0);
-  await page.getByTestId(PageObjectId.INPUT).fill('Show me the upsert demo');
+  await page.getByTestId(PageObjectID.INPUT).fill('Show me the upsert demo');
   await page.getByRole('button', { name: 'Send message', exact: true }).click();
   await expect(cards).toHaveCount(2);
   await expect(stop).toBeVisible();
@@ -70,7 +70,7 @@ test('stops a card without late completion and finishes a fresh card', async ({
   await expect(view).toHaveCount(1);
   await view.click();
   await expect(view).toHaveCount(0);
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
   expect(await stoppedCard.ariaSnapshot()).toBe(stopped);
 });
 
@@ -95,7 +95,7 @@ test.fixme('starts a second run from the same welcome button', async ({
 test('runs cards concurrently and scrolls to the finished one', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   // The steps card is host-rendered, so the example's own class is the handle;
   // the visible filter skips the off-screen announcer copy.
   const cards = page.locator('.steps-card-container').filter({ visible: true });

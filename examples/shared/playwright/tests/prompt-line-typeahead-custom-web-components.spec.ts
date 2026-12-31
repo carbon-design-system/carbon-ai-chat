@@ -17,18 +17,18 @@
  * cases are fixme: the list never receives the editor's arrow and Enter keys.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('picking a suggestion fills the editor before explicit send', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   const first = page.getByRole('option', {
     name: /What is Carbon Design System/,
   });
@@ -43,7 +43,7 @@ test('picking a suggestion fills the editor before explicit send', async ({
   await expect(first).toHaveAttribute('aria-selected', 'false');
   await first.click();
   await expect(input).toHaveText('What is Carbon Design System?');
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(
     panel.getByText('What is Carbon Design System?', { exact: true })
   ).toHaveCount(0);
@@ -59,7 +59,7 @@ test('picking a suggestion fills the editor before explicit send', async ({
 test('queries reset the selection and an empty result hides the list', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('carbon');
   const last = page.getByRole('option', {
     name: /How do I contribute to Carbon/,
@@ -81,7 +81,7 @@ test('queries reset the selection and an empty result hides the list', async ({
 test.fixme('keyboard selection fills the editor before explicit send', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   const first = page.getByRole('option', {
     name: /What is Carbon Design System/,
   });
@@ -99,7 +99,7 @@ test.fixme('keyboard selection fills the editor before explicit send', async ({
   await page.getByRole('button', { name: /send/i }).click();
   await expect(
     page
-      .getByTestId(PageObjectId.MAIN_PANEL)
+      .getByTestId(PageObjectID.MAIN_PANEL)
       .getByText('Received your message: "What is Carbon Design System?"', {
         exact: true,
       })
@@ -111,7 +111,7 @@ test.fixme('keyboard selection fills the editor before explicit send', async ({
 test.fixme('keyboard navigation clamps and Escape preserves editing', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('carbon');
   const first = page.getByRole('option', {
     name: /What is Carbon Design System/,

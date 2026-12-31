@@ -8,7 +8,7 @@
  */
 
 import type {
-  InputConfig,
+  PromptLineConfig,
   StartersConfig,
 } from '../../../types/config/InputConfig';
 
@@ -38,14 +38,14 @@ export type PromptLineMode = 'rich' | 'lite';
  * in `ChatAppEntry` (to preload the Tiptap chunk) so they always agree.
  */
 export function resolvePromptLineMode(
-  input: InputConfig | undefined
+  promptLine: PromptLineConfig | undefined
 ): PromptLineMode {
   const hasAdvancedFeature =
-    Boolean(input?.mention) ||
-    Boolean(input?.command) ||
-    Boolean(input?.autocomplete) ||
-    startersHasItems(input?.starters) ||
-    (input?.tiptap?.extensions?.length ?? 0) > 0;
+    Boolean(promptLine?.mention) ||
+    Boolean(promptLine?.command) ||
+    Boolean(promptLine?.autocomplete) ||
+    startersHasItems(promptLine?.starters) ||
+    (promptLine?.tiptap?.extensions?.length ?? 0) > 0;
   return hasAdvancedFeature ? 'rich' : 'lite';
 }
 

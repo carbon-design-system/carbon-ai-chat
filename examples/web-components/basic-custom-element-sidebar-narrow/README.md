@@ -7,7 +7,7 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` narrowed to a 320px 
 - Overriding the `--cds-aichat-sidebar-width` custom property to `320px` so the panel sits below the `360px` default and the chat switches to its compact responsive layout.
 - Importing `@carbon/ai-chat/css/chat-sidebar-layout.css` to reuse the library's sidebar classes (`cds-aichat-sidebar`, `--closing`, `--closed`).
 - Mounting `<cds-aichat-custom-element>` inside a host element positioned as a fixed sidebar by those classes.
-- Toggling the chat open and closed from a host header button via `ChatInstance.changeView`.
+- Toggling the chat open and closed from a host header button via `ChatUIInstance.changeView`.
 - Driving the slide-in and slide-out animation with the `VIEW_CHANGE` and `VIEW_PRE_CHANGE` bus events so the chat only unmounts after the CSS transition completes.
 
 ## When to use this pattern
@@ -22,10 +22,10 @@ Docked-sidebar chat driven by `<cds-aichat-custom-element>` narrowed to a 320px 
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Hosts the chat UI inside a host element styled as a sidebar. |
 | `--cds-aichat-sidebar-width` | CSS custom property | Overridden to `320px` to narrow the panel below the `360px` default. |
-| `onBeforeRender` | property | Captures the `ChatInstance` and subscribes to the view-change bus events. |
+| `onBeforeRender` | property | Captures the `ChatUIInstance` and subscribes to the view-change bus events. |
 | `BusEventType.VIEW_CHANGE` | bus event | Reports the resting open/closed view state to update the host class. |
 | `BusEventType.VIEW_PRE_CHANGE` | bus event | Delays the view change so the slide-out animation can finish first. |
-| `ChatInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
+| `ChatUIInstance.changeView` | instance method | Opens or closes the chat from the header toggle button. |
 | `ViewType` | enum | Selects `MAIN_WINDOW` or `LAUNCHER` when toggling the view. |
 | `layout.corners` | property | Squares the chat corners to fit the sidebar chrome. |
 | `openChatByDefault` | property | Opens the chat on mount. |

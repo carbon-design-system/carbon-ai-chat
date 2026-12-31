@@ -28,7 +28,7 @@ export function hasCustomPromptLine(manager: ServiceManager): boolean {
 export function selectCustomPromptLineVisible(state: AppState): boolean {
   return (
     selectInputState(state).fieldVisible ??
-    state.config.public.input?.isVisible ??
+    state.config.public.promptLine?.isOn ??
     true
   );
 }

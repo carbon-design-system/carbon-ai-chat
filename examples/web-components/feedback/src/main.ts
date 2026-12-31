@@ -30,16 +30,16 @@ import {
   BusEventType,
   type BusEvent,
   type BusEventFeedback,
-  type ChatInstance,
+  type ChatUIInstance,
   FeedbackInteractionType,
-  type PublicConfig,
+  type ChatUIConfig,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     customSendMessage,
   },
@@ -73,7 +73,7 @@ export class Demo extends LitElement {
     }
   `;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     // Subscribe to BusEventType.FEEDBACK so thumbs up/down submissions can be forwarded to a host telemetry pipeline.
     instance.on({ type: BusEventType.FEEDBACK, handler: feedbackHandler });
   };

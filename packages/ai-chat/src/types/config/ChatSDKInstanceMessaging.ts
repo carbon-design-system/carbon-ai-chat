@@ -13,23 +13,24 @@ import type { MessageRequest } from '../messaging/Messages';
 import type { MessageState, UpsertMessageUpdater } from './MessagingConfig';
 
 /**
- * Messaging actions for a conversation with no interface. {@link ChatInstanceMessaging} extends it,
- * so a prebuilt chat has all of these too.
+ * The messaging actions the prebuilt chat and a conversation with no interface share.
+ * {@link ChatUIInstanceMessaging} extends it with the prebuilt chat's own.
  *
  * {@link ChatInstanceMessaging.upsertMessage} writes every assistant message, streamed or not.
- * The older {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}
- * stay on {@link ChatInstanceMessaging}.
+ * The older {@link ChatUIInstanceMessaging.addMessage} and {@link ChatUIInstanceMessaging.addMessageChunk}
+ * stay on {@link ChatUIInstanceMessaging}.
  *
+ * @category Messaging
  * @category SDK
  */
-export interface ChatSDKInstanceMessaging {
+export interface ChatInstanceMessaging {
   /**
    * Sends a message to the assistant. Fires `pre:send` and then `send` on the event bus, then
-   * calls {@link PublicConfigMessaging.customSendMessage}. Messages sent while another turn runs
+   * calls {@link MessagingConfig.customSendMessage}. Messages sent while another turn runs
    * wait in a queue and go out in order.
    *
    * In the prebuilt chat, sends during a human agent conversation still call
-   * {@link PublicConfigMessaging.customSendMessage}. Only what the user types in the chat's input
+   * {@link MessagingConfig.customSendMessage}. Only what the user types in the chat's input
    * reaches the service desk.
    *
    * If a send starts loading the prebuilt chat, that send and sends queued behind it during loading
@@ -46,7 +47,7 @@ export interface ChatSDKInstanceMessaging {
    *
    * **When the promise rejects:**
    * - When `customSendMessage` throws or rejects, the turn times out
-   *   ({@link PublicConfigMessaging.messageTimeoutSecs}), or you mark the turn failed with
+   *   ({@link MessagingConfig.messageTimeoutSecs}), or you mark the turn failed with
    *   {@link ChatInstanceMessaging.failTurn} before `customSendMessage` resolves. The
    *   conversation's `status` becomes `'error'`.
    * - In the prebuilt chat, when a `pre:send` or `send` handler throws. The promise rejects with
@@ -150,7 +151,7 @@ export interface ChatSDKInstanceMessaging {
    * inline error. A turn with no response marks the sent message as failed, as a failed send does.
    * Screen readers hear the same announcement as for a send that fails.
    *
-   * It doesn't call {@link PublicConfig.onError}, because you made the call. Calling it again on
+   * It doesn't call {@link ChatConfig.onError}, because you made the call. Calling it again on
    * the failed turn replaces `state.get().error` without announcing again. The next send, a restart,
    * or {@link ChatInstanceMessaging.clearError} clears the error.
    *
@@ -239,7 +240,7 @@ export interface ChatSDKInstanceMessaging {
    *
    * This is the recommended way to add messages for new work, especially more complex UI. One
    * method covers inserting, streaming, correcting, and regenerating a message.
-   * {@link ChatInstanceMessaging.addMessage} and {@link ChatInstanceMessaging.addMessageChunk}
+   * {@link ChatUIInstanceMessaging.addMessage} and {@link ChatUIInstanceMessaging.addMessageChunk}
    * remain fully supported as the legacy flow, and there are no plans to remove them. Nothing
    * stops you from mixing the two flows, but it isn't recommended or fully tested.
    *
@@ -275,8 +276,9 @@ export interface ChatSDKInstanceMessaging {
    *   and the message isn't stored.
    * @remarks A STREAMING sequence whose host simply stops calling `upsertMessage` without
    *   sending a terminal COMPLETE or ERROR write will leave `streamingState.isDone` as
-   *   `false` indefinitely. The host is responsible for sending a terminal write, or for
-   *   calling `cancelCurrentMessageRequest` (or restarting the conversation) to settle it.
+   *   `false` indefinitely. To settle it, write the message with {@link MessageState.COMPLETE}
+   *   or {@link MessageState.ERROR}. You can also call {@link ChatInstanceMessaging.stop} or
+   *   {@link ChatInstanceMessaging.failTurn}, or restart the conversation.
    *
    * @example Insert a complete message
    * ```ts
@@ -341,9 +343,9 @@ export interface ChatSDKInstanceMessaging {
    * outstanding messages, and clears the assistant session, so the next message starts a new one. A
    * conversation with a human agent is unchanged.
    *
-   * In a prebuilt chat, if the main window is open and {@link PublicConfigMessaging.skipWelcome}
+   * In a prebuilt chat, if the main window is open and {@link MessagingConfig.skipWelcome}
    * is not set, the chat sends a new welcome request. The promise resolves after
-   * {@link PublicConfigMessaging.customSendMessage} finishes with that request. It sends no welcome
+   * {@link MessagingConfig.customSendMessage} finishes with that request. It sends no welcome
    * request when {@link HomeScreenConfig.isOn} is set, or when the user has a conversation with a human
    * agent, now or earlier in the session.
    */
@@ -365,7 +367,7 @@ export interface FailTurnOptions {
 
   /**
    * What `state.get().error` shows. Its `errorType` is always
-   * {@link OnErrorType.MESSAGE_COMMUNICATION}, and its `messageID` is the turn's request ID.
+   * {@link ErrorType.MESSAGE_COMMUNICATION}, and its `messageID` is the turn's request ID.
    */
   error?: {
     /** Shown as `state.get().error.message`. Defaults to a general message. */

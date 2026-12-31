@@ -16,13 +16,13 @@
  * structured data in sync. Start with the selection tests below.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
-  await expect(page.getByTestId(PageObjectId.INPUT)).toHaveText('');
+  await waitForChatReady(page, PageObjectID.INPUT);
+  await expect(page.getByTestId(PageObjectID.INPUT)).toHaveText('');
   await expect(page.getByRole('listbox')).toBeHidden();
 });
 
@@ -30,7 +30,7 @@ test.describe('mentions', () => {
   test('selects a mention from suggestions and sends it in the message', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
 
     // Type trigger changes as keystrokes so the picker follows the editor cursor.
@@ -49,7 +49,7 @@ test.describe('mentions', () => {
     await expect(input).toHaveText('');
     await expect(
       page
-        .getByTestId(PageObjectId.MAIN_PANEL)
+        .getByTestId(PageObjectID.MAIN_PANEL)
         .getByText('Mentions: Jane Smith', {
           exact: true,
         })
@@ -59,7 +59,7 @@ test.describe('mentions', () => {
   test('dismisses suggestion menu with Escape and keeps focus in the input', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
     await input.pressSequentially('@');
     await expect(list).toBeVisible();
@@ -72,7 +72,7 @@ test.describe('mentions', () => {
   test('reopens suggestions after backspacing an unmatched mention query', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
     await input.pressSequentially('Hello @');
     await expect(list).toBeVisible();
@@ -94,7 +94,7 @@ test.describe('mentions', () => {
   test('deletes a selected mention chip in a single backspace', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
     await input.pressSequentially('Hello @Jane');
     await expect(list.getByRole('option')).toHaveCount(1);
@@ -114,7 +114,7 @@ test.describe('mentions', () => {
     await expect(input).toHaveText('');
     await expect(
       page
-        .getByTestId(PageObjectId.MAIN_PANEL)
+        .getByTestId(PageObjectID.MAIN_PANEL)
         .getByText('No mentions or commands detected in structured data.', {
           exact: true,
         })
@@ -124,7 +124,7 @@ test.describe('mentions', () => {
   test('deleting one duplicate mention keeps the remaining structured data field', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
     await input.pressSequentially('Hello ');
     for (const expectedText of [
@@ -147,7 +147,7 @@ test.describe('mentions', () => {
     await expect(input).toHaveText('');
     await expect(
       page
-        .getByTestId(PageObjectId.MAIN_PANEL)
+        .getByTestId(PageObjectID.MAIN_PANEL)
         .getByText('Mentions: Jane Smith', { exact: true })
     ).toBeVisible();
   });
@@ -157,7 +157,7 @@ test.describe('commands', () => {
   test('selects a command using keyboard navigation and sends it in the message', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
 
     await input.pressSequentially('/');
@@ -177,7 +177,7 @@ test.describe('commands', () => {
     await expect(input).toHaveText('');
     await expect(
       page
-        .getByTestId(PageObjectId.MAIN_PANEL)
+        .getByTestId(PageObjectID.MAIN_PANEL)
         .getByText('Commands: /summarize', { exact: true })
     ).toBeVisible();
   });
@@ -185,7 +185,7 @@ test.describe('commands', () => {
   test('only triggers command suggestions at the beginning of a line', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
     await input.pressSequentially('Hello /');
     await expect(input).toHaveText('Hello /');
@@ -200,7 +200,7 @@ test.describe('commands', () => {
   test('reopens suggestions after backspacing an unmatched command query', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
     await input.pressSequentially('/');
     await expect(list).toBeVisible();
@@ -222,7 +222,7 @@ test.describe('commands', () => {
   test('deletes a selected command chip in a single backspace', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
     await input.pressSequentially('/summ');
     await expect(list.getByRole('option')).toHaveCount(1);
@@ -242,7 +242,7 @@ test.describe('commands', () => {
     await expect(input).toHaveText('');
     await expect(
       page
-        .getByTestId(PageObjectId.MAIN_PANEL)
+        .getByTestId(PageObjectID.MAIN_PANEL)
         .getByText('No mentions or commands detected in structured data.', {
           exact: true,
         })
@@ -252,9 +252,9 @@ test.describe('commands', () => {
   test('sends both command and mention together without leaking into next message', async ({
     page,
   }) => {
-    const input = page.getByTestId(PageObjectId.INPUT);
+    const input = page.getByTestId(PageObjectID.INPUT);
     const list = page.getByRole('listbox');
-    const messages = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const messages = page.getByTestId(PageObjectID.MAIN_PANEL);
 
     await input.pressSequentially('/summ');
     await list.getByRole('option', { name: /summarize/ }).click();

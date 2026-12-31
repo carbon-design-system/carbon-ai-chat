@@ -24,16 +24,16 @@ import {
   BusEventWorkspaceOpen,
   ChatContainer,
   ChatCustomElement,
-  ChatInstance,
+  ChatUIInstance,
   FeedbackInteractionType,
   MarkdownRendererTableArgs,
-  PublicConfig,
+  ChatUIConfig,
   RenderUserDefinedState,
   RenderCustomMessageFooter,
   RenderCustomRequestFooter,
   ServiceDesk,
-  ServiceDeskFactoryParameters,
-  TypeAndHandler,
+  ServiceDeskFactoryOptions,
+  EventBusSubscription,
 } from '@carbon/ai-chat';
 import { AISkeletonPlaceholder } from '@carbon/react';
 import React, {
@@ -60,7 +60,7 @@ import { MockServiceDesk } from '../mockServiceDesk/mockServiceDesk';
 const sleep = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-const serviceDeskFactory = (parameters: ServiceDeskFactoryParameters) =>
+const serviceDeskFactory = (parameters: ServiceDeskFactoryOptions) =>
   Promise.resolve(new MockServiceDesk(parameters) as ServiceDesk);
 
 /**
@@ -79,9 +79,9 @@ function renderCustomTable({ headers, rows }: MarkdownRendererTableArgs) {
 }
 
 interface AppProps {
-  config: PublicConfig;
+  config: ChatUIConfig;
   settings: Settings;
-  onChatInstanceReady?: (instance: ChatInstance) => void;
+  onChatInstanceReady?: (instance: ChatUIInstance) => void;
 }
 
 function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
@@ -91,7 +91,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   const [workspaceAnimating, setWorkspaceAnimating] = useState<
     'expanding' | 'contracting' | null
   >(null);
-  const [instance, setInstance] = useState<ChatInstance | null>(null);
+  const [instance, setInstance] = useState<ChatUIInstance | null>(null);
   const [stateText, setStateText] = useState<string>('Initial text');
   const isSidebarLayout = settings.layout === 'sidebar';
 
@@ -122,7 +122,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
    * depending on which component should be rendered.
    */
   const renderUserDefinedResponse = useCallback(
-    (state: RenderUserDefinedState, _instance: ChatInstance) => {
+    (state: RenderUserDefinedState, _instance: ChatUIInstance) => {
       const { messageItem, partialItems } = state;
       // The event here will contain details for each user defined response that needs to be rendered.
       if (messageItem) {
@@ -210,7 +210,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
   const historyPanelElement = useMemo(
     () => (
       <HistoryWriteableElementExample
-        instance={instance as ChatInstance}
+        instance={instance as ChatUIInstance}
         isMobile={historyIsMobile}
       />
     ),
@@ -296,7 +296,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
       workspacePanelElement: (
         <WorkspaceWriteableElementExample
           location="workspacePanelElement"
-          instance={instance as ChatInstance}
+          instance={instance as ChatUIInstance}
           parentStateText={stateText}
         />
       ),
@@ -348,9 +348,9 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
 
   // The handlers the last mount added. A chat with reuse on keeps them
   // through a remount, so onBeforeRender removes them before it adds them again.
-  const addedHandlers = useRef<TypeAndHandler[]>([]);
+  const addedHandlers = useRef<EventBusSubscription[]>([]);
 
-  const onBeforeRender = (instance: ChatInstance) => {
+  const onBeforeRender = (instance: ChatUIInstance) => {
     setInstance(instance);
     // Notify parent component that instance is ready
     onChatInstanceReady?.(instance);
@@ -436,7 +436,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
    * Listens for view changes on the AI chat.
    */
   const onViewChange = isSidebarLayout
-    ? (event: BusEventViewChange, _instance: ChatInstance) => {
+    ? (event: BusEventViewChange, _instance: ChatUIInstance) => {
         if (event.newViewState.mainWindow) {
           setSideBarOpen(true);
         } else {
@@ -450,7 +450,7 @@ function DemoApp({ config, settings, onChatInstanceReady }: AppProps) {
    * Handles pre-view-change lifecycle for sidebar transitions.
    */
   const onViewPreChange = isSidebarLayout
-    ? async (event: BusEventViewPreChange, _instance: ChatInstance) => {
+    ? async (event: BusEventViewPreChange, _instance: ChatUIInstance) => {
         if (!event.newViewState.mainWindow) {
           setSideBarClosing(true);
           await sleep(250);
