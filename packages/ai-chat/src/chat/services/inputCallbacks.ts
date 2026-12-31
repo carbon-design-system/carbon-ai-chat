@@ -22,11 +22,9 @@ import {
 } from '../../types/events/eventBusTypes';
 import { ViewType } from '../../types/instance/apiTypes';
 import type { ServiceManager } from '../../sdk/services/ServiceManager';
-import type { AppState } from '../../types/state/AppState';
 import type { SendOptions } from '../../types/instance/ChatInstance';
 import type { JSONContent } from '@tiptap/core';
 import { requestStopFromInput } from './assistantInputCommands';
-import { fireUserEvent } from './fireUserEvent';
 import { viewActions } from '../state';
 import { chatStore } from './attachChatView';
 
@@ -100,11 +98,14 @@ export class InputCallbacks {
     }
   };
 
-  onAcceptDisclaimer = () => {
-    this.serviceManager.store.dispatch(viewActions.acceptDisclaimer());
-    fireUserEvent(this.serviceManager, {
-      type: BusEventType.DISCLAIMER_ACCEPTED,
-    });
+  onAcceptDisclaimer = async () => {
+    const { eventBus, instance, store } = this.serviceManager;
+    store.dispatch(viewActions.acceptDisclaimer());
+    // The one notice the chat waits for, so a host can record consent before the chat goes on.
+    await eventBus.notifyAndWait(
+      { type: BusEventType.DISCLAIMER_ACCEPTED },
+      instance
+    );
   };
 }
 
@@ -140,11 +141,6 @@ export function shouldDisableInput(
 
 export function shouldDisableSend(inputDisabled: boolean, isHydrated: boolean) {
   return inputDisabled || !isHydrated;
-}
-
-export function selectInputUploads(state: AppState) {
-  const { files, allowMultipleFileUploads } = selectInputState(state);
-  return { files, allowMultipleFileUploads };
 }
 
 export function isUploadButtonDisabled(
