@@ -47,6 +47,7 @@ import {
   focusPanelBodyBeforeHeader,
   handleConfirmationOpen,
   handleConfirmationKey,
+  handleHeaderFreePanelKey,
 } from '../../utils/panelComposition';
 
 const PANEL_PRIORITY: Record<PanelName, number> = {
@@ -64,13 +65,15 @@ const PANEL_PRIORITY: Record<PanelName, number> = {
 
 /**
  * The test ids the built-in panels carry, so tests and hosts can find them by
- * `PageObjectId`. The same four frames carry them on main.
+ * `PageObjectId`. Main gives the first four frames theirs; the iframe frame's
+ * id is new.
  */
 const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectId>> = {
   error: PageObjectId.CATASTROPHIC_PANEL,
   hydration: PageObjectId.HYDRATING_PANEL,
   custom: PageObjectId.CUSTOM_PANEL,
   disclaimer: PageObjectId.DISCLAIMER_PANEL,
+  iframe: PageObjectId.IFRAME_PANEL,
 };
 
 /** The language pack strings the panels read; the type and selector both derive from it. */
@@ -121,6 +124,7 @@ interface FrameOptions {
   content: unknown;
   prompt?: ConfirmationPrompt;
   promptActions?: { onCancel(): void; onConfirm(): void };
+  onKeyDown?: (event: KeyboardEvent) => void;
 }
 
 class NativePanels extends NativeChatView {
@@ -227,10 +231,31 @@ class NativePanels extends NativeChatView {
       return false;
     }
     const frame = this.frameFor(name);
-    return focusPanelBodyBeforeHeader(
-      frame?.querySelector<HTMLElement>(':scope > [slot="body"]'),
-      frame?.querySelector<HTMLElement>(':scope > [slot="header"]')
+    const body = frame?.querySelector<HTMLElement>(':scope > [slot="body"]');
+    const header = frame?.querySelector<HTMLElement>(
+      ':scope > [slot="header"]'
     );
+    if (focusPanelBodyBeforeHeader(body, header)) {
+      return true;
+    }
+    // A header-free panel with nothing focusable would leave focus on the inert
+    // chat behind it, where Escape can't reach the panel. Focus the body so the
+    // panel's name is announced and Escape works. The body is reused by every
+    // later panel, so it stops being focusable once focus leaves it.
+    if (body && !header) {
+      body.tabIndex = -1;
+      body.addEventListener('blur', () => body.removeAttribute('tabindex'), {
+        once: true,
+      });
+      body.focus({ preventScroll: true });
+      if (body.matches(':focus')) {
+        return true;
+      }
+      // Focus didn't land, so no blur will come to undo this.
+      body.removeAttribute('tabindex');
+      return false;
+    }
+    return false;
   }
 
   disclaimerButton(): CDSButton | null {
@@ -444,7 +469,7 @@ class NativePanels extends NativeChatView {
       @openend=${prompt ? (event: CustomEvent) => this.onPromptOpenEnd(event, name, prompt) : events?.onOpenEnd}
       @closestart=${events?.onCloseStart}
       @closeend=${events?.onCloseEnd}
-      @keydown=${prompt ? (event: KeyboardEvent) => this.onPromptKeydown(event, promptActions.onCancel) : undefined}
+      @keydown=${prompt ? (event: KeyboardEvent) => this.onPromptKeydown(event, promptActions.onCancel) : options.onKeyDown}
       @body-scroll=${name === 'disclaimer' ? this.onDisclaimerScroll : undefined}>
       ${options.content}
     </cds-aichat-panel>`;
@@ -510,6 +535,10 @@ class NativePanels extends NativeChatView {
       ...custom,
       open: this.inputs.customPanelState.isOpen,
       label: custom.title || this.language.aria_customPanel,
+      onKeyDown: custom.showPanelHeader
+        ? undefined
+        : (event: KeyboardEvent) =>
+            handleHeaderFreePanelKey(event, customActions.onClickBack),
       content: html`${
         custom.showPanelHeader
           ? html`<div slot="header">
@@ -554,6 +583,10 @@ class NativePanels extends NativeChatView {
       ...response,
       open: this.inputs.responsePanelState.isOpen,
       label: response.title || this.language.aria_responsePanel,
+      onKeyDown: response.showPanelHeader
+        ? undefined
+        : (event: KeyboardEvent) =>
+            handleHeaderFreePanelKey(event, this.callbacks.closeResponsePanel),
       animationOnOpen: 'slide-in-from-bottom',
       animationOnClose: 'slide-out-to-bottom',
       content: hasContent

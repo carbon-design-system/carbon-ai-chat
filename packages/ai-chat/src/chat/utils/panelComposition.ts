@@ -300,13 +300,19 @@ function createPanelTransitionCallbacks(
       }
       callbacks.onPanelCloseStart(event);
     },
-    onCloseEnd: () => {
+    onCloseEnd: (event?: Event) => {
       if (name === 'custom') {
         callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_CLOSE);
         callbacks.resetCustomPanelOptions();
       }
       callbacks.onPanelCloseEnd(isPanel);
-      if (name === 'response') {
+      // A panel a cover makes inert also slides out, but it stays open and
+      // shows again when the cover closes. Only a real close clears its
+      // content.
+      const stillOpen = Boolean(
+        (event?.currentTarget as { open?: boolean } | null)?.open
+      );
+      if (name === 'response' && !stillOpen) {
         callbacks.clearResponsePanelContent();
       }
       if (name === 'history') {
@@ -404,6 +410,21 @@ function handleConfirmationKey(
   }
 }
 
+/**
+ * Escape closes a panel with no header, which has no back button to do it.
+ * Skips an Escape the panel's content already handled.
+ */
+function handleHeaderFreePanelKey(
+  event: KeyboardEvent,
+  onClose: () => void
+): void {
+  if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing) {
+    event.preventDefault();
+    event.stopPropagation();
+    onClose();
+  }
+}
+
 export type {
   PanelName,
   PanelViewInputs,
@@ -413,7 +434,6 @@ export type {
   ConfirmationPrompt,
 };
 export {
-  isLegacyCustomPanelOptions,
   deriveCustomPanelComposition,
   deriveResponsePanelComposition,
   deriveEndChatPrompt,
@@ -425,4 +445,5 @@ export {
   focusPanelBodyBeforeHeader,
   handleConfirmationOpen,
   handleConfirmationKey,
+  handleHeaderFreePanelKey,
 };

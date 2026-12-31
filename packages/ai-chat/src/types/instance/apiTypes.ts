@@ -15,6 +15,8 @@
 export interface ViewState {
   /**
    * Whether the launcher is visible or not.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher.
    */
   launcher: boolean;
 
@@ -32,6 +34,11 @@ export interface ViewState {
 export enum ViewType {
   /**
    * The launcher view is used to open the main window.
+   *
+   * @deprecated Removed in 2.0.0, with the built-in launcher. To close the main window, call
+   * {@link ChatInstance.changeView} with `{ mainWindow: false }`. That call leaves `launcher` as it
+   * was, so it replaces this value only when `launcher.isOn` is `false`: with the built-in
+   * launcher on, it closes the window without showing the launcher.
    */
   LAUNCHER = 'launcher',
 
@@ -224,6 +231,9 @@ export interface DefaultCustomPanelConfigOptions {
    * The panel title displayed in the custom panel header. When a back button is visible the inherited header remains
    * on screen above the panel so this title acts like a breadcrumb; when the back button is hidden, the header fills
    * the panel chrome and this title becomes the primary heading within the overlay.
+   *
+   * The title also names the panel for screen readers, whether or not the header shows. With {@link hidePanelHeader},
+   * it is the panel's only name.
    */
   title?: string;
 
@@ -237,6 +247,20 @@ export interface DefaultCustomPanelConfigOptions {
    * Indicates if the back button in the custom panel should be hidden.
    */
   hideBackButton?: boolean;
+
+  /**
+   * Hides the panel header, so your content fills the panel. The header's title and back button go with it. Defaults
+   * to `false`.
+   *
+   * - **Name:** set {@link title}. It isn't shown, but screen readers announce it as the panel's name.
+   * - **Close:** give your content a visible control that calls {@link CustomPanelInstance.close}. Pressing Escape in
+   *   the panel also closes it. To keep the panel open, call `preventDefault()` on that Escape `keydown` in your
+   *   content.
+   * - **Focus:** on open, focus moves to the first focusable element in your content, or to the panel's content area
+   *   when there is none. When {@link PublicConfig.shouldTakeFocusIfOpensAutomatically} is `false`, and on mobile
+   *   devices, focus stays where it is, so your content needs a focusable close control.
+   */
+  hidePanelHeader?: boolean;
 
   /**
    * Controls the icon used for the back button. Use "minimize" to indicate the
