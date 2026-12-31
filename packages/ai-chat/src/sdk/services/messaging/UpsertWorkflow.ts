@@ -173,6 +173,13 @@ class UpsertWorkflow {
         this.serviceManager.messageCoordinator.responseFinished(messageID);
         this.serviceManager.messageCoordinator.hideStopStreamingButtonIfIdle();
       }
+      const { messageCoordinator } = this.serviceManager;
+      if (
+        messageCoordinator.inboundStreaming.streamingMessageID === messageID
+      ) {
+        // A chunk reply never enters `streamingIDs`, so its finished stream hides the button here.
+        messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming();
+      }
       // After the hide, so clearing the message's `cancellable: false` mark can't make
       // public `canStop` read `true` while the button is still up.
       this.serviceManager.messageCoordinator.clearStreamingCancellation(
