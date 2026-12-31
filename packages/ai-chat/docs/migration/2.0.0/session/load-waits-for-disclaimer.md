@@ -25,4 +25,4 @@ An acceptance the chat already has counts, such as one you restore through `pers
 
 - If your code waits for history, a reconnect, or the welcome reply when the chat opens, start that work when the user accepts, or from the event that the result brings.
 - Don't let a call you make before the user accepts block other work: its promise can stay pending for as long as the disclaimer shows.
-- To act on consent before the chat loads, such as recording it, listen for `disclaimerAccepted`. The chat calls your handler before it loads.
+- To act on consent before the chat loads, such as recording it, listen for `disclaimerAccepted`. The chat waits for your handlers before it loads. If a handler returns a promise that never settles, the chat never loads, so give slow work its own time limit.
