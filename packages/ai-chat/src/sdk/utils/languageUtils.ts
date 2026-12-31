@@ -7,7 +7,6 @@
  *  @license
  */
 
-import dayjs from 'dayjs';
 import enLocaleData from 'dayjs/locale/en.js';
 import { consoleError } from './miscUtils';
 
@@ -166,35 +165,4 @@ async function loadLocale(requestedLocale: string): Promise<ILocale> {
   return enLocaleData;
 }
 
-/**
- * Loads a dayjs locale if it hasn't been loaded already, but doesn't replace the current globally set locale.
- *
- * @param locale The dayjs locale to load.
- * @returns returns the locale it succeeded to load.
- */
-async function loadDayjsLocale(locale: string): Promise<string> {
-  if (!dayjs.Ls[locale]) {
-    const previousLocale = dayjs.locale();
-    const localePack = await loadLocale(locale);
-
-    // We need to temporarily set the new locale globally so that it's available and then return to the previously
-    // set locale.
-    dayjs.locale(localePack);
-    dayjs.locale(previousLocale);
-
-    // Determine if the locale we attempted to set was successful.
-    const isLoaded = Boolean(dayjs.Ls[locale]);
-    // If the locale we attempted to load was not successful, and it's 2 characters long, it's not a locale
-    // recognized by dayjs, and we should throw an error.
-    if (!isLoaded && locale.length === 2) {
-      throw Error('Locale is not recognized.');
-    } else if (!isLoaded) {
-      // If the locale we were provided is more than two characters, we were possibly given a region that's not
-      // supported, so let's attempt to load just the language, which is the first two characters.
-      return loadDayjsLocale(locale.substring(0, 2));
-    }
-  }
-  return locale;
-}
-
-export { loadLocale, loadDayjsLocale, localeLoaders };
+export { loadLocale, localeLoaders };

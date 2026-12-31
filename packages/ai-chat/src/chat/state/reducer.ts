@@ -23,7 +23,7 @@ import type { AnnounceMessage } from '../../types/state/AnnounceMessage';
 import type { CatastrophicErrorPanelState } from '../../types/state/panels/CatastrophicErrorPanelState';
 import type { PersistedState } from '../../types/state/PersistedState';
 import type {
-  CustomPanelConfigOptions,
+  DefaultCustomPanelConfigOptions,
   ViewState,
   WorkspaceCustomPanelConfigOptions,
 } from '../../types/instance/apiTypes';
@@ -426,7 +426,7 @@ const viewReducers: Record<string, ViewReducer> = {
 
   [SET_CUSTOM_PANEL_OPTIONS]: (
     state: ViewPartitionState,
-    action: { options: CustomPanelConfigOptions }
+    action: { options: DefaultCustomPanelConfigOptions }
   ) => {
     return {
       ...state,

@@ -198,6 +198,8 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * Carbon AI Chat 6.7.0. Earlier versions of Carbon AI Chat will not work if you pass just a string.
    * @param agentID The ID of the agent who is sending the message. If this is not provided, then the ID of the last
    * agent who joined the conversation will be used.
+   * @returns Rejects with the value a {@link BusEventType.HUMAN_AGENT_PRE_RECEIVE} handler threw, or with a
+   * `TypeError` if a handler changed the message's `id`. The message isn't shown then.
    */
   sendMessageToUser(
     message: MessageResponse | string,
@@ -220,7 +222,13 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
   agentLeftChat(): Promise<void>;
 
   /**
-   * Informs the chat widget that the agent has ended the conversation.
+   * Informs the chat widget that the agent has ended the conversation. The chat fires
+   * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} so handlers can set a payload, but no handler can
+   * stop this end. The chat waits at most 5 seconds in all for those handlers and the
+   * {@link BusEventType.HUMAN_AGENT_PRE_RECEIVE} handlers for the message that says the agent ended
+   * the chat. The time your {@link ServiceDesk.endChat} takes comes out of what the message's
+   * handlers get, and the chat waits at most 5 seconds for that call itself. When the time runs
+   * out, the message shows without their edits, and the chat ends.
    */
   agentEndedChat(): Promise<void>;
 
@@ -283,6 +291,9 @@ export interface ServiceDeskCallback<TPersistedStateType = unknown> {
    * When Carbon AI Chat is reloaded, the data provided here will be returned to the service desk via the
    * ServiceDeskFactoryParameters.persistedState property. This data may also be retrieved by using the
    * {@link persistedState} method.
+   *
+   * In 2.0.0 this state survives a reload only when the host saves `humanAgentState` through
+   * {@link PublicConfig.persistedState}.
    *
    * @param state The state to update.
    * @param mergeWithCurrent Indicates if the new state should be merged into the existing state. If false, then the
@@ -575,7 +586,8 @@ export interface ServiceDesk {
 
   /**
    * Sends a message to the agent in the service desk. Note that the message text may be empty if the user has
-   * selected files to upload and has not chosen to include a message to go along with the files.
+   * selected files to upload and has not chosen to include a message to go along with the files. Changes you make to
+   * `message` aren't stored in the conversation.
    *
    * @param message The message from the user.
    * @param messageID The unique ID of the message assigned by the widget.

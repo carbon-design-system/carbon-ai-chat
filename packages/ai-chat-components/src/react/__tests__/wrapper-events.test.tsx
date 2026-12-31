@@ -133,8 +133,8 @@ const bindings: Binding[] = [
 test.each(bindings)(
   '$tag forwards $name and updates its listener',
   async ({ name, tag, detail, view }) => {
-    const first = jest.fn((_event: Event) => {});
-    const second = jest.fn((_event: Event) => {});
+    const first = vi.fn((_event: Event) => {});
+    const second = vi.fn((_event: Event) => {});
     const { container, rerender } = render(view(first));
     const host = container.querySelector(tag)!;
     expect(host).not.toBeNull();

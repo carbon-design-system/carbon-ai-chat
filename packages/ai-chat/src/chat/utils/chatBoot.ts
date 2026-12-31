@@ -47,7 +47,6 @@ import { OnErrorType } from '../../types/config/ErrorConfig';
 import {
   ChatInstance,
   IncreaseOrDecrease,
-  SendOptions,
 } from '../../types/instance/ChatInstance';
 import {
   AddMessageOptions,
@@ -56,7 +55,6 @@ import {
 import { loadLocale } from '../../sdk/utils/languageUtils';
 import {
   Message,
-  MessageRequest,
   MessageResponse,
   StreamChunk,
 } from '../../types/messaging/Messages';
@@ -74,7 +72,7 @@ import { createMountViewState } from '../state/initialState';
  * the rest of the boot pipeline free from null checks for optional config
  * branches. Callers can override any of these via the incoming partial config.
  */
-export const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
+const DEFAULT_PUBLIC_CONFIG: Partial<PublicConfig> = {
   assistantName: 'watsonx',
   openChatByDefault: false,
   shouldTakeFocusIfOpensAutomatically: true,
@@ -282,11 +280,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
   const instance: ChatInstance = {
     ...conversation,
 
-    send: (message: MessageRequest | string, options?: SendOptions) => {
-      debugLog('Called instance.send', message, options);
-      return instance.messaging.send(message, options);
-    },
-
     doAutoScroll: (options: AutoScrollOptions = {}) => {
       debugLog('Called instance.doAutoScroll', options);
       serviceManager.view.current?.instance.doAutoScroll(options);
@@ -312,7 +305,7 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
 
     updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => {
       consoleWarn(
-        'instance.updateAssistantUnreadIndicatorVisibility is deprecated. Use launcher.showUnreadIndicator to configure this behavior.'
+        'instance.updateAssistantUnreadIndicatorVisibility is deprecated, and 2.0.0 removes it with the built-in launcher. Show the unread state on your own launcher, such as with show-unread-indicator on cds-aichat-launcher.'
       );
       debugLog(
         'Called instance.updateAssistantUnreadIndicatorVisibility',
@@ -368,11 +361,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     input: {
-      updateRawValue: (updater: (previous: string) => string) => {
-        debugLog('Called instance.input.updateRawValue');
-        serviceManager.actions.updateRawInputValue(updater);
-      },
-
       updateStructuredData: (updater) => {
         debugLog('Called instance.input.updateStructuredData');
         serviceManager.actions.updateStructuredData(updater);
@@ -388,8 +376,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         return serviceManager.actions.ensureInputEditor();
       },
     },
-
-    getState: serviceManager.publicStateService.getLive,
 
     writeableElements: createWriteableElements(),
 
@@ -416,14 +402,6 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
     },
 
     customPanels: createCustomPanelManager(serviceManager),
-
-    restartConversation: async () => {
-      debugLog('Called instance.restartConversation');
-      consoleWarn(
-        'instance.restartConversation is deprecated. Use instance.messaging.restartConversation instead.'
-      );
-      return instance.messaging.restartConversation();
-    },
 
     updateIsMessageLoadingCounter(
       direction: IncreaseOrDecrease,
@@ -479,6 +457,11 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
         }
       },
 
+      updateRequest: async (requestID, edit) => {
+        debugLog('Called instance.messaging.updateRequest', requestID, edit);
+        serviceManager.messageCoordinator.updateRequest(requestID, edit);
+      },
+
       ...conversation.messaging,
     },
 
@@ -516,7 +499,9 @@ function createPrebuiltInstance(serviceManager: ServiceManager): ChatInstance {
  * session or opening the default view. Keeps this sequencing in one place so
  * tests and callers can reason about what happens immediately after boot.
  * First, it names the slots an adopted chat missed; see
- * {@link nameSlotsMissedWithoutView}.
+ * {@link nameSlotsMissedWithoutView}. A change that fails, such as one whose
+ * view:pre:change handler throws, leaves the view as it is, as a cancel
+ * would, so the chat still renders.
  */
 export async function performInitialViewChange(serviceManager: ServiceManager) {
   nameSlotsMissedWithoutView(serviceManager);
@@ -530,22 +515,34 @@ export async function performInitialViewChange(serviceManager: ServiceManager) {
     if (openChatByDefault && !wasLoadedFromBrowser) {
       mainWindowOpenReason = MainWindowOpenReason.OPEN_BY_DEFAULT;
     }
-    await serviceManager.actions.changeView(targetViewState, {
-      viewChangeReason: ViewChangeReason.WEB_CHAT_LOADED,
-      mainWindowOpenReason,
-    });
+    await serviceManager.actions
+      .changeView(targetViewState, {
+        viewChangeReason: ViewChangeReason.WEB_CHAT_LOADED,
+        mainWindowOpenReason,
+      })
+      .catch(keepViewAtLoad);
   } else {
     const viewChangeReason = ViewChangeReason.WEB_CHAT_LOADED;
     const tryHydrating = false;
     const forceViewChange = isEqual(targetViewState, VIEW_STATE_ALL_CLOSED);
 
-    await serviceManager.actions.changeView(
-      targetViewState,
-      { viewChangeReason },
-      tryHydrating,
-      forceViewChange
-    );
+    await serviceManager.actions
+      .changeView(
+        targetViewState,
+        { viewChangeReason },
+        tryHydrating,
+        forceViewChange
+      )
+      .catch(keepViewAtLoad);
   }
+}
+
+/**
+ * Ends a failed view change at load without throwing, so boot goes on. The
+ * gate already logged a view:pre:change handler's failure.
+ */
+function keepViewAtLoad(error: unknown) {
+  debugLog('The view change at load failed, so the chat kept its view.', error);
 }
 
 /**
@@ -598,9 +595,10 @@ function nameSlotsMissedWithoutView(serviceManager: ServiceManager) {
  * Fires each missed message's user-defined items with the state it last had.
  * A message leaves the list once its items fired. If this mount is released
  * part way, the rest stay for the next one. The mount is known by its view:
- * the instance stays the same across mounts.
+ * the instance stays the same across mounts. Exported for its unit test,
+ * since a host can't pause a mount part way through the refire.
  */
-async function refireSlotlessResponses(
+export async function refireSlotlessResponses(
   serviceManager: ServiceManager,
   missed: Map<string, MessageState | undefined>
 ) {

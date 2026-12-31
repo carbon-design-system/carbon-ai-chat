@@ -42,6 +42,7 @@ Read that package's `AGENTS.md` before your first edit. Each one routes onward t
 | Commits, sign-off, branches, PR titles, merging, license headers | [conventions.md](references/conventions.md) |
 | Building, testing, linting, or using prettier | [commands.md](references/commands.md) |
 | Reading a pushed PR's CI | [pr-ci.md](references/pr-ci.md) |
+| Writing or changing a test case in either chat package: its scenario, title, helpers, doubles, cleanup, and waits | [writing-tests.md](references/writing-tests.md) |
 | Adding a root-level Node script (`scripts/` vs `tools/`) | [commands.md](references/commands.md#scripts-vs-tools) |
 | Choosing a gate before shipping, and reporting its result | [definition-of-done.md](references/definition-of-done.md) |
 | Measuring a diff before review (PR size, complexity, coupling, smells, size vs precedent) | [measuring.md](references/measuring.md) |

@@ -10,6 +10,7 @@
 import actions from '../../store/actions';
 import { BusEventType } from '../../../types/events/eventBusTypes';
 import { consoleError } from '../../utils/miscUtils';
+import { isEventRequest } from '../../utils/messageUtils';
 import type { PendingMessageRequest } from './pendingRequestTypes';
 import {
   resetStopStreamingButton,
@@ -64,7 +65,7 @@ class TerminationWorkflow {
     if (!this.hasActiveTurn()) {
       return Promise.resolve();
     }
-    return this.stopTurn(this.chatShowsStopButton(), false);
+    return this.stopTurn(this.chatShowsStopButton());
   }
 
   /**
@@ -115,13 +116,15 @@ class TerminationWorkflow {
         messageCoordinator.responseStopped(responseID, generation)
       ),
     ];
-    this.showTurnFailure(target, streamingIDs, generation);
+    const showsFailure = this.showTurnFailure(target, streamingIDs, generation);
     if (ownsLoading) {
       messageCoordinator.messageLoadingManager.end();
     }
     this.settleFailedRequest(target.pending, error.message);
     this.hideStopStreamingButtonIfIdle();
-    messageCoordinator.announceSendFailure();
+    if (showsFailure) {
+      messageCoordinator.announceSendFailure();
+    }
   }
 
   /**
@@ -277,7 +280,7 @@ class TerminationWorkflow {
    * Ends the turn's streams and marks what failed: each response still streaming shows the inline
    * error; a turn with no response marks its request failed, as a failed send does. A silent
    * request has no message to mark, so it gets an inline error message instead, as a failed silent
-   * send does.
+   * send does. Returns whether the failure shows, which an event turn with no response doesn't.
    */
   private showTurnFailure(
     { key, pending }: FailTarget,
@@ -298,8 +301,9 @@ class TerminationWorkflow {
       );
     }
     const request = store.getState().allMessagesByID[key];
+    const hasResponse = turnHasResponse(key, this.turnMessages());
     if (
-      !turnHasResponse(key, this.turnMessages()) &&
+      !hasResponse &&
       request?.history?.error_state !== MessageErrorState.FAILED
     ) {
       store.dispatch(
@@ -309,6 +313,8 @@ class TerminationWorkflow {
         messageCoordinator.addSilentSendError(pending);
       }
     }
+    // An event message never shows, so its failure shows only through a response to it.
+    return !isEventRequest(request) || hasResponse || streamingIDs.length > 0;
   }
 
   /**
@@ -341,17 +347,18 @@ class TerminationWorkflow {
     const chatShowsButton = this.chatShowsStopButton();
     markPending();
     if (chatShowsButton) {
-      return this.stopTurn(true, true);
+      return this.stopTurn(true);
     }
     // A button the host shows for its own work only tells the host.
-    try {
-      await this.serviceManager.fire({ type: BusEventType.STOP_STREAMING });
-    } catch (error) {
-      consoleError('Error stopping stream:', error);
-      this.serviceManager.store.dispatch(
-        actions.setStopStreamingButtonDisabled(false)
-      );
-    }
+    this.notifyStopStreaming();
+  }
+
+  /** Tells handlers the user asked to stop. Nothing waits for them, and their errors are only logged. */
+  private notifyStopStreaming() {
+    this.serviceManager.eventBus.notify(
+      { type: BusEventType.STOP_STREAMING },
+      this.serviceManager.instance
+    );
   }
 
   private chatShowsStopButton() {
@@ -383,27 +390,21 @@ class TerminationWorkflow {
     );
   }
 
-  private stopTurn(chatShowsButton: boolean, fromButton: boolean) {
+  private stopTurn(chatShowsButton: boolean) {
     if (this.stopping && this.isStopTarget(this.stopping.target)) {
       return this.stopping.done;
     }
     const target = this.stopTarget();
-    const done = this.runStop(target, chatShowsButton, fromButton).finally(
-      () => {
-        if (this.stopping?.done === done) {
-          this.stopping = undefined;
-        }
+    const done = this.runStop(target, chatShowsButton).finally(() => {
+      if (this.stopping?.done === done) {
+        this.stopping = undefined;
       }
-    );
+    });
     this.stopping = { target, done };
     return done;
   }
 
-  private async runStop(
-    target: StopTarget,
-    chatShowsButton: boolean,
-    fromButton: boolean
-  ) {
+  private async runStop(target: StopTarget, chatShowsButton: boolean) {
     const { store } = this.serviceManager;
     const enableButton = () => {
       if (chatShowsButton) {
@@ -413,16 +414,7 @@ class TerminationWorkflow {
     if (chatShowsButton) {
       store.dispatch(actions.setStopStreamingButtonDisabled(true));
     }
-    try {
-      await this.serviceManager.fire({ type: BusEventType.STOP_STREAMING });
-    } catch (error) {
-      consoleError('Error stopping stream:', error);
-      // The button keeps its recovery: a failed handler leaves the turn running.
-      if (fromButton) {
-        enableButton();
-        return;
-      }
-    }
+    this.notifyStopStreaming();
     // A handler can end the turn or restart the chat; then the stop has nothing left to cancel.
     if (!this.isStopTarget(target)) {
       return;
@@ -668,11 +660,11 @@ class TerminationWorkflow {
   /**
    * Hides the stop streaming button unless an `upsertMessage` stream is still running.
    *
-   * The chunk flow has always hidden the button on its own `complete_item`, and that
-   * behavior is deliberately preserved — so these call sites must ignore
-   * {@link inboundStreaming} and ask only whether the *other* flow is live. Consulting the
-   * chunk state here would keep the button up past a `complete_item`, which is a different
-   * change than the one this method exists to make.
+   * Its callers end a request or a response: a send that settles or fails, a cancel, a
+   * full response, and a chunk reply's `final_response`. They hid the button
+   * unconditionally before `upsertMessage` existed, so they ignore
+   * {@link inboundStreaming} and ask only whether an upsert stream is live. A chunk reply
+   * keeps its button until its `final_response`, not its first `complete_item`.
    */
   public hideStopStreamingButtonIfNoUpsertStreaming() {
     if (

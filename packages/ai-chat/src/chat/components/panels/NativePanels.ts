@@ -17,7 +17,6 @@ import '@carbon/web-components/es/components/button/index.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
 import { NativeChatView } from '../shared/NativeChatView';
-import type HeaderView from '../header/chat-header';
 import type DisclaimerBody from './native/DisclaimerBody';
 import { renderPanelHeader } from './native/panelHeader';
 import type { AppState } from '../../../types/state/AppState';
@@ -48,6 +47,21 @@ import {
   handleConfirmationOpen,
   handleConfirmationKey,
 } from '../../utils/panelComposition';
+import { chatStore } from '../../services/attachChatView';
+import { watchDefaultPanelTransitions } from '../../services/CustomPanelInstance';
+
+/**
+ * Whether a frame shows an open panel or is drawing one open, from the
+ * classes the panel sets for its drawn state.
+ */
+function isDrawnOpen(frame: HTMLElement): boolean {
+  return (
+    frame.classList.contains('panel--open') ||
+    Array.from(frame.classList).some((name) =>
+      name.startsWith('panel--opening--')
+    )
+  );
+}
 
 const PANEL_PRIORITY: Record<PanelName, number> = {
   error: 100,
@@ -64,13 +78,15 @@ const PANEL_PRIORITY: Record<PanelName, number> = {
 
 /**
  * The test ids the built-in panels carry, so tests and hosts can find them by
- * `PageObjectId`. The same four frames carry them on main.
+ * `PageObjectId`. Main gives the first four frames theirs; the iframe frame's
+ * id is new.
  */
 const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectId>> = {
   error: PageObjectId.CATASTROPHIC_PANEL,
   hydration: PageObjectId.HYDRATING_PANEL,
   custom: PageObjectId.CUSTOM_PANEL,
   disclaimer: PageObjectId.DISCLAIMER_PANEL,
+  iframe: PageObjectId.IFRAME_PANEL,
 };
 
 /** The language pack strings the panels read; the type and selector both derive from it. */
@@ -129,8 +145,6 @@ class NativePanels extends NativeChatView {
   @property({ attribute: false }) inputs?: PanelViewInputs;
   @property({ attribute: false }) callbacks?: PanelCompositionCallbacks;
   @property({ attribute: false }) hosts?: ExtensionHosts;
-  @property({ attribute: false })
-  transformHeaderIcon?: HeaderView['transformIcon'];
   @property({ attribute: false }) onTargetsReady?: () => void;
 
   private language: PanelLanguage;
@@ -149,11 +163,18 @@ class NativePanels extends NativeChatView {
   private releaseOwner?: () => void;
   private requests = new Map<PanelName, PanelContentRequest>();
   private lastDisclaimerButton?: CDSButton;
+  private lastResponseOpen = false;
 
   protected onViewConnected() {
     this.ownerGeneration += 1;
     this.childUpdateError = undefined;
     this.ownerActive = true;
+    this.own(
+      watchDefaultPanelTransitions(
+        this.serviceManager,
+        this.customFrameWillTransition
+      )
+    );
     this.selectStore(
       (state) =>
         Object.fromEntries(
@@ -309,6 +330,7 @@ class NativePanels extends NativeChatView {
     if (!this.ownerActive) {
       return;
     }
+    this.clearResponseClosedWhileCovered();
     const generation = ++this.placementGeneration;
     const owner = this.owner;
     const requests = [...this.requests.values()];
@@ -362,6 +384,73 @@ class NativePanels extends NativeChatView {
 
   private target(name: PanelTargetName) {
     return this.owner?.panelTargetFor(name) ?? nothing;
+  }
+
+  /**
+   * True while a higher panel is open over this one. A covered panel draws no
+   * transition when it opens or closes.
+   */
+  private isCovered(name: PanelName): boolean {
+    return Array.from(
+      this.querySelectorAll<HTMLElement & { open: boolean }>(
+        '[data-panel-name]'
+      )
+    ).some((frame) => {
+      const other = frame.dataset.panelName as PanelName;
+      return (
+        other !== name &&
+        frame.open &&
+        PANEL_PRIORITY[other] > PANEL_PRIORITY[name]
+      );
+    });
+  }
+
+  /**
+   * Whether the custom panel's frame draws a transition for a change to this
+   * open state, so its post event waits for that transition to end. No
+   * transition runs while the chat window is closed, with animation off, or
+   * while another panel covers this one.
+   */
+  private readonly customFrameWillTransition = (open: boolean): boolean => {
+    const frame = this.querySelector<HTMLElement>('[data-panel-name="custom"]');
+    // A covered frame, or one that already shows this state because it never
+    // drew the change before, draws nothing.
+    if (
+      !this.ownerActive ||
+      !this.isConnected ||
+      !frame ||
+      frame.inert ||
+      isDrawnOpen(frame) === open
+    ) {
+      return false;
+    }
+    const { view } = chatStore(this.serviceManager).getState();
+    if (!view.persistedToBrowserStorage.viewState.mainWindow) {
+      return false;
+    }
+    const { animationOnOpen, animationOnClose } = deriveCustomPanelComposition(
+      view.customPanelState.options
+    );
+    if ((open ? animationOnOpen : animationOnClose) === 'none') {
+      return false;
+    }
+    return !this.isCovered('custom');
+  };
+
+  /**
+   * A response panel closed while another covers it gets no `closeend`, so it
+   * clears its content here instead.
+   */
+  private clearResponseClosedWhileCovered() {
+    if (!this.inputs || !this.callbacks) {
+      return;
+    }
+    const { isOpen, localMessageItem } = this.inputs.responsePanelState;
+    const closed = this.lastResponseOpen && !isOpen;
+    this.lastResponseOpen = isOpen;
+    if (closed && localMessageItem && this.isCovered('response')) {
+      this.callbacks.clearResponsePanelContent();
+    }
   }
 
   /** The rendered `cds-aichat-panel` for `name`, if there is one yet. */
@@ -501,10 +590,7 @@ class NativePanels extends NativeChatView {
     const custom = deriveCustomPanelComposition(
       this.inputs.customPanelState.options
     );
-    const customActions = createCustomPanelActions(
-      this.inputs.customPanelState.options,
-      this.callbacks
-    );
+    const customActions = createCustomPanelActions(this.callbacks);
     return this.renderFrame({
       name: 'custom',
       ...custom,
@@ -513,17 +599,6 @@ class NativePanels extends NativeChatView {
       content: html`${
         custom.showPanelHeader
           ? html`<div slot="header">
-              ${
-                custom.isLegacy
-                  ? html`<cds-aichat-header-view
-                      .onClose=${customActions.onClose}
-                      .onRestart=${customActions.onRestart}
-                      .onToggleHomeScreen=${this.callbacks.onToggleHomeScreen}
-                      .isHomeScreenActive=${this.inputs.isHomeScreenActive}
-                      .headerConfigOverride=${custom.headerConfigOverride}
-                      .transformIcon=${this.transformHeaderIcon}></cds-aichat-header-view>`
-                  : nothing
-              }
               <div
                 class=${classMap({ 'cds-aichat--panel-header': true, 'cds-aichat--panel-header--full-width': custom.fullWidth })}>
                 <div class="cds-aichat--panel-header-content">
