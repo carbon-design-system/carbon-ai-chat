@@ -9,6 +9,7 @@
 
 import { ConversationState } from '../../types/state/ConversationState';
 import {
+  HA_BEGIN_TRANSFER,
   HA_END_CHAT,
   HA_SET_HUMAN_AGENT_AVAILABILITY,
   HA_SET_HUMAN_AGENT_JOINED,
@@ -38,6 +39,7 @@ const humanAgentReducers: { [key: string]: ReducerType } = {
     action: { isConnecting: boolean; localMessageID: string }
   ): ConversationState => {
     const { isConnecting, localMessageID } = action;
+    const persisted = state.persistedToBrowserStorage.humanAgentState;
     return {
       ...state,
       humanAgentState: {
@@ -48,10 +50,11 @@ const humanAgentReducers: { [key: string]: ReducerType } = {
       persistedToBrowserStorage: {
         ...state.persistedToBrowserStorage,
         humanAgentState: {
-          ...state.persistedToBrowserStorage.humanAgentState,
-          isSuspended: isConnecting
-            ? state.persistedToBrowserStorage.humanAgentState.isSuspended
-            : false,
+          ...persisted,
+          isSuspended: isConnecting ? persisted.isSuspended : false,
+          // Any stop to connecting ends a transfer. Every such stop is a failed
+          // or cancelled connect; a join clears the flag in its own reducer.
+          isTransferring: isConnecting ? persisted.isTransferring : false,
         },
       },
     };
@@ -128,8 +131,28 @@ const humanAgentReducers: { [key: string]: ReducerType } = {
         humanAgentState: {
           ...state.persistedToBrowserStorage.humanAgentState,
           isConnected: true,
+          isTransferring: false,
           responseUserProfile,
           responseUserProfiles,
+        },
+      },
+    };
+  },
+
+  [HA_BEGIN_TRANSFER]: (
+    state: ConversationState,
+    action: { responseUserProfile?: ResponseUserProfile }
+  ): ConversationState => {
+    const newState = action.responseUserProfile
+      ? humanAgentReducers[HA_SET_HUMAN_AGENT_JOINED](state, action)
+      : state;
+    return {
+      ...newState,
+      persistedToBrowserStorage: {
+        ...newState.persistedToBrowserStorage,
+        humanAgentState: {
+          ...newState.persistedToBrowserStorage.humanAgentState,
+          isTransferring: true,
         },
       },
     };
@@ -279,6 +302,7 @@ const humanAgentReducers: { [key: string]: ReducerType } = {
           ...state.persistedToBrowserStorage.humanAgentState,
           isConnected: false,
           isSuspended: false,
+          isTransferring: false,
           responseUserProfile: null,
         },
       },

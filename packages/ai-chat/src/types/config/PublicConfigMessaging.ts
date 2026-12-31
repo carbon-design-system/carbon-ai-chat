@@ -16,10 +16,15 @@ import { HistoryItem } from '../messaging/History';
 /**
  * Config options for controlling messaging. It has the messaging settings of a conversation with no
  * interface, plus the two settings that control the prebuilt chat's loading indicator and stop button.
+ * It leaves out `deferHistoryLoad`: the prebuilt chat loads history when its main window first opens,
+ * or when you call {@link ChatInstanceMessaging.loadHistory}.
  *
  * @category Config
  */
-export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstance> {
+export interface PublicConfigMessaging extends Omit<
+  ChatSDKConfigMessaging<ChatInstance>,
+  'deferHistoryLoad'
+> {
   /**
    * Indicates if Carbon AI Chat should make a request for the welcome message when a new conversation begins. If this is
    * true, then Carbon AI Chat will start with an empty conversation.
@@ -34,6 +39,10 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * If no response arrives in this window, the chat shows an error and sends an abort signal to
    * {@link PublicConfigMessaging.customSendMessage}. Calling {@link ChatInstanceMessaging.addMessage},
    * {@link ChatInstanceMessaging.addMessageChunk}, or {@link ChatInstanceMessaging.upsertMessage} ends this timeout window.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this setting is removed. Time
+   * the request in your {@link PublicConfigMessaging.customSendMessage} and reject its promise. To switch now, set this
+   * to `0`.
    */
   messageTimeoutSecs?: number;
 
@@ -49,6 +58,8 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send} rejects with
    * an error that names this field.
+   *
+   * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
    */
   customSendMessage?: (
     request: MessageRequest,
@@ -70,6 +81,11 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    * {@link ChatInstanceMessaging.addMessage} or {@link ChatInstanceMessaging.addMessageChunk} being called after this
    * message was sent. If neither of those methods are called with in the window defined here, the loading indicator
    * will be shown.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer shows the loading indicator on its own, and this setting
+   * is removed. Drive the indicator with {@link ChatInstance.updateIsMessageLoadingCounter}, or read
+   * `instance.state.get().status`, which is `'submitted'` while the chat waits for a reply. To switch now, set this
+   * to `0`.
    */
   messageLoadingIndicatorTimeoutSecs?: number;
 
@@ -81,7 +97,9 @@ export interface PublicConfigMessaging extends ChatSDKConfigMessaging<ChatInstan
    *
    * Without it, the two flows reach the same result by their own route.
    * {@link ChatInstanceMessaging.addMessageChunk} shows the button on the first partial
-   * chunk marked `cancellable`. {@link ChatInstanceMessaging.upsertMessage} shows it on
+   * chunk marked `cancellable`, and hides it at the response's
+   * {@link FinalResponseChunk | `final_response` chunk}.
+   * {@link ChatInstanceMessaging.upsertMessage} shows it on
    * the first upsert recorded as {@link MessageState.STREAMING} whose message carries
    * `streaming_metadata.cancellable`, and hides it once that message reaches
    * {@link MessageState.COMPLETE} or {@link MessageState.ERROR}.

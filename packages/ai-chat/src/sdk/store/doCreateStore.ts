@@ -178,6 +178,16 @@ function doCreateStore(
     };
   }
 
+  // Restoring doesn't reconnect a saved transfer with no agent connection, so
+  // nothing would end it.
+  const restored = initialState.persistedToBrowserStorage.humanAgentState;
+  if (!restored.isConnected && restored.isTransferring) {
+    initialState.persistedToBrowserStorage = {
+      ...initialState.persistedToBrowserStorage,
+      humanAgentState: { ...restored, isTransferring: false },
+    };
+  }
+
   const store = createStoreFromReduction(
     reduceWithMessageOwnership,
     initialState

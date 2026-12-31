@@ -126,12 +126,13 @@ function syncStopStreamingButton(
 function resetStopStreamingButton(store: StoreLike) {
   const stopStreamingState =
     store.getState().assistantInputState.stopStreamingButtonState;
+  // Hide first, so public `canStop` never reads `true` between the writes.
+  if (stopStreamingState.isVisible) {
+    store.dispatch(actions.setStopStreamingButtonVisible(false));
+    store.dispatch(actions.setStopStreamingButtonDisabled(false));
+  }
   if (stopStreamingState.isMetadataDisabled) {
     store.dispatch(actions.setStopStreamingButtonMetadataDisabled(false));
-  }
-  if (stopStreamingState.isVisible) {
-    store.dispatch(actions.setStopStreamingButtonDisabled(false));
-    store.dispatch(actions.setStopStreamingButtonVisible(false));
   }
 }
 
@@ -254,7 +255,6 @@ export {
   messageHasDisplayableContent,
   resetStopStreamingButton,
   resolveChunkContext,
-  shouldShowStopStreaming,
   syncStopStreamingButton,
 };
 

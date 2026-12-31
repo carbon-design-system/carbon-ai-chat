@@ -22,6 +22,7 @@ import type { ServiceManager } from '../services/ServiceManager';
 const HUMAN_AGENT_STATE_KEYS = [
   'isConnected',
   'isSuspended',
+  'isTransferring',
   'responseUserProfile',
   'responseUserProfiles',
   'serviceDeskState',
