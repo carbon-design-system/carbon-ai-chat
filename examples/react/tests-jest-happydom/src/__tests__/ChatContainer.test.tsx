@@ -15,8 +15,12 @@
  * selectors, drive the launcher, and observe slot + user_defined render
  * paths -- all without a real browser.
  *
+ * Each mount sets `lifecycle.onUnmount` to `'destroy'`. A removed chat
+ * otherwise keeps running for a few seconds, and the next test's mount
+ * would pick it up.
+ *
  * APIs exercised: ChatContainer, PageObjectId, MessageResponseTypes,
- * messaging.customSendMessage, instance.messaging.addMessage,
+ * lifecycle.onUnmount, messaging.customSendMessage, instance.messaging.addMessage,
  * renderUserDefinedResponse, renderWriteableElements, waitFor.
  *
  * Start reading at: the first describe block; each `it` is independent
@@ -50,6 +54,7 @@ describe('ChatContainer', () => {
     // AI response without hitting a backend or wiring up WebSocket plumbing.
     const { container } = await renderChatContainer(
       <ChatContainer
+        lifecycle={{ onUnmount: 'destroy' }}
         messaging={{
           customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
@@ -83,6 +88,7 @@ describe('ChatContainer', () => {
     // and expose the same shadow-rooted surface users see in production.
     const { container } = await renderChatContainer(
       <ChatContainer
+        lifecycle={{ onUnmount: 'destroy' }}
         messaging={{
           customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
@@ -147,6 +153,7 @@ describe('ChatContainer', () => {
     // slot wiring behaves the same under happy-dom as it does in browsers.
     const { container } = await renderChatContainer(
       <ChatContainer
+        lifecycle={{ onUnmount: 'destroy' }}
         messaging={{
           customSendMessage(_request, _requestOptions, _instance) {
             console.log('customSendMessage');
@@ -181,6 +188,7 @@ describe('ChatContainer', () => {
     // selectors map to real DOM elements inside the custom element's shadow tree.
     const { container } = await renderChatContainer(
       <ChatContainer
+        lifecycle={{ onUnmount: 'destroy' }}
         messaging={{
           customSendMessage(_request, _requestOptions, instance) {
             instance.messaging.addMessage({
@@ -231,6 +239,7 @@ describe('ChatContainer', () => {
 
       const { container } = await renderChatContainer(
         <ChatContainer
+          lifecycle={{ onUnmount: 'destroy' }}
           messaging={{
             customSendMessage(request, _requestOptions, instance) {
               requests.push(request.input.text);

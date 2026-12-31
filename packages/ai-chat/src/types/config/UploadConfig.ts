@@ -77,7 +77,7 @@ export interface UploadConfig extends ChatSDKUploadConfig {
    *   destroyed ({@link ChatInstanceMessaging.restartConversation},
    *   {@link ChatInstanceMessaging.clearConversation},
    *   {@link ChatInstance.destroySession}), or with reason
-   *   {@link CancellationReason.CHAT_REMOVED} if the chat is removed from the page.
+   *   {@link CancellationReason.CHAT_REMOVED} if the chat shuts down after it's removed from the page.
    */
   onFileUpload?: (
     file: File,

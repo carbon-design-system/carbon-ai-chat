@@ -65,17 +65,18 @@ async function sendAndRemount(page) {
   });
   await page.waitForFunction(() => window.hostRenders === 2);
   return page.evaluate(async () => {
-    if (window.hostInstances[0] === window.hostInstances[1]) {
-      throw new Error('A detached remount must create a fresh chat instance.');
+    const remounted = window.hostInstances.at(-1);
+    if (window.hostInstances[0] !== remounted) {
+      throw new Error('A quick remount must keep the chat instance.');
     }
-    await window.hostInstances[1].send('Packed host second mount');
+    await remounted.send('Packed host second mount');
     return {
       renders: window.hostRenders,
       sends: window.hostSends
         .map((message) => message.input?.text)
         .filter((text) => text?.startsWith('Packed host ')),
       requests: window.hostSends.map((message) => message.input?.text),
-      freshInstance: true,
+      sameInstance: true,
     };
   });
 }

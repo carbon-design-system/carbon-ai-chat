@@ -15,6 +15,10 @@
  * `renderWriteableElements` slots authored React nodes into the widget,
  * and that `PageObjectId` selectors resolve inside the shadow tree.
  * Snapshots use the serializer registered by `vitest.setup.ts`.
+ *
+ * Each mount sets `lifecycle.onUnmount` to `'destroy'`. A removed chat
+ * otherwise keeps running for a few seconds, and the next test's mount
+ * would pick it up.
  */
 
 import React from 'react';
@@ -44,6 +48,7 @@ describe('ChatContainer', () => {
     const { container } = await act(() =>
       render(
         <ChatContainer
+          lifecycle={{ onUnmount: 'destroy' }}
           messaging={{
             customSendMessage(_request, _requestOptions, instance) {
               instance.messaging.addMessage({
@@ -80,6 +85,7 @@ describe('ChatContainer', () => {
     const { container } = await act(() =>
       render(
         <ChatContainer
+          lifecycle={{ onUnmount: 'destroy' }}
           messaging={{
             customSendMessage(_request, _requestOptions, instance) {
               instance.messaging.addMessage({
@@ -140,6 +146,7 @@ describe('ChatContainer', () => {
     const { container } = await act(() =>
       render(
         <ChatContainer
+          lifecycle={{ onUnmount: 'destroy' }}
           messaging={{
             customSendMessage(_request, _requestOptions, _instance) {
               console.log('customSendMessage');
@@ -176,6 +183,7 @@ describe('ChatContainer', () => {
     const { container } = await act(() =>
       render(
         <ChatContainer
+          lifecycle={{ onUnmount: 'destroy' }}
           messaging={{
             customSendMessage(_request, _requestOptions, instance) {
               instance.messaging.addMessage({

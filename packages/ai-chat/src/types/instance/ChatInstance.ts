@@ -25,6 +25,12 @@ import type { ChatSDKInstance } from './ChatSDKInstance';
  * that can be used with Carbon AI Chat. It has the members of a conversation with no interface, plus the members that
  * control views, panels, input, focus, and scrolling.
  *
+ * Once the chat shuts down, after it's removed from the page and its grace window runs out, or as
+ * `lifecycle.onUnmount: 'destroy'` ends it, the instance tells you so. A member that returns a promise
+ * rejects with an `Error` that names the member. Any other member does nothing and logs a console error
+ * on its first call. `off`, `state.get()`, `getState()`, an earlier unsubscribe function, and
+ * `writeableElements` keep working.
+ *
  * @category Instance
  */
 export interface ChatInstance
@@ -161,9 +167,9 @@ interface ChatActions {
    * await instance.changeView(ViewType.MAIN_WINDOW);
    * ```
    *
-   * @example Set both views explicitly with a ViewState
+   * @example Close the main window with a partial ViewState
    * ```ts
-   * await instance.changeView({ launcher: false, mainWindow: true });
+   * await instance.changeView({ mainWindow: false });
    * ```
    */
   changeView: (newView: ViewType | Partial<ViewState>) => Promise<void>;
@@ -185,7 +191,8 @@ interface ChatActions {
   updateInputIsDisabled: (isDisabled: boolean) => void;
 
   /**
-   * @deprecated Configure via {@link LauncherConfig.showUnreadIndicator}.
+   * @deprecated Removed in 2.0.0, with the built-in launcher. Show the unread state on your own launcher instead, such as
+   * with `show-unread-indicator` on the `cds-aichat-launcher` component.
    */
   updateAssistantUnreadIndicatorVisibility: (isVisible: boolean) => void;
 
@@ -342,6 +349,11 @@ interface ChatActions {
    *
    * The messages stay in place, and a chat that has loaded doesn't load again. Reopening it calls no
    * {@link PublicConfigMessaging.customLoadHistory}, sends no welcome, and fires no {@link BusEventType.CHAT_READY}.
+   *
+   * @deprecated Removed in 2.0.0. To start over with the same user, call
+   * {@link ChatInstanceMessaging.restartConversation}, which keeps disclaimer acceptance and the launcher and window
+   * state. For a new user, such as on logout, remount the chat with {@link LifecycleConfig.onUnmount} set to
+   * `'destroy'`. That ends a live human agent chat, clears saved session state, and starts a new chat.
    *
    * @param keepOpenState Keeps the main window open or closed as it is, instead of closing it to the launcher.
    *

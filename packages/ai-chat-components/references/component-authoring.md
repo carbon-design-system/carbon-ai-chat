@@ -1,6 +1,6 @@
 # component-authoring.md — `@carbon/ai-chat-components` component structure
 
-Load this when adding, renaming, or restructuring a component — its files, its public API, or its React wrapper. For stories/docs see [storybook.md](storybook.md); for tests see [testing.md](testing.md).
+Load this when adding, renaming, or restructuring a component — its files, its public API, or its React wrapper. For stories/docs see [storybook.md](storybook.md); for tests see [tests.md](tests.md).
 
 ## Directory shape
 
@@ -12,6 +12,9 @@ aichat-component-name/
   aichat-component-name.ts        # pure Lit element class
   aichat-component-name.scss      # co-located styles (imported via lit-scss)
   aichat-component-name-part.ts   # pure child element class
+  __stories__/                    # see storybook.md
+  __tests__/
+    component-name.browser.test.ts  # Vitest browser project
 ```
 
 **A module no single family owns goes in [../src/globals/](../src/globals/), never under `src/components/`: SCSS in `scss/`, any other helper in `utils/`.** Stateful helpers, such as the shared CSS variable sheet, go in `utils/` too. Tests sit in the matching `__tests__/`.
@@ -25,7 +28,7 @@ aichat-component-name/
 
 The build keeps the source layout, so each helper in `utils/` ships under `@carbon/ai-chat-components/es/globals/utils/`. `@carbon/ai-chat` imports some helpers by that path, and moving a file breaks those imports.
 
-Test helpers: [../src/testing/](../src/testing/); ambient types: [../src/typings/](../src/typings/).
+Code shipped for hosts' tests, such as `PageObjectId`: [../src/testing/](../src/testing/); test helpers: [`../src/__tests__/browser/`](../src/__tests__/browser/); ambient types: [../src/typings/](../src/typings/).
 
 ### Registration belongs in the barrel
 

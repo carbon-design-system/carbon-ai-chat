@@ -121,7 +121,7 @@ export class DemoChatInstanceSwitcher extends LitElement {
   accessor chatInstance: ChatInstance | null = null;
 
   /**
-   * Changes on every mount. With reuse on, a remount keeps the same instance,
+   * Changes on every mount. A remount keeps the same instance,
    * so this is what tells the switcher to read the chat again.
    */
   @property({ type: Number })
@@ -491,6 +491,8 @@ export class DemoChatInstanceSwitcher extends LitElement {
 
   private _handleChangeViewLauncher = () => {
     this._withInstance((instance) => {
+      // The demo still shows the built-in launcher, so it sets the deprecated
+      // `launcher` view field to bring it back.
       void instance.changeView?.({ mainWindow: false, launcher: true });
     });
   };

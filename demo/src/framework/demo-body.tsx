@@ -181,7 +181,7 @@ export class DemoBody extends LitElement {
   private reactAppManager: ReactAppManager;
   private chatInstance: ChatInstance | null = null;
   /**
-   * Counts mounts. A chat with reuse on hands every mount the same instance,
+   * Counts mounts. A running chat hands every mount the same instance,
    * so this tells the instance switcher a mount happened.
    */
   private chatMount = 0;

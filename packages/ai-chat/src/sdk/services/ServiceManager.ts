@@ -107,6 +107,14 @@ class ServiceManager {
   readonly view = new ViewConnection();
 
   /**
+   * True for the prebuilt chat, which shows a view whenever a host mounts it.
+   * With no view attached, such as in its grace window, it waits for the
+   * next mount rather than answering for the user. A chat `createChatSDK`
+   * starts has no view to wait for.
+   */
+  waitsForView = false;
+
+  /**
    * The event bus on which events can be fired.
    */
   eventBus: EventBus;
