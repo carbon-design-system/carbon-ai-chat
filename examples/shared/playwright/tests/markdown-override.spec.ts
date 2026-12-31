@@ -54,8 +54,9 @@ test('keeps custom tables, transformed links, and actionable checkboxes', async 
   // The default cds-aichat-table adds a download toolbar; the Carbon table
   // the override renders has none.
   await expect(download).toHaveCount(0);
-  // The default snippet labels this fence "Python — 3 lines"; the override
-  // turns detection off, leaving only the line count.
+  // The default snippet labels this fence "Python — 2 lines". The override
+  // turns detection off, leaving only the line count, and passes on the raw
+  // text, whose last newline counts as a line.
   await expect(panel.getByText('3 lines', { exact: true })).toHaveCount(2);
   const link = page.getByRole('link', {
     name: 'Carbon Design System',
