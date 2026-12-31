@@ -9,11 +9,13 @@
 
 import React from 'react';
 import { act } from '@testing-library/react';
+import { page } from 'vitest/browser';
 
 import {
   ChatInstance,
   MessageResponseTypes,
   PageObjectId,
+  PanelType,
 } from '../../../aiChatEntry';
 import { byTestId, focusHostButton, pause } from '../helpers/contract';
 import { deepAll } from '../helpers/browserPanels';
@@ -22,6 +24,7 @@ import {
   HOSTS,
   focusSetup,
   hasFocus,
+  isVisible,
   openChat,
 } from '../helpers/browserFocus';
 
@@ -60,6 +63,29 @@ async function switchChat(instance: ChatInstance) {
 
 /** Long enough for a late focus request to land. */
 const waitForLateFocus = () => pause(300);
+
+it('moves to the input when a clear closes the workspace with focus in it', async () => {
+  await page.viewport(1400, 800);
+  const instance = await openChat('web-component', 'ltr');
+  document.querySelector<HTMLElement>('cds-aichat-custom-element').style.width =
+    '1300px';
+  const startOver = document.createElement('button');
+  startOver.textContent = 'Start over';
+  startOver.addEventListener('click', () => {
+    void instance.messaging.clearConversation();
+  });
+  instance.writeableElements.workspacePanelElement.append(startOver);
+  await act(async () => {
+    instance.customPanels
+      .getPanel(PanelType.WORKSPACE)
+      .open({ title: 'Workspace' });
+  });
+  await expect.poll(() => isVisible(startOver), FOCUS_WAIT).toBe(true);
+  startOver.focus();
+  expect(hasFocus(startOver)).toBe(true);
+  await act(async () => startOver.click());
+  await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+});
 
 for (const host of HOSTS) {
   describe(`clearConversation focus (${host})`, () => {
@@ -104,7 +130,11 @@ for (const host of HOSTS) {
       const instance = await openChat(host, 'ltr', {
         renderUserDefinedResponse: () => {
           if (host === 'react') {
-            return <button id={USER_DEFINED_BUTTON}>Open</button>;
+            return (
+              <button type="button" id={USER_DEFINED_BUTTON}>
+                Open
+              </button>
+            );
           }
           const button = document.createElement('button');
           button.id = USER_DEFINED_BUTTON;

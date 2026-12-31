@@ -11,10 +11,16 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { chatStore } from '../services/attachChatView';
 import { getDeepActiveElement } from './domUtils';
 
-/** Whether the element renders inside the container, following slots. */
-function rendersWithin(element: Element, container: Element): boolean {
+/**
+ * Whether the element can have focus inside the container: it renders there,
+ * following slots, and isn't in a part that is closing.
+ */
+function isUsableWithin(element: Element, container: Element): boolean {
   let node: Node | null = element;
   while (node && node !== container) {
+    if (node instanceof HTMLElement && node.inert) {
+      return false;
+    }
     node =
       (node instanceof Element && node.assignedSlot) ||
       (node instanceof ShadowRoot ? node.host : node.parentNode);
@@ -24,8 +30,8 @@ function rendersWithin(element: Element, container: Element): boolean {
 
 /**
  * Clearing the conversation leaves focus alone, unless it removes the focused
- * element with the messages. Then this asks for focus, so a keyboard user
- * doesn't start over at the top of the page.
+ * element, with the messages or an open workspace. Then this asks for focus,
+ * so a keyboard user doesn't start over at the top of the page.
  *
  * @returns A function that stops watching.
  */
@@ -47,7 +53,7 @@ function watchClearedFocus(
     // The messages are still in the page while the store notifies.
     const container = getContainer();
     const focused = getDeepActiveElement();
-    if (!focused || !container || !rendersWithin(focused, container)) {
+    if (!focused || !container || !isUsableWithin(focused, container)) {
       return;
     }
     const { loadCount } = hydrationService;
@@ -56,8 +62,9 @@ function watchClearedFocus(
       // slot, so it no longer renders. Not every browser blurs it.
       const active = getDeepActiveElement();
       const isFocusLost =
-        !rendersWithin(focused, container) &&
-        (!active || active === document.body || active === focused);
+        !active ||
+        active === document.body ||
+        (active === focused && !isUsableWithin(focused, container));
       // A restart loads the chat again, which moves focus on its own.
       const wasCleared =
         store.getState().isHydrated && hydrationService.loadCount === loadCount;

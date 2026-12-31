@@ -63,6 +63,16 @@ export class WindowOpenState {
     this.update(this.options);
   }
 
+  /**
+   * Takes a load that finished while the chat was hidden as seen, so showing
+   * the chat again takes no focus.
+   */
+  skipLoad(loadCount: number): void {
+    if (this.wasHydrated) {
+      this.loadCount = loadCount;
+    }
+  }
+
   update(options: WindowOpenStateOptions): void {
     this.options = options;
     if (!this.connected) {

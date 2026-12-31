@@ -433,6 +433,9 @@ export class ShellLifecycle {
     }
     const manager = this.viewState.serviceManager;
     this.releases.push(this.window.subscribe(this.invalidate));
+    if (chatStore(manager).getState().isHydrated) {
+      this.window.skipLoad(manager.hydrationService.loadCount);
+    }
     this.window.connect();
     const trackFocus = () => {
       this.hadComposerFocus = composerHasFocus(manager);
