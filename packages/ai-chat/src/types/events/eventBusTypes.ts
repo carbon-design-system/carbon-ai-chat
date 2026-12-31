@@ -281,7 +281,8 @@ export enum BusEventType {
   STATE_CHANGE = 'state:change',
 
   /**
-   * Fired if the disclaimer is accepted.
+   * Fired if the disclaimer is accepted. The chat waits for every handler to settle before it goes on, so a handler
+   * can record consent first.
    */
   DISCLAIMER_ACCEPTED = 'disclaimerAccepted',
 

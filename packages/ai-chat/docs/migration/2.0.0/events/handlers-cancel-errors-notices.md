@@ -37,6 +37,8 @@ Nothing warns you about these changes. Your code still compiles and runs.
 
 **Notices** are every other event, such as `receive`, `feedback`, and `header:menuClick`. They tell you about something that already happened. The chat calls every handler right away, in the order you added them. It never waits for a Promise a handler returns. A handler that throws or rejects is logged, and the other handlers still run. A notice can't stop, change, or delay what the chat does.
 
+One notice is an exception. After `disclaimerAccepted`, the chat waits for every handler to settle before it goes on, so you can record consent first. A handler that throws or rejects is logged, and the chat still goes on.
+
 **Cleanup the chat must finish** can't be canceled. This includes ending an agent chat when the chat is destroyed. The chat still fires the pre event, so a handler can set its payload, such as `preEndChatPayload`. But the chat ignores `cancel`. It waits at most 5 seconds for all of that event's handlers together, then goes on. A payload set after that is not used.
 
 In 1.x, the chat waited for each handler of almost every event, one at a time. A throw skipped the later handlers of that event, whatever its kind.

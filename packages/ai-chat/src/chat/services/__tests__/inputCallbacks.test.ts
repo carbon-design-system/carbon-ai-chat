@@ -49,7 +49,7 @@ function setup() {
       removePendingUpload: vi.fn(),
     },
     humanAgentService: { sendMessageToAgent: vi.fn() },
-    eventBus: { notify: vi.fn() },
+    eventBus: { notifyAndWait: vi.fn(async () => undefined) },
     instance: {},
   };
   const scroll = vi.fn();
@@ -79,13 +79,13 @@ it('cancels deferred scroll on disconnect and delegates navigation and disclaime
   expect(scroll).toHaveBeenCalledTimes(1);
   await controller.onRestart();
   await controller.onClose();
-  controller.onAcceptDisclaimer();
+  await controller.onAcceptDisclaimer();
   expect(manager.actions.restartConversation).toHaveBeenCalledTimes(1);
   expect(manager.actions.changeView).toHaveBeenCalledWith('launcher', {
     viewChangeReason: 'main_window_minimized',
     mainWindowCloseReason: 'default_minimize',
   });
-  expect(manager.eventBus.notify).toHaveBeenCalledWith(
+  expect(manager.eventBus.notifyAndWait).toHaveBeenCalledWith(
     { type: BusEventType.DISCLAIMER_ACCEPTED },
     manager.instance
   );

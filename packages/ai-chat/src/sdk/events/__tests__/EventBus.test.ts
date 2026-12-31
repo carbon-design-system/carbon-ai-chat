@@ -360,6 +360,41 @@ describe('notify', () => {
   });
 });
 
+describe('notifyAndWait', () => {
+  it('calls every handler right away, and resolves once the last one settles', async () => {
+    let release: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const later = vi.fn();
+    const bus = busWith(() => held, later);
+    let settled = false;
+    const waiting = bus.notifyAndWait(preEvent(), instance).then(() => {
+      settled = true;
+    });
+    expect(later).toHaveBeenCalledTimes(1);
+    await nextTurn();
+    expect(settled).toBe(false);
+    release();
+    await waiting;
+    expect(settled).toBe(true);
+  });
+
+  it('resolves when a handler throws and another rejects, and logs each', async () => {
+    const log = errorLog();
+    const bus = busWith(
+      () => {
+        throw new Error('handler threw');
+      },
+      () => Promise.reject(new Error('handler rejected'))
+    );
+    await expect(
+      bus.notifyAndWait(preEvent(), instance)
+    ).resolves.toBeUndefined();
+    expect(log).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('gateForCleanup', () => {
   beforeEach(() => controlTimeouts());
   afterEach(() => vi.useRealTimers());

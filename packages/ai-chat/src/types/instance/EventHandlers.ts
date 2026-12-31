@@ -27,7 +27,8 @@ import type { ChatInstance } from './ChatInstance';
  * Every other event is a notice, such as {@link BusEventType.FEEDBACK}. It tells you about something that already
  * happened. The chat calls every handler right away, in the order you added them, and never waits for a Promise one
  * returns. So a notice can't stop or delay the chat. If a handler throws or its Promise rejects, the chat logs the
- * error and still calls the others. Catch the error in the handler if you need it.
+ * error and still calls the others. Catch the error in the handler if you need it. One notice is an exception: after
+ * {@link BusEventType.DISCLAIMER_ACCEPTED}, the chat waits for every handler to settle before it goes on.
  *
  * Some cleanup can't be stopped, such as ending an agent chat when the chat is destroyed. A pre event fired during
  * that cleanup still calls its handlers, so they can set its payload. But the chat ignores `cancel` and waits at most

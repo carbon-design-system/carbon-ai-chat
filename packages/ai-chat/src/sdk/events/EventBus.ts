@@ -232,6 +232,25 @@ class EventBus {
    * @param instance The instance passed to the handlers.
    */
   notify<T extends BusEvent>(busEvent: T, instance: ChatInstance) {
+    this.callNoticeHandlers(busEvent, instance);
+  }
+
+  /**
+   * Fires a notice as {@link notify} does, then waits for every handler to settle. For the one notice the chat waits
+   * on, `disclaimerAccepted`. It never rejects, because each failure is logged, and it has no time limit.
+   *
+   * @param busEvent A single event.
+   * @param instance The instance passed to the handlers.
+   */
+  async notifyAndWait<T extends BusEvent>(busEvent: T, instance: ChatInstance) {
+    await Promise.all(this.callNoticeHandlers(busEvent, instance));
+  }
+
+  /** Calls every handler for a notice. Returns a Promise for each handler that returned one; none of them rejects. */
+  private callNoticeHandlers<T extends BusEvent>(
+    busEvent: T,
+    instance: ChatInstance
+  ): Promise<unknown>[] {
     logEvent('Before fire', busEvent);
     const { type } = busEvent;
     const report = (error: unknown) => {
@@ -242,17 +261,19 @@ class EventBus {
     };
     // Copy the array in case it's modified by an event handler.
     const handlersCopy = this.handlersByType.get(type)?.slice() ?? [];
+    const pending: Promise<unknown>[] = [];
     handlersCopy.forEach((handler) => {
       try {
         const result = handler(busEvent, instance);
         if (typeof (result as PromiseLike<unknown>)?.then === 'function') {
-          Promise.resolve(result).catch(report);
+          pending.push(Promise.resolve(result).catch(report));
         }
       } catch (error) {
         report(error);
       }
     });
     logEvent('After fire', busEvent);
+    return pending;
   }
 
   /**
