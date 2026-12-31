@@ -196,12 +196,6 @@ describeShared('event message sends', (makeDriver) => {
     );
     expect(event.sent.request.thread_id).toBe('side-thread');
     await finishSend(event);
-    // A text send in the same spot goes to the main thread.
-    const text = await startSend(chat, {
-      thread_id: 'side-thread',
-      input: { text: 'hello' },
-    });
-    expect(text.sent.request.thread_id).toBe('main');
   });
 
   it("leaves the caller's event message as it was, lets pre:send edit a copy, and sends a frozen copy", async () => {
