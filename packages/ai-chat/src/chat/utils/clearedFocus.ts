@@ -11,10 +11,8 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { chatStore } from '../services/attachChatView';
 import { getDeepActiveElement } from './domUtils';
 
-/** The scroll-to-bottom button goes a moment after the messages do. */
-const REMOVAL_WAIT_MS = 500;
-/** How long before the reset a clear can remove an element. */
-const RECENT_MS = 100;
+/** The scroll-to-bottom button goes about 200 ms after the messages. */
+const REMOVAL_FRAMES = 60;
 
 /** Whether the element renders inside the container, following slots, and isn't inert. */
 function isUsableWithin(element: Element, container: Element): boolean {
@@ -44,47 +42,43 @@ function watchClearedFocus(
 ): () => void {
   const store = chatStore(manager);
   const { hydrationService } = manager;
-  let wasHydrated = store.getState().isHydrated;
-  let focused: Element | null = null;
-  let focusedAt = 0;
+  let wasRestarting = store.getState().isRestarting;
   return store.subscribe(() => {
-    const { isHydrated } = store.getState();
-    const isResetting = wasHydrated && !isHydrated;
-    wasHydrated = isHydrated;
-    // Elements are still in the page while the store notifies. A clear can
-    // remove one just before it resets the chat, such as the stop button.
+    const { isRestarting } = store.getState();
+    const isStarting = isRestarting && !wasRestarting;
+    wasRestarting = isRestarting;
+    // Nothing has been removed yet when a clear starts.
     const container = getContainer();
-    const current = getDeepActiveElement();
-    const now = performance.now();
-    if (current && container && isUsableWithin(current, container)) {
-      focused = current;
-      focusedAt = now;
-    } else if (current !== document.body || now - focusedAt > RECENT_MS) {
-      focused = null;
-    }
-    if (!isResetting || !focused || !container) {
+    const focused = getDeepActiveElement();
+    if (
+      !isStarting ||
+      !focused ||
+      !container ||
+      !isUsableWithin(focused, container)
+    ) {
       return;
     }
-    const cleared = focused;
     const { loadCount } = hydrationService;
-    const deadline = now + REMOVAL_WAIT_MS;
+    let framesLeft = REMOVAL_FRAMES;
     const checkFocus = () => {
-      // A restart loads the chat again, which moves focus on its own.
-      if (
-        !store.getState().isHydrated ||
-        hydrationService.loadCount !== loadCount
-      ) {
-        return;
-      }
+      const state = store.getState();
       const active = getDeepActiveElement();
       // An app's own control stays in the page after a clear, but loses its
       // slot, so it no longer renders. Not every browser blurs it.
-      if (!isUsableWithin(cleared, container)) {
-        if (!active || active === document.body || active === cleared) {
-          requestFocus();
-        }
-      } else if (active === cleared && performance.now() < deadline) {
+      const isRemoved = !isUsableWithin(focused, container);
+      if (
+        state.isRestarting ||
+        (!isRemoved && active === focused && framesLeft-- > 0)
+      ) {
         requestAnimationFrame(checkFocus);
+        return;
+      }
+      // A restart loads the chat again, which moves focus on its own.
+      const wasCleared =
+        state.isHydrated && hydrationService.loadCount === loadCount;
+      const isLost = !active || active === document.body || active === focused;
+      if (isRemoved && wasCleared && isLost) {
+        requestFocus();
       }
     };
     requestAnimationFrame(checkFocus);

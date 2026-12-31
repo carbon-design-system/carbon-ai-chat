@@ -19,6 +19,7 @@ import {
 } from '../../../aiChatEntry';
 import { byTestId, focusHostButton, pause } from '../helpers/contract';
 import { deepAll } from '../helpers/browserPanels';
+import { settle } from '../helpers/browserScroll';
 import {
   FOCUS_WAIT,
   HOSTS,
@@ -112,6 +113,25 @@ for (const host of HOSTS) {
       expect(document.activeElement).toBe(document.body);
     });
 
+    it('stays on the page when a focused message link was blurred before', async () => {
+      const instance = await openChat(host, 'ltr');
+      const text = `Read [the guide](${LINK_URL}).`;
+      await act(() =>
+        instance.messaging.addMessage({
+          output: {
+            generic: [{ response_type: MessageResponseTypes.TEXT, text }],
+          },
+        })
+      );
+      const link = () => deepAll<HTMLElement>(`a[href="${LINK_URL}"]`)[0];
+      await expect.poll(link, FOCUS_WAIT).toBeDefined();
+      link().focus();
+      link().blur();
+      await switchChat(instance);
+      await waitForLateFocus();
+      expect(document.activeElement).toBe(document.body);
+    });
+
     it.each([
       [
         'a link in a message',
@@ -154,27 +174,42 @@ for (const host of HOSTS) {
       await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
     });
 
-    it('moves to the input when it removes the scroll-to-bottom button', async () => {
-      const instance = await openChat(host, 'ltr');
-      const text = Array(80).fill('A line of a long reply.').join('\n\n');
-      await act(() =>
-        instance.messaging.addMessage({
-          output: {
-            generic: [{ response_type: MessageResponseTypes.TEXT, text }],
-          },
-        })
-      );
+    describe('with focus on the scroll-to-bottom button', () => {
       const button = () =>
         deepAll<HTMLElement>('.cds-aichat__scroll-to-bottom-button')[0] ?? null;
-      await pause(300);
-      act(() => instance.doAutoScroll({ scrollToTop: 0 }));
-      await expect.poll(button, FOCUS_WAIT).not.toBeNull();
-      button().focus();
-      expect(hasFocus(button())).toBe(true);
 
-      await switchChat(instance);
-      await expect.poll(button, FOCUS_WAIT).toBeNull();
-      await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+      async function focusButton() {
+        const instance = await openChat(host, 'ltr');
+        const text = Array(80).fill('A line of a long reply.').join('\n\n');
+        await act(() =>
+          instance.messaging.addMessage({
+            output: {
+              generic: [{ response_type: MessageResponseTypes.TEXT, text }],
+            },
+          })
+        );
+        const list = deepAll<HTMLElement>('.cds-aichat--messages__wrapper')[0];
+        await settle(() => [list.scrollTop, list.scrollHeight]);
+        act(() => instance.doAutoScroll({ scrollToTop: 0 }));
+        await expect.poll(button, FOCUS_WAIT).not.toBeNull();
+        button().focus();
+        expect(hasFocus(button())).toBe(true);
+        return instance;
+      }
+
+      it('moves to the input once the button goes', async () => {
+        await switchChat(await focusButton());
+        await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+        expect(button()).toBeNull();
+      });
+
+      it('stays where the user moves it before the button goes', async () => {
+        await switchChat(await focusButton());
+        const outside = focusHostButton();
+        await expect.poll(button, FOCUS_WAIT).toBeNull();
+        await waitForLateFocus();
+        expect(hasFocus(outside)).toBe(true);
+      });
     });
 
     it('moves to the input when it removes the stop button', async () => {
