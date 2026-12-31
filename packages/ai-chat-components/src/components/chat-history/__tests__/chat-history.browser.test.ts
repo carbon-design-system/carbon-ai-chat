@@ -369,6 +369,8 @@ async function afterRepaint() {
 }
 
 describe('history focus after rename', () => {
+  afterEach(() => resetMouse());
+
   async function setup() {
     const host = await fixture(html`
       <div>
@@ -469,7 +471,6 @@ describe('history focus after rename', () => {
     await nextFrame();
     expect(selections).to.equal(0);
     expect(item.rename).to.be.true;
-    await resetMouse();
   });
 
   it.each(['cancel', 'save'])(
@@ -490,7 +491,6 @@ describe('history focus after rename', () => {
       await nextFrame();
       expect(item.rename).to.be.false;
       expect(selections).to.equal(0);
-      await resetMouse();
     }
   );
 
@@ -510,7 +510,6 @@ describe('history focus after rename', () => {
     expect(selections).to.equal(0);
     expect(item.rename).to.be.true;
     expect(input.matches(':focus-within')).to.be.true;
-    await resetMouse();
   });
 
   it('returns focus to the row button after Escape cancels a rename', async () => {
