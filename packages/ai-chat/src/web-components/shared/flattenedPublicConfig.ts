@@ -73,13 +73,6 @@ export const FLATTENED_PUBLIC_CONFIG_FIELDS = [
     options: { type: Boolean, attribute: 'open-chat-by-default' },
   },
   { name: 'disclaimer', options: { type: Object } },
-  {
-    name: 'disableCustomElementMobileEnhancements',
-    options: {
-      type: Boolean,
-      attribute: 'disable-custom-element-mobile-enhancements',
-    },
-  },
   { name: 'debug', options: { type: Boolean } },
   {
     name: 'exposeServiceManagerForTesting',

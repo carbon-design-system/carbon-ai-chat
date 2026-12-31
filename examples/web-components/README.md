@@ -110,6 +110,8 @@ Minimal Lit example of the float / launcher layout: `<cds-aichat>` in a floating
 | `<cds-aichat>` | custom element | Mounts the chat UI in the floating window. |
 | `<cds-aichat-launcher>` | custom element | Opens the chat from the corner of the page. |
 | `chat-float-layout.css` / `chat-launcher-layout.css` | stylesheets | Place the floating window and the launcher. |
+| `chat-phone-layout.css` / `cds-aichat-fullscreen` | stylesheet and class | Fills the screen while the media query matches. |
+| `layout.corners` | property | Squares the corners while the window fills the screen. |
 | `onViewPreChange` | property | Starts the closing animation and holds the close until it ends, so the window keeps its contents. |
 | `onViewChange` | property | Switches the float classes once the chat has opened or closed. |
 | `instance.changeView` | method | Opens the chat from the launcher. |

@@ -225,6 +225,9 @@ async function assertPackageAliases(consumer) {
     [`@carbon/ai-chat/es/${chunk}`]: `es/${chunk}`,
     '@carbon/ai-chat/scss/_chat-theme.scss': 'scss/_chat-theme.scss',
     '@carbon/ai-chat/css/chat-float-layout.css': 'css/chat-float-layout.css',
+    '@carbon/ai-chat/css/chat-phone-layout.css': 'css/chat-phone-layout.css',
+    '@carbon/ai-chat/scss/_chat-phone-layout.scss':
+      'scss/_chat-phone-layout.scss',
   };
   for (const host of [
     'cds-aichat-container',

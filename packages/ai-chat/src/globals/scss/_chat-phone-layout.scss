@@ -1,0 +1,79 @@
+/*
+ *  Copyright IBM Corp. 2026
+ *
+ *  This source code is licensed under the Apache-2.0 license found in the
+ *  LICENSE file in the root directory of this source tree.
+ */
+
+/**
+ * Full-screen layout for Carbon AI Chat on small screens.
+ * Following @carbon/styles component patterns where styles are wrapped in mixins.
+ *
+ * The class fills the viewport, less 2px on each side. Add it to the
+ * cds-aichat host when your page decides the screen is a phone, for example
+ * with a media query. The chat never adds it for you.
+ * Logical properties give automatic RTL support.
+ *
+ * Usage (CSS — pre-compiled, no Sass pipeline needed):
+ * @import "@carbon/ai-chat/css/chat-phone-layout.css";
+ *
+ * Usage (Sass): `@use` alone emits the class.
+ * @use "@carbon/ai-chat/scss/chat-phone-layout";
+ * Including the mixin as well emits the same rules a second time, which is
+ * harmless:
+ * @include chat-phone-layout.fullscreen-positioning;
+ *
+ * Class generated:
+ * - .cds-aichat-fullscreen — fixed, full-viewport window
+ *
+ * The class wins over the float classes (.cds-aichat-float--open) and the
+ * sidebar class (.cds-aichat-sidebar), in any load order. It
+ * ignores the size, position, max and min tokens of both layouts, and reads
+ * only --cds-aichat-z-index. It sets no display or visibility, so
+ * .cds-aichat-float--close and .cds-aichat-sidebar--closed still hide the
+ * window.
+ */
+
+@use '@carbon/ai-chat-components/scss/utilities' as *;
+@use './chat-theme';
+
+// Gap kept between the window and each edge of the viewport.
+$fullscreen-gap: 2px;
+
+@mixin fullscreen-positioning {
+  /* ============================================================================
+     FULLSCREEN - BASE POSITIONING
+     The compound selectors beat the float and sidebar classes, so full screen
+     wins when those classes are also on the element.
+     ============================================================================ */
+
+  .#{$prefix}-aichat-fullscreen,
+  .#{$prefix}-aichat-float--open.#{$prefix}-aichat-fullscreen,
+  .#{$prefix}-aichat-sidebar.#{$prefix}-aichat-fullscreen {
+    position: fixed;
+    z-index: chat-theme.$z-index;
+    block-size: calc(100vh - #{2 * $fullscreen-gap});
+    inline-size: calc(100vw - #{2 * $fullscreen-gap});
+    inset-block-end: auto;
+    inset-block-start: $fullscreen-gap;
+    inset-inline-end: auto;
+    inset-inline-start: $fullscreen-gap;
+    // Percentages resolve against the viewport less any classic scrollbar, so
+    // the window's end edge never sits under one.
+    max-block-size: calc(100% - #{2 * $fullscreen-gap});
+    max-inline-size: calc(100% - #{2 * $fullscreen-gap});
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  @supports (height: 100dvh) {
+    .#{$prefix}-aichat-fullscreen,
+    .#{$prefix}-aichat-float--open.#{$prefix}-aichat-fullscreen,
+    .#{$prefix}-aichat-sidebar.#{$prefix}-aichat-fullscreen {
+      block-size: calc(100dvh - #{2 * $fullscreen-gap});
+      inline-size: calc(100dvw - #{2 * $fullscreen-gap});
+    }
+  }
+}
+
+@include fullscreen-positioning;

@@ -13,10 +13,13 @@
  * Demonstrates: a floating chat window that opens from a launcher button in
  * the corner of the page. `Chat` renders the chat, the shipped float-layout
  * CSS places it, and your app owns the launcher and the open and closed
- * state. This is the canonical reference for the float / launcher chat shape.
+ * state. On a small screen, your app switches the window to full screen.
+ * This is the canonical reference for the float / launcher chat shape.
  *
  * APIs exercised:
  *   - `Chat` from `@carbon/ai-chat`, styled with `chat-float-layout.css`
+ *   - `cds-aichat-fullscreen` from `chat-phone-layout.css`, with
+ *     `layout.corners`, while a media query matches
  *   - `Launcher` from `@carbon/ai-chat-components`, styled with
  *     `chat-launcher-layout.css`
  *   - `onViewPreChange` and `onViewChange` for the close and open animations,
@@ -27,6 +30,7 @@
  */
 
 import '@carbon/ai-chat/css/chat-float-layout.css';
+import '@carbon/ai-chat/css/chat-phone-layout.css';
 import '@carbon/ai-chat/css/chat-launcher-layout.css';
 
 import {
@@ -34,11 +38,12 @@ import {
   BusEventViewPreChange,
   Chat,
   ChatInstance,
+  CornersType,
   PublicConfig,
   ViewType,
 } from '@carbon/ai-chat';
 import Launcher from '@carbon/ai-chat-components/es/react/launcher.js';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { customSendMessage } from './customSendMessage';
@@ -77,8 +82,34 @@ function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Below 500px in either direction, the 380px window doesn't fit, so it fills
+// the screen instead. The query also matches a desktop zoomed to 400%, and a
+// phone turned on its side.
+const FULLSCREEN_QUERY = '(max-width: 499px), (max-height: 499px)';
+
+/** Whether the window should fill the screen, kept current as the viewport changes. */
+function useFullscreen() {
+  const [fullscreen, setFullscreen] = useState(
+    () => window.matchMedia(FULLSCREEN_QUERY).matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia(FULLSCREEN_QUERY);
+    const onChange = () => setFullscreen(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  return fullscreen;
+}
+
 function App() {
   const [phase, setPhase] = useState<FloatPhase>('closed');
+  const fullscreen = useFullscreen();
+  // A full-screen window has square corners. Keep the reference stable so
+  // the chat updates only when the corners change.
+  const layout = useMemo(
+    () => ({ corners: fullscreen ? CornersType.SQUARE : CornersType.ROUND }),
+    [fullscreen]
+  );
   // The launcher renders only after the chat's first render, so a click
   // always finds an instance to open.
   const [instance, setInstance] = useState<ChatInstance | null>(null);
@@ -124,12 +155,15 @@ function App() {
   return (
     <>
       <Chat
-        className={FLOAT_CLASSES[phase]}
+        // `cds-aichat-fullscreen` wins over the float classes, which still
+        // hide the window when it's closed and play the animations.
+        className={`${FLOAT_CLASSES[phase]}${fullscreen ? ' cds-aichat-fullscreen' : ''}`}
         onAfterRender={setInstance}
         onViewPreChange={onViewPreChange}
         onViewChange={onViewChange}
         onAnimationEnd={onAnimationEnd}
         {...config}
+        layout={layout}
       />
       {instance && (
         <Launcher

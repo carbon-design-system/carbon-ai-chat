@@ -23,10 +23,10 @@ import {
   type HostFramework,
 } from '../helpers/browserPanels.js';
 
-// The chat detects a phone once, from the user agent and screen size, when
-// it loads. This file runs in the phone browser instances, which load the
-// page with a phone's user agent and screen, so the chat and the components
-// package both detect a phone, and the layout, viewport and focus are real.
+// This file runs in the phone browser instances, which load the page with a
+// phone's user agent and screen, so the components package detects a phone,
+// and the layout, viewport and focus are real. The page applies the phone
+// layout: the public phone stylesheet and the cds-aichat-fullscreen class.
 
 /** Whether the shell and the input sit inside the visual viewport. */
 function withinViewport(): boolean {
@@ -91,11 +91,10 @@ describe('native shell lifecycle', () => {
 
   for (const framework of ['react', 'web-component'] as HostFramework[]) {
     it(`${framework} mobile shell resizes, retains its DOM through a move, and reopens with usable focus`, async () => {
-      const host = await mountPanelHost(framework, 'float', {
+      const host = await mountPanelHost(framework, 'phone', {
         openChatByDefault: false,
         homescreen: { isOn: false },
         shouldTakeFocusIfOpensAutomatically: true,
-        disableCustomElementMobileEnhancements: false,
         messaging: {
           skipWelcome: true,
           customSendMessage: async (_request, _options, chat) => {
@@ -128,11 +127,10 @@ describe('native shell lifecycle', () => {
       const widget = deep('cds-aichat-shell');
       expect(navigator.userAgent).toMatch(/Android/);
       expect(
-        deep('.cds-aichat--container--render').classList.contains(
-          'cds-aichat--is-phone'
+        deepAll(
+          '.cds-aichat--is-phone, .cds-aichat--is-phone-portrait-mode, .cds-aichat-float--mobile'
         )
-      ).toBe(true);
-      expect(widget.classList.contains('cds-aichat-float--mobile')).toBe(true);
+      ).toHaveLength(0);
       await waitFor(() => expect(withinViewport()).toBe(true));
       const initialHeight = shellHeight();
       await act(async () => {

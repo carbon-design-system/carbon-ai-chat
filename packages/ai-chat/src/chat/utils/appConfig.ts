@@ -17,7 +17,6 @@
 import mergeWith from 'lodash-es/mergeWith.js';
 import { DerivedConfig } from '../../types/state/AppConfig.js';
 import { ThemeState } from '../../types/state/ThemeState.js';
-import { IS_PHONE } from '../../sdk/utils/browserUtils.js';
 import { CornersType } from '../../sdk/utils/constants.js';
 import { deepFreeze } from '../../sdk/utils/lang/objectUtils.js';
 import {
@@ -190,8 +189,8 @@ function normalizeCorners(
 function getThemeCornersType(publicConfig: PublicConfig): ResolvedCornerConfig {
   const layoutState = getLayoutState(publicConfig);
 
-  // If frame is disabled or on phone, force all corners to square
-  if (layoutState.showFrame === false || IS_PHONE) {
+  // If frame is disabled, force all corners to square
+  if (layoutState.showFrame === false) {
     return {
       startStart: CornersType.SQUARE,
       startEnd: CornersType.SQUARE,

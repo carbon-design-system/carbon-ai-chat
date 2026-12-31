@@ -14,11 +14,7 @@
 import { memoizeFunction } from './memoizerUtils.js';
 
 // Device detection — canonical definitions live in @carbon/ai-chat-components
-export {
-  IS_MOBILE,
-  IS_PHONE,
-  IS_PHONE_IN_PORTRAIT_MODE,
-} from '@carbon/ai-chat-components/es/globals/utils/browser-utils.js';
+export { IS_MOBILE } from '@carbon/ai-chat-components/es/globals/utils/browser-utils.js';
 
 function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof navigator !== 'undefined';

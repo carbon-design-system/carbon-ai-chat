@@ -757,9 +757,6 @@ export class DemoApp extends LitElement {
               .onError=${this.config.onError}
               .openChatByDefault=${this.config.openChatByDefault ?? undefined}
               .disclaimer=${this.config.disclaimer}
-              .disableCustomElementMobileEnhancements=${
-                this.config.disableCustomElementMobileEnhancements ?? undefined
-              }
               .debug=${this.config.debug ?? undefined}
               .injectCarbonTheme=${this.config.injectCarbonTheme ?? undefined}
               .aiEnabled=${this.config.aiEnabled ?? undefined}
@@ -799,9 +796,6 @@ export class DemoApp extends LitElement {
               .onError=${this.config.onError}
               .openChatByDefault=${this.config.openChatByDefault ?? undefined}
               .disclaimer=${this.config.disclaimer}
-              .disableCustomElementMobileEnhancements=${
-                this.config.disableCustomElementMobileEnhancements ?? undefined
-              }
               .debug=${this.config.debug ?? undefined}
               .injectCarbonTheme=${this.config.injectCarbonTheme ?? undefined}
               .aiEnabled=${this.config.aiEnabled ?? undefined}
@@ -840,9 +834,6 @@ export class DemoApp extends LitElement {
               .onError=${this.config.onError}
               .openChatByDefault=${this.config.openChatByDefault ?? undefined}
               .disclaimer=${this.config.disclaimer}
-              .disableCustomElementMobileEnhancements=${
-                this.config.disableCustomElementMobileEnhancements ?? undefined
-              }
               .debug=${this.config.debug ?? undefined}
               .injectCarbonTheme=${this.config.injectCarbonTheme ?? undefined}
               .aiEnabled=${this.config.aiEnabled ?? undefined}

@@ -103,7 +103,6 @@ interface FlattenedConfigElement extends Partial<PublicConfig> {}
  * @attr assistant-name
  * @attr debug
  * @attr disclaimer
- * @attr disable-custom-element-mobile-enhancements
  * @attr expose-service-manager-for-testing
  * @attr header
  * @attr hide-avatar

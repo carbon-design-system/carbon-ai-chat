@@ -303,6 +303,17 @@ Code that returns or passes these values still type-checks. Code that reads `rea
 
 Some undocumented implementation fields are now `private`, such as the history toolbar's `_handleNewChatButtonClick`. A subclass that used one fails its type check. Use the element's public properties and events instead.
 
+## IS_PHONE_IN_PORTRAIT_MODE is removed
+
+`es/globals/utils/browser-utils.js` no longer exports `IS_PHONE_IN_PORTRAIT_MODE`. It read the screen size once, at load, so a phone turned on its side kept its first answer. Test the viewport in your page instead, and listen for changes:
+
+```js
+const portraitPhone = window.matchMedia('(max-width: 499px)');
+portraitPhone.addEventListener('change', () => {
+  console.log(portraitPhone.matches);
+});
+```
+
 ## Deprecations at a glance
 
 These are removed or moved in 2.0. None was deprecated in 1.x.
@@ -327,3 +338,4 @@ These are removed or moved in 2.0. None was deprecated in 1.x.
 | `ReactNode` in `LightDomPortalEventDetail.reactNode`, `RenderInLightDomArgs.content`, and the `renderCustomToken` return | `unknown`. Narrow before use | No |
 | Class component as `SuggestionItem.avatar` | A function component or a Carbon icon | No |
 | Undocumented implementation fields | `private`. Use public properties and events | No |
+| `IS_PHONE_IN_PORTRAIT_MODE` in `es/globals/utils/browser-utils.js` | Removed. Use a media query | No |

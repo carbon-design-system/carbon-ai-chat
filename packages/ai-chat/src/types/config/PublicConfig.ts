@@ -67,16 +67,6 @@ export interface PublicConfig extends Omit<
   disclaimer?: DisclaimerPublicConfig;
 
   /**
-   * This value is only used when a custom element is being used to render the widget. By default, a number of
-   * enhancements to the widget are activated on mobile devices which can interfere with a custom element. This
-   * value can be used to disable those enhancements while using a custom element.
-   *
-   * @deprecated Removed in 2.0.0, where the chat adds no phone layout of its own and your page
-   * applies it. Set it to `true` now, and lay out the chat for phones on your page.
-   */
-  disableCustomElementMobileEnhancements?: boolean;
-
-  /**
    * Enables diagnostic console logs for every chat loaded from the same module on the page.
    * In 1.x, logging stays enabled after that chat unmounts. A later chat with `debug: false` does not disable it.
    */
