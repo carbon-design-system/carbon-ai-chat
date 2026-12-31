@@ -10,7 +10,7 @@
 import '../index';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { profileImage } from './story-data';
+import { profileImage, backgroundColors } from './story-data';
 
 export default {
   title: 'Preview/Message item shell/User avatar',
@@ -42,6 +42,11 @@ export const Default = {
       control: 'text',
       description: 'Height as a CSS length, such as 48px. Defaults to 2rem.',
     },
+    backgroundColor: {
+      control: { type: 'select' },
+      description: 'Fills the icon with a background color.',
+      options: backgroundColors,
+    },
   },
   args: {
     name: 'Alice',
@@ -49,6 +54,7 @@ export const Default = {
     label: 'Agent avatar',
     width: '',
     height: '',
+    backgroundColor: '',
   },
   render: (args) => html`
     <cds-aichat-user-avatar
@@ -56,7 +62,8 @@ export const Default = {
       image=${ifDefined(args.image || undefined)}
       label=${ifDefined(args.label || undefined)}
       width=${ifDefined(args.width || undefined)}
-      height=${ifDefined(args.height || undefined)}>
+      height=${ifDefined(args.height || undefined)}
+      background-color=${ifDefined(args.backgroundColor || undefined)}>
     </cds-aichat-user-avatar>
   `,
 };

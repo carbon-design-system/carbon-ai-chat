@@ -15,3 +15,19 @@ export const profileImage = `data:image/svg+xml;utf8,${encodeURIComponent(
     '<path d="M10 64c0-14 10-24 22-24s22 10 22 24z" fill="#ffffff"/>' +
     '</svg>'
 )}`;
+
+// Options for the `background-color` control.
+export const backgroundColors = [
+  'order-1-cyan',
+  'order-2-gray',
+  'order-3-green',
+  'order-4-magenta',
+  'order-5-purple',
+  'order-6-teal',
+  'order-7-cyan',
+  'order-8-gray',
+  'order-9-green',
+  'order-10-magenta',
+  'order-11-purple',
+  'order-12-teal',
+];

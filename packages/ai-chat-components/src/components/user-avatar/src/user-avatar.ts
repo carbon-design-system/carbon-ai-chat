@@ -9,7 +9,9 @@
 
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
+import { classMap } from 'lit/directives/class-map.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
+import User16 from '@carbon/icons/es/user/16.js';
 import UserAvatar32 from '@carbon/icons/es/user--avatar/32.js';
 import { carbonElement } from '../../../globals/decorators/index.js';
 import prefix from '../../../globals/settings.js';
@@ -17,6 +19,26 @@ import commonStyles from '../../../globals/scss/common.scss?lit';
 import styles from './user-avatar.scss?lit';
 
 const blockClass = `${prefix}-user-avatar`;
+
+const BACKGROUND_COLOR_VALUES = [
+  'order-1-cyan',
+  'order-2-gray',
+  'order-3-green',
+  'order-4-magenta',
+  'order-5-purple',
+  'order-6-teal',
+  'order-7-cyan',
+  'order-8-gray',
+  'order-9-green',
+  'order-10-magenta',
+  'order-11-purple',
+  'order-12-teal',
+] as const;
+
+export type UserAvatarBackgroundColor =
+  (typeof BACKGROUND_COLOR_VALUES)[number];
+
+const BACKGROUND_COLORS = new Set<string>(BACKGROUND_COLOR_VALUES);
 
 /**
  * A name made only of characters from U+0020 to U+00FE can use its first
@@ -33,6 +55,8 @@ const INITIAL_PATTERN = /^[\x20-\xFE]+$/;
  *
  * @experimental
  * @element cds-aichat-user-avatar
+ * @slot rendericon - Optional custom icon, such as a 16px icon, that replaces
+ * the default user icon. It shows when there is no image and no usable name.
  */
 @carbonElement(blockClass)
 class CDSAIChatUserAvatar extends LitElement {
@@ -70,6 +94,14 @@ class CDSAIChatUserAvatar extends LitElement {
    */
   @property({ type: String })
   height = '';
+
+  /**
+   * Fills the icon with a background color, one of `order-1-cyan` to
+   * `order-12-teal` such as `order-2-gray`, and draws a 16px icon in the
+   * inverse icon color. It has no effect on the profile image or the initial.
+   */
+  @property({ type: String, reflect: true, attribute: 'background-color' })
+  backgroundColor: UserAvatarBackgroundColor | '' = '';
 
   /** Whether the current `image` failed to load. */
   @state()
@@ -122,15 +154,24 @@ class CDSAIChatUserAvatar extends LitElement {
       </div>`;
     }
 
+    const isFilled = BACKGROUND_COLORS.has(this.backgroundColor);
+    const iconClasses = classMap({
+      [`${blockClass}__icon`]: true,
+      [`${blockClass}__icon--filled`]: isFilled,
+      [`${blockClass}__icon--${this.backgroundColor}`]: isFilled,
+    });
+
     return html`<div
-      class="${blockClass}__icon"
+      class=${iconClasses}
       role=${role}
       aria-label=${label}
       aria-hidden=${hidden}>
-      ${iconLoader(UserAvatar32, {
-        class: `${blockClass}__icon-svg`,
-        'aria-hidden': 'true',
-      })}
+      <slot name="rendericon">
+        ${iconLoader(isFilled ? User16 : UserAvatar32, {
+          class: `${blockClass}__icon-svg`,
+          'aria-hidden': 'true',
+        })}
+      </slot>
     </div>`;
   }
 

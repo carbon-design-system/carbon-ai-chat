@@ -7,7 +7,7 @@
  *  @license
  */
 
-import ChatBot32 from '@carbon/icons/es/chat-bot/32.js';
+import ChatBot16 from '@carbon/icons/es/chat-bot/16.js';
 import CheckmarkFilled16 from '@carbon/icons/es/checkmark--filled/16.js';
 import ReasoningStepsComponent from '@carbon/ai-chat-components/es/react/reasoning-steps.js';
 import ReasoningStepComponent from '@carbon/ai-chat-components/es/react/reasoning-step.js';
@@ -86,7 +86,7 @@ import {
   synthesizeReasoningLocalMessageItem,
 } from '../../sdk/utils/reasoningContent';
 
-const ChatBot = carbonIconToReact(ChatBot32);
+const ChatBot = carbonIconToReact(ChatBot16);
 const CheckmarkFilled = carbonIconToReact(CheckmarkFilled16);
 
 enum MoveFocusType {
@@ -711,13 +711,14 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
           );
         } else {
           avatar = (
-            <div
+            <UserAvatar
               slot="avatar"
-              className="cds-aichat--message__avatar cds-aichat--message__avatar--assistant">
-              <ChatBot
-                aria-label={languagePack.agent_ariaGenericAssistantAvatar}
-              />
-            </div>
+              backgroundColor="order-2-gray"
+              label={languagePack.agent_ariaGenericAssistantAvatar}
+              width="28px"
+              height="28px">
+              <ChatBot slot="rendericon" aria-hidden="true" />
+            </UserAvatar>
           );
         }
       }
