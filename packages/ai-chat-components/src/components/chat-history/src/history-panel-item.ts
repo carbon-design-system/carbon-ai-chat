@@ -394,12 +394,14 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
 
     // Enter and clicks in the rename field and on its buttons don't choose the
     // chat. Saving or cancelling has already ended the rename by now, so check
-    // the path rather than `rename`.
-    const isRenameEvent = composedPath.some(
-      (element) =>
-        element instanceof HTMLElement &&
-        element.localName === `${prefix}-history-panel-item-input`
-    );
+    // the path too. A drag that starts in the field can end on the row itself.
+    const isRenameEvent =
+      this.rename ||
+      composedPath.some(
+        (element) =>
+          element instanceof HTMLElement &&
+          element.localName === `${prefix}-history-panel-item-input`
+      );
     if (isRenameEvent) {
       return;
     }
@@ -441,7 +443,11 @@ class CDSAIChatHistoryPanelItem extends HostListenerMixin(
   private _handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      this._handleClick(event);
+      // Enter held down to save a rename repeats on the row, which has focus by
+      // then.
+      if (!event.repeat) {
+        this._handleClick(event);
+      }
     }
   };
 

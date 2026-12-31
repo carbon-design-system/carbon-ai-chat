@@ -436,6 +436,64 @@ describe('history focus after rename', () => {
     }
   );
 
+  it('ends the rename without choosing the chat when Enter is held down', async () => {
+    const { item } = await setup();
+    let selections = 0;
+    item.addEventListener('history-item-selected', () => selections++);
+    await sendKeys({ down: 'Enter' });
+    await item.updateComplete;
+    await nextFrame();
+    expect(isRowFocused(item)).to.be.true;
+    // The second press without a release is a repeat.
+    await sendKeys({ down: 'Enter' });
+    await sendKeys({ up: 'Enter' });
+    expect(selections).to.equal(0);
+  });
+
+  it('keeps renaming when a drag from the field ends on the row', async () => {
+    const { item, input } = await setup();
+    let selections = 0;
+    item.addEventListener('history-item-selected', () => selections++);
+    const field = input
+      .shadowRoot!.querySelector('input')!
+      .getBoundingClientRect();
+    const x = Math.round(field.left + field.width / 2);
+    const middle = Math.round(field.top + field.height / 2);
+    const edge = Math.round(item.getBoundingClientRect().bottom) - 1;
+    expect(document.elementFromPoint(x, edge)).to.equal(item);
+    await sendMouse({ type: 'move', position: [x, middle] });
+    await sendMouse({ type: 'down' });
+    await sendMouse({ type: 'move', position: [x, edge] });
+    await sendMouse({ type: 'up' });
+    await item.updateComplete;
+    await nextFrame();
+    expect(selections).to.equal(0);
+    expect(item.rename).to.be.true;
+    await resetMouse();
+  });
+
+  it.each(['cancel', 'save'])(
+    'ends the rename without choosing the chat on a click on %s',
+    async (action) => {
+      const { item, input } = await setup();
+      let selections = 0;
+      item.addEventListener('history-item-selected', () => selections++);
+      await sendKeys({ press: 'X' });
+      const { left, top, width, height } = input
+        .shadowRoot!.querySelector(`.rename-action--${action}`)!
+        .getBoundingClientRect();
+      await sendMouse({
+        type: 'click',
+        position: [Math.round(left + width / 2), Math.round(top + height / 2)],
+      });
+      await item.updateComplete;
+      await nextFrame();
+      expect(item.rename).to.be.false;
+      expect(selections).to.equal(0);
+      await resetMouse();
+    }
+  );
+
   it('keeps renaming when the user clicks in the field', async () => {
     const { item, input } = await setup();
     let selections = 0;
