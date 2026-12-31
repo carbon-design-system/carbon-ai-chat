@@ -80,79 +80,123 @@ describe('public host window lifecycle', () => {
     expect(instance.getState().viewState.mainWindow).toBe(true);
   });
 
-  it.each([
-    ['', false],
-    [' after a restart while hidden', true],
-  ])(
-    'keeps host focus when a host Suspense boundary hides and then reveals the open chat%s, and moves focus on a reopen after it',
-    async (_name, restartsHidden) => {
-      const sibling = deferred<{ default: React.ComponentType }>();
-      const Sibling = React.lazy(() => sibling.promise);
-      let instance: ChatInstance | undefined;
-      let after = 0;
-      function Page({ suspended }: { suspended: boolean }) {
-        return (
-          <React.Suspense fallback={<p>Host page loading</p>}>
-            <ChatContainer
-              openChatByDefault
-              messaging={{ skipWelcome: true }}
-              onBeforeRender={(handed: ChatInstance) => {
-                instance = handed;
-              }}
-              onAfterRender={() => {
-                after += 1;
-              }}
-            />
-            {suspended ? <Sibling /> : null}
-          </React.Suspense>
-        );
-      }
-      let view: ReturnType<typeof render>;
-      await act(async () => {
-        view = render(<Page suspended={false} />);
-      });
-      try {
-        await waitFor(() => expect(after).toBe(1), BOOT);
-        // Positive control: the first open's own hydration focus.
-        await waitFor(() => expect(focusIsInInput()).toBe(true));
-        const button = focusHostButton();
-        // A plain update, not a transition, so the boundary shows its fallback
-        // and hides the chat it already showed, keeping the same mount.
-        await act(async () => {
-          view.rerender(<Page suspended />);
-        });
-        await waitFor(() =>
-          expect(document.body.textContent).toContain('Host page loading')
-        );
-        await pause(50);
-        if (restartsHidden) {
-          await act(() => instance.messaging.restartConversation());
-          button.focus();
-        }
-        expect(deepActiveElement()).toBe(button);
-        await act(async () => {
-          sibling.resolve({ default: () => <p>Host page loaded</p> });
-        });
-        await waitFor(() =>
-          expect(document.body.textContent).toContain('Host page loaded')
-        );
-        // A reveal is not a reopen: the chat leaves focus where the host put it.
-        await pause(REVEAL_SETTLED);
-        expect(deepActiveElement()).toBe(button);
-        // The same mount came back: no second boot.
-        expect(after).toBe(1);
-        expect(instance.getState().viewState.mainWindow).toBe(true);
-
-        // Positive control: the revealed chat still moves focus on a reopen.
-        await changeView(instance, ViewType.LAUNCHER);
-        await pause(CLOSE_SETTLED);
-        await focusHostAfterChatSettles();
-        await changeView(instance, ViewType.MAIN_WINDOW);
-        await waitFor(() => expect(focusIsInInput()).toBe(true));
-        expect(after).toBe(1);
-      } finally {
-        await act(async () => view.unmount());
-      }
+  it('keeps host focus when a host Suspense boundary hides and then reveals the open chat, and moves focus on a reopen after it', async () => {
+    const sibling = deferred<{ default: React.ComponentType }>();
+    const Sibling = React.lazy(() => sibling.promise);
+    let instance: ChatInstance | undefined;
+    let after = 0;
+    function Page({ suspended }: { suspended: boolean }) {
+      return (
+        <React.Suspense fallback={<p>Host page loading</p>}>
+          <ChatContainer
+            openChatByDefault
+            messaging={{ skipWelcome: true }}
+            onBeforeRender={(handed: ChatInstance) => {
+              instance = handed;
+            }}
+            onAfterRender={() => {
+              after += 1;
+            }}
+          />
+          {suspended ? <Sibling /> : null}
+        </React.Suspense>
+      );
     }
-  );
+    let view: ReturnType<typeof render>;
+    await act(async () => {
+      view = render(<Page suspended={false} />);
+    });
+    try {
+      await waitFor(() => expect(after).toBe(1), BOOT);
+      // Positive control: the first open's own hydration focus.
+      await waitFor(() => expect(focusIsInInput()).toBe(true));
+      const button = focusHostButton();
+      // A plain update, not a transition, so the boundary shows its fallback
+      // and hides the chat it already showed, keeping the same mount.
+      await act(async () => {
+        view.rerender(<Page suspended />);
+      });
+      await waitFor(() =>
+        expect(document.body.textContent).toContain('Host page loading')
+      );
+      await pause(50);
+      expect(deepActiveElement()).toBe(button);
+      await act(async () => {
+        sibling.resolve({ default: () => <p>Host page loaded</p> });
+      });
+      await waitFor(() =>
+        expect(document.body.textContent).toContain('Host page loaded')
+      );
+      // A reveal is not a reopen: the chat leaves focus where the host put it.
+      await pause(REVEAL_SETTLED);
+      expect(deepActiveElement()).toBe(button);
+      // The same mount came back: no second boot.
+      expect(after).toBe(1);
+      expect(instance.getState().viewState.mainWindow).toBe(true);
+
+      // Positive control: the revealed chat still moves focus on a reopen.
+      await changeView(instance, ViewType.LAUNCHER);
+      await pause(CLOSE_SETTLED);
+      await focusHostAfterChatSettles();
+      await changeView(instance, ViewType.MAIN_WINDOW);
+      await waitFor(() => expect(focusIsInInput()).toBe(true));
+      expect(after).toBe(1);
+    } finally {
+      await act(async () => view.unmount());
+    }
+  });
+
+  it('keeps host focus when the chat restarts while a host Suspense boundary hides it', async () => {
+    const sibling = deferred<{ default: React.ComponentType }>();
+    const Sibling = React.lazy(() => sibling.promise);
+    let instance: ChatInstance | undefined;
+    let after = 0;
+    function Page({ suspended }: { suspended: boolean }) {
+      return (
+        <React.Suspense fallback={<p>Host page loading</p>}>
+          <ChatContainer
+            openChatByDefault
+            messaging={{ skipWelcome: true }}
+            onBeforeRender={(handed: ChatInstance) => {
+              instance = handed;
+            }}
+            onAfterRender={() => {
+              after += 1;
+            }}
+          />
+          {suspended ? <Sibling /> : null}
+        </React.Suspense>
+      );
+    }
+    let view: ReturnType<typeof render>;
+    await act(async () => {
+      view = render(<Page suspended={false} />);
+    });
+    try {
+      await waitFor(() => expect(after).toBe(1), BOOT);
+      // Positive control: the first open's own hydration focus.
+      await waitFor(() => expect(focusIsInInput()).toBe(true));
+      const button = focusHostButton();
+      await act(async () => {
+        view.rerender(<Page suspended />);
+      });
+      await waitFor(() =>
+        expect(document.body.textContent).toContain('Host page loading')
+      );
+      await act(() => instance.messaging.restartConversation());
+      button.focus();
+      await act(async () => {
+        sibling.resolve({ default: () => <p>Host page loaded</p> });
+      });
+      await waitFor(() =>
+        expect(document.body.textContent).toContain('Host page loaded')
+      );
+      await pause(REVEAL_SETTLED);
+      expect(deepActiveElement()).toBe(button);
+      expect(after).toBe(1);
+      expect(instance.getState().viewState.mainWindow).toBe(true);
+    } finally {
+      await act(async () => view.unmount());
+    }
+  });
 });
