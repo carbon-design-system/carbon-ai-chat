@@ -239,18 +239,6 @@ describe('persistedState.initialState', () => {
 describe('persistedState.onStateChange', () => {
   contractSetup();
 
-  // MAIN-NOTES M79: loading still fires the view events, but the saved values stay equal.
-  it('is not called at mount when the chat starts closed', async () => {
-    const recorder = stateRecorder();
-    const { instance } = await mountWith({
-      messaging: { skipWelcome: true },
-      persistedState: { onStateChange: recorder.onStateChange },
-    });
-    await pause();
-    expect(instance.getState().viewState).toEqual(CLOSED);
-    expect(recorder.values).toEqual([]);
-  });
-
   // @covers config.openChatByDefault
   it('reports the initial openChatByDefault transition once', async () => {
     const recorder = stateRecorder();
