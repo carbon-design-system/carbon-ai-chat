@@ -92,6 +92,10 @@ class OutboundMessageCoordinator {
    */
   private addErrorMessage() {
     const { store } = this.serviceManager;
+    // A chat with no interface writes no transcript text; the request's error state reports the failure.
+    if (!this.serviceManager.writesNotes) {
+      return;
+    }
     const errorMessage = store.getState().languagePack.errors_singleMessage;
     const { originalMessage, localMessage } = this.outgoing.prepareInlineError(
       errorMessage,
@@ -270,6 +274,10 @@ class OutboundMessageCoordinator {
    * Creates a system message to indicate cancellation.
    */
   createCancellationSystemMessage() {
+    // A chat with no interface writes no transcript text; the request's `cancelled` flag reports it.
+    if (!this.serviceManager.writesNotes) {
+      return;
+    }
     const { languagePack } = this.serviceManager.store.getState();
 
     const systemMessage = this.outgoing.prepareCancellation(
@@ -294,7 +302,8 @@ class OutboundMessageCoordinator {
   }
 
   /**
-   * Settles a canceled request and adds a notice if its response has not streamed.
+   * Settles a canceled request and adds a notice if its response has not streamed. A request with no reply yet
+   * is marked `cancelled`.
    */
   resolveCancelledMessage(pendingRequest: PendingMessageRequest) {
     const { sendMessagePromise, message } = pendingRequest;
@@ -303,15 +312,30 @@ class OutboundMessageCoordinator {
 
     const { store, messageCoordinator } = this.serviceManager;
     // Stop settles native streams before this runs, but retains their state and owner.
-    const hasStreamedResponse = Object.keys(
+    const ownedResponseIDs = Object.keys(
       store.getState().allMessagesByID
-    ).some(
-      (id) =>
-        messageCoordinator.getIncomingState(id) === MessageState.STREAMING &&
-        messageCoordinator.isResponseOwnedByRequest(id, message.id)
+    ).filter((id) =>
+      messageCoordinator.isResponseOwnedByRequest(id, message.id)
+    );
+    const hasStreamedResponse = ownedResponseIDs.some(
+      (id) => messageCoordinator.getIncomingState(id) === MessageState.STREAMING
     );
     if (!hasStreamedResponse) {
-      this.createCancellationSystemMessage();
+      // A restart cancels its requests after it starts the new generation, so compare with this one.
+      const generation = messageCoordinator.currentGeneration;
+      if (!ownedResponseIDs.length && !message.history?.silent) {
+        // The transcript holds a request that `pre:send` renamed under its original ID.
+        store.dispatch(
+          actions.mergeMessageHistory(
+            messageCoordinator.requestKey(message.id),
+            { cancelled: true }
+          )
+        );
+      }
+      // A listener on the flag's publish can restart the chat; a note then would outlive the wipe.
+      if (messageCoordinator.isCurrent(generation)) {
+        this.createCancellationSystemMessage();
+      }
     }
 
     if (
