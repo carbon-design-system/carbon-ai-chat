@@ -55,11 +55,11 @@
 }
 
 .cds-aichat--file-uploads-gradient-wrapper--overflow:dir(ltr)::after {
-  @include gradient-bg(90deg, theme.$background);
+  @include gradient-bg(90deg, theme.$chat-prompt-background);
 }
 
 .cds-aichat--file-uploads-gradient-wrapper--overflow:dir(rtl)::after {
-  @include gradient-bg(270deg, theme.$background);
+  @include gradient-bg(270deg, theme.$chat-prompt-background);
 }
 
 .cds-aichat--file-uploads-container {
