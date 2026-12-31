@@ -355,7 +355,7 @@
   .#{$cds-prefix}--side-nav__link-subtitle {
     @include type.type-style('label-01');
 
-    color: theme.$text-secondary;
+    color: theme.$text-placeholder;
     padding-block-start: layout.$spacing-01;
   }
 }
