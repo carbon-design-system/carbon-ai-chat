@@ -132,7 +132,7 @@ function onBeforeRender(instance: ChatInstance) {
 
 The event can fire more than once for the same item, so check before you do something that must happen only once:
 
-- **Restored messages.** The event fires again for each silent item in the history you load, whether through `customLoadHistory` or {@link ChatInstanceMessaging.insertHistory | insertHistory}. The example skips those by message ID, so store each message with its `id`.
+- **Restored messages.** The event fires again for each silent item in the history you load, whether through `customLoadHistory` or {@link ChatInstanceMessaging.insertHistory | insertHistory}. The example records the IDs of the messages that `customLoadHistory` returns and skips those. If you also call `insertHistory`, add its message IDs to `restoredIDs` before the call. Store each message with its `id`.
 - **Updates.** Each {@link ChatInstanceMessaging.upsertMessage | upsertMessage} call fires it for every item in the message. The example waits for the `COMPLETE` state. If you update a message after that, also keep track of the items you've handled.
 
 With {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}, each chunk fires {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | chunk:userDefinedResponse}, also with no `slot`. The `userDefinedResponse` event follows when the final response arrives. Set `silent` in every chunk of the item, because the chat checks each chunk on its own.
