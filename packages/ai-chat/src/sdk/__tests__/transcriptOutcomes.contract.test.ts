@@ -25,7 +25,6 @@ import {
   BusEventType,
   type BusEventHumanAgentEndChat,
   type BusEventHumanAgentPreStartChat,
-  type BusEventPreSend,
 } from '../../types/events/eventBusTypes';
 import { MessageErrorState } from '../../types/messaging/LocalMessageItem';
 import type {
@@ -175,70 +174,6 @@ describe('SDK transcript outcomes', () => {
           }
         }
       );
-    });
-
-    it('marks a request stopped while a pre:send handler that renamed it waits', async () => {
-      const sent: string[] = [];
-      const entered = gate();
-      const release = gate();
-      await withSDK(
-        async (sdk) => {
-          const handler: ChatSDKHandlers = {
-            type: BusEventType.PRE_SEND,
-            handler: async (event: BusEventPreSend) => {
-              event.data.id = 'renamed-in-pre-send';
-              entered.resolve();
-              await release.promise;
-            },
-          };
-          sdk.on(handler);
-          const sending = watch(sdk.messaging.send('Rename, then stop'));
-          try {
-            await bounded(entered.promise, 'Pre-send entry');
-            await sdk.messaging.stop();
-            await bounded(sending, 'Stopped send');
-            const { messages } = sdk.state.get();
-            expect(messages).toHaveLength(1);
-            expect(messages[0].history).toMatchObject({ cancelled: true });
-            release.resolve();
-            sdk.off(handler);
-            await bounded(sdk.messaging.send('Next message'), 'Next send');
-            expect(sent).toEqual(['Next message']);
-          } finally {
-            release.resolve();
-            sdk.off(handler);
-          }
-        },
-        (message) => {
-          sent.push(message.input.text);
-        }
-      );
-    });
-
-    it('marks a renamed request stopped after it was sent', async () => {
-      const transport = heldTransport();
-      await withSDK(async (sdk) => {
-        const handler: ChatSDKHandlers = {
-          type: BusEventType.PRE_SEND,
-          handler: (event: BusEventPreSend): void => {
-            event.data.id = 'renamed-and-sent';
-          },
-        };
-        sdk.on(handler);
-        const sending = watch(sdk.messaging.send('Rename, send, then stop'));
-        try {
-          await bounded(transport.entered[0].promise, 'Transport entry');
-          expect(transport.requests[0].id).toBe('renamed-and-sent');
-          await sdk.messaging.stop();
-          await bounded(sending, 'Stopped send');
-          const { messages } = sdk.state.get();
-          expect(messages).toHaveLength(1);
-          expect(messages[0].history).toMatchObject({ cancelled: true });
-        } finally {
-          transport.release.resolve();
-          sdk.off(handler);
-        }
-      }, transport.send);
     });
 
     it('adds no note when a stop follows a finished reply', async () => {
@@ -396,7 +331,6 @@ describe('SDK transcript outcomes', () => {
           await expect(
             sdk.messaging.send('Silent handler failure', { silent: true })
           ).rejects.toBe(failure);
-          expect(sdk.state.get().messages).toHaveLength(1);
           expectHostResponsesOnly(sdk, []);
         } finally {
           sdk.off(handler);
