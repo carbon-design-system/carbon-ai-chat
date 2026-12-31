@@ -10,7 +10,7 @@
 import enLanguagePackData from '../../languages/en.json';
 
 /**
- * The raw strings used for {@link PublicConfig.strings}. Presented in ICU format.
+ * The raw strings used for {@link ChatUIConfig.strings}. Presented in ICU format.
  *
  * @category Config
  */

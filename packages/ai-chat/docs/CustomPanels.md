@@ -10,11 +10,11 @@ Open an overlay panel with your own content at any time — for pre-chat forms, 
 
 Open a panel from an event, a `user_defined` response, or an action a user takes on your website.
 
-Decide whether the panel acts as a secondary view that users can dismiss quickly, or a primary interface that temporarily takes over the chat. When {@link DefaultCustomPanelConfigOptions.hideBackButton | hideBackButton} is `false` (the default), the main chat header stays visible and the panel gets its own header with a back button and title. Use this mode when a user drills into more detail or can dismiss the panel.
+Decide whether the panel acts as a secondary view that users can dismiss quickly, or a primary interface that temporarily takes over the chat. When {@link DefaultCustomPanelOpenOptions.hideBackButton | hideBackButton} is `false` (the default), the main chat header stays visible and the panel gets its own header with a back button and title. Use this mode when a user drills into more detail or can dismiss the panel.
 
 When you set `hideBackButton` to `true`, your panel does not get a secondary header, so use this mode when the user must complete an action to continue.
 
-Control custom panels through {@link ChatInstance.customPanels | customPanels}. Use {@link CustomPanels.getPanel | getPanel} with a {@link PanelType} to get the default panel, then call {@link CustomPanelInstance.open | open} and {@link CustomPanelInstance.close | close} as needed. The default panel overlays the chat content window, and {@link DefaultCustomPanelConfigOptions | its configuration options} describe what you can set.
+Control custom panels through {@link ChatUIInstance.customPanels | customPanels}. Use {@link ChatUIInstanceCustomPanels.getPanel | getPanel} with a {@link PanelType} to get the default panel, then call {@link CustomPanelInstance.open | open} and {@link CustomPanelInstance.close | close} as needed. The default panel overlays the chat content window, and {@link DefaultCustomPanelOpenOptions | its configuration options} describe what you can set.
 
 Example:
 
@@ -74,5 +74,5 @@ See [Rounded corners](./Layout.md#rounded-corners).
 
 - [Slots](./WriteableElements.md) — the {@link WriteableElementName.CUSTOM_PANEL_ELEMENT | custom panel slot} a panel renders through.
 - [Layout](./Layout.md) — corner-rounding tokens `data-rounded` uses.
-- [Using with React](./React.md) — get the {@link ChatInstance} in a React app.
-- [Using as a Web component](./WebComponent.md) — get the {@link ChatInstance} with the web component.
+- [Using with React](./React.md) — get the {@link ChatUIInstance} in a React app.
+- [Using as a Web component](./WebComponent.md) — get the {@link ChatUIInstance} with the web component.

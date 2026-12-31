@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   IFrameItem,
   MessageResponseTypes,
@@ -18,7 +18,7 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 
 import { sendResponse } from './sendResponse';
 
-function doIFrame(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doIFrame(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   return sendResponse(instance, {
     id: uuid(),
     request_id: requestID,

@@ -4,15 +4,15 @@ title: Adding messages (legacy)
 
 ## Overview
 
-Stream a response onto the screen as your assistant produces it with {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}. The examples below call `instance.messaging`, so you need a {@link ChatInstance} first — get one from the `onBeforeRender` prop. It uses three chunk types ({@link StreamChunk | StreamChunk}) to build and finish a message response step by step:
+Stream a response onto the screen as your assistant produces it with {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk}. The examples below call `instance.messaging`, so you need a {@link ChatUIInstance} first — get one from the `onBeforeRender` prop. It uses three chunk types ({@link StreamChunk | StreamChunk}) to build and finish a message response step by step:
 
 - **Partial item chunks** — step-by-step updates to one item.
 - **Complete item chunks** — finalize one item while others keep streaming.
 - **Final response chunks** — the authoritative final state for the whole message.
 
-For a one-shot, non-streaming insert, use {@link ChatInstanceMessaging.addMessage | addMessage} instead; your assistant can return either format and switch between them.
+For a one-shot, non-streaming insert, use {@link ChatUIInstanceMessaging.addMessage | addMessage} instead; your assistant can return either format and switch between them.
 
-> **Note:** `addMessageChunk` and `addMessage` are the legacy flow. They're fully supported and not deprecated, and there are no plans to remove them. For new work, especially more complex UI, use {@link ChatInstanceMessaging.upsertMessage | upsertMessage}. One method inserts or updates a message by ID through an updater function, covering streaming, regenerate, post-stream corrections, and optimistic updates. Nothing stops you from mixing the two flows, but it isn't recommended or fully tested. See [Adding messages](./UpsertMessage.md).
+> **Note:** `addMessageChunk` and `addMessage` are the legacy flow. They're fully supported and not deprecated, and there are no plans to remove them. For new work, especially more complex UI, use {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage}. One method inserts or updates a message by ID through an updater function, covering streaming, regenerate, post-stream corrections, and optimistic updates. Nothing stops you from mixing the two flows, but it isn't recommended or fully tested. See [Adding messages](./UpsertMessage.md).
 
 [Message format](./MessageFormat.md) documents the item and response shapes used below.
 
@@ -20,7 +20,7 @@ For a one-shot, non-streaming insert, use {@link ChatInstanceMessaging.addMessag
 
 To drop replies from before a restart or clear, include the outgoing {@link MessageRequest.id | request ID} on every chunk. Set `streaming_metadata.request_id` on partial and complete item chunks. Set {@link MessageResponse.request_id | request_id} inside `final_response` on the final chunk. The response ID still identifies the reply; the request ID identifies the request it answers.
 
-Use the request passed to {@link PublicConfigMessaging.customSendMessage | customSendMessage}, shown as `request` below. Omitted or unknown request IDs do not provide this protection. See [Ignore replies from before a restart](./CustomServer.md#ignore-replies-from-before-a-restart) for a complete send callback and the ID rules.
+Use the request passed to {@link ChatUIMessagingConfig.customSendMessage | customSendMessage}, shown as `request` below. Omitted or unknown request IDs do not provide this protection. See [Ignore replies from before a restart](./CustomServer.md#ignore-replies-from-before-a-restart) for a complete send callback and the ID rules.
 
 ## Partial item chunks
 
@@ -68,7 +68,7 @@ Only some response types draw before the final response chunk arrives. These typ
 
 The chat holds every other type, such as `card`, `button`, `grid`, and `carousel`. It draws one when the final response chunk arrives. If the item began with a partial item chunk, it draws sooner, when the item's complete item chunk arrives. A `grid` or `carousel` always waits for the final response chunk. Nothing fails, and you don't need to change your chunks.
 
-If a type must draw as it arrives, use {@link ChatInstanceMessaging.upsertMessage | upsertMessage} instead. It draws every response type on each update. See [Adding messages](./UpsertMessage.md).
+If a type must draw as it arrives, use {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage} instead. It draws every response type on each update. See [Adding messages](./UpsertMessage.md).
 
 ## Complete item chunks
 

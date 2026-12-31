@@ -19,22 +19,22 @@
  * clock, so no assertion touches them.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('opens the excess inventory workspace from its preview card', async ({
   page,
 }) => {
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await panel
     .getByRole('button', { name: 'Excess Inventory', exact: true })
     .click();

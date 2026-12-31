@@ -20,10 +20,10 @@ import type {
 } from '../config/ServiceDeskConfig';
 
 /**
- * The current phase of conversation work, exposed as `status` on {@link PublicChatState}.
+ * The current phase of conversation work, exposed as `status` on {@link ChatUIState}.
  *
  * - `loading`: the chat itself is loading history and the welcome. Calls to
- *   {@link ChatInstance.updateIsChatLoadingCounter} don't set it.
+ *   {@link ChatUIInstance.updateIsChatLoadingCounter} don't set it.
  * - `submitted`: a send is waiting for its first associated response.
  * - `streaming`: a response is active, or its sender is still pending after a response arrives.
  *   This includes the gap after the response completes and before the sender settles.
@@ -32,7 +32,7 @@ import type {
  *
  * Failure takes precedence over loading, and loading takes precedence over turn activity.
  * The failure behind `error` is in {@link ChatState.error}. An error status does not
- * guarantee a {@link PublicConfig.onError} call.
+ * guarantee a {@link ChatConfig.onError} call.
  *
  * @category Instance
  * @category SDK
@@ -157,7 +157,7 @@ export interface MessageItem {
  * @category Instance
  * @category SDK
  */
-export type PublicChatHumanAgentState = Readonly<
+export type HumanAgentState = Readonly<
   PersistedHumanAgentState & {
     /** Indicates if Carbon AI Chat is attempting to connect to an agent. */
     isConnecting: boolean;
@@ -165,7 +165,7 @@ export type PublicChatHumanAgentState = Readonly<
     /**
      * `true` from the moment the user accepts a service desk's request to share their screen until
      * the share ends: the service desk ends it, the user clicks the prebuilt chat's "stop sharing"
-     * button, you call {@link ChatInstanceServiceDeskActions.stopScreenShare}, or the conversation
+     * button, you call {@link ChatInstanceServiceDesk.stopScreenShare}, or the conversation
      * with the agent ends. It's never saved, so a reload starts it as `false`. A chat that was
      * removed keeps its last state, so it can still read `true`.
      *
@@ -208,12 +208,13 @@ export type PublicChatHumanAgentState = Readonly<
 >;
 
 /**
- * The state a conversation has with no interface: its messages, how the current turn is going,
- * and the human agent connection. {@link PublicChatState} extends it with the state the prebuilt
- * chat keeps for its views, input, and panels.
+ * The state the prebuilt chat and a conversation with no interface share: the messages, how the
+ * current turn is going, and the human agent connection. {@link ChatUIState} extends it with the
+ * state the prebuilt chat keeps for its views, input, and panels.
  *
- * In the prebuilt chat, read it through {@link ChatInstance.state}.
+ * In the prebuilt chat, read it through {@link ChatUIInstance.state}.
  *
+ * @category Instance
  * @category SDK
  */
 export interface ChatState {
@@ -249,7 +250,7 @@ export interface ChatState {
    * send, a restart, a history load, or {@link ChatInstanceMessaging.clearError} clears it, and
    * so does a human agent's send that the service desk confirms late.
    *
-   * It has the same fields as the object {@link PublicConfig.onError} gets for that failure,
+   * It has the same fields as the object {@link ChatConfig.onError} gets for that failure,
    * with `messageID` naming the failed request when the error belongs to a turn. A failure the
    * chat doesn't report to `onError`, such as a human agent's send timing out or a turn you fail
    * with `failTurn`, still sets it.
@@ -296,7 +297,7 @@ export interface ChatState {
   /**
    * Current human agent state.
    */
-  readonly humanAgent: PublicChatHumanAgentState;
+  readonly humanAgent: HumanAgentState;
 
   /**
    * The message id of the currently active response. The "active response" is the latest response that has been
@@ -308,11 +309,12 @@ export interface ChatState {
 }
 
 /**
- * Reads and observes immutable state snapshots of a conversation. `S` is the state there is to read:
- * a conversation with no interface reads {@link ChatState}, and {@link ChatInstance} reads the wider
- * {@link PublicChatState}.
+ * Reads and observes immutable state snapshots of a chat, in the prebuilt chat and in a
+ * conversation with no interface. `S` is the state there is to read: {@link ChatInstance} reads
+ * {@link ChatState}, and {@link ChatUIInstance} reads the wider {@link ChatUIState}.
  *
  * @typeParam S The state snapshot this reads.
+ * @category Instance
  * @category SDK
  */
 export interface ChatStateAccess<S extends ChatState = ChatState> {
@@ -328,7 +330,8 @@ export interface ChatStateAccess<S extends ChatState = ChatState> {
   get(): S;
 
   /**
-   * Calls a listener after public state changes. The returned function stops this subscription.
+   * Calls a listener after public state changes. One call may cover several changes, so read the current
+   * state with {@link ChatStateAccess.get} inside it. The returned function stops this subscription.
    *
    * @example Subscribe to state changes
    * ```ts
@@ -342,12 +345,13 @@ export interface ChatStateAccess<S extends ChatState = ChatState> {
   subscribe(listener: () => void): () => void;
 
   /**
-   * Calls a listener when the selected value changes. The comparison uses `Object.is` by default.
-   * The listener is not called with the current value; read it with `state.get()`.
+   * Calls a listener after the selected value changes. The comparison uses `Object.is` by default.
+   * The listener isn't called when you subscribe; read the current value with `state.get()`.
    *
    * @typeParam Selected The selected value.
    * @param selector Selects a value from the current public state.
-   * @param listener Receives each changed selected value.
+   * @param listener Receives the selected value after it changes. A value that changes and changes back before the
+   *   listener runs isn't reported.
    * @param options Options for comparing selected values.
    * @param options.isEqual Returns `true` when two selected values are equal.
    * @returns A function that stops this selection.

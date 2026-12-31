@@ -16,7 +16,7 @@ Your renderer receives the accumulated {@link RenderCustomMessageFooterState | f
 
 - The {@link GenericItem | message item} the footer attaches to, for reading message content.
 - The full {@link MessageResponse | message response} the item belongs to.
-- The {@link ChatInstance | chat instance}, so the footer can call its methods.
+- The {@link ChatUIInstance | chat instance}, so the footer can call its methods.
 - The `additionalData` object your backend attached to the message.
 
 ## Rendering a footer

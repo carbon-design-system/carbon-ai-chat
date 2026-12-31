@@ -15,14 +15,14 @@
  * exercised end-to-end without a backend.
  *
  * APIs exercised:
- *   - `MessageRequest` / `CustomSendMessageOptions` / `ChatInstance`
+ *   - `MessageRequest` / `CustomSendMessageOptions` / `ChatUIInstance`
  *   - `instance.messaging.addMessage` with `MessageResponseTypes.TEXT`
  *
  * Start reading at: the `customSendMessage` function below.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -38,7 +38,7 @@ const WELCOME_TEXT =
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const text = request.input.text?.trim();
 

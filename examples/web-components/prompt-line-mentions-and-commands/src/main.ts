@@ -19,9 +19,9 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.mention` + `PublicConfig.input.command`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.input.mention` + `ChatUIConfig.input.command`
  *   - `mention.onSelect` / `mention.onRemove` (and the command equivalents)
  *
  * Start reading at: the `Demo` element below.
@@ -30,8 +30,8 @@
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
 import {
-  type ChatInstance,
-  type PublicConfig,
+  type ChatUIInstance,
+  type ChatUIConfig,
   type SuggestionItem,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
@@ -50,13 +50,13 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 
-  get config(): PublicConfig {
+  get config(): ChatUIConfig {
     return {
       messaging: { customSendMessage },
       layout: {

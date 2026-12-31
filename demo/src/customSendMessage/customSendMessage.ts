@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
 } from '@carbon/ai-chat';
@@ -21,7 +21,7 @@ import { RESPONSE_MAP } from './responseMap';
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   if (request.input.message_type !== 'event') {
     // If the message contains file attachments, echo back the file metadata

@@ -9,7 +9,7 @@
 
 import {
   ButtonItemType,
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
   WidthOptions,
@@ -20,7 +20,7 @@ import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 
 import { sendResponse } from './sendResponse';
 
-function doCard(instance: ChatInstance, requestID?: MessageRequest['id']) {
+function doCard(instance: ChatUIInstance, requestID?: MessageRequest['id']) {
   return sendResponse(instance, {
     id: uuid(),
     request_id: requestID,

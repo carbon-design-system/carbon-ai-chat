@@ -17,22 +17,22 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.messaging.customLoadHistory`
- *   - `ChatInstance.messaging.clearConversation` / `insertHistory`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
+ *   - `ChatUIInstance.messaging.clearConversation` / `insertHistory`
  *
  * Start reading at: `injectHistory()` and the `Demo` element below.
  */
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIInstance, type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { customLoadHistory } from './customLoadHistory';
 import { customSendMessage } from './customSendMessage';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Routes outbound messages to a local mock back-end so the example runs
     // without any server dependency.
@@ -70,9 +70,9 @@ export class Demo extends LitElement {
   `;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 

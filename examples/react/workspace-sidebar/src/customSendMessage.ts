@@ -29,7 +29,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -40,7 +40,7 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 /**
  * Sends the inventory type selection options to the user.
  */
-function sendInventoryOptions(instance: ChatInstance) {
+function sendInventoryOptions(instance: ChatUIInstance) {
   // addMessage in response to free-text input: surface the canonical option list so the rest of the demo is reachable from any prompt.
   instance.messaging.addMessage({
     output: {
@@ -73,7 +73,7 @@ function sendInventoryOptions(instance: ChatInstance) {
 /**
  * Sends the excess inventory response with a preview card that opens the workspace panel.
  */
-function sendExcessInventoryResponse(instance: ChatInstance) {
+function sendExcessInventoryResponse(instance: ChatUIInstance) {
   // addMessage in response to the "Excess Inventory" option: emits a PREVIEW_CARD whose maximize gesture will route to the inventory_report workspace.
   instance.messaging.addMessage({
     output: {
@@ -100,7 +100,7 @@ function sendExcessInventoryResponse(instance: ChatInstance) {
 /**
  * Sends the current inventory response with a simple text message.
  */
-function sendCurrentInventoryResponse(instance: ChatInstance) {
+function sendCurrentInventoryResponse(instance: ChatUIInstance) {
   // addMessage in response to the "Current Inventory" option: emits a PREVIEW_CARD whose maximize gesture will route to the inventory_status workspace.
   instance.messaging.addMessage({
     output: {
@@ -127,7 +127,7 @@ function sendCurrentInventoryResponse(instance: ChatInstance) {
 /**
  * Sends the outstanding orders response with a user-defined card that has a toolbar and maximize action.
  */
-function sendOutstandingOrdersResponse(instance: ChatInstance) {
+function sendOutstandingOrdersResponse(instance: ChatUIInstance) {
   // addMessage in response to the "Outstanding Orders" option: emits a USER_DEFINED card so the host can render its own toolbar and maximize affordance.
   instance.messaging.addMessage({
     output: {
@@ -156,7 +156,7 @@ function sendOutstandingOrdersResponse(instance: ChatInstance) {
 async function customSendMessage(
   request: MessageRequest,
   requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const userInput = request.input.text?.trim();
 

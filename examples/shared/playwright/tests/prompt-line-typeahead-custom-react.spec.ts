@@ -18,18 +18,18 @@
  * the list while keeping the draft and focus.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('keyboard selection fills the editor before explicit send', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   const first = page.getByRole('option', {
     name: /What is Carbon Design System/,
   });
@@ -44,7 +44,7 @@ test('keyboard selection fills the editor before explicit send', async ({
   await expect(first).toHaveAttribute('aria-selected', 'true');
   await input.press('Enter');
   await expect(input).toHaveText('What is Carbon Design System?');
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(
     panel.getByText('What is Carbon Design System?', { exact: true })
   ).toHaveCount(0);
@@ -60,7 +60,7 @@ test('keyboard selection fills the editor before explicit send', async ({
 test('navigation clamps, queries reset, and Escape preserves editing', async ({
   page,
 }) => {
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await input.fill('carbon');
   const first = page.getByRole('option', {
     name: /What is Carbon Design System/,

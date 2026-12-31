@@ -112,6 +112,7 @@ function getRollupConfig() {
         sourceMap: true,
       }),
       typescript({
+        tsconfig: path.resolve('tsconfig.build.json'),
         noEmitOnError: true,
         declaration: false,
         compilerOptions: {

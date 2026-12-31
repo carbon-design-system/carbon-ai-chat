@@ -20,8 +20,8 @@
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Hosts the chat with float layout classes. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config. |
-| `ChatInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender` and used to change views. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config. |
+| `ChatUIInstance` | `@carbon/ai-chat` type | Captured via `onAfterRender` and used to change views. |
 | `BusEventViewChange` | `@carbon/ai-chat` type | Event payload for `onViewChange`. |
 | `ViewType` | `@carbon/ai-chat` enum | `MAIN_WINDOW` passed to `changeView`. |
 | `ChatButton` | `@carbon/ai-chat-components` React wrapper | Custom launcher button. |

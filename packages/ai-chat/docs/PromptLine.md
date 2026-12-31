@@ -4,12 +4,12 @@ title: Prompt line
 
 ## Overview
 
-The prompt line is the input area at the bottom of the chat. The user writes and sends messages there. You set it up with {@link PublicConfig.input} and an {@link InputConfig}. The same setup drives the input on the [home screen](./Homescreen.md).
+The prompt line is the input area at the bottom of the chat. The user writes and sends messages there. You set it up with {@link ChatUIConfig.input} and an {@link InputConfig}. The same setup drives the input on the [home screen](./Homescreen.md).
 
 ```ts
-import type { PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIConfig } from '@carbon/ai-chat';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   input: {
     maxInputCharacters: 4000,
     starters: [{ id: 'status', label: "What's my order status?" }],
@@ -17,21 +17,21 @@ const config: PublicConfig = {
 };
 ```
 
-> **Note**: The prompt line public surface is stable. Breaking changes follow semver. This includes the Tiptap-backed parts, {@link InputConfig.tiptap | tiptap} and {@link ChatInstanceInput.getEditor | getEditor}. Their types come from Tiptap, and the supported range is `@tiptap/core` `^3.22.5`.
+> **Note**: The prompt line public surface is stable. Breaking changes follow semver. This includes the Tiptap-backed parts, {@link InputConfig.tiptap | tiptap} and {@link ChatUIInstanceInput.getEditor | getEditor}. Their types come from Tiptap, and the supported range is `@tiptap/core` `^3.22.5`.
 
 ## Replace the prompt line
 
-Use {@link WriteableElementName.CUSTOM_PROMPT_LINE} when your application needs to own the whole composer. Supply it through React's `renderWriteableElements` or put content in `slot="customPromptLine"` on the web component. You can also append to the node in {@link ChatInstance.writeableElements}. Content enables the replacement; no config flag or `onBeforeRender` callback is needed. You can add or remove content after startup.
+Use {@link WriteableElementName.CUSTOM_PROMPT_LINE} when your application needs to own the whole composer. Supply it through React's `renderWriteableElements` or put content in `slot="customPromptLine"` on the web component. You can also append to the node in {@link ChatUIInstance.writeableElements}. Content enables the replacement; no config flag or `onBeforeRender` callback is needed. You can add or remove content after startup.
 
 See [Slots](./WriteableElements.md#custom-prompt-line-custom_prompt_line) for visibility and nearby slots. Complete examples: [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/custom-prompt-line) and [web components](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/custom-prompt-line).
 
 ### Send from your composer
 
-Send through {@link ChatInstanceMessaging.send | messaging.send} with your text and any `input.structured_data`. Keep your own draft. While custom content exists, sends do not consume the built-in draft, pending structured data, or completed attachments. Removing your content restores those values. Selection and undo history are not retained.
+Send through {@link ChatUIInstanceMessaging.send | messaging.send} with your text and any `input.structured_data`. Keep your own draft. While custom content exists, sends do not consume the built-in draft, pending structured data, or completed attachments. Removing your content restores those values. Selection and undo history are not retained.
 
 Your application owns the input label, keyboard behavior, limits and their announcements, errors, busy state, and send button. The chat still announces incoming messages. Use a labeled, focusable control so chat focus actions can reach your composer. If it has no focusable control, those actions leave focus where it is.
 
-Watch {@link BusEventType.STATE_CHANGE} and read {@link ChatInstance.getState} for loading and hydration counters, human-agent state, and `input.hasInFlightUploads`. Combine those fields with your own busy state to gate sending. Public state does not expose every built-in read-only, disabled, or stop-streaming state. Your controls must enforce your application's rules; they cannot mirror all built-in lockouts through public state alone.
+Watch {@link BusEventType.STATE_CHANGE} and read {@link ChatUIInstance.getState} for loading and hydration counters, human-agent state, and `input.hasInFlightUploads`. Combine those fields with your own busy state to gate sending. Public state does not expose every built-in read-only, disabled, or stop-streaming state. Your controls must enforce your application's rules; they cannot mirror all built-in lockouts through public state alone.
 
 The public send method targets assistant messaging. The examples send text to an assistant and do not supply service-desk routing or a stop-streaming control.
 
@@ -45,33 +45,33 @@ Your uploads do not affect `input.hasInFlightUploads`. That flag tracks widget u
 
 While custom content exists, even when hidden, the input API cannot edit your composer:
 
-| Method                                        | Result                |
-| --------------------------------------------- | --------------------- |
-| {@link ChatInstanceInput.getEditor            | getEditor}            | Rejects with `Input is not currently rendered`; does not load Tiptap.            |
-| {@link ChatInstanceInput.updateContent        | updateContent}        | Rejects with `Input content is host-owned while CUSTOM_PROMPT_LINE has content.` |
-| {@link ChatInstanceInput.updateRawValue       | updateRawValue}       | Throws the same host-owned-content error.                                        |
-| {@link ChatInstanceInput.updateStructuredData | updateStructuredData} | Throws the same host-owned-content error.                                        |
+| Method                                          | Result                |
+| ----------------------------------------------- | --------------------- |
+| {@link ChatUIInstanceInput.getEditor            | getEditor}            | Rejects with `Input is not currently rendered`; does not load Tiptap.            |
+| {@link ChatUIInstanceInput.updateContent        | updateContent}        | Rejects with `Input content is host-owned while CUSTOM_PROMPT_LINE has content.` |
+| {@link ChatUIInstanceInput.updateRawValue       | updateRawValue}       | Throws the same host-owned-content error.                                        |
+| {@link ChatUIInstanceInput.updateStructuredData | updateStructuredData} | Throws the same host-owned-content error.                                        |
 
 Failed writes do not call your updater or queue a value. Without custom content, the existing input API rules apply. `getState().input` describes the built-in input, not your text, focus, attachments, or errors.
 
 ## Visibility, disabled states, and errors
 
-Hide the input with {@link InputConfig.isVisible | isVisible}. Make it read-only with {@link InputConfig.isDisabled | isDisabled}. That is the narrow form of {@link PublicConfig.isReadonly | isReadonly}, which freezes the whole chat. {@link InputConfig.isSendDisabled | isSendDisabled} gates only the send button and the Enter key. The editor stays editable. A {@link ChatInstanceMessaging.send | messaging.send} call from your code is never gated. To show the stop streaming button for work that outlives a request, set {@link InputConfig.showStopStreamingButton | showStopStreamingButton}; see [Server communication](./CustomServer.md#show-the-button-for-work-outside-a-request). To show a message in the prompt line, set {@link InputConfig.error | error}. It takes a title, an optional description, and an optional collapsible flag.
+Hide the input with {@link InputConfig.isVisible | isVisible}. Make it read-only with {@link InputConfig.isDisabled | isDisabled}. That is the narrow form of {@link ChatUIConfig.isReadonly | isReadonly}, which freezes the whole chat. {@link InputConfig.isSendDisabled | isSendDisabled} gates only the send button and the Enter key. The editor stays editable. A {@link ChatUIInstanceMessaging.send | messaging.send} call from your code is never gated. To show the stop streaming button for work that outlives a request, set {@link InputConfig.showStopStreamingButton | showStopStreamingButton}; see [Server communication](./CustomServer.md#show-the-button-for-work-outside-a-request). To show a message in the prompt line, set {@link InputConfig.error | error}. It takes a title, an optional description, and an optional collapsible flag.
 
-> **Note**: {@link ChatInstance.updateInputFieldVisibility | updateInputFieldVisibility} and {@link ChatInstance.updateInputIsDisabled | updateInputIsDisabled} are deprecated. Use {@link InputConfig.isVisible | isVisible} and {@link InputConfig.isDisabled | isDisabled} instead.
+> **Note**: {@link ChatUIInstance.updateInputFieldVisibility | updateInputFieldVisibility} and {@link ChatUIInstance.updateInputIsDisabled | updateInputIsDisabled} are deprecated. Use {@link InputConfig.isVisible | isVisible} and {@link InputConfig.isDisabled | isDisabled} instead.
 
 ## Placeholder and character limit
 
-There is no placeholder field. The placeholder is the `input_placeholder` string. You set it with {@link PublicConfig.strings | strings} (see {@link LanguagePack}). The rest of the `input_*` strings label the send, upload, and action buttons. {@link InputConfig.maxInputCharacters | maxInputCharacters} caps the input length. It defaults to 10000.
+There is no placeholder field. The placeholder is the `input_placeholder` string. You set it with {@link ChatUIConfig.strings | strings} (see {@link LanguagePack}). The rest of the `input_*` strings label the send, upload, and action buttons. {@link InputConfig.maxInputCharacters | maxInputCharacters} caps the input length. It defaults to 10000.
 
 ## Mentions and commands
 
-{@link InputConfig.mention | mention} is an `@`-style trigger. {@link InputConfig.command | command} is a `/`-style trigger. Each one takes a {@link TriggerSuggestionConfig}. That config sets the `trigger` character and an optional `triggerPosition`. It also shares the {@link BaseSuggestionConfig} fields used by every suggestion surface. `items` is a static array or an async function of the query. The other shared fields are `minQueryLength` and `onSelect`. Picking an item inserts a token chip. The chip is built from a {@link SuggestionItem}. `onRemove` mirrors `onSelect` when a chip is deleted. `showTriggerInChip` keeps or drops the trigger character. `renderCustomToken` swaps in your own chip **in the composer only**. To render a custom chip in the sent message bubble, supply {@link ChatContainerProps.renderUserDefinedInputNode | renderUserDefinedInputNode} in React. On the web component, set the same property to a {@link WCRenderUserDefinedInputNode}. Check `node.type` for `'mention'` or `'command'`. Return `null` for types you don't own and the default chip shows through. Pair a pick with {@link ChatInstanceInput.updateStructuredData | updateStructuredData}. Then the picked values ride along with the message.
+{@link InputConfig.mention | mention} is an `@`-style trigger. {@link InputConfig.command | command} is a `/`-style trigger. Each one takes a {@link TriggerSuggestionConfig}. That config sets the `trigger` character and an optional `triggerPosition`. It also shares the {@link BaseSuggestionConfig} fields used by every suggestion surface. `items` is a static array or an async function of the query. The other shared fields are `minQueryLength` and `onSelect`. Picking an item inserts a token chip. The chip is built from a {@link SuggestionItem}. `onRemove` mirrors `onSelect` when a chip is deleted. `showTriggerInChip` keeps or drops the trigger character. `renderCustomToken` swaps in your own chip **in the composer only**. To render a custom chip in the sent message bubble, supply {@link ChatContainerProps.renderUserDefinedInputNode | renderUserDefinedInputNode} in React. On the web component, set the same property to a {@link WCRenderUserDefinedInputNode}. Check `node.type` for `'mention'` or `'command'`. Return `null` for types you don't own and the default chip shows through. Pair a pick with {@link ChatUIInstanceInput.updateStructuredData | updateStructuredData}. Then the picked values ride along with the message.
 
 ```ts
-import type { PublicConfig } from '@carbon/ai-chat';
+import type { ChatUIConfig } from '@carbon/ai-chat';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   input: {
     mention: {
       trigger: '@',
@@ -107,13 +107,13 @@ See the typeahead examples: [React](https://github.com/carbon-design-system/carb
 
 ## File uploads
 
-Uploads are set up on their own. You configure them with {@link PublicConfig.upload | upload} and an {@link UploadConfig}. But the attach button renders in the prompt line. Set {@link UploadConfig.isOn | isOn} to `true`. Then provide {@link UploadConfig.onFileUpload | onFileUpload}. It receives the `File` and an `AbortSignal`. It returns a `Promise` of {@link StructuredData}. Constrain uploads with `accept`, `maxFileSizeBytes`, and `maxFiles`. See [Structured data](./StructuredData.md) for the payload the handler returns.
+Uploads are set up on their own. You configure them with {@link ChatUIConfig.upload | upload} and an {@link ChatUIUploadConfig}. But the attach button renders in the prompt line. Set {@link ChatUIUploadConfig.isOn | isOn} to `true`. Then provide {@link ChatUIUploadConfig.onFileUpload | onFileUpload}. It receives the `File` and an `AbortSignal`. It returns a `Promise` of {@link StructuredData}. Constrain uploads with `accept`, `maxFileSizeBytes`, and `maxFiles`. See [Structured data](./StructuredData.md) for the payload the handler returns.
 
 See the file-upload examples: [React](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/prompt-line-file-upload) and [web component](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/prompt-line-file-upload).
 
 ## Driving the input from your code
 
-The `instance.input` namespace ({@link ChatInstanceInput}) drives the editor from your code. Reach the instance as shown in [React](./React.md) or [Web component](./WebComponent.md). {@link ChatInstanceInput.updateContent | updateContent} replaces the content. You pass an updater over the Tiptap `JSONContent` doc. It upgrades the lightweight textarea to the rich editor when a write needs it. It stages plain-text writes while the input is hidden. Pair it with {@link getRawText} and {@link textToDoc} for plain-text edits. The older {@link ChatInstanceInput.updateRawValue | updateRawValue} is deprecated. {@link ChatInstanceInput.updateStructuredData | updateStructuredData} stages a payload. The payload merges into the next message the user sends from the UI (see [Structured data](./StructuredData.md)). {@link ChatInstanceInput.getEditor | getEditor} is the escape hatch. It loads the rich editor on demand. It resolves the live `Editor`. From React, re-await it inside handlers. Do not cache it in state. Keep your input configs reference-stable.
+The `instance.input` namespace ({@link ChatUIInstanceInput}) drives the editor from your code. Reach the instance as shown in [React](./React.md) or [Web component](./WebComponent.md). {@link ChatUIInstanceInput.updateContent | updateContent} replaces the content. You pass an updater over the Tiptap `JSONContent` doc. It upgrades the lightweight textarea to the rich editor when a write needs it. It stages plain-text writes while the input is hidden. Pair it with {@link getRawText} and {@link textToDoc} for plain-text edits. The older {@link ChatUIInstanceInput.updateRawValue | updateRawValue} is deprecated. {@link ChatUIInstanceInput.updateStructuredData | updateStructuredData} stages a payload. The payload merges into the next message the user sends from the UI (see [Structured data](./StructuredData.md)). {@link ChatUIInstanceInput.getEditor | getEditor} is the escape hatch. It loads the rich editor on demand. It resolves the live `Editor`. From React, re-await it inside handlers. Do not cache it in state. Keep your input configs reference-stable.
 
 ```ts
 await instance.input.updateContent(() => textToDoc('Summarize my open orders'));

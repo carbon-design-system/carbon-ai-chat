@@ -23,7 +23,7 @@
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
 | `StartersConfig` | `@carbon/ai-chat` type | Shape of the `input.starters` object (items + renderCustomList + isOn). |
 | `CustomListProps` | `@carbon/ai-chat` type | Props received by the `renderCustomList` callback. |
 | `input.expanded` | config prop | Switches the prompt line to the expanded (two-row) layout. |

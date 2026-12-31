@@ -19,7 +19,7 @@
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat UI at the fullscreen baseline. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config object passed to `ChatCustomElement`. |
 | `SuggestionItem` | `@carbon/ai-chat` type | Shape of each entry returned from `items`. |
 | `input.autocomplete` | config prop | Registers the typeahead behavior on the input. |
 | `autocomplete.items` | config prop | Async filter that returns matching `SuggestionItem`s. |

@@ -16,21 +16,21 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` from `@carbon/ai-chat`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant below, then `App()`.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { ChatCustomElement, ChatUIConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { customSendMessage } from './customSendMessage';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Wire a client-side mock so the example runs with no backend; swap this
     // for a real handler that calls your service in production.

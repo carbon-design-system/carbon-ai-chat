@@ -13,7 +13,7 @@ import '@carbon/web-components/es/components/text-input/index.js';
 import {
   LauncherCallToActionConfig,
   LauncherConfig,
-  PublicConfig,
+  ChatUIConfig,
 } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
@@ -51,7 +51,7 @@ export class DemoLauncherSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   private _updateLauncher(
     mutate: (launcher: LauncherConfig | undefined) => LauncherConfig | undefined

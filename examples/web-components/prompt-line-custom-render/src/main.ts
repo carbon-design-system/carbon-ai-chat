@@ -20,11 +20,11 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>` + `.renderUserDefinedInputNode` property
- *   - `PublicConfig.input.tiptap.extensions` (the custom `tileChip` node)
- *   - `ChatInstance.input.updateContent` (clear + inject the tile)
- *   - `ChatInstance.input.updateStructuredData` (replace the pending metadata)
- *   - `.onBeforeRender` (captures the `ChatInstance`)
- *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
+ *   - `ChatUIConfig.input.tiptap.extensions` (the custom `tileChip` node)
+ *   - `ChatUIInstance.input.updateContent` (clear + inject the tile)
+ *   - `ChatUIInstance.input.updateStructuredData` (replace the pending metadata)
+ *   - `.onBeforeRender` (captures the `ChatUIInstance`)
+ *   - `ChatUIConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `handleTileClick` and `render`.
  */
@@ -36,7 +36,7 @@ import '@carbon/web-components/es/components/tile/index.js';
 // outside the chat, so they need the Carbon theme tokens (`--cds-*`) on the
 // page.
 import '@carbon/styles/css/styles.css';
-import { type ChatInstance, type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIInstance, type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -47,7 +47,7 @@ import { tiles, type Tile } from './tiles';
 
 // Module-scope so the reference is stable across renders — a fresh `input`
 // object (or `tiptap.extensions` array) would make the editor recreate.
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // Route outbound user messages through the local mock handler.
   messaging: { customSendMessage },
   layout: {
@@ -130,9 +130,9 @@ export class Demo extends LitElement {
   // Captured in onBeforeRender so the tile-click handler can reach the live
   // instance.
   @state()
-  accessor instance: ChatInstance | undefined;
+  accessor instance: ChatUIInstance | undefined;
 
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
   };
 

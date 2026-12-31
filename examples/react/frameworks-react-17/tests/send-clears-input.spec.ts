@@ -5,7 +5,7 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { test, expect } from '@playwright/test';
 
 /**
@@ -23,17 +23,17 @@ import { test, expect } from '@playwright/test';
 test('send button clears the input field on React 17', async ({ page }) => {
   await page.goto('/');
 
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
+  const launcher = page.getByTestId(PageObjectID.LAUNCHER);
   await expect(launcher).toBeVisible({ timeout: 10000 });
   await launcher.click();
 
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await expect(input).toBeVisible({ timeout: 10000 });
 
   await input.click();
   await input.fill('hello from react 17');
 
-  await page.getByTestId(PageObjectId.INPUT_SEND).click();
+  await page.getByTestId(PageObjectID.INPUT_SEND).click();
 
   await expect(input).toHaveText('');
 });
@@ -41,11 +41,11 @@ test('send button clears the input field on React 17', async ({ page }) => {
 test('enter key clears the input field on React 17', async ({ page }) => {
   await page.goto('/');
 
-  const launcher = page.getByTestId(PageObjectId.LAUNCHER);
+  const launcher = page.getByTestId(PageObjectID.LAUNCHER);
   await expect(launcher).toBeVisible({ timeout: 10000 });
   await launcher.click();
 
-  const input = page.getByTestId(PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
   await expect(input).toBeVisible({ timeout: 10000 });
 
   await input.click();

@@ -13,8 +13,8 @@ import { attachSlotTracking } from './services/slotTracking';
 import { createConversationInstance } from './services/conversationInstance';
 import type { ServiceManager } from './services/ServiceManager';
 import type { ChatSDKConfig } from '../types/config/ChatSDKConfig';
-import type { ChatInstance } from '../types/instance/ChatInstance';
-import type { ChatSDKInstance } from '../types/instance/ChatSDKInstance';
+import type { ChatUIInstance } from '../types/instance/ChatInstance';
+import type { ChatInstance } from '../types/instance/ChatSDKInstance';
 import type { ConversationAppConfig } from '../types/state/ConversationState';
 import { createHandle, type ChatSDKHandle } from './handle';
 import { createChatRegistry } from './registry';
@@ -45,7 +45,7 @@ interface ChatSDKBootOptions {
    * Builds the instance that callbacks and events receive from the
    * conversation's members. The prebuilt chat adds its view members here.
    */
-  createInstance?: (serviceManager: ServiceManager) => ChatInstance;
+  createInstance?: (serviceManager: ServiceManager) => ChatUIInstance;
   /**
    * Runs once the chat's services exist, before the agent service and the
    * instance. The prebuilt chat attaches its view partition here.
@@ -75,7 +75,7 @@ interface ChatSDKBootOptions {
   destroyOnAbort?: () => boolean;
   /**
    * With `reuse`, applies this create's config to a chat it adopts. Defaults
-   * to replacing the conversation's config, as `updateConfig` does. The
+   * to replacing the conversation's config, as `replaceConfig` does. The
    * prebuilt chat applies its view's half too.
    */
   adopt?: (serviceManager: ServiceManager) => Promise<void>;
@@ -129,7 +129,7 @@ async function createChatSDK(
     // with no view lacks, so neither adopts the other.
     kind: options.createInstance ? 'prebuilt' : 'sdk',
     boot: () => reporting(bootChat(config, { ...options, appConfig })),
-    // A replacement, as `updateConfig` applies one.
+    // A replacement, as `replaceConfig` applies one.
     adopt: (serviceManager) =>
       reporting(
         options.adopt
@@ -180,13 +180,13 @@ async function bootChat(
     options.onServicesCreated?.(serviceManager);
     serviceManager.humanAgentService = createHumanAgentService(serviceManager);
 
-    const conversation: ChatSDKInstance = createConversationInstance(
+    const conversation: ChatInstance = createConversationInstance(
       serviceManager,
       () => conversation
     );
     serviceManager.instance =
       options.createInstance?.(serviceManager) ??
-      (conversation as ChatInstance);
+      (conversation as ChatUIInstance);
     serviceManager.messageCoordinator.onInstanceReady();
 
     if (options.loadHistory ?? true) {

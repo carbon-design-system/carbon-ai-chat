@@ -38,7 +38,7 @@ The shared config runs only each target's own spec, so `tests/seed.spec.ts` belo
 Agent output follows the same rules as a hand-written spec. Before committing:
 
 - Follow [Selectors](playwright.md#selectors): no `.first()`, `.last()`, or `.nth()` to hide an ambiguous match, and no chat-internal CSS classes.
-- The chat's live-region announcer repeats reply text. Scope reply assertions under `page.getByTestId(PageObjectId.MAIN_PANEL)`, or match a leaf with `{ exact: true }`. Host-rendered content is slotted, not inside `MAIN_PANEL`; select it by the example's own class.
+- The chat's live-region announcer repeats reply text. Scope reply assertions under `page.getByTestId(PageObjectID.MAIN_PANEL)`, or match a leaf with `{ exact: true }`. Host-rendered content is slotted, not inside `MAIN_PANEL`; select it by the example's own class.
 - A negative check must follow the state that would precede what it rules out. Await the reply, or open the list, before asserting something is absent.
 - No `waitForTimeout`, fixed sleeps, dates, or random values.
 - No `click({ force: true })` or loop with an arbitrary bound; the generator adds both by habit. See [pitfalls.md](../../.bob/skills/caic-write-example-test/references/pitfalls.md).

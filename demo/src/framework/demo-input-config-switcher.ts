@@ -10,7 +10,7 @@
 import '@carbon/web-components/es/components/dropdown/index.js';
 import '@carbon/web-components/es/components/checkbox/index.js';
 
-import { InputConfig, PublicConfig, ToolbarAction } from '@carbon/ai-chat';
+import { InputConfig, ChatUIConfig, ToolbarAction } from '@carbon/ai-chat';
 import Document16 from '@carbon/icons/es/document/16.js';
 import Language16 from '@carbon/icons/es/language/16.js';
 import Idea16 from '@carbon/icons/es/idea/16.js';
@@ -108,7 +108,7 @@ export class DemoInputConfigSwitcher extends LitElement {
   `;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   private _updateInput(
     mutate: (input: InputConfig | undefined) => InputConfig | undefined

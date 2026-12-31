@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
 } from '@carbon/ai-chat';
@@ -17,7 +17,7 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { sendResponse } from './sendResponse';
 
 function doVideoYouTube(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID?: MessageRequest['id']
 ) {
   return sendResponse(instance, {
@@ -40,7 +40,7 @@ function doVideoYouTube(
 }
 
 function doVideoVimeo(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID?: MessageRequest['id']
 ) {
   return sendResponse(instance, {
@@ -63,7 +63,7 @@ function doVideoVimeo(
 }
 
 function doVideoKaltura(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   requestID?: MessageRequest['id']
 ) {
   return sendResponse(instance, {

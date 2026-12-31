@@ -71,14 +71,14 @@ export enum WriteableElementName {
    * prompt line. Any host-supplied element counts as content.
    *
    * Only {@link InputConfig.isVisible} applies to this content. An override for the
-   * active input takes precedence. {@link ChatInstance.updateInputFieldVisibility}
+   * active input takes precedence. {@link ChatUIInstance.updateInputFieldVisibility}
    * sets the assistant input's override.
    * Other {@link InputConfig} fields and the nested prompt-line slots are ignored.
    * The adjacent before-input and after-input slots keep their usual placement.
    *
    * Your application owns the draft, labels, keyboard handling, limits, errors,
-   * uploads, and send controls. Send through {@link ChatInstanceMessaging.send};
-   * {@link ChatInstanceInput} editor methods reject or throw while content exists,
+   * uploads, and send controls. Send through {@link ChatUIInstanceMessaging.send};
+   * {@link ChatUIInstanceInput} editor methods reject or throw while content exists,
    * even when hidden. The public input state still describes the built-in input.
    */
   CUSTOM_PROMPT_LINE = 'customPromptLine',

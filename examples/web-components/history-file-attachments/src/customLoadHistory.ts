@@ -31,7 +31,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   ExternalFileReference,
   HistoryItem,
   MessageInputType,
@@ -125,7 +125,7 @@ const CONVERSATION: Array<[MessageRequest | MessageResponse, string]> = [
 // Replace with a real production implementation that fetches persisted history
 // from your backend.
 async function customLoadHistory(
-  _instance: ChatInstance
+  _instance: ChatUIInstance
 ): Promise<HistoryItem[]> {
   return CONVERSATION.map(([message, time]) => ({ message, time }));
 }

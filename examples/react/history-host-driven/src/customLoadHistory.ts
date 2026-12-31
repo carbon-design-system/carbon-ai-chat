@@ -23,7 +23,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
@@ -98,7 +98,7 @@ function generateHistoryItem(isResponse: boolean): HistoryItem {
 }
 
 // Replace with a real production implementation that fetches persisted history from your backend.
-async function customLoadHistory(_instance: ChatInstance, count = 20) {
+async function customLoadHistory(_instance: ChatUIInstance, count = 20) {
   // Force an odd length so index 0 (a response) and the final entry are both assistant turns, matching the natural shape of a finished conversation.
   const adjustedCount = count % 2 === 0 ? count + 1 : count;
   const history: HistoryItem[] = [];

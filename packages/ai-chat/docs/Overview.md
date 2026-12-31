@@ -18,17 +18,17 @@ See the [React](./React.md) and [web component](./WebComponent.md) docs. Angular
 
 ## Configuration
 
-Each component accepts {@link PublicConfig} options as props that control how the chat looks and behaves before your users see it. Set where the chat renders along with its size, frame, and corners ({@link LayoutConfig}); choose which surfaces appear — the {@link LauncherConfig launcher} (IBM's or your own), {@link HeaderConfig header}, {@link HomeScreenConfig home screen}, and {@link InputConfig input}; control how the chat reaches your server ({@link PublicConfigMessaging}); and set its theme, language, and assistant identity. See {@link PublicConfig} for every option.
+Each component accepts {@link ChatUIConfig} options as props that control how the chat looks and behaves before your users see it. Set where the chat renders along with its size, frame, and corners ({@link LayoutConfig}); choose which surfaces appear — the {@link LauncherConfig launcher} (IBM's or your own), {@link HeaderConfig header}, {@link HomeScreenConfig home screen}, and {@link InputConfig input}; control how the chat reaches your server ({@link ChatUIMessagingConfig}); and set its theme, language, and assistant identity. See {@link ChatUIConfig} for every option.
 
 ## Instance methods
 
-You get the {@link ChatInstance} from the {@link ChatContainerProps.onBeforeRender} callback, which the chat calls with the instance before it renders. Each instance provides imperative runtime methods your website can call any time after the instance is available. These methods aren't attributes or props — they affect internal or shared chat state.
+You get the {@link ChatUIInstance} from the {@link ChatContainerProps.onBeforeRender} callback, which the chat calls with the instance before it renders. Each instance provides imperative runtime methods your website can call any time after the instance is available. These methods aren't attributes or props — they affect internal or shared chat state.
 
-Use the instance to add, update, and remove messages ({@link ChatInstanceMessaging}); open, close, or switch the chat view ({@link ChatInstance.changeView}); read or seed the input field ({@link ChatInstanceInput}); subscribe to events ({@link EventHandlers.on}); hand off to a human agent ({@link ChatInstanceServiceDeskActions}); and render your own content into the chat's slots ({@link WriteableElements}). See {@link ChatInstance} for the full API.
+Use the instance to add, update, and remove messages ({@link ChatUIInstanceMessaging}); open, close, or switch the chat view ({@link ChatUIInstance.changeView}); read or seed the input field ({@link ChatUIInstanceInput}); subscribe to events ({@link EventBus.on}); hand off to a human agent ({@link ChatInstanceServiceDesk}); and render your own content into the chat's slots ({@link WriteableElements}). See {@link ChatUIInstance} for the full API.
 
 ## Events
 
-The Carbon AI Chat fires {@link BusEvent events} throughout its life cycle. Subscribe with {@link EventHandlers.on} to react to messages received ({@link BusEventType.RECEIVE}), the chat opening or closing ({@link BusEventType.VIEW_CHANGE}), user feedback ({@link BusEventType.FEEDBACK}), and human-agent handoff. Many events also fire in a `pre:` form the chat awaits before it acts ({@link BusEventType.PRE_SEND}), so a handler can inspect, change, or cancel what happens next. See {@link BusEvent} for every event.
+The Carbon AI Chat fires {@link BusEvent events} throughout its life cycle. Subscribe with {@link EventBus.on} to react to messages received ({@link BusEventType.RECEIVE}), the chat opening or closing ({@link BusEventType.VIEW_CHANGE}), user feedback ({@link BusEventType.FEEDBACK}), and human-agent handoff. Many events also fire in a `pre:` form the chat awaits before it acts ({@link BusEventType.PRE_SEND}), so a handler can inspect, change, or cancel what happens next. See {@link BusEvent} for every event.
 
 ## Connecting to your server
 
@@ -40,7 +40,7 @@ For details, see the [connect to your server](./CustomServer.md) guide.
 
 Customize Carbon AI Chat at three levels, from the quickest to the most involved:
 
-- **Configure** — set behavior and appearance through {@link PublicConfig} props.
+- **Configure** — set behavior and appearance through {@link ChatUIConfig} props.
 - **Restyle** — apply a Carbon [theme](./Theming.md) and override CSS custom-property tokens for color, sizing, and placement.
 - **Inject your own content** — render your own markup into [slots](./WriteableElements.md), [custom panels](./CustomPanels.md), [responses](./Responses.md), and message footers beneath [assistant](./CustomMessageFooter.md) or [user](./CustomRequestFooter.md) messages.
 

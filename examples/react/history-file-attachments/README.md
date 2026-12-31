@@ -21,7 +21,7 @@ A restored conversation whose user message carries an uploaded file. The chat re
 | Symbol | Package / kind | Role in this example |
 | --- | --- | --- |
 | `ChatCustomElement` | `@carbon/ai-chat` component | Mounts the chat into a host element you style. |
-| `PublicConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
+| `ChatUIConfig` | `@carbon/ai-chat` type | Types the config passed to `ChatCustomElement`. |
 | `messaging.customLoadHistory` | config prop | Returns the restored conversation on boot. |
 | `messaging.customSendMessage` | config prop | Minimal mock backend so the input stays usable. |
 | `layout.showFrame` | config prop | Disables the built-in frame. |

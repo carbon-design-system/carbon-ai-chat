@@ -16,14 +16,14 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement`
- *   - `PublicConfig.upload.isOn`
- *   - `PublicConfig.upload.onFileUpload` (see `./mockOnFileUpload.ts`)
- *   - `PublicConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
+ *   - `ChatUIConfig.upload.isOn`
+ *   - `ChatUIConfig.upload.onFileUpload` (see `./mockOnFileUpload.ts`)
+ *   - `ChatUIConfig.messaging.customSendMessage` (see `./customSendMessage.ts`)
  *
  * Start reading at: the `config` constant below, then `./mockOnFileUpload.ts`.
  */
 
-import { ChatCustomElement, PublicConfig } from '@carbon/ai-chat';
+import { ChatCustomElement, ChatUIConfig } from '@carbon/ai-chat';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -31,7 +31,7 @@ import { customSendMessage } from './customSendMessage';
 import { mockOnFileUpload } from './mockOnFileUpload';
 import '@carbon/styles/css/styles.css';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Route outbound messages to a local handler so the example runs without a backend.
     customSendMessage,

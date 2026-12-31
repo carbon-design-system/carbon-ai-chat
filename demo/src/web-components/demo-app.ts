@@ -25,18 +25,18 @@ import {
   BusEventType,
   BusEventViewChange,
   BusEventViewPreChange,
-  ChatInstance,
+  ChatUIInstance,
   GenericItem,
   MarkdownRendererTableArgs,
-  PublicConfig,
+  ChatUIConfig,
   RenderUserDefinedState,
   ServiceDesk,
-  ServiceDeskFactoryParameters,
+  ServiceDeskFactoryOptions,
   UserDefinedItem,
   ViewType,
   WCMarkdown,
   RenderCustomRequestFooterState,
-  TypeAndHandler,
+  EventBusSubscription,
   WriteableElementName,
 } from '@carbon/ai-chat';
 // Raw CSS text of the shipped sidebar layout. demo-app keeps its shadow DOM, so
@@ -59,7 +59,7 @@ async function sleep(milliseconds: number) {
   });
 }
 
-const serviceDeskFactory = (parameters: ServiceDeskFactoryParameters) =>
+const serviceDeskFactory = (parameters: ServiceDeskFactoryOptions) =>
   Promise.resolve(new MockServiceDesk(parameters) as ServiceDesk);
 
 /**
@@ -125,11 +125,11 @@ export class DemoApp extends LitElement {
   accessor settings!: Settings;
 
   @property({ type: Object })
-  accessor config!: PublicConfig;
+  accessor config!: ChatUIConfig;
 
   @property({ type: Object })
-  accessor onChatInstanceReady: ((instance: ChatInstance) => void) | undefined =
-    undefined;
+  accessor onChatInstanceReady:
+    ((instance: ChatUIInstance) => void) | undefined = undefined;
 
   @state()
   accessor sideBarOpen: boolean = false;
@@ -144,7 +144,7 @@ export class DemoApp extends LitElement {
   accessor workspaceAnimating: 'expanding' | 'contracting' | null = null;
 
   @state()
-  accessor instance!: ChatInstance;
+  accessor instance!: ChatUIInstance;
 
   @state()
   accessor customFooterSlotNames: string[] = [];
@@ -164,7 +164,7 @@ export class DemoApp extends LitElement {
    * The handlers the last mount added. A chat with reuse on keeps them through
    * a remount, so onBeforeRender removes them before it adds them again.
    */
-  private addedHandlers: TypeAndHandler[] = [];
+  private addedHandlers: EventBusSubscription[] = [];
 
   /**
    * Tracks user-defined-response elements created by the callback so we can
@@ -266,7 +266,7 @@ export class DemoApp extends LitElement {
    */
   onViewPreChange = async (
     event: BusEventViewPreChange,
-    _instance: ChatInstance
+    _instance: ChatUIInstance
   ) => {
     if (!event.newViewState.mainWindow) {
       this.sideBarClosing = true;
@@ -278,7 +278,7 @@ export class DemoApp extends LitElement {
   /**
    * Listens for view changes on the AI chat.
    */
-  onViewChange = (event: BusEventViewChange, _instance: ChatInstance) => {
+  onViewChange = (event: BusEventViewChange, _instance: ChatUIInstance) => {
     if (event.newViewState.mainWindow) {
       this.sideBarOpen = true;
     } else {
@@ -310,7 +310,7 @@ export class DemoApp extends LitElement {
    * The onBeforeRender prop lets as setup our event handlers and set the instance to state so we can access it
    * whenever we need to later.
    */
-  onBeforeRender = (instance: ChatInstance) => {
+  onBeforeRender = (instance: ChatUIInstance) => {
     this.instance = instance;
 
     // Notify parent component that instance is ready

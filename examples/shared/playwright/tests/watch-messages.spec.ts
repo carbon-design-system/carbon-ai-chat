@@ -17,13 +17,13 @@
  */
 
 import AxeBuilder from '@axe-core/playwright';
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await page.getByTestId(PageObjectId.LAUNCHER).click();
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await page.getByTestId(PageObjectID.LAUNCHER).click();
+  await waitForChatReady(page, PageObjectID.INPUT);
   await expect(
     page.getByRole('button', { name: 'Start response' })
   ).toBeVisible();
@@ -31,11 +31,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('shows the welcome again for ordinary input', async ({ page }) => {
-  const chat = page.getByTestId(PageObjectId.MAIN_PANEL);
+  const chat = page.getByTestId(PageObjectID.MAIN_PANEL);
   await expect(
     chat.getByRole('button', { name: 'Start response' })
   ).toBeVisible();
-  await page.getByTestId(PageObjectId.INPUT).fill('Hello');
+  await page.getByTestId(PageObjectID.INPUT).fill('Hello');
   await page.getByRole('button', { name: /send/i }).click();
   await expect(
     chat.getByRole('button', { name: 'Start response' })

@@ -8,7 +8,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   MessageRequest,
   MessageResponseTypes,
 } from '@carbon/ai-chat';
@@ -17,7 +17,7 @@ import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { sendResponse } from './sendResponse';
 
 function doPreviewCard(
-  instance: ChatInstance,
+  instance: ChatUIInstance,
   preferredLocation?: 'start' | 'end',
   requestID?: MessageRequest['id']
 ) {

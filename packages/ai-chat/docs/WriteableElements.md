@@ -8,7 +8,7 @@ Render your own content in slots throughout the chat, including the chat footer,
 
 ## Writing to a slot
 
-Write to slots as portals from your application, using frameworks such as [React](./React.md), [Angular](./Angular.md), Vue, or [web components](./WebComponent.md). For a list of the available slots, see {@link WriteableElementName | the slot list}. Access slots through {@link ChatInstance.writeableElements}.
+Write to slots as portals from your application, using frameworks such as [React](./React.md), [Angular](./Angular.md), Vue, or [web components](./WebComponent.md). For a list of the available slots, see {@link WriteableElementName | the slot list}. Access slots through {@link ChatUIInstance.writeableElements}.
 
 Some slots are layout-specific: {@link WriteableElementName.PROMPT_LINE_ACTIONS_END | the prompt-line actions slot} renders only when the input uses the expanded layout ({@link InputConfig.expanded}), and the default (compact) layout hides any content written to it.
 
@@ -80,11 +80,11 @@ The one exception is {@link HeaderConfig.isOn}: setting `isOn: false` hides the 
 
 ## Custom prompt line (CUSTOM_PROMPT_LINE)
 
-Supply content for {@link WriteableElementName.CUSTOM_PROMPT_LINE} to replace the built-in composer on both the home screen and the conversation. No extra flag is needed. React hosts pass content through `renderWriteableElements`. Web-component hosts use `slot="customPromptLine"` on a child of the chat element. They can also append content to the node in {@link ChatInstance.writeableElements}.
+Supply content for {@link WriteableElementName.CUSTOM_PROMPT_LINE} to replace the built-in composer on both the home screen and the conversation. No extra flag is needed. React hosts pass content through `renderWriteableElements`. Web-component hosts use `slot="customPromptLine"` on a child of the chat element. They can also append content to the node in {@link ChatUIInstance.writeableElements}.
 
 You can add or remove content at any time. Direct slot markup needs no lifecycle callback. For imperative writes, `onBeforeRender` lets you supply content before the first paint; that callback is optional. Removing the content restores the built-in composer and its draft. An untouched wrapper, whitespace, comments, or a React component that returns `null` keeps the fallback. Any host-supplied element counts as content, even an empty element.
 
-Only {@link InputConfig.isVisible} applies to the custom composer, in both assistant and human-agent views. A visibility override stored for the active input takes precedence. The deprecated {@link ChatInstance.updateInputFieldVisibility} method sets the assistant input's override. Hiding the area keeps your content and draft intact. All other input config fields are ignored, including limits, disabled states, suggestions, actions, layout, and errors.
+Only {@link InputConfig.isVisible} applies to the custom composer, in both assistant and human-agent views. A visibility override stored for the active input takes precedence. The deprecated {@link ChatUIInstance.updateInputFieldVisibility} method sets the assistant input's override. Hiding the area keeps your content and draft intact. All other input config fields are ignored, including limits, disabled states, suggestions, actions, layout, and errors.
 
 The two slots inside the built-in composer disappear with it: {@link WriteableElementName.PROMPT_LINE_ACTIONS_END} and {@link WriteableElementName.PROMPT_LINE_SEND_BUTTON_START}. {@link WriteableElementName.BEFORE_INPUT_ELEMENT}, {@link WriteableElementName.HOME_SCREEN_BEFORE_INPUT_ELEMENT}, and {@link WriteableElementName.AFTER_INPUT_ELEMENT} keep their usual placement.
 
@@ -94,5 +94,5 @@ Your application owns the controls and uploads. See [Replace the prompt line](./
 
 - [Custom panels](./CustomPanels.md) — render your own content in an overlay panel through {@link WriteableElementName.CUSTOM_PANEL_ELEMENT | the custom panel slot}.
 - [Layout](./Layout.md) — corner-rounding tokens used by `data-rounded`.
-- [Using with React](./React.md) — get the {@link ChatInstance} and render slots in a React app.
-- [Using as a Web component](./WebComponent.md) — get the {@link ChatInstance} and render slots with the web component.
+- [Using with React](./React.md) — get the {@link ChatUIInstance} and render slots in a React app.
+- [Using as a Web component](./WebComponent.md) — get the {@link ChatUIInstance} and render slots with the web component.

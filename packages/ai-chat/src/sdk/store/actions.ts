@@ -30,7 +30,7 @@ import {
   ChatMessagesState,
 } from '../../types/state/ChatMessagesState';
 import { FileUpload } from '../../types/config/ServiceDeskConfig';
-import { InputState } from '../../types/state/InputState';
+import { InputSlice } from '../../types/state/InputState';
 import { PersistedState } from '../../types/state/PersistedState';
 import type { StructuredData } from '../../types/messaging/Messages';
 
@@ -376,7 +376,7 @@ const actions = {
    * Updates the state of the input field.
    */
   updateInputState(
-    newState: Partial<InputState>,
+    newState: Partial<InputSlice>,
     isInputToHumanAgent: boolean
   ) {
     return { type: UPDATE_INPUT_STATE, newState, isInputToHumanAgent };

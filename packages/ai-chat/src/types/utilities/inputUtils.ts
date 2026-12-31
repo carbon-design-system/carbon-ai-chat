@@ -193,8 +193,8 @@ export const getRawText = _getRawText;
  * Build a Tiptap `JSONContent` doc with one paragraph per line, including empty lines.
  * The inverse of {@link getRawText} for plain text, so
  * `getRawText(textToDoc(s)) === s`. Useful when migrating from the deprecated
- * {@link ChatInstanceInput.updateRawValue} to
- * {@link ChatInstanceInput.updateContent}:
+ * {@link ChatUIInstanceInput.updateRawValue} to
+ * {@link ChatUIInstanceInput.updateContent}:
  * `updateContent((prev) => textToDoc(updater(getRawText(prev))))`.
  * In a rich editor, each paragraph boundary reads as two newlines in `rawValue`.
  *

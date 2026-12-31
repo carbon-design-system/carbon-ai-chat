@@ -16,13 +16,13 @@
  * summary so the structured-data sidecar is observable.
  *
  * APIs exercised: `MessageRequest`, `CustomSendMessageOptions`,
- * `ChatInstance.messaging.addMessage`, `MessageResponseTypes.TEXT`.
+ * `ChatUIInstance.messaging.addMessage`, `MessageResponseTypes.TEXT`.
  *
  * Start reading at: `customSendMessage`.
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -41,7 +41,7 @@ When you send a message, the structured data will show what mentions and command
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   const text = request.input.text?.trim();
 

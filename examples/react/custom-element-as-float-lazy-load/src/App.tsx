@@ -31,8 +31,8 @@ import '@carbon/ai-chat/css/chat-launcher-layout.css';
 
 import {
   BusEventViewChange,
-  ChatInstance,
-  PublicConfig,
+  ChatUIInstance,
+  ChatUIConfig,
   ViewType,
   readCarbonChatSession,
 } from '@carbon/ai-chat';
@@ -61,7 +61,7 @@ const LazyChatCustomElement = React.lazy(() =>
 
 type FloatPhase = 'idle' | 'opening' | 'open' | 'closing' | 'closed';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   messaging: {
     // Routes outbound user messages to the in-memory mock backend instead of a real service.
     customSendMessage,
@@ -74,7 +74,7 @@ function App() {
   const [phase, setPhase] = useState<FloatPhase>(
     chatWasPreviouslyOpen ? 'opening' : 'idle'
   );
-  const instanceRef = useRef<ChatInstance | null>(null);
+  const instanceRef = useRef<ChatUIInstance | null>(null);
   // Tracks whether the chat has ever been opened so we don't trigger the
   // closing animation on the initial VIEW_CHANGE(mainWindow: false) that fires
   // during chat boot.
@@ -108,7 +108,7 @@ function App() {
     }
   }
 
-  function onAfterRender(instance: ChatInstance) {
+  function onAfterRender(instance: ChatUIInstance) {
     instanceRef.current = instance;
     // Force main-window regardless of session state: either the user just
     // clicked our launcher, or we auto-loaded because they were previously in

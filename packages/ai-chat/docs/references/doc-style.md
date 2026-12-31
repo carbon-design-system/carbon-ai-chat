@@ -55,13 +55,13 @@ See [Customization.md](../Customization.md) for the hub-and-children pattern. **
 
 If a section assumes knowledge the reader might not have, give it to them — or link to it — before you dive in. Don't strand someone mid-page.
 
-For example, slotted content assumes you can reach {@link ChatInstance}; a page that uses it should link to how you get the instance before showing the slot code. One sentence and a link is enough.
+For example, slotted content assumes you can reach {@link ChatUIInstance}; a page that uses it should link to how you get the instance before showing the slot code. One sentence and a link is enough.
 
 ## Cross-link aggressively
 
 Linking is how a reader navigates and how the search index and MCP server connect concepts. Over-link rather than under-link.
 
-- **Default to `{@link SymbolName}`** for any exported type, method, or event — e.g. {@link ChatInstanceMessaging.upsertMessage}. It renders as a clickable jump, survives renames, feeds the MCP/search index, and is **build-validated**: TypeDoc runs with `validation.invalidLink` and treats warnings as errors, so a broken `{@link}` fails the build.
+- **Default to `{@link SymbolName}`** for any exported type, method, or event — e.g. {@link ChatUIInstanceMessaging.upsertMessage}. It renders as a clickable jump, survives renames, feeds the MCP/search index, and is **build-validated**: TypeDoc runs with `validation.invalidLink` and treats warnings as errors, so a broken `{@link}` fails the build.
 - **Use relative Markdown links** (`./MessageFormat.md`) between guides.
 - **Use full URLs** for external references.
 - **Never link into `src/`.** Source paths are internal and the site can't resolve them.

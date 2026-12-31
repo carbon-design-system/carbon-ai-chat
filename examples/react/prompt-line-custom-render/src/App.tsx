@@ -20,11 +20,11 @@
  *
  * APIs exercised:
  *   - `ChatCustomElement` + `renderUserDefinedInputNode` prop
- *   - `PublicConfig.input.tiptap.extensions` (the custom `tileChip` node)
- *   - `ChatInstance.input.updateContent` (clear + inject the tile)
- *   - `ChatInstance.input.updateStructuredData` (replace the pending metadata)
- *   - `onBeforeRender` (captures the `ChatInstance`)
- *   - `PublicConfig.layout.showFrame` / `openChatByDefault`
+ *   - `ChatUIConfig.input.tiptap.extensions` (the custom `tileChip` node)
+ *   - `ChatUIInstance.input.updateContent` (clear + inject the tile)
+ *   - `ChatUIInstance.input.updateStructuredData` (replace the pending metadata)
+ *   - `onBeforeRender` (captures the `ChatUIInstance`)
+ *   - `ChatUIConfig.layout.showFrame` / `openChatByDefault`
  *
  * Start reading at: the `config` constant, then `handleTileClick` and `App()`.
  */
@@ -34,7 +34,11 @@ import './App.css';
 // bridged into the page's light DOM, so the injected Carbon `Tile` is styled
 // by these document styles rather than anything inside the chat's shadow root.
 import '@carbon/styles/css/styles.css';
-import { ChatCustomElement, ChatInstance, PublicConfig } from '@carbon/ai-chat';
+import {
+  ChatCustomElement,
+  ChatUIInstance,
+  ChatUIConfig,
+} from '@carbon/ai-chat';
 import { ClickableTile } from '@carbon/react';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -47,13 +51,13 @@ import { tiles, Tile } from './tiles';
 function App() {
   // Captured in onBeforeRender so the tile-click handler can reach the live
   // instance without closing over a stale render snapshot.
-  const instanceRef = useRef<ChatInstance | null>(null);
+  const instanceRef = useRef<ChatUIInstance | null>(null);
 
-  const onBeforeRender = useCallback((instance: ChatInstance) => {
+  const onBeforeRender = useCallback((instance: ChatUIInstance) => {
     instanceRef.current = instance;
   }, []);
 
-  const config: PublicConfig = useMemo(
+  const config: ChatUIConfig = useMemo(
     () => ({
       // Route outbound user messages through the local mock handler.
       messaging: { customSendMessage },

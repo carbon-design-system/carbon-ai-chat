@@ -22,7 +22,7 @@ import type { PromptChoice } from '../state';
 import type { HeaderConfig } from '../../types/config/HeaderConfig';
 import type {
   CustomPanelConfigOptions,
-  DefaultCustomPanelConfigOptions,
+  DefaultCustomPanelOpenOptions,
 } from '../../types/instance/apiTypes';
 import type { ButtonItem } from '../../types/messaging/Messages';
 import { BusEventType } from '../../types/events/eventBusTypes';
@@ -106,7 +106,7 @@ interface PanelCompositionCallbacks {
 }
 
 function isLegacyCustomPanelOptions(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions
+  options: CustomPanelConfigOptions | DefaultCustomPanelOpenOptions
 ): options is CustomPanelConfigOptions {
   const legacy = options as Partial<CustomPanelConfigOptions>;
   return (
@@ -131,18 +131,18 @@ interface CustomPanelComposition {
   openFromSide: boolean;
   animationOnOpen: PanelOpenAnimation;
   animationOnClose: PanelCloseAnimation;
-  backButtonType: DefaultCustomPanelConfigOptions['backButtonType'];
-  backButtonPosition: DefaultCustomPanelConfigOptions['backButtonPosition'];
+  backButtonType: DefaultCustomPanelOpenOptions['backButtonType'];
+  backButtonPosition: DefaultCustomPanelOpenOptions['backButtonPosition'];
 }
 
 function deriveCustomPanelComposition(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions
+  options: CustomPanelConfigOptions | DefaultCustomPanelOpenOptions
 ): CustomPanelComposition {
   const isLegacy = isLegacyCustomPanelOptions(options);
   const legacy = isLegacy ? options : undefined;
   // Either shape: each field below exists on only one of them.
   const fields = options as Partial<
-    CustomPanelConfigOptions & DefaultCustomPanelConfigOptions
+    CustomPanelConfigOptions & DefaultCustomPanelOpenOptions
   >;
   const openFromSide = Boolean(fields.openFromSide);
   const headerConfigOverride: Partial<HeaderConfig> | undefined = isLegacy
@@ -300,13 +300,19 @@ function createPanelTransitionCallbacks(
       }
       callbacks.onPanelCloseStart(event);
     },
-    onCloseEnd: () => {
+    onCloseEnd: (event?: Event) => {
       if (name === 'custom') {
         callbacks.fireCustomPanelEvent(BusEventType.CUSTOM_PANEL_CLOSE);
         callbacks.resetCustomPanelOptions();
       }
       callbacks.onPanelCloseEnd(isPanel);
-      if (name === 'response') {
+      // A panel a cover makes inert also slides out, but it stays open and
+      // shows again when the cover closes. Only a real close clears its
+      // content.
+      const stillOpen = Boolean(
+        (event?.currentTarget as { open?: boolean } | null)?.open
+      );
+      if (name === 'response' && !stillOpen) {
         callbacks.clearResponsePanelContent();
       }
       if (name === 'history') {
@@ -317,7 +323,7 @@ function createPanelTransitionCallbacks(
 }
 
 function createCustomPanelActions(
-  options: CustomPanelConfigOptions | DefaultCustomPanelConfigOptions,
+  options: CustomPanelConfigOptions | DefaultCustomPanelOpenOptions,
   callbacks: PanelCompositionCallbacks
 ) {
   const legacy = isLegacyCustomPanelOptions(options) ? options : undefined;
@@ -413,7 +419,6 @@ export type {
   ConfirmationPrompt,
 };
 export {
-  isLegacyCustomPanelOptions,
   deriveCustomPanelComposition,
   deriveResponsePanelComposition,
   deriveEndChatPrompt,

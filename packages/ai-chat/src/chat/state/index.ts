@@ -18,7 +18,7 @@ import { attachStorePartition } from '../../sdk/store/attachStorePartition';
 import { extendPublicState } from '../../sdk/store/extendPublicState';
 import type { PublicStateService } from '../../sdk/services/PublicStateService';
 import type { AppStore } from '../../sdk/store/appStore';
-import type { PublicConfig } from '../../types/config/PublicConfig';
+import type { ChatUIConfig } from '../../types/config/PublicConfig';
 import type { ConversationState } from '../../types/state/AppState';
 import type { ViewPersistedState } from '../../types/state/ViewPartitionState';
 import type { DerivedConfig } from '../../types/state/AppConfig';
@@ -47,7 +47,7 @@ function attachViewState(
     store: AppStore<ConversationState>;
     publicStateService: PublicStateService;
   },
-  config: PublicConfig,
+  config: ChatUIConfig,
   saved: ViewPersistedState | null,
   derivedConfig: DerivedConfig
 ): boolean {

@@ -13,7 +13,7 @@
  * @category Instance
  * @category SDK
  */
-export interface ChatInstanceServiceDeskActions {
+export interface ChatInstanceServiceDesk {
   /**
    * Starts a conversation with a human agent from your own code, such as a help button. It starts
    * the same conversation the prebuilt chat's "connect to agent" card starts when its button is
@@ -38,7 +38,7 @@ export interface ChatInstanceServiceDeskActions {
    *
    * Rejects when no service desk is configured, when `messageID` names no response with a
    * `connect_to_agent` item, or when a conversation with an agent is connecting, connected, or
-   * suspended. Call {@link ChatInstanceServiceDeskActions.endConversation} first to replace one. It
+   * suspended. Call {@link ChatInstanceServiceDesk.endConversation} first to replace one. It
    * also rejects when the history fails to load, when the conversation restarts while it loads,
    * when your service desk's `startChat` throws, or after the chat was removed.
    *
@@ -98,7 +98,7 @@ export interface ChatInstanceServiceDeskActions {
   /**
    * Ends the conversation with a human agent. This does not request confirmation from the user first. If the user
    * is not connected or connecting to a human agent, this function has no effect. You can determine if the user is
-   * connected or connecting by calling {@link ChatInstance.getState}. Note that this function
+   * connected or connecting by calling {@link ChatUIInstance.getState}. Note that this function
    * returns a Promise that only resolves when the conversation has ended. This includes after the
    * {@link BusEventType.HUMAN_AGENT_PRE_END_CHAT} and {@link BusEventType.HUMAN_AGENT_END_CHAT} events have been fired and
    * resolved.

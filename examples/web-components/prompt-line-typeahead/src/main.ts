@@ -15,9 +15,9 @@
  *
  * APIs exercised:
  *   - `<cds-aichat-custom-element>`
- *   - `PublicConfig.layout.showFrame`
- *   - `PublicConfig.openChatByDefault`
- *   - `PublicConfig.input.autocomplete`
+ *   - `ChatUIConfig.layout.showFrame`
+ *   - `ChatUIConfig.openChatByDefault`
+ *   - `ChatUIConfig.input.autocomplete`
  *   - `autocomplete.items` (resolver returning the filtered list)
  *
  * Start reading at: the `config` constant and the `Demo` element below.
@@ -25,14 +25,14 @@
 
 import '@carbon/ai-chat/dist/es/web-components/cds-aichat-custom-element/index.js';
 
-import { type PublicConfig } from '@carbon/ai-chat';
+import { type ChatUIConfig } from '@carbon/ai-chat';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { customSendMessage } from './customSendMessage';
 import { CANNED_SUGGESTIONS } from './suggestions';
 
-const config: PublicConfig = {
+const config: ChatUIConfig = {
   // Route every outbound user turn through the local mock so the example runs
   // without a backend; swap this for a real transport in production.
   messaging: { customSendMessage },

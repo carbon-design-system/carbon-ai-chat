@@ -16,8 +16,8 @@
  * response that triggers the service desk handoff.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customSendMessage`
- *   - `ChatInstance.messaging.addMessage`
+ *   - `ChatUIConfig.messaging.customSendMessage`
+ *   - `ChatUIInstance.messaging.addMessage`
  *   - `MessageResponseTypes.TEXT`
  *   - `MessageResponseTypes.CONNECT_TO_HUMAN_AGENT`
  *
@@ -25,7 +25,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   CustomSendMessageOptions,
   MessageRequest,
   MessageResponseTypes,
@@ -47,7 +47,7 @@ Quam scelerisque platea ridiculus sem placerat pharetra sed. Porttitor per massa
 async function customSendMessage(
   request: MessageRequest,
   _requestOptions: CustomSendMessageOptions,
-  instance: ChatInstance
+  instance: ChatUIInstance
 ) {
   if (request.input.text === '') {
     instance.messaging.addMessage({

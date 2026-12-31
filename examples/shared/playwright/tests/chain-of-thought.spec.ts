@@ -15,21 +15,21 @@
  * drawer by keyboard and check that every step is listed with its status.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('opens the finalized tool trace by keyboard', async ({ page }) => {
-  await page.getByTestId(PageObjectId.INPUT).fill('trace request');
+  await page.getByTestId(PageObjectID.INPUT).fill('trace request');
   await page.getByRole('button', { name: /send/i }).click();
   const trace = page.getByRole('button', {
     name: 'How did I get this answer?',

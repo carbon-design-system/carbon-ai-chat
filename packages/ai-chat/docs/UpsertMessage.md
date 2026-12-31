@@ -4,17 +4,17 @@ title: Adding messages
 
 ## Overview
 
-{@link ChatInstanceMessaging.upsertMessage | upsertMessage} inserts or updates one message by a stable `messageID`. One method covers inserting, streaming, correcting, and regenerating — you pass an updater that receives the current message and returns what replaces it.
+{@link ChatUIInstanceMessaging.upsertMessage | upsertMessage} inserts or updates one message by a stable `messageID`. One method covers inserting, streaming, correcting, and regenerating — you pass an updater that receives the current message and returns what replaces it.
 
-Use this flow for new work, especially for more complex UI such as streaming, corrections, and regenerated responses. The older {@link ChatInstanceMessaging.addMessage | addMessage} and {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk} methods are the legacy flow. They're fully supported and not deprecated, and there are no plans to remove them. See [Adding messages (legacy)](./AddMessageChunk.md).
+Use this flow for new work, especially for more complex UI such as streaming, corrections, and regenerated responses. The older {@link ChatUIInstanceMessaging.addMessage | addMessage} and {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk} methods are the legacy flow. They're fully supported and not deprecated, and there are no plans to remove them. See [Adding messages (legacy)](./AddMessageChunk.md).
 
 > **Note:** Nothing stops you from mixing the two flows, but it isn't recommended or fully tested.
 
-The examples below call `instance.messaging`, so get a {@link ChatInstance | ChatInstance} from the `onBeforeRender` prop first.
+The examples below call `instance.messaging`, so get a {@link ChatUIInstance | ChatInstance} from the `onBeforeRender` prop first.
 
-Reach for `upsertMessage` over {@link ChatInstanceMessaging.addMessage | addMessage} or {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk} when you want to:
+Reach for `upsertMessage` over {@link ChatUIInstanceMessaging.addMessage | addMessage} or {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk} when you want to:
 
-- **Stream from any source** — drive a streaming UI from SSE, WebSocket, polling, or whole-message snapshots. Build up the state in your app. Apply it with one call per update. You skip the chunk-shape contract of {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}.
+- **Stream from any source** — drive a streaming UI from SSE, WebSocket, polling, or whole-message snapshots. Build up the state in your app. Apply it with one call per update. You skip the chunk-shape contract of {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk}.
 - **Regenerate** — replace an earlier response to the same user input with a fresh one.
 - **Correct after the fact** — fix a message after the chat delivers it.
 - **Update optimistically** — show a placeholder, then change it in place once a backend call returns.
@@ -23,9 +23,9 @@ You return a {@link MessageResponse | MessageResponse} shape. [Message format](.
 
 ## The updater contract
 
-See {@link ChatInstanceMessaging.upsertMessage | upsertMessage} for the full signature. See {@link UpsertMessageUpdater | the updater type} for its shape.
+See {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage} for the full signature. See {@link UpsertMessageUpdater | the updater type} for its shape.
 
-The updater gets the {@link MessageResponse | MessageResponse} now stored under `messageID`. It gets `undefined` when no message with that ID exists yet. It returns the message that replaces the stored one. The updater can be synchronous or return a Promise. {@link ChatInstanceMessaging.upsertMessage | upsertMessage} returns a Promise that resolves without a value after the chat applies or discards the result. If the updater fails, that Promise rejects.
+The updater gets the {@link MessageResponse | MessageResponse} now stored under `messageID`. It gets `undefined` when no message with that ID exists yet. It returns the message that replaces the stored one. The updater can be synchronous or return a Promise. {@link ChatUIInstanceMessaging.upsertMessage | upsertMessage} returns a Promise that resolves without a value after the chat applies or discards the result. If the updater fails, that Promise rejects.
 
 ID rules:
 
@@ -35,7 +35,7 @@ ID rules:
 
 ## Link each update to its request
 
-Set {@link MessageResponse.request_id | request_id} on every message your updater returns. Use the outgoing {@link MessageRequest.id | request ID} passed to {@link PublicConfigMessaging.customSendMessage | customSendMessage}. The chat drops the result if that request belongs to a conversation that was restarted or cleared. Omitted or unknown IDs keep the prior behavior and do not provide this protection. See [Ignore replies from before a restart](./CustomServer.md#ignore-replies-from-before-a-restart) for the ID rules.
+Set {@link MessageResponse.request_id | request_id} on every message your updater returns. Use the outgoing {@link MessageRequest.id | request ID} passed to {@link ChatUIMessagingConfig.customSendMessage | customSendMessage}. The chat drops the result if that request belongs to a conversation that was restarted or cleared. Omitted or unknown IDs keep the prior behavior and do not provide this protection. See [Ignore replies from before a restart](./CustomServer.md#ignore-replies-from-before-a-restart) for the ID rules.
 
 The updater may run before the chat can check the returned request ID. It may also finish after a restart; the chat drops that result. Keep side effects such as network calls under your own cancellation control. An upsert ends the loading indicator after the updater returns a result the chat can accept. If the updater fails in the same conversation, it still ends loading and rejects. Timers and conversation resets can also end loading while an updater is pending.
 
@@ -63,7 +63,7 @@ While the stream is open, an item that can't draw keeps its last drawn version. 
 
 The stream ends when you call `upsertMessage` with `COMPLETE` or `ERROR`, or when the user stops it. At that point, an item that still can't draw shows an error in its place. The rest of the message draws as usual. If the user stops the stream, an item that drew before keeps its last drawn version instead.
 
-When a `COMPLETE` or `ERROR` call shows the error, the chat reports the item once to your {@link PublicConfig.onError | onError} handler. Repeating the same call doesn't report it again. If the user stops the stream, the chat doesn't report its unfinished items. The `errorType` is {@link OnErrorType.RENDER | RENDER}, and `otherData` holds four fields:
+When a `COMPLETE` or `ERROR` call shows the error, the chat reports the item once to your {@link ChatUIConfig.onError | onError} handler. Repeating the same call doesn't report it again. If the user stops the stream, the chat doesn't report its unfinished items. The `errorType` is {@link ErrorType.RENDER | RENDER}, and `otherData` holds four fields:
 
 - `messageID` — the message the item belongs to.
 - `responseType` — the item's type, such as `grid`.
@@ -72,7 +72,7 @@ When a `COMPLETE` or `ERROR` call shows the error, the chat reports the item onc
 
 `upsertMessage` doesn't reject because of an item like this. To clear the error, send a version of the item that can draw.
 
-{@link ChatInstanceMessaging.addMessageChunk | addMessageChunk} works differently. It holds most types until the final response. See [What draws while streaming](./AddMessageChunk.md#what-draws-while-streaming).
+{@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk} works differently. It holds most types until the final response. See [What draws while streaming](./AddMessageChunk.md#what-draws-while-streaming).
 
 ## Per-messageID serialization
 
@@ -84,19 +84,19 @@ Calls to the same `messageID` are serialized. Each call waits for the previous c
 
 The other delivery methods follow the same rule:
 
-- {@link ChatInstanceMessaging.addMessage | addMessage} records `COMPLETE` and fires {@link BusEventType.RECEIVE | RECEIVE}. A one-shot complete insert is a transition to complete.
-- {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk} records `STREAMING` for partial and complete-item chunks. It records `COMPLETE` on the {@link FinalResponseChunk | FinalResponseChunk}. That transition to complete fires {@link BusEventType.RECEIVE | RECEIVE}.
+- {@link ChatUIInstanceMessaging.addMessage | addMessage} records `COMPLETE` and fires {@link BusEventType.RECEIVE | RECEIVE}. A one-shot complete insert is a transition to complete.
+- {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk} records `STREAMING` for partial and complete-item chunks. It records `COMPLETE` on the {@link FinalResponseChunk | FinalResponseChunk}. That transition to complete fires {@link BusEventType.RECEIVE | RECEIVE}.
 
 So regenerating a message that is already `COMPLETE` does not fire {@link BusEventType.RECEIVE | RECEIVE}. It is not a new turn landing. But inserting a brand-new `COMPLETE` message does fire it.
 
 ## User-defined responses
 
-For `user_defined` items, `upsertMessage` reuses the existing {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} event. It fires once per user-defined item per call. This holds for both inserts and updates. The payload has an optional `state` field on {@link BusEventUserDefinedResponse | BusEventUserDefinedResponse}. That field carries the current {@link MessageState | MessageState} whenever the chat has a recorded lifecycle for the message. This includes messages from `upsertMessage`, {@link ChatInstanceMessaging.addMessage | addMessage}, and the final-response transition of {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}. The field is additive, so existing consumers ignore it. In React, the same value sits on {@link RenderUserDefinedState | RenderUserDefinedState} as `state`.
+For `user_defined` items, `upsertMessage` reuses the existing {@link BusEventType.USER_DEFINED_RESPONSE | USER_DEFINED_RESPONSE} event. It fires once per user-defined item per call. This holds for both inserts and updates. The payload has an optional `state` field on {@link BusEventUserDefinedResponse | BusEventUserDefinedResponse}. That field carries the current {@link MessageState | MessageState} whenever the chat has a recorded lifecycle for the message. This includes messages from `upsertMessage`, {@link ChatUIInstanceMessaging.addMessage | addMessage}, and the final-response transition of {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk}. The field is additive, so existing consumers ignore it. In React, the same value sits on {@link RenderUserDefinedState | RenderUserDefinedState} as `state`.
 
 **The chat keeps component identity across updates.** Repeated `upsertMessage` calls for the same item resolve to the same slot. So:
 
 - **React consumers** — the slot name is the React `key`. So your component **re-renders with new props** instead of re-mounting. Local component state, animations, and side effects survive across updates.
-- **Web component consumers** — the slot wrapper persists across calls. If element-level identity matters, return the same `HTMLElement` reference from `renderUserDefinedResponse`. Change its content imperatively. This is the established pattern from {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}.
+- **Web component consumers** — the slot wrapper persists across calls. If element-level identity matters, return the same `HTMLElement` reference from `renderUserDefinedResponse`. Change its content imperatively. This is the established pattern from {@link ChatUIInstanceMessaging.addMessageChunk | addMessageChunk}.
 
 Nested `user_defined` items work inside {@link MessageResponseTypes.CARD | CARD}, {@link MessageResponseTypes.CAROUSEL | CAROUSEL}, and {@link MessageResponseTypes.GRID | GRID} containers. `upsertMessage` inherits the recursion logic from the existing event path.
 
@@ -212,7 +212,7 @@ When the abort signal fires, stop your stream. If the user clicked "stop streami
 ## Related
 
 - [Adding messages (legacy)](./AddMessageChunk.md) — the older chunk-based streaming flow.
-- [Server communication](./CustomServer.md) — wiring up {@link PublicConfigMessaging.customSendMessage | customSendMessage} and cancellation.
+- [Server communication](./CustomServer.md) — wiring up {@link ChatUIMessagingConfig.customSendMessage | customSendMessage} and cancellation.
 - React example: [examples/react/upsert-message-user-defined](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/react/upsert-message-user-defined) — a stateful steps-card widget updated in place over time.
 - Web component example: [examples/web-components/upsert-message-user-defined](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/examples/web-components/upsert-message-user-defined) — the same flow with `cds-aichat-custom-element`.
 - Reasoning examples delivered through `upsertMessage` (the chunk-based reasoning demos ported to one full-snapshot upsert per update):

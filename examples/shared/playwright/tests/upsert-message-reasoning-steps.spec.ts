@@ -17,7 +17,7 @@
  * Stop tests retain the canceled trace and complete a new run in both formats.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import {
   expect,
   openExample,
@@ -28,11 +28,11 @@ import {
 
 test.beforeEach(async ({ page }) => {
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 for (const mode of ['Reasoning steps', 'Reasoning content']) {
@@ -43,7 +43,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
       test.setTimeout(90_000);
       await page.clock.install();
       await pickReasoningDemo(page, mode);
-      const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+      const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
       const stop = page.getByRole('button', {
         name: 'Stop response',
         exact: true,
@@ -106,7 +106,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
       expect(await oldMessage.ariaSnapshot()).toBe(stopped);
       expect(await readSources()).toEqual(stoppedSources);
       await expect(stop).toHaveCount(0);
-      await page.getByTestId(PageObjectId.INPUT).fill(mode);
+      await page.getByTestId(PageObjectID.INPUT).fill(mode);
       await page
         .getByRole('button', { name: 'Send message', exact: true })
         .click();
@@ -121,7 +121,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
         )
       ).toBeVisible({ timeout: 45_000 });
       await expect(stop).toHaveCount(0);
-      await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+      await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
       expect(await oldMessage.ariaSnapshot()).toBe(stopped);
       expect(await readSources()).toEqual(stoppedSources);
     });
@@ -131,7 +131,7 @@ for (const mode of ['Reasoning steps', 'Reasoning content']) {
     page,
   }) => {
     await pickReasoningDemo(page, mode);
-    const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
+    const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
     await expect(
       panel.getByText(
         mode === 'Reasoning steps'

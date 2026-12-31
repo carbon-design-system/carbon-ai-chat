@@ -19,7 +19,7 @@
  * clock, so no assertion touches it.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -27,8 +27,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('mounts with a usable chat surface', async ({ page }) => {
-  await waitForChatReady(page, PageObjectId.INPUT);
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await waitForChatReady(page, PageObjectID.INPUT);
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
   await expect(
     page.getByRole('button', { name: 'Toggle AI Chat' })
   ).toBeVisible();
@@ -36,8 +36,8 @@ test('mounts with a usable chat surface', async ({ page }) => {
 
 test('closes and reopens the host sidebar by keyboard', async ({ page }) => {
   const toggle = page.getByRole('button', { name: 'Toggle AI Chat' });
-  const input = page.getByTestId(PageObjectId.INPUT);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  const input = page.getByTestId(PageObjectID.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
   await expect(input).toBeEditable();
   await toggle.focus();
   await page.keyboard.press('Enter');
@@ -46,15 +46,15 @@ test('closes and reopens the host sidebar by keyboard', async ({ page }) => {
   await expect(toggle).toBeEnabled();
   await toggle.focus();
   await page.keyboard.press('Enter');
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
   await expect(input).toBeEditable();
 });
 
 test('expands the sidebar while a workspace is open', async ({ page }) => {
   // The host's own sidebar wrapper; `--expanded` is this example's modifier.
   const sidebar = page.locator('.cds-aichat-sidebar');
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
+  await waitForChatReady(page, PageObjectID.INPUT);
   await panel
     .getByRole('button', { name: 'Excess Inventory', exact: true })
     .click();
@@ -91,9 +91,9 @@ test.fixme('keeps focus on the toggle after closing the sidebar', async ({
   page,
 }) => {
   const toggle = page.getByRole('button', { name: 'Toggle AI Chat' });
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
   await toggle.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeHidden();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeHidden();
   await expect(toggle).toBeFocused();
 });

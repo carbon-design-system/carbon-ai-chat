@@ -50,7 +50,7 @@ export async function readPublishedHostTypes(root, packageJson) {
     );
   }
   return {
-    config: fields('PublicConfig'),
+    config: fields('ChatUIConfig'),
     hosts: new Map(
       [
         ['ChatContainer', 'CdsAiChatContainerAttributes'],
@@ -113,7 +113,7 @@ function expectedConfigType(name, sourceType, publicHost) {
   if (['boolean', 'string', 'number'].includes(type)) {
     return type;
   }
-  const owner = override ? publicHost.name : 'PublicConfig';
+  const owner = override ? publicHost.name : 'ChatUIConfig';
   return `${owner}['${name}']`;
 }
 
@@ -127,10 +127,10 @@ function assertConfigTypes(members, publicHost, publishedFields) {
       `Config type: ${name}`
     );
   }
-  assert.ok(members.get('config')?.type?.text.includes('PublicConfig'));
+  assert.ok(members.get('config')?.type?.text.includes('ChatUIConfig'));
   for (const member of members.values()) {
     const indexed = member.type?.text.match(
-      /^PublicConfig\[['"]([^'"]+)['"]\]$/
+      /^ChatUIConfig\[['"]([^'"]+)['"]\]$/
     );
     if (indexed) {
       assert.ok(
@@ -281,7 +281,7 @@ export function proveParityFailures(manifest, runtime, publishedTypes) {
     );
     assert.ok(name, 'The published hosts have a config type override.');
     host.members.find((member) => member.name === name).type.text =
-      `PublicConfig['${name}']`;
+      `ChatUIConfig['${name}']`;
   }, /Config type/);
   mutate((host) => {
     const member = host.members.find((entry) => entry.name === 'onViewChange');

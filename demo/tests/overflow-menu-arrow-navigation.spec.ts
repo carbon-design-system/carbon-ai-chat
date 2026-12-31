@@ -6,7 +6,7 @@
  */
 
 import { test, expect } from './fixtures';
-import { PageObjectId, PanelType } from '@carbon/ai-chat/server';
+import { PageObjectID, PanelType } from '@carbon/ai-chat/server';
 import type { Locator, Page } from '@playwright/test';
 import {
   prepareDemoPage,
@@ -109,7 +109,7 @@ for (const framework of ['react', 'web-component'] as const) {
       }, appearance);
       await waitForSetChatConfigApplied(page);
       await openChatWindow(page);
-      await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+      await waitForChatReady(page, { panelTestId: PageObjectID.MAIN_PANEL });
 
       const header = page.locator('cds-aichat-chat-header').first();
       const navigation = header.locator('cds-overflow-menu').first();
@@ -240,9 +240,9 @@ for (const framework of ['react', 'web-component'] as const) {
     });
     await waitForSetChatConfigApplied(page);
     await openChatWindow(page);
-    await waitForChatReady(page, { panelTestId: PageObjectId.MAIN_PANEL });
+    await waitForChatReady(page, { panelTestId: PageObjectID.MAIN_PANEL });
     await checkAccessibility(
-      page.getByTestId(PageObjectId.CHAT_WIDGET),
+      page.getByTestId(PageObjectID.CHAT_WIDGET),
       `Header - menu and AI label (${framework})`
     );
     await expect(page.locator('html')).toHaveAttribute(

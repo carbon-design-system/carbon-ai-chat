@@ -23,19 +23,19 @@
  * upload.
  */
 
-import { PageObjectId } from '@carbon/ai-chat/server';
+import { PageObjectID } from '@carbon/ai-chat/server';
 import { expect, openExample, test, waitForChatReady } from '../helpers';
 
 test.beforeEach(async ({ page }) => {
   // A controllable clock lets the hand-off test skip past the simulated login.
   await page.clock.install();
   await openExample(page);
-  await waitForChatReady(page, PageObjectId.INPUT);
+  await waitForChatReady(page, PageObjectID.INPUT);
 });
 
 test('mounts with a usable prompt', async ({ page }) => {
-  await expect(page.getByTestId(PageObjectId.CHAT_WIDGET)).toBeVisible();
-  await expect(page.getByTestId(PageObjectId.INPUT)).toBeEditable();
+  await expect(page.getByTestId(PageObjectID.CHAT_WIDGET)).toBeVisible();
+  await expect(page.getByTestId(PageObjectID.INPUT)).toBeEditable();
 });
 
 test('hands the conversation to a human agent', async ({ page, target }) => {
@@ -48,8 +48,8 @@ test('hands the conversation to a human agent', async ({ page, target }) => {
   // Fire the Web Components host's login timer now, so the factory rebuild
   // it triggers cannot end the chat mid-test. The React host has no timer.
   await page.clock.fastForward(5_000);
-  const panel = page.getByTestId(PageObjectId.MAIN_PANEL);
-  await page.getByTestId(PageObjectId.INPUT).fill('human');
+  const panel = page.getByTestId(PageObjectID.MAIN_PANEL);
+  await page.getByTestId(PageObjectID.INPUT).fill('human');
   await page.getByRole('button', { name: /send/i }).click();
   const connect = panel.getByRole('button', {
     name: 'Connect to agent',

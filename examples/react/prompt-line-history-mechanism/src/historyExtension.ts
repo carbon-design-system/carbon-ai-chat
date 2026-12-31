@@ -18,12 +18,12 @@
  * APIs exercised:
  *   - `Extension.create` + `addKeyboardShortcuts` from `@tiptap/core`
  *   - `getRawText` / `textToDoc` from `@carbon/ai-chat`
- *   - `ChatInstance.input.updateContent` from `@carbon/ai-chat`
+ *   - `ChatUIInstance.input.updateContent` from `@carbon/ai-chat`
  *
  * Start reading at: `HistoryState`, then `createHistoryExtension`.
  */
 
-import { getRawText, textToDoc, type ChatInstance } from '@carbon/ai-chat';
+import { getRawText, textToDoc, type ChatUIInstance } from '@carbon/ai-chat';
 import { Extension } from '@tiptap/core';
 
 /**
@@ -42,7 +42,7 @@ interface HistoryState {
   entries: string[];
   historyIndex: number;
   draft: string;
-  instance: ChatInstance | null;
+  instance: ChatUIInstance | null;
 }
 
 function createHistoryState(): HistoryState {

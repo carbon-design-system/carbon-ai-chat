@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | `<cds-aichat-custom-element>` | custom element | Mounts the chat UI at the fullscreen baseline. |
 | `<custom-suggestion-list>` | custom element | Lit element returned from `renderCustomList`. |
-| `PublicConfig` | type | Types the config bound to the element's properties. |
+| `ChatUIConfig` | type | Types the config bound to the element's properties. |
 | `SuggestionItem` | type | Shape of each entry returned from `items` and surfaced to `onSelect`. |
 | `CustomListProps` | type | Props (`items`, `query`, `onSelect`, `onDismiss`) given to the custom renderer. |
 | `.input` (`input.autocomplete`) | property | Registers the typeahead behavior on the input. |

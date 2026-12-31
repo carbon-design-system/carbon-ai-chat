@@ -29,7 +29,7 @@ const DEFAULT_SDK_CONFIG: ChatSDKConfig = {
 /** Builds the config the store holds for a chat with no view. */
 function createSDKAppConfig(config: ChatSDKConfig = {}): ConversationAppConfig {
   return {
-    // The SDK's callbacks take `ChatSDKInstance`; the conversation code that
+    // The SDK's callbacks take the shared `ChatInstance`; the conversation code that
     // calls them passes the chat's instance, which is one.
     // Merging into a new object copies plain data and keeps functions and
     // class instances by reference (#1833).
@@ -37,4 +37,4 @@ function createSDKAppConfig(config: ChatSDKConfig = {}): ConversationAppConfig {
   };
 }
 
-export { createSDKAppConfig, DEFAULT_SDK_CONFIG };
+export { createSDKAppConfig };

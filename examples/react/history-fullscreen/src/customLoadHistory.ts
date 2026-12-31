@@ -14,7 +14,7 @@
  * label so a stored conversation can be rehydrated in the chat UI.
  *
  * APIs exercised:
- *   - `PublicConfig.messaging.customLoadHistory`
+ *   - `ChatUIConfig.messaging.customLoadHistory`
  *   - `HistoryItem`, `MessageRequest`, `MessageResponse`
  *   - `MessageInputType.TEXT`, `MessageResponseTypes.TEXT`
  *
@@ -22,7 +22,7 @@
  */
 
 import {
-  ChatInstance,
+  ChatUIInstance,
   HistoryItem,
   MessageInputType,
   MessageRequest,
@@ -70,7 +70,7 @@ function generateHistoryItem(isResponse: boolean, text: string): HistoryItem {
 
 // Replace with a real production implementation.
 async function customLoadHistory(
-  _instance: ChatInstance,
+  _instance: ChatUIInstance,
   requestText = pinnedHistoryItems[1].name
 ) {
   const responseTexts = [
