@@ -23,7 +23,7 @@ In 2.0, the chat boots each saved field on its own:
 | --- | --- |
 | The chat uses your value. | Config sets it, if config has a setting for it. Otherwise the chat uses its default. |
 
-Today `openChatByDefault` is the only config setting that fills a saved field. It fills `viewState`.
+Two config settings fill a saved field. `openChatByDefault` fills `viewState`, and `launcher.showUnreadIndicator` fills `showUnreadIndicator`. The second is an exception to the table: when you set it, it wins over the value in `initialState`, as it did in 1.x.
 
 - Leave out `viewState`, and `openChatByDefault` opens the main window. Without it, the launcher shows.
 - Give `viewState`, and the chat opens to your view, whatever `openChatByDefault` says.
