@@ -77,6 +77,7 @@ function createInitialViewState(
     catastrophicErrorPanelState: undefined,
     ...createMountViewState(config),
     initialViewChangeComplete: false,
+    isAdoptedMount: false,
     // A saved session reopens where it was. Otherwise, openChatByDefault opens the main window on first load.
     targetViewState: saved
       ? saved.viewState

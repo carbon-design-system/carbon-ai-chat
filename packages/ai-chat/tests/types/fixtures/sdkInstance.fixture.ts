@@ -8,7 +8,7 @@
  */
 
 /**
- * Compiled under `strict: true` by sdkTypes_spec.ts and never run. Every line must compile, and every
+ * Compiled under `strict: true` by sdkTypes.test.ts and never run. Every line must compile, and every
  * `@ts-expect-error` must fail to, so each case is a proof for #2350.
  */
 
@@ -56,6 +56,11 @@ export const sdkChangeView = sdk.changeView;
 
 // ChatInstance extends it, so prebuilt-chat instances work wherever SDK code expects one.
 export const prebuiltAsSdk: ChatSDKInstance = chat;
+
+// requestFocus resolves to whether focus landed; it doesn't return a boolean.
+export const focusResult: Promise<boolean> = chat.requestFocus();
+// @ts-expect-error The result is a promise, so a boolean can't hold it.
+export const focusedNow: boolean = chat.requestFocus();
 
 // SDK handlers accept exactly the 18 conversation events.
 export const sdkEvents: Record<ChatSDKEventType, true> = {
@@ -109,7 +114,7 @@ sdk.off({
 });
 export const sdkChained: ChatSDKInstance = sdk.on(sdkHandlers).off(sdkHandlers);
 
-// sdkTypes_spec.ts checks these probes: a handler typed for the prebuilt chat (an EventBusHandler with
+// sdkTypes.test.ts checks these probes: a handler typed for the prebuilt chat (an EventBusHandler with
 // its ChatInstance default, or an arrow annotated with ChatInstance) is not an SDK handler under
 // strictFunctionTypes. Assignability is checked there, not here, because the package tsconfig
 // compiles this fixture with that flag off.
@@ -172,6 +177,22 @@ sdk.messaging.restartConversation();
 sdk.messaging.addMessage(message);
 // @ts-expect-error addMessageChunk stays on the prebuilt chat.
 sdk.messaging.addMessageChunk(chunk);
+
+// updateRequest (#3328) stays on the prebuilt chat, and changes only text and display content.
+export const updated: Promise<void> = chat.messaging.updateRequest(
+  'request-1',
+  { input: { text: 'My card is [REDACTED]', display_content: null } }
+);
+chat.messaging.updateRequest('request-1', {
+  // @ts-expect-error The history label can't change.
+  history: { label: 'Card details' },
+});
+// @ts-expect-error updateRequest stays on the prebuilt chat.
+sdk.messaging.updateRequest('request-1', { input: { text: 'Hello' } });
+chat.messaging.updateRequest('request-1', {
+  // @ts-expect-error Only input.text and input.display_content can change.
+  input: { message_type: 'text' },
+});
 
 // SDK messaging sends with the root send's signature, so either one stands in for the other.
 export const sent: Promise<void> = sdk.messaging.send('Hello', {

@@ -97,6 +97,8 @@ function PreviewCardComponent(props: PreviewCardComponentProps) {
         ...workspace_options,
         workspaceId: workspace_id,
         additionalData: additional_data,
+        // A user's click opened it, so focus follows it into the workspace.
+        focus: true,
       })
       .catch((error) => {
         consoleError(

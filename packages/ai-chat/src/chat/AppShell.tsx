@@ -45,11 +45,13 @@ import { WriteableElementName } from '../types/instance/WriteableElements';
 import { writeableElementsOf } from './utils/writeableElements';
 import './components/register';
 
+const nativeShellEvents = {};
+
 const NativeShell = createComponent({
   tagName: NativeChatShell.is,
   elementClass: NativeChatShell,
   react: React,
-  events: {},
+  events: nativeShellEvents,
 });
 
 const ConfiguredNativeShell = React.forwardRef<
@@ -180,6 +182,9 @@ function AppShell({
   const [targets, setTargets] = useState<ShellLayoutTargets>();
   const [content, setContent] = useState<ShellContentState>();
   const shellRef = useRef<NativeChatShell | null>(null);
+  // The last attached shell. Unlike shellRef it survives the ref detach that
+  // runs before an effect cleanup, and it follows a remounted shell.
+  const windowShellRef = useRef<NativeChatShell | null>(null);
   const messagesRef = useRef<MessagesComponentClass | null>(null);
   const active = useRef(true);
   const releaseInitialCommit = useRef<() => void>(undefined);
@@ -209,7 +214,18 @@ function AppShell({
       shellRef.current?.setContentConnected(false);
     }
     shellRef.current = shell;
+    if (shell) {
+      windowShellRef.current = shell;
+    }
     shell?.setContentConnected(true);
+  }, []);
+  // Window state lives with React's passive effects. A Suspense hide keeps
+  // them; an Activity hide, a StrictMode replay or an unmount stops them.
+  // Hydration focus runs once either way, so a reveal or a show takes none,
+  // and a replay before hydration's frame still focuses the first boot.
+  useEffect(() => {
+    windowShellRef.current?.connectWindowState();
+    return () => windowShellRef.current?.disconnectWindowState();
   }, []);
   useLayoutEffect(() => {
     active.current = true;

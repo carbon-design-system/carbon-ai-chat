@@ -12,6 +12,7 @@ import isEqual from 'lodash-es/isEqual.js';
 import {
   CustomPanelConfigOptions,
   WorkspaceCustomPanelConfigOptions,
+  WorkspaceCustomPanelOpenOptions,
   CustomPanelInstance,
   CustomPanelOpenOptions,
   PanelType,
@@ -330,8 +331,14 @@ function createCustomPanelInstance(
         return;
       }
 
-      const resolvedOptions = (options ??
-        defaultPanelOptions) as CustomPanelConfigOptions;
+      // `focus` steers this open only, so it stays out of the stored options.
+      const { focus, ...workspaceOptionsShown } = (options ??
+        {}) as WorkspaceCustomPanelOpenOptions;
+      const resolvedOptions = (
+        panelType === PanelType.WORKSPACE && options
+          ? workspaceOptionsShown
+          : (options ?? defaultPanelOptions)
+      ) as CustomPanelConfigOptions;
       const store = chatStore(serviceManager);
       const source =
         panelType === PanelType.WORKSPACE ? takeCardSource() : undefined;
@@ -371,7 +378,13 @@ function createCustomPanelInstance(
       }
 
       store.dispatch(setConfig(resolvedOptions));
-      store.dispatch(setOpen(true));
+      if (panelType === PanelType.WORKSPACE) {
+        store.dispatch(
+          viewActions.setWorkspaceCustomPanelOpen(true, Boolean(focus))
+        );
+      } else {
+        store.dispatch(setOpen(true));
+      }
 
       // Fire open event for workspace panel
       if (panelType === PanelType.WORKSPACE) {
@@ -425,6 +438,6 @@ function createCustomPanelInstance(
 export {
   closeWorkspaceForNext,
   createCustomPanelInstance,
-  CustomPanelInstance,
+  type CustomPanelInstance,
   setWorkspaceCardSource,
 };

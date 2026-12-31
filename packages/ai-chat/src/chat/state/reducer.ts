@@ -242,10 +242,8 @@ const viewReducers: Record<string, ViewReducer> = {
     action: { panelState: CatastrophicErrorPanelState }
   ): ViewPartitionState => ({
     ...state,
-    catastrophicErrorPanelState: {
-      ...state.catastrophicErrorPanelState,
-      ...action.panelState,
-    },
+    // Each call replaces the last; an omitted field takes its default.
+    catastrophicErrorPanelState: { ...action.panelState },
   }),
 
   [SET_VIEW_STATE]: (
@@ -279,6 +277,7 @@ const viewReducers: Record<string, ViewReducer> = {
     ...state,
     ...action.mountState,
     initialViewChangeComplete: false,
+    isAdoptedMount: true,
     // A mount that left before its initial view change drew nothing, so its
     // target still says where the chat opens.
     targetViewState: state.initialViewChangeComplete
@@ -439,7 +438,7 @@ const viewReducers: Record<string, ViewReducer> = {
 
   [SET_WORKSPACE_PANEL_OPEN]: (
     state: ViewPartitionState,
-    action: { isOpen: boolean }
+    action: { isOpen: boolean; focusOnOpen?: boolean }
   ) => {
     // When closing the panel, reset the workspace panel state to default
     if (!action.isOpen) {
@@ -457,6 +456,7 @@ const viewReducers: Record<string, ViewReducer> = {
       workspacePanelState: {
         ...state.workspacePanelState,
         isOpen: action.isOpen,
+        focusOnOpen: Boolean(action.focusOnOpen),
       },
     };
   },

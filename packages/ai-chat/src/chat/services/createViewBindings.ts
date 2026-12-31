@@ -74,6 +74,7 @@ function createViewBindings(viewState: ChatMountState): ViewBindings {
           .slotName,
       hasCustomPromptLine: () => hasCustomPromptLine(serviceManager),
       requestComposerFocus: () => requestComposerFocus(serviceManager),
+      requestAutomaticFocus: () => viewState.appWindow?.requestAutomaticFocus(),
       announceSending: () => {
         if (viewState.ariaAnnouncer) {
           const { languagePack } = store.getState();
@@ -100,14 +101,13 @@ function createViewBindings(viewState: ChatMountState): ViewBindings {
         counters.updateChatLoadingCounter(direction),
     }),
     humanAgent: {
-      requestFocus: () => {
-        viewState.appWindow?.requestFocus();
-      },
+      requestFocus: () => viewState.appWindow?.requestAutomaticFocus(),
       announce,
       changeMessageLoadingCounter: counters.changeMessageLoadingCounter,
     },
     instance: {
-      requestFocus: () => viewState.appWindow?.requestFocus() === true,
+      requestFocus: () =>
+        viewState.appWindow?.requestFocus() ?? Promise.resolve(false),
       doAutoScroll: (options) => viewState.mainWindow?.doAutoScroll?.(options),
       scrollToMessage: (messageID, animate) =>
         viewState.mainWindow?.doScrollToMessage(messageID, animate),

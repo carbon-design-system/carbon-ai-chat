@@ -49,6 +49,12 @@ interface WorkspacePanelState {
    * Additional metadata associated with the workspace.
    */
   additionalData?: unknown;
+
+  /**
+   * True when the open asked to move focus into the workspace, as a preview card's button and `open({ focus: true })`
+   * do. Opened beside the messages, it then takes focus.
+   */
+  focusOnOpen?: boolean;
 }
 
 export type { WorkspacePanelState };

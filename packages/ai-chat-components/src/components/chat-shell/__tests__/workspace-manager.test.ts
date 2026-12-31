@@ -10,12 +10,6 @@
 import { expect } from '@open-wc/testing';
 import { WorkspaceManager } from '../src/workspace-manager.js';
 
-/**
- * This repository uses the @web/test-runner library for testing
- * Documentation on writing tests, plugins, and commands
- * here: https://modern-web.dev/docs/test-runner/overview/
- */
-
 type LayoutWidths = {
   workspaceMinWidth: number;
   messagesMinWidth: number;
@@ -118,6 +112,34 @@ describe('WorkspaceManager', () => {
     expect(manager.shouldRenderInline()).to.be.true;
     expect(manager.shouldRenderPanel()).to.be.false;
     expect(shellRoot.classList.contains('workspace-checking')).to.be.false;
+
+    manager.disconnect();
+    document.body.removeChild(host);
+  });
+
+  it('keeps the workspace inline while the host is hidden', () => {
+    const { manager, host, setWidth } = createManager({
+      hostWidth: 720,
+      layoutWidths: {
+        workspaceMinWidth: 200,
+        messagesMinWidth: 300,
+        historyWidth: 0,
+      },
+      showWorkspace: true,
+    });
+
+    manager.connect();
+    expect(host.hasAttribute('workspace-in-container')).to.be.true;
+
+    // A closed chat hides the shell, which then measures no width.
+    setWidth(0);
+    manager.refresh();
+    expect(host.hasAttribute('workspace-in-container')).to.be.true;
+    expect(manager.getState().inPanel).to.be.false;
+
+    setWidth(400);
+    manager.refresh();
+    expect(host.hasAttribute('workspace-in-panel')).to.be.true;
 
     manager.disconnect();
     document.body.removeChild(host);

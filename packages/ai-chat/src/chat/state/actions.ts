@@ -222,8 +222,9 @@ const viewActions = {
       options,
     };
   },
-  setWorkspaceCustomPanelOpen(isOpen: boolean) {
-    return { type: SET_WORKSPACE_PANEL_OPEN, isOpen };
+  /** Opens or closes the workspace. `focusOnOpen` moves focus into a workspace that opens beside the messages. */
+  setWorkspaceCustomPanelOpen(isOpen: boolean, focusOnOpen = false) {
+    return { type: SET_WORKSPACE_PANEL_OPEN, isOpen, focusOnOpen };
   },
   setWorkspacePanelData(data: {
     workspaceID?: string;

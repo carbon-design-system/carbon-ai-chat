@@ -66,7 +66,13 @@ async function coordinateSend(
       : message;
 
   presentation?.announceSending();
-  presentation?.requestComposerFocus();
+  if (source === MessageSendSource.WELCOME_REQUEST) {
+    // Hydration sends this on its own, so it follows the automatic focus
+    // rules: none during a page-load open the host kept from taking focus.
+    presentation?.requestAutomaticFocus();
+  } else {
+    presentation?.requestComposerFocus();
+  }
 
   // Clear any currently active response while awaiting the next one (even before hydration).
   serviceManager.store.dispatch(actions.setActiveResponseId(null));

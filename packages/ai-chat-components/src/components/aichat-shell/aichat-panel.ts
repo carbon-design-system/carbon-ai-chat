@@ -21,7 +21,7 @@ type AnimationState = 'closed' | 'closing' | 'opening' | 'open';
 
 /**
  * @fires {CustomEvent<null>} openstart - The panel starts opening.
- * @fires {CustomEvent<PanelOpenEndEventDetail>} openend - The panel finishes opening, including reactivation after another panel closes.
+ * @fires {CustomEvent<PanelOpenEndEventDetail>} openend - The panel finishes opening and shows, including reactivation after another panel closes. A panel that opens beneath a cover fires it when it first shows, with or without an animation.
  * @fires {CustomEvent<null>} closestart - The panel starts closing.
  * @fires {CustomEvent<null>} closeend - The panel finishes closing.
  * @fires {CustomEvent<PanelBodyScrollEventDetail>} body-scroll - The panel body scrolls.
@@ -125,6 +125,14 @@ class CDSAIChatPanel extends LitElement {
   panelAriaLabelledby?: string;
 
   /**
+   * Elements that name this panel, such as its slotted title. An ID in `panelAriaLabelledby` can't reach outside
+   * the panel's shadow root, but an element can. Takes precedence over `panelAriaLabelledby` and `panelAriaLabel`
+   * where the browser supports ARIA element reflection.
+   */
+  @property({ attribute: false })
+  panelAriaLabelledbyElements?: Element[];
+
+  /**
    * @internal
    */
   private pendingAnimation: 'opening' | 'closing' | null = null;
@@ -224,6 +232,9 @@ class CDSAIChatPanel extends LitElement {
   }
 
   protected updated(changedProperties: PropertyValues) {
+    if (changedProperties.has('panelAriaLabelledbyElements')) {
+      this.updateAriaElements();
+    }
     if (changedProperties.has('open') && !this.open) {
       this.hasOpened = false;
     }
@@ -259,6 +270,14 @@ class CDSAIChatPanel extends LitElement {
     }
   }
 
+  private updateAriaElements() {
+    const dialog = this.renderRoot.querySelector('.panel-content') as
+      (Element & { ariaLabelledByElements?: Element[] | null }) | null;
+    if (dialog) {
+      dialog.ariaLabelledByElements = this.panelAriaLabelledbyElements ?? null;
+    }
+  }
+
   private updateVisibilityState() {
     const shouldBeOpen = this.open && !this.inert;
     if (shouldBeOpen) {
@@ -281,7 +300,6 @@ class CDSAIChatPanel extends LitElement {
 
   private openPanel() {
     this.isReactivation = this.hasOpened;
-    this.hasOpened = true;
     this.dispatchEvent(
       new CustomEvent<null>('openstart', { bubbles: true, composed: true })
     );
@@ -362,6 +380,15 @@ class CDSAIChatPanel extends LitElement {
     }
 
     this.animationStarted = false;
+    // A cover can make the panel inert as it starts opening. Without an
+    // animation, or under reduced motion, that happens before this runs. The
+    // panel hasn't shown, so it closes as it would mid-animation, and its
+    // first showing later is not a reactivation.
+    if (this.inert) {
+      this.closePanel();
+      return;
+    }
+    this.hasOpened = true;
     this.animationState = 'open';
     this.updateHostClasses();
     this.dispatchEvent(
@@ -659,7 +686,7 @@ export default CDSAIChatPanel;
 
 /** Describes a completed panel opening. */
 export interface PanelOpenEndEventDetail {
-  /** Whether an already open panel became visible after another panel closed. */
+  /** Whether a panel that had shown became visible again after another panel closed. */
   isReactivation: boolean;
 }
 

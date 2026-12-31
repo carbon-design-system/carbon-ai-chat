@@ -48,6 +48,7 @@ export interface ShellLayoutInputs {
       | 'cornerEndEnd'
       | 'contentMaxWidth'
       | 'showWorkspace'
+      | 'focusWorkspaceOnOpen'
       | 'workspaceLocation'
       | 'showHistory'
       | 'workspaceAriaLabel'
@@ -55,6 +56,7 @@ export interface ShellLayoutInputs {
       | 'messagesAriaLabel'
       | 'panelOpenedAnnouncement'
       | 'panelClosedAnnouncement'
+      | 'formatPanelShownAnnouncement'
       | 'workspaceOpenedAnnouncement'
       | 'workspaceClosedAnnouncement'
       | 'historyShownAnnouncement'
@@ -232,6 +234,7 @@ export function renderShellLayout(
           .cornerEndEnd=${props.cornerEndEnd}
           .contentMaxWidth=${props.contentMaxWidth}
           .showWorkspace=${props.showWorkspace}
+          .focusWorkspaceOnOpen=${props.focusWorkspaceOnOpen}
           .workspaceLocation=${props.workspaceLocation}
           .showHistory=${props.showHistory}
           .workspaceAriaLabel=${props.workspaceAriaLabel}
@@ -239,6 +242,7 @@ export function renderShellLayout(
           .messagesAriaLabel=${props.messagesAriaLabel}
           .panelOpenedAnnouncement=${props.panelOpenedAnnouncement}
           .panelClosedAnnouncement=${props.panelClosedAnnouncement}
+          .formatPanelShownAnnouncement=${props.formatPanelShownAnnouncement}
           .workspaceOpenedAnnouncement=${props.workspaceOpenedAnnouncement}
           .workspaceClosedAnnouncement=${props.workspaceClosedAnnouncement}
           .historyShownAnnouncement=${props.historyShownAnnouncement}
