@@ -47,6 +47,7 @@ import {
   hasTrailingTableToken,
 } from './utils/streaming-table.js';
 import { nextMarkdownInstanceId } from './utils/slot-names.js';
+import { errorOnce } from '../../globals/internal/console.js';
 
 const CONSOLE_PREFIX = '[carbon-ai-chat-components]';
 
@@ -106,6 +107,8 @@ function readLightDomMarkdownSource(element: Element): string {
  *
  * When the `markdown` property has never been set explicitly, the element treats its light-DOM text content as the initial source and watches for further mutations via a `MutationObserver`. Setting the property explicitly stops the observer — the property is then the authoritative source.
  *
+ * Reading markdown from light-DOM text is deprecated, and 2.0.0 removes it. Set the `markdown` property instead.
+ *
  * ### Related files
  *
  * - `./markdown-token-tree.ts` — markdown-it parse + tree builder + streaming-aware diff (with `cachedHtml` carry-forward for plugin-delegated tokens).
@@ -152,6 +155,9 @@ class CDSAIChatMarkdown extends LitElement {
 
   /**
    * Direct markdown source input.
+   *
+   * Set the source here. Writing it as the element's text content works on 1.x but is deprecated,
+   * and 2.0.0 reads only this property.
    */
   @property({ type: String })
   get markdown(): string {
@@ -815,7 +821,12 @@ class CDSAIChatMarkdown extends LitElement {
       // this.renderedContent is what is rendered in the template directly.
       renderAndDispatch(nextTokenTree);
     } catch (error) {
-      console.error(`${CONSOLE_PREFIX} Failed to parse markdown`, error);
+      errorOnce(
+        this,
+        'parse',
+        `${CONSOLE_PREFIX} Failed to parse markdown`,
+        error
+      );
     }
   };
 
@@ -900,10 +911,10 @@ class CDSAIChatMarkdown extends LitElement {
    * @internal
    */
   private offerHost(detail: MarkdownPluginHostMountDetail): boolean {
-    const { slotName } = detail;
+    const slotName = detail.slotName;
     const forwarder = document.createElement('slot');
-    forwarder.setAttribute('name', detail.slotName);
-    forwarder.setAttribute('slot', detail.slotName);
+    forwarder.setAttribute('name', slotName);
+    forwarder.setAttribute('slot', slotName);
     this.appendChild(forwarder);
     const mountEvent = new CustomEvent<MarkdownPluginHostMountDetail>(
       'cds-aichat-markdown-plugin-host-mount',
@@ -921,7 +932,7 @@ class CDSAIChatMarkdown extends LitElement {
 
   private reofferLocalHosts() {
     for (const descriptor of this.latestRendererDescriptors) {
-      const { slotName } = descriptor;
+      const slotName = descriptor.slotName;
       const host = this.slotHosts.get(slotName);
       if (!host || host.parentNode !== this) {
         continue;
@@ -1067,7 +1078,9 @@ class CDSAIChatMarkdown extends LitElement {
           slotName: descriptor.slotName,
         });
       } catch (error) {
-        console.error(
+        errorOnce(
+          this,
+          `renderer:${descriptor.kind}`,
           `[carbon-ai-chat-components] customRenderers.${descriptor.kind} threw`,
           error
         );

@@ -14,7 +14,7 @@
 
 import { ThemeState } from '../../types/state/ThemeState';
 import ObjectMap from '../../types/utilities/ObjectMap';
-import { WA_CONSOLE_PREFIX } from '../../sdk/utils/constants';
+import { consoleWarn } from '../../sdk/utils/miscUtils';
 import { CarbonTheme } from '../../types/config/CarbonTheme';
 
 enum CarbonThemeClassNames {
@@ -85,8 +85,8 @@ function validateCustomProperties(
   Object.entries(result).forEach(([key, value]) => {
     // Variables starting with "$" are carbon theme tokens and should all be colors
     if (key.startsWith('$') && !value.match(HEXADECIMAL_REGEX)) {
-      console.warn(
-        `${WA_CONSOLE_PREFIX} Invalid value for "layout.customProperties" key "${key}": "${publicVars[key]}". Carbon theme tokens (keys starting with "$") must use hexadecimal color values.`
+      consoleWarn(
+        `Invalid value for "layout.customProperties" key "${key}": "${publicVars[key]}". Carbon theme tokens (keys starting with "$") must use hexadecimal color values.`
       );
       // Delete color values that are not in hexadecimal format to ensure we can use them in methods in ./colors.
       delete result[key];

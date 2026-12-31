@@ -85,7 +85,6 @@ export class MyApp extends LitElement {
   render() {
     return html`<cds-aichat-custom-element
       class="fullscreen"
-      .debug=${true}
       .aiEnabled=${true}
       .header=${{ title: 'My Assistant' }}
       .launcher=${{ isOn: true }} />`;

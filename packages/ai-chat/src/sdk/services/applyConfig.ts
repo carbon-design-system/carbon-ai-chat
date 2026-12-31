@@ -12,7 +12,7 @@ import isEqual from 'lodash-es/isEqual.js';
 import actions from '../store/actions';
 import { buildLanguagePack } from '../store/doCreateStore';
 import type { ConversationAppConfig } from '../../types/state/ConversationState';
-import { consoleDebug, consoleError } from '../utils/miscUtils';
+import { consoleError } from '../utils/miscUtils';
 import { reconcileAppConfigReferences } from '../utils/reconcileConfig';
 import { BusEventType } from '../../types/events/eventBusTypes';
 import createHumanAgentService from './haa/HumanAgentServiceImpl';
@@ -175,9 +175,7 @@ async function replaceHumanAgentService(serviceManager: ServiceManager) {
     return;
   }
   try {
-    consoleDebug('Recreating human agent service');
     serviceManager.humanAgentService = createHumanAgentService(serviceManager);
-    consoleDebug('Human agent service restarting');
     await serviceManager.humanAgentService.initialize();
   } catch (error) {
     // Surface failure to the caller, which decides on any fallback.

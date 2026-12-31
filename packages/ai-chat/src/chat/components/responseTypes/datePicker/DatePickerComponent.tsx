@@ -41,7 +41,7 @@ import {
 import { uuid } from '@carbon/ai-chat-components/es/globals/utils/uuid.js';
 import { loadDayjsLocale } from '../../../../sdk/utils/languageUtils';
 import { createMessageRequestForDate } from '../../../../sdk/utils/messageUtils';
-import { consoleError } from '../../../../sdk/utils/miscUtils';
+import { consoleWarn } from '../../../../sdk/utils/miscUtils';
 import { DateItem } from '../../../../types/messaging/Messages';
 import { MessageSendSource } from '../../../../types/events/eventBusTypes';
 
@@ -220,7 +220,7 @@ function DatePickerComponent(props: DatePickerComponentProps) {
         });
       }
     } catch {
-      consoleError(
+      consoleWarn(
         `Locale ${dayjsLocale} is not recognized by Carbon AI Chat. Defaulting to English(US).`
       );
       setDateInfoForLocale('en');

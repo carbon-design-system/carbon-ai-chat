@@ -11,7 +11,7 @@ import { LoadedHistory } from '../schema/historyToMessages';
 import actions from '../store/actions';
 import { ConversationState } from '../../types/state/ConversationState';
 import { createWelcomeRequest } from '../utils/messageUtils';
-import { consoleError, consoleWarn, debugLog } from '../utils/miscUtils';
+import { consoleError, consoleInfo, consoleWarn } from '../utils/miscUtils';
 import {
   BusEventPreReset,
   BusEventType,
@@ -157,6 +157,7 @@ class HydrationService {
 
     const failure = this.hydrationFailure;
     if (fireReady) {
+      consoleInfo('The chat is ready.');
       await this.serviceManager.fire({ type: BusEventType.CHAT_READY });
     }
     return failure;
@@ -178,12 +179,6 @@ class HydrationService {
     generation = this.serviceManager.messageCoordinator.currentGeneration,
     skipWelcome = false
   ) {
-    debugLog(
-      'Hydrating Carbon AI Chat',
-      alternateWelcomeRequest,
-      alternateOptions
-    );
-
     const { serviceManager } = this;
     const history = await this.loadInitialHistory(generation);
     if (!serviceManager.messageCoordinator.isCurrent(generation)) {
@@ -221,11 +216,9 @@ class HydrationService {
 
     const humanAgentService = serviceManager.humanAgentService;
     if (!humanAgentService || humanAgentService.hasInitialized) {
-      debugLog('No service desk integrations present');
       return history;
     }
 
-    debugLog('Initializing the human agent service');
     await humanAgentService.initialize();
     return history;
   }
@@ -287,8 +280,6 @@ class HydrationService {
       fireEvents = true,
     } = options;
 
-    debugLog('Restarting conversation');
-
     if (this.restarting) {
       consoleWarn(
         'You cannot restart a conversation while a previous restart is still pending.'
@@ -316,9 +307,6 @@ class HydrationService {
       }
       if (preRestartEvent.cancel) {
         canceled = true;
-        debugLog(
-          'The restart was canceled by a pre:restartConversation event.'
-        );
         return;
       }
 

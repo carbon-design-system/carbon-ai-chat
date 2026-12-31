@@ -9,13 +9,13 @@
 
 import isEqual from 'lodash-es/isEqual.js';
 
-import { ViewState, ViewType } from '../../types/state/AppState';
+import { AppState, ViewState, ViewType } from '../../types/state/AppState';
 
 import { deepFreeze } from '../../sdk/utils/lang/objectUtils';
 
-import { constructViewState } from '../utils/viewStateUtils';
+import { VIEW_STATE_ALL_CLOSED } from '../../sdk/store/reducerUtils';
 
-import { consoleError, debugLog } from '../../sdk/utils/miscUtils';
+import { consoleError, consoleInfo } from '../../sdk/utils/miscUtils';
 
 import {
   BusEventType,
@@ -31,6 +31,34 @@ import type { ServiceManager } from '../../sdk/services/ServiceManager';
 import { viewActions } from '../state';
 
 import { chatStore } from './attachChatView';
+
+/**
+ * Take a newView, either in string format or as a partial {@link ViewState}, and combine it with the current viewState
+ * to form a complete view state that is then returned.
+ */
+function constructViewState(
+  newView: ViewType | Partial<ViewState>,
+  appState: AppState
+): ViewState {
+  const { viewState } = appState.view.persistedToBrowserStorage;
+
+  // Start with the existing view state.
+  let newViewState: ViewState;
+
+  // Depending on the type of newView go through different steps to construct a new viewState.
+  if (typeof newView === 'string') {
+    // If the newView is of type string then set all the views to false except for the view of the provided string
+    // which should be true.
+    newViewState = { ...VIEW_STATE_ALL_CLOSED, [newView]: true };
+  } else {
+    // If the newView is not a string then merge the newView with the existing viewState. This will cause any views
+    // provided in newView to overwrite the existing view state, while preserving the view state of any views not
+    // included in the newView.
+    newViewState = { ...viewState, ...newView };
+  }
+
+  return newViewState;
+}
 
 class ViewService {
   private serviceManager: ServiceManager;
@@ -148,7 +176,7 @@ class ViewService {
 
       if (preViewChangeEvent.cancel || preViewChangeEvent.cancelViewChange) {
         // If the view changing was canceled in the event then log a message and don't change the view.
-        debugLog('The view changing was canceled by a view:pre:change event.');
+        consoleInfo('A view:pre:change handler canceled the view change.');
         return;
       }
 
@@ -172,7 +200,9 @@ class ViewService {
         // If the view changing was canceled in the event then log a message and switch the viewState back to what it was
         // originally.
         store.dispatch(viewActions.setViewState(oldViewState));
-        debugLog('The view changing was canceled by a view:change event.');
+        consoleInfo(
+          'A view:change handler canceled the view change, so the chat restored the previous view.'
+        );
         return;
       }
 
@@ -181,6 +211,7 @@ class ViewService {
 
       // Actually change the viewState in store for the last time.
       store.dispatch(viewActions.setViewState(deepFreeze(newViewState)));
+      consoleInfo('The view changed.', newViewState);
     } finally {
       store.dispatch(viewActions.setViewChanging(false));
     }

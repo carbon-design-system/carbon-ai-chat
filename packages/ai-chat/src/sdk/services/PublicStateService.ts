@@ -15,7 +15,7 @@ import {
   PublicStateSnapshotCache,
   type PublicStateFieldDefinition,
 } from '../utils/publicState';
-import { consoleError } from '../utils/miscUtils';
+import { errorOnce } from '../utils/miscUtils';
 import type { ServiceManager } from './ServiceManager';
 
 type PublicStateListener = () => void;
@@ -107,7 +107,9 @@ export class PublicStateService {
           listener(nextSelected);
         }
       } catch (error) {
-        consoleError(
+        errorOnce(
+          listener,
+          'selector',
           'A state selector or comparison function threw, so the chat skipped this update and continued.',
           error
         );
@@ -128,6 +130,20 @@ export class PublicStateService {
     state: ConversationState = this.serviceManager.store.getState()
   ): string | undefined {
     return this.cache.messageItemIDOf(state, localItemID);
+  }
+
+  /**
+   * The lookup {@link messageItemIDOf} reads: each drawn item's public ID, keyed by the ID of the
+   * local item it draws. Internal: the prebuilt list selects it with the view flags it keys, so
+   * both come from one state. The same map comes back while the plan of `messageItems` doesn't
+   * change.
+   *
+   * @param state The store state to read, the chat's current state by default.
+   */
+  messageItemIDsByLocalID(
+    state: ConversationState = this.serviceManager.store.getState()
+  ): ReadonlyMap<string, string> {
+    return this.cache.messageItemIDsByLocalID(state);
   }
 
   /**
@@ -207,7 +223,9 @@ export class PublicStateService {
       try {
         registration.listener();
       } catch (error) {
-        consoleError(
+        errorOnce(
+          registration,
+          'subscriber',
           'A state subscriber threw, so the chat ignored the error and continued.',
           error
         );
