@@ -233,6 +233,24 @@ async function press(init: KeyboardEventInit): Promise<void> {
 
 const F6 = { key: 'F6', code: 'F6' };
 
+// @covers instance.requestFocus
+describe('requestFocus after the chat shuts down', () => {
+  contractSetup();
+
+  it('resolves to false and leaves focus where it was', async () => {
+    const { instance, unmount } = await contractChat({
+      messaging: { skipWelcome: true },
+      openChatByDefault: true,
+      lifecycle: { onUnmount: 'destroy' },
+    });
+    await waitFor(() => expect(focusIsInInput()).toBe(true));
+    await act(async () => unmount());
+    const button = focusHostButton();
+    await expect(instance.requestFocus()).resolves.toBe(false);
+    expect(deepActiveElement()).toBe(button);
+  });
+});
+
 // @covers config.keyboardShortcuts config.keyboardShortcuts.messageFocusToggle
 describe('keyboardShortcuts.messageFocusToggle', () => {
   contractSetup();

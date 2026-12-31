@@ -21,6 +21,7 @@ The answer also changed. It is now true only when focus is on or inside the plac
 - On a phone, an open panel takes focus and the call resolves to true. The input still doesn't take focus there, so a call that targets it resolves to false.
 - A page focus trap that pulls focus back out resolves to false.
 - Focus already inside the target stays where it is, and the call resolves to true.
+- Once the chat shuts down, the call resolves to false.
 
 ### What to do
 
