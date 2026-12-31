@@ -83,7 +83,7 @@ test('updates header', async ({ page }) => {
 
   // Access chat instance state for advanced assertions
   const chatState = await page.evaluate(() => {
-    return window.chatInstance.getState();
+    return window.chatInstance.state.get();
   });
   expect(chatState.config.header.title).toBe('Carbon AI Chat');
 });

@@ -56,7 +56,7 @@ Carbon AI Chat targets [Web Content Accessibility 2.2 Level AA](https://www.w3.o
 
 ## Internationalization
 
-Translate built-in text, format dates for a region, and support right-to-left languages. See [Internationalization](./Internationalization.md).
+Translate built-in text, format times for a region, and support right-to-left languages. See [Internationalization](./Internationalization.md).
 
 ## Cookies and GDPR
 

@@ -130,7 +130,7 @@ class WorkspaceWriteableElementExample extends LitElement {
 
   render() {
     const workspaceId =
-      this.instance?.getState()?.workspace?.workspaceID || 'unknown';
+      this.instance?.state.get().workspace?.workspaceID || 'unknown';
 
     return html` <cds-aichat-workspace-shell auto-collapsible-header>
       <cds-aichat-toolbar

@@ -17,7 +17,6 @@ import '@carbon/web-components/es/components/button/index.js';
 import type CDSButton from '@carbon/web-components/es/components/button/button.js';
 import { BUTTON_KIND } from '@carbon/web-components/es/components/button/defs.js';
 import { NativeChatView } from '../shared/NativeChatView';
-import type HeaderView from '../header/chat-header';
 import type DisclaimerBody from './native/DisclaimerBody';
 import { renderPanelHeader } from './native/panelHeader';
 import type { AppState } from '../../../types/state/AppState';
@@ -64,13 +63,15 @@ const PANEL_PRIORITY: Record<PanelName, number> = {
 
 /**
  * The test ids the built-in panels carry, so tests and hosts can find them by
- * `PageObjectId`. The same four frames carry them on main.
+ * `PageObjectId`. Main gives the first four frames theirs; the iframe frame's
+ * id is new.
  */
 const PANEL_TEST_ID: Partial<Record<PanelName, PageObjectId>> = {
   error: PageObjectId.CATASTROPHIC_PANEL,
   hydration: PageObjectId.HYDRATING_PANEL,
   custom: PageObjectId.CUSTOM_PANEL,
   disclaimer: PageObjectId.DISCLAIMER_PANEL,
+  iframe: PageObjectId.IFRAME_PANEL,
 };
 
 /** The language pack strings the panels read; the type and selector both derive from it. */
@@ -129,8 +130,6 @@ class NativePanels extends NativeChatView {
   @property({ attribute: false }) inputs?: PanelViewInputs;
   @property({ attribute: false }) callbacks?: PanelCompositionCallbacks;
   @property({ attribute: false }) hosts?: ExtensionHosts;
-  @property({ attribute: false })
-  transformHeaderIcon?: HeaderView['transformIcon'];
   @property({ attribute: false }) onTargetsReady?: () => void;
 
   private language: PanelLanguage;
@@ -501,10 +500,7 @@ class NativePanels extends NativeChatView {
     const custom = deriveCustomPanelComposition(
       this.inputs.customPanelState.options
     );
-    const customActions = createCustomPanelActions(
-      this.inputs.customPanelState.options,
-      this.callbacks
-    );
+    const customActions = createCustomPanelActions(this.callbacks);
     return this.renderFrame({
       name: 'custom',
       ...custom,
@@ -513,17 +509,6 @@ class NativePanels extends NativeChatView {
       content: html`${
         custom.showPanelHeader
           ? html`<div slot="header">
-              ${
-                custom.isLegacy
-                  ? html`<cds-aichat-header-view
-                      .onClose=${customActions.onClose}
-                      .onRestart=${customActions.onRestart}
-                      .onToggleHomeScreen=${this.callbacks.onToggleHomeScreen}
-                      .isHomeScreenActive=${this.inputs.isHomeScreenActive}
-                      .headerConfigOverride=${custom.headerConfigOverride}
-                      .transformIcon=${this.transformHeaderIcon}></cds-aichat-header-view>`
-                  : nothing
-              }
               <div
                 class=${classMap({ 'cds-aichat--panel-header': true, 'cds-aichat--panel-header--full-width': custom.fullWidth })}>
                 <div class="cds-aichat--panel-header-content">

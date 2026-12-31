@@ -30,6 +30,7 @@ import { doFocusRef } from '../../utils/domUtils';
 import { AnnounceOnMount } from '../../components/helpers/AnnounceOnMount/AnnounceOnMount';
 import UserAvatar from '@carbon/ai-chat-components/es/react/user-avatar.js';
 import { AvailabilityMessage } from './AvailabilityMessage';
+import '@carbon/web-components/es/components/button/index.js';
 
 const ScreenOff = carbonIconToReact(ScreenOff16);
 

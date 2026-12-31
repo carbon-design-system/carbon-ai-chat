@@ -120,10 +120,7 @@ for (const entry of Object.keys(wrapperEntries)) {
     const report = await inspectUpgrades(page);
     expect(report.tags.length).toBeGreaterThan(0);
     expect(report.failures).toEqual([]);
-    if (entry === 'DatePicker') {
-      await host.locator('input').fill('10/14/2026');
-      await expect(host.locator('input')).toHaveValue('10/14/2026');
-    } else if (entry === 'Dropdown') {
+    if (entry === 'Dropdown') {
       await host.getByRole('combobox').click();
       await expect(host.locator('cds-dropdown-item')).toBeVisible();
       await host.locator('cds-dropdown-item').click();

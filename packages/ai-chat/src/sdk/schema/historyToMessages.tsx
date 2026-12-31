@@ -24,11 +24,9 @@ import {
 import ObjectMap from '../../types/utilities/ObjectMap';
 import { HistoryItem, HistoryNote } from '../../types/messaging/History';
 import { FileStatusValue } from '../utils/constants';
-import { findLast } from '../utils/lang/arrayUtils';
 import { deepFreeze } from '../utils/lang/objectUtils';
 import {
   addDefaultsToMessage,
-  isDateResponseType,
   findSelectedChoiceIndex,
   isButtonResponseType,
   isEventRequest,
@@ -479,8 +477,7 @@ function markIsLatestWelcomeNode(loadingState: LoadingState) {
   const mainThreadMessages = threadMessagesByThreadID[THREAD_ID_MAIN];
 
   // Look for the most recent welcome message.
-  const welcomeRequest = findLast(
-    mainThreadMessages,
+  const welcomeRequest = mainThreadMessages?.findLast(
     (message) => isRequest(message) && message.history.is_welcome_request
   );
 
@@ -513,15 +510,6 @@ function markSelectedOptions({
     if (isResponse(message)) {
       const relatedRequest = relatedMessageByID[message.id];
       const rootItems = localMessagesByOriginalMessageID[message.id];
-
-      rootItems.forEach((localMessage) => {
-        if (isDateResponseType(localMessage as LocalMessageItem)) {
-          if (isRequest(relatedRequest)) {
-            localMessage.ui_state.originalUserText =
-              relatedRequest.history.label;
-          }
-        }
-      });
 
       if (!isRequest(relatedRequest)) {
         return;
