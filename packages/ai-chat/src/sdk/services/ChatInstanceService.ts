@@ -131,7 +131,11 @@ class ChatInstanceService {
     try {
       await this.send(message, source, options, ignoreHydration);
     } catch (error) {
-      consoleError('An error occurred sending the message', error);
+      if (
+        !this.serviceManager.messageCoordinator.takeReportedGateFailure(error)
+      ) {
+        consoleError('An error occurred sending the message', error);
+      }
     }
   }
 

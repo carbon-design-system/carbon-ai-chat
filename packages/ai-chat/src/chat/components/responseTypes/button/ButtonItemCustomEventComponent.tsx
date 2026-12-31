@@ -46,8 +46,8 @@ function ButtonItemCustomEventComponent({
   const isDisabled = Boolean(value && optionSelected) || isInputReadonly;
   const TouchInteraction = carbonIconToReact(TouchInteraction16);
 
-  const onClickHandler = useCallback(async () => {
-    await fireUserEvent(serviceManager, {
+  const onClickHandler = useCallback(() => {
+    fireUserEvent(serviceManager, {
       type: BusEventType.MESSAGE_ITEM_CUSTOM,
       messageItem,
       fullMessage,
