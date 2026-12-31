@@ -154,6 +154,54 @@ for (const host of HOSTS) {
       await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
     });
 
+    it('moves to the input when it removes the scroll-to-bottom button', async () => {
+      const instance = await openChat(host, 'ltr');
+      const text = Array(80).fill('A line of a long reply.').join('\n\n');
+      await act(() =>
+        instance.messaging.addMessage({
+          output: {
+            generic: [{ response_type: MessageResponseTypes.TEXT, text }],
+          },
+        })
+      );
+      const button = () =>
+        deepAll<HTMLElement>('.cds-aichat__scroll-to-bottom-button')[0] ?? null;
+      await pause(300);
+      act(() => instance.doAutoScroll({ scrollToTop: 0 }));
+      await expect.poll(button, FOCUS_WAIT).not.toBeNull();
+      button().focus();
+      expect(hasFocus(button())).toBe(true);
+
+      await switchChat(instance);
+      await expect.poll(button, FOCUS_WAIT).toBeNull();
+      await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+    });
+
+    it('moves to the input when it removes the stop button', async () => {
+      const instance = await openChat(host, 'ltr', {
+        messaging: {
+          skipWelcome: true,
+          showStopButtonImmediately: true,
+          customSendMessage: () => new Promise<void>(() => {}),
+        },
+      });
+      act(() => {
+        void instance.send('Hello');
+      });
+      const button = () =>
+        deepAll<HTMLElement>('cds-icon-button, button').find((element) =>
+          /stop/i.test(
+            `${element.className} ${element.textContent} ${element.ariaLabel}`
+          )
+        ) ?? null;
+      await expect.poll(button, FOCUS_WAIT).not.toBeNull();
+      button().focus();
+      expect(hasFocus(button())).toBe(true);
+
+      await switchChat(instance);
+      await expect.poll(() => hasFocus(input()), FOCUS_WAIT).toBe(true);
+    });
+
     it('still moves to the input when the conversation restarts', async () => {
       const instance = await openChat(host, 'ltr');
       focusHostButton();
