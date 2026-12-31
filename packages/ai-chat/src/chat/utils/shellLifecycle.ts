@@ -18,6 +18,8 @@ import { ChatWidthBreakpoint } from '../../types/state/AppState';
 
 import { CarbonTheme } from '../../types/config/CarbonTheme';
 
+import { PanelType } from '../../types/instance/apiTypes';
+
 import {
   MessageSendSource,
   BusEventType,
@@ -127,13 +129,11 @@ import {
 } from '@carbon/ai-chat-components/es/globals/utils/dynamic-css-var-sheet.js';
 
 import styles from '../AppShell.scss';
-import {
-  answerPrompt,
-  DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS,
-  viewActions,
-} from '../state';
+import { answerPrompt, viewActions } from '../state';
 
 import { chatStore } from '../services/attachChatView';
+
+import { finishDefaultPanelTransition } from '../services/CustomPanelInstance';
 
 import { joinPersistedState } from '../state';
 import { writeableElementsOf } from './writeableElements';
@@ -222,8 +222,6 @@ export function selectShellState(state: AppState) {
       state.view.persistedToBrowserStorage.disclaimersAccepted,
     homeScreenOpen:
       state.view.persistedToBrowserStorage.homeScreenState.isHomeScreenOpen,
-    hasSentNonWelcomeMessage:
-      state.persistedToBrowserStorage.hasSentNonWelcomeMessage,
     catastrophicErrorType: state.view.catastrophicErrorType,
     catastrophicErrorPanelState: state.view.catastrophicErrorPanelState,
     workspacePanelState: state.view.workspacePanelState,
@@ -261,7 +259,8 @@ export class ShellLifecycle {
   private mobileEnabled?: boolean;
   private transformIcon?: ShellLayoutInputs['header']['transformIcon'];
   private styleInputs?: unknown[];
-  private announcementInputs?: unknown[];
+  /** Whether the home screen showed at the last loaded render. */
+  private homeScreenShown?: boolean;
   private hadComposerFocus = false;
   private focusFrame?: number;
   private renderedPromptLine?: boolean;
@@ -287,6 +286,8 @@ export class ShellLifecycle {
   private readonly uploads: ReturnType<typeof createAssistantUploadCallbacks>;
   private readonly window: WindowOpenState;
   readonly panelCallbacks: PanelCompositionCallbacks;
+  /** The back button's close while it runs. */
+  private backButtonClose?: Promise<boolean>;
   readonly mainWindow: MainWindowFunctions;
   private readonly appWindow: { requestFocus: () => boolean };
 
@@ -337,18 +338,18 @@ export class ShellLifecycle {
       onAcceptDisclaimer: this.inputCallbacks.onAcceptDisclaimer,
       answerPrompt: (id, choice) =>
         answerPrompt(chatStore(manager), id, choice),
-      fireCustomPanelEvent: (type) => {
-        fireUserEvent(manager, { type });
-      },
-      resetCustomPanelOptions: () => {
-        manager.store.dispatch(
-          viewActions.setCustomPanelConfigOptions(
-            DEFAULT_CUSTOM_PANEL_CONFIG_OPTIONS
-          )
-        );
+      finishCustomPanelTransition: () => {
+        finishDefaultPanelTransition(manager);
       },
       closeCustomPanel: () => {
-        manager.store.dispatch(viewActions.setCustomPanelOpen(false));
+        // A second click while the first click's close runs does nothing.
+        if (!this.backButtonClose) {
+          this.backButtonClose = this.closeFromBackButton().finally(() => {
+            this.backButtonClose = undefined;
+          });
+          return this.backButtonClose;
+        }
+        return Promise.resolve(false);
       },
       closeResponsePanel: () => {
         manager.store.dispatch(viewActions.setResponsePanelIsOpen(false));
@@ -365,13 +366,39 @@ export class ShellLifecycle {
         manager.store.dispatch(viewActions.setViewSourcePanelIsOpen(false));
       },
       closeHistoryPanel: () => {
-        manager.store.dispatch(viewActions.setHistoryPanelOpen(false));
+        // The same close a host calls, so an open still waiting on its pre event stays closed. A close animation
+        // that ends after the store already closed the panel isn't a new close, so it leaves a newer open alone.
+        if (chatStore(manager).getState().view.historyPanelState.isOpen) {
+          void manager.instance.customPanels
+            .getPanel(PanelType.HISTORY)
+            .close();
+        }
       },
       updateScreenShareRequest: (state) => {
         manager.humanAgentService?.screenShareUpdateRequestState(state);
       },
       announce: (text) => viewState.announcer.announce(text),
     };
+  }
+
+  /**
+   * Closes the default panel for its back button. Resolves `true` only when
+   * this close closed it: not when a pre:close handler canceled or failed, or
+   * when a restart or a clear closed it meanwhile.
+   */
+  private async closeFromBackButton(): Promise<boolean> {
+    const manager = this.viewState.serviceManager;
+    const { restartCount } = manager;
+    try {
+      await manager.instance.customPanels.getPanel(PanelType.DEFAULT).close();
+    } catch {
+      // The event bus already logged the handler that failed.
+      return false;
+    }
+    return (
+      manager.restartCount === restartCount &&
+      !chatStore(manager).getState().view.customPanelState.isOpen
+    );
   }
 
   configure(
@@ -384,6 +411,24 @@ export class ShellLifecycle {
     this.transformIcon = transformIcon;
     this.inputConfig = inputConfig;
     this.contentRevision = contentRevision ?? this.initialContentRevision;
+  }
+
+  /**
+   * Starts window state stopped by `disconnectWindowState`. Before this owner
+   * connects it does nothing: `connect` starts window state itself.
+   */
+  connectWindowState() {
+    if (this.connected) {
+      this.window.connect();
+    }
+  }
+
+  /**
+   * Stops window state until the next connect: cancels its close and focus
+   * work, and the next connect takes hydration focus again.
+   */
+  disconnectWindowState() {
+    this.window.disconnect();
   }
 
   /** Forgets delivered content, so the next layout offers it again. */
@@ -466,6 +511,11 @@ export class ShellLifecycle {
     this.requestReadyFocus();
   };
   readonly requestReadyFocus = () => {
+    // Window state outlives a content hide, so a hydration frame can land
+    // here while hidden. Drop it; a later show takes no focus.
+    if (!this.connected) {
+      return;
+    }
     const generation = this.generation;
     void this.whenReady().then((ready) => {
       if (ready && this.connected && generation === this.generation) {
@@ -728,12 +778,12 @@ export class ShellLifecycle {
               {
                 text: languagePack.history_view_chats,
                 handler: () => {
-                  fireUserEvent(serviceManager, {
-                    type: BusEventType.HISTORY_PANEL_PRE_OPEN,
-                  });
-                  serviceManager.store.dispatch(
-                    viewActions.setHistoryPanelOpen(true)
-                  );
+                  // The same open a host calls, so its pre event gates this one too. The gate logs a handler's
+                  // failure, so there's nothing left to report here.
+                  serviceManager.instance.customPanels
+                    .getPanel(PanelType.HISTORY)
+                    .open()
+                    .catch(() => {});
                 },
               },
               ...(header?.menuOptions || []),
@@ -817,10 +867,10 @@ export class ShellLifecycle {
       onFilesSelectedForUpload: inputFields.allowFileUploads
         ? onFilesSelectedForUpload
         : onAssistantFilesSelectedForUpload,
-      onRemoveFile:
-        isAssistantUploadEnabled && !inputFields.allowFileUploads
-          ? onRemoveAssistantUpload
-          : undefined,
+      // Uploads stay removable even with adding turned off, so a user over upload.maxFiles can get back under it.
+      onRemoveFile: inputFields.allowFileUploads
+        ? undefined
+        : onRemoveAssistantUpload,
       placeholder: languagePack[agentDisplayState.inputPlaceholderKey],
       isStopStreamingButtonVisible,
       isStopStreamingButtonDisabled:
@@ -1098,24 +1148,20 @@ export class ShellLifecycle {
       this.releaseKeyboard = () =>
         container.removeEventListener('keydown', this.handleKeyDown);
     }
-    const { showHomeScreen } = this.derived(state);
-    const announcementInputs = [
-      showHomeScreen,
-      state.isHydrated,
-      state.languagePack,
-      state.persistedToBrowserStorage.hasSentNonWelcomeMessage,
-    ];
-    if (
-      !this.announcementInputs ||
-      !shallowEqual(this.announcementInputs, announcementInputs)
-    ) {
-      this.announcementInputs = announcementInputs;
-      if (state.isHydrated) {
-        if (showHomeScreen) {
+    // Announces the home screen only when it shows or hides. The first loaded
+    // render has nothing to compare with, so it announces only a shown home
+    // screen. Nothing is recorded while unhydrated, so a load after a restart
+    // compares with the home screen before it.
+    if (state.isHydrated) {
+      const shown = Boolean(this.derived(state).showHomeScreen);
+      if (shown !== this.homeScreenShown) {
+        const seenBefore = this.homeScreenShown !== undefined;
+        this.homeScreenShown = shown;
+        if (shown) {
           this.viewState.announcer.announce(
             state.languagePack.homeScreen_shown
           );
-        } else if (state.persistedToBrowserStorage.hasSentNonWelcomeMessage) {
+        } else if (seenBefore) {
           this.viewState.announcer.announce(
             state.languagePack.homeScreen_hidden
           );
@@ -1211,19 +1257,22 @@ export class ShellLifecycle {
   /**
    * Stops this owner's work and gives up its handles. With `keepInput`, the
    * input's handle stays published: React hid the content, but the input is
-   * still rendered, so the public input API keeps reaching it.
+   * still rendered, so the public input API keeps reaching it. Window state
+   * keeps running too, so showing the content again is not a reopen;
+   * `disconnectWindowState` stops it.
    */
   disconnect(keepInput = false) {
-    // A hidden shell kept its input handle; retiring it later must drop it.
+    // A hidden shell kept its input handle and window state; retiring it
+    // later must drop both.
     if (!keepInput) {
       this.setInputHandle(null);
+      this.window.disconnect();
     }
     if (!this.connected && !this.registered) {
       return;
     }
     this.connected = false;
     this.releaseRegistrations();
-    this.window.disconnect();
     this.inputCallbacks.disconnect();
     this.releases
       .splice(0)

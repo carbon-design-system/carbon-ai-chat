@@ -7,6 +7,8 @@
  *  @license
  */
 
+import cloneDeep from 'lodash-es/cloneDeep.js';
+
 /**
  * Recursively deep freezes an object.
  */
@@ -76,4 +78,20 @@ function deepFreezeCopy<T>(
   return copy;
 }
 
-export { deepFreeze, deepFreezeCopy };
+/**
+ * The values a notice carries, frozen. Values the chat already froze go out as they are. Any other value is copied
+ * first, so a handler's edit reaches neither the chat's stored data nor an object the host passed in. Values copied
+ * together keep sharing what they shared.
+ */
+function readOnlyValues<T extends Record<string, unknown>>(values: T): T {
+  const isFrozen = Object.values(values).every(
+    (value) =>
+      value === null ||
+      value === undefined ||
+      typeof value !== 'object' ||
+      Object.isFrozen(value)
+  );
+  return isFrozen ? values : deepFreezeCopy(cloneDeep(values), values);
+}
+
+export { deepFreeze, deepFreezeCopy, readOnlyValues };
