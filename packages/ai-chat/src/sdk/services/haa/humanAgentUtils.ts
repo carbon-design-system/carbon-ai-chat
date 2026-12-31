@@ -51,7 +51,7 @@ function toPair(localMessages: LocalMessageItem[], originalMessage: Message) {
 
 /**
  * Create a local message that represent a status message to display to the user. Returns null
- * when a `human_agent:pre:receive` handler cancels the message.
+ * when a `human_agent:pre:receive` handler cancels the message, or when the chat writes no notes.
  */
 async function createHumanAgentLocalMessage(
   agentMessageType: HumanAgentMessageType,
@@ -59,6 +59,10 @@ async function createHumanAgentLocalMessage(
   responseUserProfile?: ResponseUserProfile,
   fireEvents = true
 ) {
+  // Before the text is formatted or an event fires: an SDK chat writes no text.
+  if (!serviceManager.writesNotes) {
+    return null;
+  }
   const text = getHumanAgentStatusMessageText(
     agentMessageType,
     responseUserProfile,
@@ -270,6 +274,9 @@ async function addAssistantReturnMessage(
   wasSuspended: boolean,
   serviceManager: ServiceManager
 ) {
+  if (!serviceManager.writesNotes) {
+    return;
+  }
   const botReturn = createAssistantReturnMessage(
     serviceManager.store.getState().languagePack
   );

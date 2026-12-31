@@ -12,7 +12,11 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 import { ConversationState } from '../../types/state/ConversationState';
 import { PublicChatState } from '../../types/instance/PublicChatState';
 import { deepFreeze } from './lang/objectUtils';
-import { selectHasInFlightUpload, selectInputState } from '../store/selectors';
+import {
+  selectHasInFlightUpload,
+  selectInputIsReadonly,
+  selectInputState,
+} from '../store/selectors';
 import type { TrackedUpload } from '../../types/state/InputState';
 import type { FileUpload } from '../../types/config/ServiceDeskConfig';
 import type { PendingUpload } from '../../types/instance/ChatSDKState';
@@ -158,6 +162,9 @@ const PUBLIC_FIELD_ORDER: readonly PublicStateField[] = [
   'pendingUploads',
   'hasInFlightUploads',
   'isRestarting',
+  'isReadonly',
+  'isHistoryLoaded',
+  'canStop',
   'isMessageLoadingCounter',
   'isMessageLoadingText',
   'isHydratingCounter',
@@ -189,6 +196,12 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
       state.humanAgentState.isHumanAgentTyping,
       state.humanAgentState.availability,
       state.humanAgentState.fileUploadInProgress,
+      // The desk's limits, not the agent input slice, which changes on every keystroke.
+      state.humanAgentState.inputState.allowFileUploads,
+      state.humanAgentState.inputState.allowMultipleFileUploads,
+      state.humanAgentState.inputState.allowedFileUploadTypes,
+      state.humanAgentState.inputState.maxFileSizeBytes,
+      state.humanAgentState.inputState.maxFiles,
     ],
     project: ([
       persisted,
@@ -198,6 +211,11 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
       isTyping,
       availability,
       isUploadingFile,
+      allowFileUploads,
+      allowMultipleFileUploads,
+      allowedFileUploadTypes,
+      maxFileSizeBytes,
+      maxFiles,
     ]) =>
       freezeClone({
         ...(persisted as object),
@@ -208,6 +226,14 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
         // Only a wait for a connecting agent is current; the desk may leave one behind.
         availability: isConnecting ? (availability ?? null) : null,
         isUploadingFile,
+        capabilities: {
+          allowFileUploads: Boolean(allowFileUploads),
+          allowMultipleFileUploads: Boolean(allowMultipleFileUploads),
+          // The store starts it as null; an empty accept list reads the same.
+          allowedFileUploadTypes: allowedFileUploadTypes ?? '',
+          ...(maxFileSizeBytes != null && { maxFileSizeBytes }),
+          ...(maxFiles != null && { maxFiles }),
+        },
       }),
   },
   {
@@ -241,6 +267,27 @@ const fieldDefinitions: readonly PublicStateFieldDefinition[] = [
   {
     name: 'isRestarting',
     sources: (state) => [state.isRestarting],
+    project: ([value]) => value,
+  },
+  {
+    name: 'isReadonly',
+    // The value messaging.send checks.
+    sources: (state) => [selectInputIsReadonly(state)],
+    project: ([value]) => value,
+  },
+  {
+    name: 'isHistoryLoaded',
+    sources: (state) => [state.isHydrated],
+    project: ([value]) => value,
+  },
+  {
+    name: 'canStop',
+    // Only the assistant slice tracks the Stop button.
+    sources: (state) => {
+      const { isVisible, isDisabled, isMetadataDisabled } =
+        state.assistantInputState.stopStreamingButtonState;
+      return [isVisible && !isDisabled && !isMetadataDisabled];
+    },
     project: ([value]) => value,
   },
   {
@@ -374,9 +421,17 @@ export class PublicStateSnapshotCache {
     state: ConversationState,
     localItemID: string
   ): string | undefined {
-    return itemIDsByLocalID(flatItemPlans(this.getItemPlan(state))).get(
-      localItemID
-    );
+    return this.messageItemIDsByLocalID(state).get(localItemID);
+  }
+
+  /**
+   * Each drawn item's public ID in a state, keyed by the ID of the local item it draws. The same
+   * map comes back while the plan of `messageItems` doesn't change.
+   */
+  messageItemIDsByLocalID(
+    state: ConversationState
+  ): ReadonlyMap<string, string> {
+    return itemIDsByLocalID(flatItemPlans(this.getItemPlan(state)));
   }
 
   /**

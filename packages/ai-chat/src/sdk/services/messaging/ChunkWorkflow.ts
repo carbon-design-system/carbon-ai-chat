@@ -388,7 +388,7 @@ class ChunkWorkflow {
 
       if (isCurrent()) {
         runCoreOperation(() =>
-          this.resetStopStreamingIfNeeded(isCompleteItem, chunk, messageID)
+          this.resetStopStreamingAtFinalResponse(chunk, messageID)
         );
       }
 
@@ -684,19 +684,25 @@ class ChunkWorkflow {
     };
   }
 
-  private resetStopStreamingIfNeeded(
-    isCompleteItem: boolean,
+  /**
+   * Ends the stop button's run for a chunk reply at its `final_response`. A
+   * `complete_item` ends one item while later items can still stream, so it
+   * leaves the button, and the reply's `cancellable: false` mark, as they are.
+   */
+  private resetStopStreamingAtFinalResponse(
     chunk: StreamChunk,
     messageID?: string
   ) {
-    if (isCompleteItem || isStreamFinalResponse(chunk)) {
-      this.serviceManager.messageCoordinator.clearStreamingCancellation(
+    if (isStreamFinalResponse(chunk)) {
+      const { messageCoordinator } = this.serviceManager;
+      const responseID =
         messageID ??
-          this.serviceManager.messageCoordinator.inboundStreaming
-            .streamingMessageID ??
-          ''
-      );
-      this.serviceManager.messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming();
+        messageCoordinator.inboundStreaming.streamingMessageID ??
+        '';
+      // Hide before clearing the reply's `cancellable: false` mark, so public `canStop`
+      // can't read `true` while the button is still up.
+      messageCoordinator.hideStopStreamingButtonIfNoUpsertStreaming();
+      messageCoordinator.clearStreamingCancellation(responseID);
     }
   }
 

@@ -34,6 +34,10 @@ export interface ChatSDKConfigMessaging<
    * {@link PublicConfigMessaging.customSendMessage} fires. The default is 150 seconds. Set it to 0 to
    * turn the timeout off. A call to {@link ChatInstanceMessaging.upsertMessage} for the turn ends
    * the wait.
+   *
+   * @deprecated Unchanged on 1.x. In 2.0.0 the chat no longer times out a request, and this
+   * setting is removed. Time the request in your {@link PublicConfigMessaging.customSendMessage}
+   * and reject its promise. To switch now, set this to `0`.
    */
   messageTimeoutSecs?: number;
 
@@ -47,6 +51,8 @@ export interface ChatSDKConfigMessaging<
    * Without it, every send fails, the welcome request included. The message shows as failed,
    * {@link PublicConfig.onError} reports a message communication error, and {@link ChatInstanceMessaging.send}
    * rejects with an error that names this field.
+   *
+   * Returning nothing instead of a promise is deprecated. 2.0.0 requires a promise.
    */
   customSendMessage?: (
     request: MessageRequest,
@@ -57,6 +63,21 @@ export interface ChatSDKConfigMessaging<
   /**
    * Loads the conversation's history. When set, the chat uses it instead of any other way of
    * fetching history. Changing it after the chat has called it has no effect.
+   * {@link ChatSDKConfigMessaging.deferHistoryLoad} delays the call until you ask for history.
    */
   customLoadHistory?: (instance: I) => Promise<HistoryItem[]>;
+
+  /**
+   * Starts the chat without loading history or the welcome message. `createChatSDK` resolves once
+   * services are ready, and `state.isHistoryLoaded` stays `false` until you call
+   * {@link ChatSDKInstanceMessaging.loadHistory}. A send before then loads history first, and its
+   * message takes the welcome request's place. A restart before then loads nothing.
+   *
+   * A saved human agent conversation reconnects when the load runs, not when the chat starts, though
+   * `state.humanAgent.isConnected` already reads `true` from the saved state.
+   *
+   * Read when a chat starts. A create that gets back a released chat that hasn't loaded yet loads it
+   * before resolving, unless its own config sets this too.
+   */
+  deferHistoryLoad?: boolean;
 }

@@ -14,6 +14,9 @@ import type { ScreenShareState } from './ServiceDeskConfig';
  * extends it with `skipConnectHumanAgentCard`, which only the prebuilt chat's connect card uses,
  * and leaves out `onScreenShareRequest`, because the prebuilt chat asks with its own modal.
  *
+ * A conversation that `createChatSDK` starts adds no human-agent status notes, such as "Agent
+ * joined"; the docs for `createChatSDK` list what to read instead.
+ *
  * @category SDK
  */
 export interface ChatSDKServiceDeskConfig {
@@ -42,7 +45,7 @@ export interface ChatSDKServiceDeskConfig {
    *
    * Only a conversation with no interface calls it. The prebuilt chat's config has no such
    * setting: it always shows its consent modal. With no hook, a conversation with no interface
-   * answers {@link ScreenShareState.DECLINED}.
+   * answers {@link ScreenShareState.DECLINED} and adds no note.
    *
    * `signal` aborts when the request ends before you answer: the service desk cancels it, the
    * conversation with the agent ends, or the chat is removed. The service desk has already been told
