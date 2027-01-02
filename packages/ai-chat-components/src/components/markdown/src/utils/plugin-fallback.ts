@@ -40,6 +40,7 @@ const NATIVELY_HANDLED_TOKEN_TYPES = new Set<string>([
   'hardbreak',
   'code_inline',
   'fence',
+  'code_block',
   'html_block',
   'html_inline',
   'html_container',
