@@ -41,7 +41,6 @@ test('mounts with a usable prompt', async ({ page }) => {
 test('hands the conversation to a human agent', async ({ page, target }) => {
   // The mock desk joins after about four seconds of fixed delays and greets
   // two seconds later.
-  test.setTimeout(30_000);
   const greeting = target.startsWith('web-components-')
     ? "Hi Bob, I'm Shepard!"
     : "Hi, I'm Shepard!";
