@@ -1,0 +1,86 @@
+name: Publish site root files
+
+# Uploads .github/site-root/ files to the root of the chat.carbondesignsystem.com
+# bucket, then checks that the site serves them. The site root belongs to the
+# whole domain, so only main publishes it.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/site-root/**'
+      - '.github/workflows/publish-site-root.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-site-root
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.COMMON_COS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.COMMON_COS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.COMMON_COS_REGION }}
+      COS_BUCKET: ${{ secrets.COMMON_COS_BUCKET }}
+      COS_ENDPOINT: ${{ secrets.COMMON_COS_ENDPOINT }}
+      SITE_URL: https://chat.carbondesignsystem.com
+      # Newer AWS CLI releases add checksum headers to every upload, which some
+      # S3-compatible stores reject. Send them only when the API requires them.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # aws s3 cp sets the content type and cache lifetime exactly, which the
+      # sync action's argument passing can't quote. A short max-age lets the
+      # Cloudflare edge pick up a changed file within minutes.
+      - name: Upload robots.txt to COS
+        run: |
+          aws --endpoint-url "https://$COS_ENDPOINT" s3 cp \
+            .github/site-root/robots.txt "s3://$COS_BUCKET/robots.txt" \
+            --acl public-read \
+            --content-type 'text/plain; charset=utf-8' \
+            --cache-control 'max-age=300' \
+            --no-progress
+
+      - name: Check the COS object matches the repo file
+        run: |
+          aws --endpoint-url "https://$COS_ENDPOINT" s3 cp \
+            "s3://$COS_BUCKET/robots.txt" "$RUNNER_TEMP/robots-cos.txt" --no-progress
+          cmp .github/site-root/robots.txt "$RUNNER_TEMP/robots-cos.txt"
+          type=$(aws --endpoint-url "https://$COS_ENDPOINT" s3api head-object \
+            --bucket "$COS_BUCKET" --key robots.txt --query ContentType --output text)
+          echo "COS content type: $type"
+          case "$type" in
+            text/plain*) ;;
+            *) echo "::error::COS serves robots.txt as $type"; exit 1 ;;
+          esac
+
+      # The edge can hold an older copy for up to the max-age above, so retry
+      # for longer than that before failing.
+      - name: Check the site serves robots.txt
+        run: |
+          url="$SITE_URL/robots.txt"
+          for attempt in $(seq 1 24); do
+            result=$(curl -sS -o "$RUNNER_TEMP/robots-live.txt" \
+              -w '%{http_code}|%{content_type}|%{redirect_url}' "$url" || true)
+            echo "Attempt $attempt: $result"
+            IFS='|' read -r code type redirect <<< "$result"
+            if [ "$code" = 200 ] && [ -z "$redirect" ] \
+              && [[ "$type" == text/plain* ]] \
+              && cmp -s .github/site-root/robots.txt "$RUNNER_TEMP/robots-live.txt"; then
+              echo "$url serves the repo file."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::$url did not serve the repo file as text/plain with a 200."
+          exit 1
