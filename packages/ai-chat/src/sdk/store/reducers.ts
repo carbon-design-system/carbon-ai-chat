@@ -874,7 +874,8 @@ const stateReducers: { [key: string]: ReducerType } = {
         ...newUploads[index],
         isError: true,
         errorMessage,
-        status: FileStatusValue.COMPLETE,
+        // Still staged, so the user can remove it. A message can't be sent until they do.
+        status: FileStatusValue.EDIT,
       };
     }
     return applyInputState(
