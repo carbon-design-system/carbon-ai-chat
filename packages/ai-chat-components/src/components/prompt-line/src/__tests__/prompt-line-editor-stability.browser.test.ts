@@ -20,6 +20,7 @@ import { Plugin } from '@tiptap/pm/state';
 import '../prompt-line.js';
 import { TYPING_TIMEOUT_MS } from '../prompt-line-constants.js';
 import type PromptLineElement from '../prompt-line.js';
+import { preloadPromptLineRich } from '../prompt-line-rich-loader.js';
 import { buildCarbonExtensions } from '../tiptap/build-extensions.js';
 import { carbonMention } from '../tiptap/carbon-mention.js';
 import {
@@ -594,7 +595,9 @@ describe('<cds-aichat-prompt-line> editor stability', function () {
   }
 
   it('retries a rich upgrade declined while the prompt was detached', async () => {
-    await makeRichPromptLine();
+    // Once loaded, the runtime answers at once, so the upgrade is declined
+    // while detached. A first load would finish after the reattach instead.
+    await preloadPromptLineRich();
     const el = await fixture<PromptLineElement>(html`
       <cds-aichat-prompt-line></cds-aichat-prompt-line>
     `);
@@ -610,7 +613,9 @@ describe('<cds-aichat-prompt-line> editor stability', function () {
   });
 
   it('does not steal focus after reconnect retries a rich upgrade', async () => {
-    await makeRichPromptLine();
+    // Loaded first, so the upgrade is declined while detached and retried on
+    // reconnect, as in the case above.
+    await preloadPromptLineRich();
     const el = await fixture<PromptLineElement>(html`
       <cds-aichat-prompt-line></cds-aichat-prompt-line>
     `);
@@ -743,9 +748,7 @@ describe('<cds-aichat-prompt-line> editor stability', function () {
     // fires after `disconnectedCallback` while the element is no longer
     // connected. Without the `isConnected` guard in `_initializeSurface`, an
     // editor mounts on the detached host with nothing left to tear it down.
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-
+    const container = await fixture<HTMLDivElement>(html`<div></div>`);
     const el = document.createElement(
       'cds-aichat-prompt-line'
     ) as PromptLineElement;
@@ -764,13 +767,9 @@ describe('<cds-aichat-prompt-line> editor stability', function () {
     expect(el.getEditor()).to.equal(null);
 
     // The element should be fully functional if reattached afterward.
-    document.body.appendChild(el);
+    container.appendChild(el);
     await waitForRich(el);
     expect(el.getEditor()).to.not.equal(null);
-
-    document.body.removeChild(el);
-    await flushTeardown();
-    document.body.removeChild(container);
   });
 
   it('does not re-apply the content seed after a reattach', async () => {

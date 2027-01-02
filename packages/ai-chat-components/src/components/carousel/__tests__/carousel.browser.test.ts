@@ -15,33 +15,47 @@ import prefix from '../../../globals/settings';
 
 const blockClass = `${prefix}-carousel`;
 
-const template = html`
-  <cds-aichat-carousel>
-    <div class="carousel-wrapper">
-      <div>slide 1</div>
-      <div>slide 2</div>
-      <div>slide 3</div>
-    </div>
-  </cds-aichat-carousel>
-`;
+/** Slides get data-index when the carousel starts, after its 100 ms wait. */
+function started(element: Carousel) {
+  return waitUntil(
+    () => element.querySelector('[data-index]'),
+    'carousel did not start'
+  );
+}
 
 describe('carousel', function async() {
-  it.skip('should render with cds-aichat-carousel minimum attributes', async () => {
-    const el = await fixture<Carousel>(template);
-    await el.updateComplete;
+  async function threeSlides() {
+    const element = await fixture<Carousel>(html`
+      <cds-aichat-carousel>
+        <div>
+          <div>slide 1</div>
+          <div>slide 2</div>
+          <div>slide 3</div>
+        </div>
+      </cds-aichat-carousel>
+    `);
+    await started(element);
+    return element;
+  }
 
-    // temp solution to account for image load time and the component's own
-    // 100ms wait inside firstUpdated before initCarousel runs (plus the
-    // setTimeout-scheduled style writes inside @carbon/utilities)
-    await new Promise<void>((resolve) => setTimeout(() => resolve(), 300));
+  it('starts with its place among the slides in a polite live region', async () => {
+    const element = await threeSlides();
 
-    expect(el).to.be.instanceOf(Carousel);
+    const regions = element.querySelectorAll('[aria-live]');
+    expect(regions).to.have.length(1);
+    expect(regions[0].getAttribute('aria-live')).to.equal('polite');
+    expect(regions[0].textContent).to.equal('Item 1 of 3');
+  });
 
-    const root = el.shadowRoot;
-    expect(root).to.exist;
+  it('starts on the first of its slides in the visible indicator', async () => {
+    const element = await threeSlides();
+    // The slide count arrives after the start, in one more render.
+    await element.updateComplete;
 
-    const indicator = root?.querySelector(`.${blockClass}__indicator`);
-    expect(indicator?.textContent).to.equal('1 / 3');
+    const indicator = element.shadowRoot!.querySelector(
+      `.${blockClass}__indicator`
+    )!;
+    expect(indicator.textContent).to.equal('1 / 3');
   });
 
   describe('current-index', () => {
@@ -70,11 +84,7 @@ describe('carousel', function async() {
           </div>
         </cds-aichat-carousel>
       `);
-      // Slides get data-index when the carousel starts, after its 100 ms wait.
-      await waitUntil(
-        () => element.querySelector('[data-index]'),
-        'carousel did not start'
-      );
+      await started(element);
       return element;
     }
 

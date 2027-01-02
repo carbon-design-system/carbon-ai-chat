@@ -7,7 +7,8 @@
  *  @license
  */
 
-import { html, fixture, expect, waitUntil } from '@open-wc/testing';
+import { html, fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
+import { sendKeys } from '../../../__tests__/browser/input.js';
 import '../index.js';
 import '../../toolbar/index.js';
 import Launch16 from '@carbon/icons/es/launch/16.js';
@@ -567,24 +568,15 @@ describe('CDSAIChatWorkspaceShellHeader - collapsible behavior', () => {
       </cds-aichat-workspace-shell-header>
     `);
 
-    const eventPromise = new Promise<CustomEvent>((resolve) => {
-      el.addEventListener(
-        'workspace-header-toggle',
-        (e: Event) => resolve(e as CustomEvent),
-        { once: true }
-      );
-    });
+    const summary = el.shadowRoot!.querySelector('summary')!;
+    summary.focus();
 
-    const details = el.shadowRoot!.querySelector(
-      'details'
-    ) as HTMLDetailsElement;
-    expect(details).to.exist;
+    const opened = oneEvent(el, 'workspace-header-toggle');
+    await sendKeys({ press: 'Enter' });
+    expect((await opened).detail).to.deep.equal({ open: true });
 
-    // Toggle the details element
-    details.open = true;
-    details.dispatchEvent(new Event('toggle'));
-
-    const event = await eventPromise;
-    expect(event.detail.open).to.be.true;
+    const closed = oneEvent(el, 'workspace-header-toggle');
+    await sendKeys({ press: 'Enter' });
+    expect((await closed).detail).to.deep.equal({ open: false });
   });
 });

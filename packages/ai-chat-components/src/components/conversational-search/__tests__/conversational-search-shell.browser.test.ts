@@ -8,7 +8,12 @@
  */
 
 import { expect, fixture, html, waitUntil } from '@open-wc/testing';
-import { emulateMedia, sendKeys } from '../../../__tests__/browser/input.js';
+import {
+  emulateMedia,
+  resetMouse,
+  sendKeys,
+  sendMouse,
+} from '../../../__tests__/browser/input.js';
 import ConversationalSearchShell from '../src/conversational-search-shell.js';
 import '../../markdown/index.js';
 import '../index.js';
@@ -185,58 +190,96 @@ describe('conversational search shell', () => {
     ).to.equal(undefined);
   });
 
-  for (const activation of ['click', 'Enter', 'Space']) {
-    it(`requests one controlled transition per ${activation} activation`, async () => {
-      const element = await answer();
-      const events: CustomEvent[] = [];
-      const listener = (event: Event) => events.push(event as CustomEvent);
+  describe('citations toggle', () => {
+    let toggles: CustomEvent[];
+    const record = (event: Event) => toggles.push(event as CustomEvent);
+
+    beforeEach(() => {
+      toggles = [];
+      // On the document, so an event that doesn't cross the shadow root is lost.
       document.addEventListener(
         ConversationalSearchShell.eventCitationsToggle,
-        listener
+        record
       );
-      try {
-        const button = element.shadowRoot!.querySelector('button')!;
+    });
+
+    afterEach(() => {
+      document.removeEventListener(
+        ConversationalSearchShell.eventCitationsToggle,
+        record
+      );
+    });
+
+    function parts(element: ConversationalSearchShell) {
+      const root = element.shadowRoot!;
+      return {
+        button: root.querySelector('button')!,
+        region: root.querySelector('slot[name="citations"]')!.parentElement!,
+      };
+    }
+
+    for (const { activation, activate } of [
+      {
+        activation: 'click',
+        activate: async (button: HTMLButtonElement) => button.click(),
+      },
+      {
+        activation: 'Enter',
+        activate: () => sendKeys({ press: 'Enter' }),
+      },
+      {
+        activation: 'Space',
+        activate: () => sendKeys({ press: 'Space' }),
+      },
+    ]) {
+      it(`requests opening once per ${activation} activation, and waits for the host`, async () => {
+        const element = await answer();
+        const { button, region } = parts(element);
         button.focus();
-        if (activation === 'click') {
-          button.click();
-        } else {
-          await sendKeys({ press: activation });
-        }
-        expect(events.map((event) => event.type)).to.deep.equal([
-          ConversationalSearchShell.eventCitationsToggle,
-        ]);
-        expect(events[0].detail).to.deep.equal({ open: true });
-        for (const event of events) {
-          expect(event.bubbles).to.equal(true);
-          expect(event.composed).to.equal(true);
-          expect(event.cancelable).to.equal(false);
-        }
+
+        await activate(button);
+
+        expect(toggles).to.have.length(1);
+        expect(toggles[0].detail).to.deep.equal({ open: true });
+        expect(toggles[0].bubbles).to.equal(true);
+        expect(toggles[0].composed).to.equal(true);
+        expect(toggles[0].cancelable).to.equal(false);
+        // The host owns the open state, so nothing changes until it answers.
+        await element.updateComplete;
         expect(element.citationsOpen).to.equal(false);
         expect(button.getAttribute('aria-expanded')).to.equal('false');
-        const region = element.shadowRoot!.querySelector(
-          'slot[name="citations"]'
-        )!.parentElement!;
         expect(region.hidden).to.equal(true);
         expect(element.shadowRoot!.activeElement).to.equal(button);
-        events.length = 0;
-        element.citationsOpen = true;
-        await element.updateComplete;
-        expect(events).to.have.length(0);
-        expect(region.hidden).to.equal(false);
-        button.click();
-        expect(events).to.have.length(1);
-        expect(events[0].detail).to.deep.equal({ open: false });
-        expect(element.citationsOpen).to.equal(true);
-        await element.updateComplete;
-        expect(region.hidden).to.equal(false);
-      } finally {
-        document.removeEventListener(
-          ConversationalSearchShell.eventCitationsToggle,
-          listener
-        );
-      }
+      });
+    }
+
+    it('opens without a request when the host sets citationsOpen', async () => {
+      const element = await answer();
+
+      element.citationsOpen = true;
+      await element.updateComplete;
+
+      expect(parts(element).region.hidden).to.equal(false);
+      expect(toggles).to.have.length(0);
     });
-  }
+
+    it('requests closing when activated while open, and waits for the host', async () => {
+      const element = await answer();
+      element.citationsOpen = true;
+      await element.updateComplete;
+      const { button, region } = parts(element);
+      expect(region.hidden).to.equal(false);
+
+      button.click();
+
+      expect(toggles.map((event) => event.detail)).to.deep.equal([
+        { open: false },
+      ]);
+      await element.updateComplete;
+      expect(element.citationsOpen).to.equal(true);
+      expect(region.hidden).to.equal(false);
+    });
+  });
 
   describe('selection', () => {
     let selects: CustomEvent[];
@@ -257,6 +300,7 @@ describe('conversational search shell', () => {
         ConversationalSearchShell.eventCitationsSelect,
         record
       );
+      await resetMouse();
       await emulateMedia({ reducedMotion: 'no-preference' });
     });
 
@@ -282,6 +326,17 @@ describe('conversational search shell', () => {
       return [...carousel.querySelectorAll('cds-aichat-citation-card')].find(
         (slide) => !slide.hasAttribute('inert')
       );
+    }
+
+    /** Drags the visible slide to the start with the mouse, as a swipe does. */
+    async function swipeToNextSlide(carousel: Element) {
+      const box = visibleSlide(carousel)!.getBoundingClientRect();
+      const x = Math.round(box.x + box.width / 2);
+      const y = Math.round(box.y + box.height / 2);
+      await sendMouse({ type: 'move', position: [x, y] });
+      await sendMouse({ type: 'down' });
+      await sendMouse({ type: 'move', position: [x - 80, y] });
+      await sendMouse({ type: 'up' });
     }
 
     async function started(carousel: Element) {
@@ -322,24 +377,26 @@ describe('conversational search shell', () => {
 
     it('shell: normalizes slide changes', async () => {
       const element = await fixture<ConversationalSearchShell>(html`
-        <cds-aichat-conversational-search-shell selected-citation-index="0">
-          <div slot="citations"><span></span></div>
+        <cds-aichat-conversational-search-shell
+          citations-open
+          selected-citation-index="0">
+          <cds-aichat-carousel slot="citations">
+            <div>${cards(3)}</div>
+          </cds-aichat-carousel>
         </cds-aichat-conversational-search-shell>
       `);
+      const carousel = element.querySelector<Carousel>('cds-aichat-carousel')!;
+      await started(carousel);
       let slideEvents = 0;
       const countSlide = () => slideEvents++;
       document.addEventListener('cds-aichat-carousel-onchange', countSlide);
       try {
-        element.querySelector('span')!.dispatchEvent(
-          new CustomEvent('cds-aichat-carousel-onchange', {
-            detail: { currentIndex: 2 },
-            bubbles: true,
-            composed: true,
-          })
-        );
+        await swipeToNextSlide(carousel);
+
         expect(selects.map((event) => event.detail)).to.deep.equal([
-          { index: 2 },
+          { index: 1 },
         ]);
+        // The carousel's own event still reaches the host.
         expect(slideEvents).to.equal(1);
       } finally {
         document.removeEventListener(
