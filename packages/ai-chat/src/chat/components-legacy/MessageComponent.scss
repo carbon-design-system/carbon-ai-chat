@@ -28,6 +28,11 @@ $message-bar-width: 3px;
   --cds-aichat-border-radius-end-end: 0;
 }
 
+/* The list alone caps the message column, and only when `layout.hasContentMaxWidth` is on. */
+cds-aichat-message-item-shell {
+  max-inline-size: none;
+}
+
 .cds-aichat--message.cds-aichat--message--has-focus::after {
   position: absolute;
   box-sizing: border-box;
