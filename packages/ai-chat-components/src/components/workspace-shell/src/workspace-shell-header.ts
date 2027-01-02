@@ -63,19 +63,6 @@ class CDSAIChatWorkspaceShellHeader extends LitElement {
   @query('details')
   private _detailsElement?: HTMLDetailsElement;
 
-  firstUpdated() {
-    if (this.collapsible && this._detailsElement) {
-      this._detailsElement.addEventListener('toggle', this._handleToggle);
-    }
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    if (this._detailsElement) {
-      this._detailsElement.removeEventListener('toggle', this._handleToggle);
-    }
-  }
-
   /**
    * @internal
    */
@@ -109,7 +96,8 @@ class CDSAIChatWorkspaceShellHeader extends LitElement {
       // Collapsible mode: starts closed, can be toggled
       return html`
         <details
-          class="${prefix}-workspace-shell__header-details ${prefix}-workspace-shell__header-content">
+          class="${prefix}-workspace-shell__header-details ${prefix}-workspace-shell__header-content"
+          @toggle=${this._handleToggle}>
           ${
             titleText &&
             html`
