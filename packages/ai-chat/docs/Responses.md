@@ -67,6 +67,76 @@ Prefer {@link ChatInstanceMessaging.upsertMessage | upsertMessage} to insert, st
 - {@link RenderUserDefinedState.partialItems | `partialItems`} is an array of every chunk received, **not** concatenated for you. The streaming API sends string chunks, not partial JSON. So stringify your JSON, then concatenate and parse the chunks in your renderer with `try`/`catch` or an optimistic parser.
 - Include `streaming_metadata.response_id` for the message and {@link ItemStreamingMetadata.id | `id`} for each item so chunks correlate correctly.
 
+### Silent items
+
+A silent item tells your app something without showing it in the chat. Use one to refresh a page, open a panel, or record a result. To make an item silent, set `silent` to `true` inside its `user_defined`:
+
+```json
+{
+  "response_type": "user_defined",
+  "user_defined": {
+    "silent": true,
+    "user_defined_type": "refresh-orders",
+    "order_id": "1234"
+  }
+}
+```
+
+The chat draws nothing for a silent item and doesn't call `renderUserDefinedResponse` for it. It only fires the {@link BusEventType.USER_DEFINED_RESPONSE | userDefinedResponse} event, with no `slot`. Listen for that event to react to the item:
+
+```typescript
+import {
+  BusEvent,
+  BusEventType,
+  BusEventUserDefinedResponse,
+  ChatInstance,
+  MessageState,
+  PublicConfig,
+} from '@carbon/ai-chat';
+
+// The messages that came from history, so their items were handled before.
+const restoredIDs = new Set<string | undefined>();
+
+const config: PublicConfig = {
+  messaging: {
+    customLoadHistory: async () => {
+      // Fetch history from your backend. fetchHistoryFromAPI is a stand-in.
+      const history = await fetchHistoryFromAPI();
+      history.forEach(({ message }) => restoredIDs.add(message.id));
+      return history;
+    },
+  },
+};
+
+function handler(event: BusEvent) {
+  const { message, fullMessage, state } = (event as BusEventUserDefinedResponse)
+    .data;
+  if (
+    message.user_defined?.silent &&
+    message.user_defined.user_defined_type === 'refresh-orders' &&
+    state === MessageState.COMPLETE &&
+    !restoredIDs.has(fullMessage.id)
+  ) {
+    // refreshOrder is a stand-in for your own code.
+    refreshOrder(message.user_defined.order_id as string);
+  }
+}
+
+// Pass this function to the chat as onBeforeRender.
+function onBeforeRender(instance: ChatInstance) {
+  // Every mount runs this, so remove the handler before adding it again.
+  instance.off({ type: BusEventType.USER_DEFINED_RESPONSE, handler });
+  instance.on({ type: BusEventType.USER_DEFINED_RESPONSE, handler });
+}
+```
+
+The event can fire more than once for the same item, so check before you do something that must happen only once:
+
+- **Restored messages.** The event fires again for each silent item in the history you load, whether through `customLoadHistory` or {@link ChatInstanceMessaging.insertHistory | insertHistory}. The example records the IDs of the messages that `customLoadHistory` returns and skips those. If you also call `insertHistory`, add its message IDs to `restoredIDs` before the call. Store each message with its `id`.
+- **Updates.** Each {@link ChatInstanceMessaging.upsertMessage | upsertMessage} call fires it for every item in the message. The example waits for the `COMPLETE` state. If you update a message after that, also keep track of the items you've handled.
+
+With {@link ChatInstanceMessaging.addMessageChunk | addMessageChunk}, each chunk fires {@link BusEventType.CHUNK_USER_DEFINED_RESPONSE | chunk:userDefinedResponse}, also with no `slot`. The `userDefinedResponse` event follows when the final response arrives. Set `silent` in every chunk of the item, because the chat checks each chunk on its own.
+
 ## Related
 
 - [Using with React](./React.md#user-defined-responses) — render user-defined responses in React.

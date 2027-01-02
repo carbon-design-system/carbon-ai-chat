@@ -45,6 +45,8 @@ This function:
 
 The Carbon AI Chat calls {@link ChatInstanceMessaging.insertHistory | insertHistory} with the returned items for you.
 
+A `user_defined` item in a restored message fires its {@link BusEventType.USER_DEFINED_RESPONSE | userDefinedResponse} event again. If your app acts on [silent items](./Responses.md#silent-items), skip the restored ones.
+
 ## Manually loading history
 
 For advanced cases like switching between conversations, skip {@link PublicConfigMessaging.customLoadHistory | customLoadHistory} and call {@link ChatInstanceMessaging.insertHistory | insertHistory} directly:

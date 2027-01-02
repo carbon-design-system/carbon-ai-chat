@@ -78,7 +78,9 @@ export enum BusEventType {
   MESSAGE_ITEM_CUSTOM = 'messageItemCustom',
 
   /**
-   * Fired when a userDefined message is received.
+   * Fired for each `user_defined` item in a message: when it arrives, on each
+   * {@link ChatInstanceMessaging.upsertMessage} call, and when the chat restores it from history. An item with
+   * `user_defined.silent` fires it too, with no `slot`.
    */
   USER_DEFINED_RESPONSE = 'userDefinedResponse',
 
@@ -255,7 +257,8 @@ export enum BusEventType {
   HUMAN_AGENT_ARE_ANY_AGENTS_ONLINE = 'human_agent:areAnyAgentsOnline',
 
   /**
-   * Fired when a new chunk in a user_defined response comes through.
+   * Fired when a new chunk in a user_defined response comes through. A chunk with `user_defined.silent` fires it too,
+   * with no `slot`.
    */
   CHUNK_USER_DEFINED_RESPONSE = 'chunk:userDefinedResponse',
 
@@ -726,7 +729,8 @@ export interface BusEventUserDefinedResponse extends BusEvent {
     fullMessage: Message;
 
     /**
-     * The slot name for users of the web components cds-aichat-container or cds-aichat-custom-element.
+     * The slot name for users of the web components cds-aichat-container or cds-aichat-custom-element. Not set when
+     * the item has `user_defined.silent`, which the chat doesn't show, or when no chat view is mounted.
      */
     slot?: string;
 
@@ -760,7 +764,8 @@ export interface BusEventChunkUserDefinedResponse extends BusEvent {
     chunk: PartialOrCompleteItemChunk;
 
     /**
-     * The slot name for users of the web components cds-aichat-container or cds-aichat-custom-element.
+     * The slot name for users of the web components cds-aichat-container or cds-aichat-custom-element. Not set when
+     * the chunk has `user_defined.silent`, which the chat doesn't show, or when no chat view is mounted.
      */
     slot?: string;
   };

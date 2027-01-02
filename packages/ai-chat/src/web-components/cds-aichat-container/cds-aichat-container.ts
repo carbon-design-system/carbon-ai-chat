@@ -254,6 +254,7 @@ class ChatContainer extends FlattenedConfigElement {
    * slot tracking, streaming state, and element lifecycle. The callback receives the accumulated state and should
    * return an HTMLElement or null. The output and writeable elements use this container's light DOM. Page CSS
    * reaches them when the container is on the page; the standalone custom element nests it in a shadow root.
+   * The chat doesn't call it for an item with `user_defined.silent`, which only fires an event.
    *
    * When this property is not set, the existing event + manual slot approach continues to work.
    */
@@ -927,7 +928,8 @@ interface CdsAiChatContainerAttributes extends Omit<PublicConfig, 'markdown'> {
 
   /**
    * Optional callback to render user defined responses. When provided, the library manages all event listening,
-   * slot tracking, streaming state, and element lifecycle.
+   * slot tracking, streaming state, and element lifecycle. The chat doesn't call it for an item with
+   * `user_defined.silent`, which only fires an event.
    */
   renderUserDefinedResponse?: WCRenderUserDefinedResponse;
 
