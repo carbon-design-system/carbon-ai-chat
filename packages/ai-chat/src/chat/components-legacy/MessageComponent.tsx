@@ -565,7 +565,11 @@ class MessageComponent extends PureComponent<MessageProps, MessageState> {
         );
 
     const strings: string[] = [whoAnnouncement];
-    nodeToText(this.messageRef.current, strings);
+    // Read the children: while this message has focus, the element itself is
+    // `aria-hidden`, and `nodeToText` skips such an element.
+    this.messageRef.current?.childNodes.forEach((node) =>
+      nodeToText(node, strings)
+    );
 
     const ariaLabel = strings.join(' ');
 
