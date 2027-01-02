@@ -30,6 +30,7 @@ import {
   fingerprint,
   readVerifiedCoverage,
 } from './contract-coverage.mjs';
+import { contractSuites } from './contract-coverage-vitest.mjs';
 
 const env = {
   ...process.env,
@@ -770,7 +771,6 @@ test('the contract row produces and reuses a matching report, then rejects chang
   );
   write(root, RUNTIME_FILE, 'export const covered = 1;\n');
   const contractFiles = [
-    'packages/ai-chat/tests/contract/spec/example_spec.ts',
     'packages/ai-chat/src/sdk/__tests__/added.contract.test.ts',
   ];
   for (const file of contractFiles) {
@@ -781,7 +781,7 @@ test('the contract row produces and reuses a matching report, then rejects chang
     'packages/ai-chat/src/sdk/__tests__/ordinary.test.ts',
     "it('ordinary', () => {});"
   );
-  const inventoryFile = 'tools/contract-manifest-lib.mjs';
+  const inventoryFile = 'scripts/contract-coverage-vitest.mjs';
   write(root, inventoryFile, 'inventory fixture');
   const source = JSON.stringify(istanbul(join(root, RUNTIME_FILE)));
   write(
@@ -886,6 +886,27 @@ test('the contract row produces and reuses a matching report, then rejects chang
     directories.forEach((directory) =>
       rmSync(directory, { recursive: true, force: true })
     )
+  );
+});
+
+test('contract suite discovery finds __tests__ contract files and refuses a browser one', (context) => {
+  const root = fixture(context);
+  const suite = 'packages/ai-chat/src/sdk/__tests__/added.contract.test.ts';
+  write(root, suite, "it('contract', () => {});");
+  write(
+    root,
+    'packages/ai-chat/src/sdk/__tests__/ordinary.test.ts',
+    "it('ordinary', () => {});"
+  );
+  assert.deepEqual(contractSuites(root), [suite]);
+  write(
+    root,
+    'packages/ai-chat/src/chat/__tests__/x.contract.browser.test.tsx',
+    "it('browser contract', () => {});"
+  );
+  assert.throws(
+    () => contractSuites(root),
+    /unsupported suffix: packages\/ai-chat\/src\/chat\/__tests__\/x\.contract\.browser\.test\.tsx$/
   );
 });
 
