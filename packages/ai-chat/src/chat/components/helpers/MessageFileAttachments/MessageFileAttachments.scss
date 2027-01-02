@@ -11,10 +11,10 @@
   Attachments on a sent message, stacked underneath its bubble.
 
   Right-aligned and wrapping, so chips fill from the trailing edge and keep upload
-  order (first to last, reading top to bottom). No max width and no breakpoints
-  here on purpose: this list sits inside `.cds-aichat--sent`, which is already
-  capped to the message column, so it inherits whatever width that resolves to at
-  the current layout.
+  order (first to last, reading top to bottom). No fixed width and no
+  breakpoints here on purpose: this list sits inside `.cds-aichat--sent`, which is
+  already capped to the message column, so it follows whatever width that resolves
+  to at the current layout.
 */
 
 .cds-aichat--message-attachments {
@@ -25,8 +25,15 @@
   margin: 0;
   gap: layout.$spacing-02;
   list-style: none;
+  /* A failed send stacks this list above its error in a column, where only a max
+     width holds it. */
+  max-inline-size: 100%;
   /* Let the flex item shrink below its content so long names can truncate. */
   min-inline-size: 0;
+}
+
+.cds-aichat--message-attachments > li {
+  max-inline-size: 100%;
 }
 
 /* Only separate the chips from the bubble when there is a bubble above them. */
@@ -42,6 +49,9 @@
 */
 
 .cds-aichat--message-attachments__chip {
+  /* A flex box, so the file item inside shrinks with the chip and truncates its
+     name. The item's own width is as wide as the name, up to 20rem. */
+  display: inline-flex;
   /* The chip carries a trailing margin for the input area's horizontal strip. Here
      the list's `gap` does that job, and the margin would push the row 8px clear of
      the bubble's trailing edge. */

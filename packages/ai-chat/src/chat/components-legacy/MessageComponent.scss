@@ -130,6 +130,8 @@ $message-bar-width: 3px;
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
+  /* Let the row shrink to the message column, so its file chips can too. */
+  min-inline-size: 0;
 }
 
 /* Generic message status block for alignment */
