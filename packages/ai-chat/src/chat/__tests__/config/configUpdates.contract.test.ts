@@ -362,6 +362,29 @@ describe('input updates', () => {
     await waitFor(() => expect(inputField().disabled).toBe(false));
   });
 
+  // @covers config.input.isVisible state.input.focused
+  it('clears the focused state when isVisible turns off while the input has focus', async () => {
+    const chat = await contractChat(openProps());
+    await typeDraft(chat.instance, 'my draft');
+    await waitFor(() =>
+      expect(chat.instance.getState().input.focused).toBe(true)
+    );
+    await chat.rerender(openProps({ input: { isVisible: false } }));
+    await waitFor(() => expect(byTestId(PageObjectId.INPUT)).toBeNull());
+    expect(chat.instance.getState().input.focused).toBe(false);
+    // Showing the input again doesn't bring the old focus back.
+    await chat.rerender(openProps({ input: { isVisible: true } }));
+    await waitFor(() => expect(byTestId(PageObjectId.INPUT)).not.toBeNull());
+    expect(chat.instance.getState().input.focused).toBe(false);
+    // The new field still reports focus when it takes it.
+    await act(async () => {
+      chat.instance.requestFocus();
+    });
+    await waitFor(() =>
+      expect(chat.instance.getState().input.focused).toBe(true)
+    );
+  });
+
   it('disables the send button when isSendDisabled turns on, and enables it when it turns off', async () => {
     const chat = await contractChat(openProps());
     await typeDraft(chat.instance, 'ready to send');
