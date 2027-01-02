@@ -32,6 +32,8 @@ import { MessageSendSource } from '../../../../types/events/eventBusTypes';
 import { TextBlock } from '../../../components/helpers/TextBlock/TextBlock';
 import { consoleError } from '../../../../sdk/utils/miscUtils';
 import { useMessageItemFlags } from '../../../hooks/useMessageItemFlags';
+import { chatStore } from '../../../services/attachChatView';
+import { viewActions } from '../../../state';
 
 interface OnChangeData<ItemType> {
   selectedItem: ItemType | null;
@@ -93,6 +95,22 @@ class OptionComponent extends Component<OptionProps> {
       type === 'button'
         ? MessageSendSource.OPTION_BUTTON
         : MessageSendSource.OPTION_DROP_DOWN;
+    // A silent choice adds no message to the conversation, so nothing else
+    // tells a screen reader user what they chose. Announce it before the send,
+    // which announces that it is sending. An unfinished upload refuses the send,
+    // so nothing gets chosen.
+    const { hasInFlightUploads } = serviceManager.instance.state.get();
+    if (selectedOption.silent && !hasInFlightUploads) {
+      chatStore(serviceManager).dispatch(
+        viewActions.announceMessage({
+          messageID: 'options_ariaAnnounceSelected',
+          messageValues: {
+            label: resolveChoiceText(selectedOption).controlText,
+          },
+        })
+      );
+    }
+
     serviceManager.actions.sendWithCatch(messageRequest, source, {
       setValueSelectedForMessageID: localMessageID,
     });
@@ -160,14 +178,18 @@ class OptionComponent extends Component<OptionProps> {
           <ul>
             {validOptions.map((item, index) => {
               const { controlText } = resolveChoiceText(item);
+              const isSelected = index === selectedIndex;
               return (
                 <li key={index}>
                   <ChatButton
                     kind={CHAT_BUTTON_KIND.TERTIARY}
                     is-quick-action
                     size={CHAT_BUTTON_SIZE.SMALL}
-                    disabled={disableUserInputs}
-                    isSelected={index === selectedIndex}
+                    // The chosen button stays in the Tab order, since it can
+                    // be the only record of the choice.
+                    disabled={disableUserInputs && !isSelected}
+                    softDisabled={isSelected}
+                    isSelected={isSelected}
                     onClick={(event: MouseEvent) => {
                       this.onButtonClick(event, item);
                     }}>

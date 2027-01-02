@@ -38,7 +38,10 @@ for (const tree of ['es', 'es-custom']) {
       .click();
     await expect(calls).toHaveText('1,0');
     await expect(first).toHaveJSProperty('isSelected', true);
-    await expect(first).toHaveJSProperty('inert', true);
+    await expect(first).toHaveJSProperty('inert', false);
+    await expect(
+      page.getByRole('button', { name: 'First choice', pressed: true })
+    ).toHaveAttribute('aria-disabled', 'true');
     await expect(first).toHaveJSProperty('tabIndex', -1);
     await expect(first).toHaveJSProperty('disabled', false);
 
@@ -56,7 +59,10 @@ for (const tree of ['es', 'es-custom']) {
     await page.keyboard.press('Enter');
     await expect(calls).toHaveText('1,1');
     await expect(second).toHaveJSProperty('isSelected', true);
-    await expect(second).toHaveJSProperty('inert', true);
+    await expect(second).toHaveJSProperty('inert', false);
+    await expect(
+      page.getByRole('button', { name: 'Second choice', pressed: true })
+    ).toHaveAttribute('aria-disabled', 'true');
     await expect(second).toHaveJSProperty('tabIndex', -1);
     await expect(first).toHaveJSProperty('isSelected', false);
     await expect(first).toHaveJSProperty('inert', false);

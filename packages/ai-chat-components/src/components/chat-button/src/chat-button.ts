@@ -48,11 +48,22 @@ class CDSAIChatButton extends CDSButton {
   @property({ type: Boolean, attribute: 'is-quick-action' })
   isQuickAction = false;
 
-  // Blocks programmatic el.click() when isSelected — `inert` only blocks user
-  // input, not programmatic calls. Registered manually (not via @HostListener)
-  // to avoid mutating the shared CDSButton._hostListeners table.
+  /**
+   * Makes a quick action unavailable but keeps it in the Tab order, so a
+   * keyboard or screen reader user can still reach it. `disabled` wins when
+   * both are set.
+   *
+   * @internal
+   */
+  @property({ type: Boolean, attribute: false })
+  softDisabled = false;
+
+  // Blocks every click on a selected or soft-disabled button, including
+  // programmatic el.click() and activation from a screen reader. Registered
+  // manually (not via @HostListener) to avoid mutating the shared
+  // CDSButton._hostListeners table.
   private readonly _handleSelectedClick = (e: Event): void => {
-    if (this.isSelected) {
+    if (this.isSelected || (this.isQuickAction && this.softDisabled)) {
       e.stopImmediatePropagation();
     }
   };
@@ -91,13 +102,54 @@ class CDSAIChatButton extends CDSButton {
     if (
       changedProps.has('isQuickAction') ||
       changedProps.has('isSelected') ||
+      changedProps.has('softDisabled') ||
       changedProps.has('disabled') ||
+      changedProps.has('href') ||
       changedProps.has('size') ||
       changedProps.has('kind')
     ) {
       this._normalizeButtonState(changedProps);
     }
   }
+
+  updated(changedProps: PropertyValues<this>): void {
+    super.updated(changedProps);
+    const button = this.shadowRoot?.querySelector('button');
+    if (!button) {
+      return;
+    }
+    // Carbon's template only sets aria-pressed on ghost icon-only buttons, so
+    // the chosen quick action's state is set here, after each render.
+    const isChosen = this.isQuickAction && this.isSelected;
+    if (isChosen) {
+      button.setAttribute('aria-pressed', 'true');
+      // WebKit keeps reporting a button as not pressed when aria-pressed
+      // arrives after it rendered. Setting a role makes it read the state.
+      button.setAttribute('role', 'button');
+    } else if (this._exposesChosenState) {
+      button.removeAttribute('aria-pressed');
+      button.removeAttribute('role');
+    }
+    this._exposesChosenState = isChosen;
+
+    const isUnavailable = isChosen || (this.isQuickAction && this.softDisabled);
+    if (isUnavailable) {
+      button.setAttribute('aria-disabled', 'true');
+    } else if (this._exposesUnavailable) {
+      button.removeAttribute('aria-disabled');
+    }
+    this._exposesUnavailable = isUnavailable;
+  }
+
+  /**
+   * @internal
+   */
+  private _exposesChosenState = false;
+
+  /**
+   * @internal
+   */
+  private _exposesUnavailable = false;
 
   private _normalizeButtonState(changedProps: PropertyValues<this>): void {
     if (this.isQuickAction) {
@@ -106,14 +158,18 @@ class CDSAIChatButton extends CDSButton {
         this.kind = CHAT_BUTTON_KIND.GHOST;
       }
 
-      // When isSelected, set the HTML `inert` attribute on the host element to
-      // block pointer and keyboard interaction. This leaves `this.disabled`
-      // untouched so it always reflects exactly what the consumer set.
-      // tabIndex is also set explicitly — `inert` alone doesn't update it.
-      const isBlocked = this.isSelected || this.disabled;
-      this.inert = this.isSelected;
+      // A selected button stays in the accessibility tree so screen readers
+      // can still find the choice. It leaves `this.disabled` untouched so it
+      // always reflects exactly what the consumer set; the click listener,
+      // tabIndex, and aria-disabled make it unavailable instead. With
+      // `softDisabled` it also stays in the Tab order.
+      const isBlocked =
+        this.disabled || (this.isSelected && !this.softDisabled);
       this.tabIndex = isBlocked ? -1 : 0;
       this.toggleAttribute('data-is-selected', this.isSelected);
+      // The click listener can't stop a link from opening, so a selected link
+      // is inert.
+      this.inert = this.isSelected && Boolean(this.href);
 
       return;
     }

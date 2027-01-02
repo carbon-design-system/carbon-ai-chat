@@ -264,6 +264,7 @@ const KEYS = [
   'messages_unnamedAttachment',
   'messages_userSaid',
   'messages_youSaid',
+  'options_ariaAnnounceSelected',
   'options_ariaOptionsDisabled',
   'options_select',
   'panel_closed',
