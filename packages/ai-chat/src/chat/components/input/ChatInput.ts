@@ -68,6 +68,7 @@ import {
   sendInputValue,
 } from './inputValueSync';
 import { hasInFlightUpload, hasSendableInput } from './sendableInput';
+import { getDeepActiveElement } from '../../utils/domUtils';
 import { restoreInputDraft } from '../../utils/restoreInputDraft';
 import { validateFileSelection } from '../../../sdk/utils/fileUploadValidation';
 import { formatShortcutForDisplay } from '../../utils/keyboardUtils';
@@ -403,6 +404,7 @@ class ChatInput extends NativeChatView {
       return;
     }
     this.restoreDraft();
+    this.keepFocusWhenFilesClear();
     const error = this.currentError;
     if (error && this.errorReady && error.live && !this.errorAnnounced) {
       this.errorAnnounced = true;
@@ -414,6 +416,28 @@ class ChatInput extends NativeChatView {
         }
       });
     }
+  }
+
+  /**
+   * Moves focus to the text field when the last staged file goes away while its
+   * chip has focus. While files remain, the list moves focus between them.
+   */
+  private keepFocusWhenFilesClear() {
+    // The list still shows its old chips here. It renders after this element.
+    const list = this.querySelector('cds-aichat-file-uploads');
+    if (
+      this.inputProps.pendingUploads?.length ||
+      !list?.shadowRoot?.activeElement
+    ) {
+      return;
+    }
+    const { inputFunctions } = this;
+    void list.updateComplete.then(() => {
+      const active = getDeepActiveElement();
+      if (!active || active === document.body) {
+        inputFunctions?.requestFocus();
+      }
+    });
   }
 
   private mirrorValue() {
