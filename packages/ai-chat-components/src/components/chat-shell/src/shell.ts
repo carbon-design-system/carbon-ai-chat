@@ -258,6 +258,13 @@ class CDSAIChatShell extends LitElement {
   private shouldRenderHistory = true;
 
   /**
+   * Whether `shouldRenderHistory` was measured since history turned on. Until
+   * then it's a guess, so a measurement that corrects it isn't history hiding.
+   * @internal
+   */
+  private hasMeasuredHistory = false;
+
+  /**
    * @internal
    */
   private workspacePanelRendering = false;
@@ -407,6 +414,39 @@ class CDSAIChatShell extends LitElement {
           }
         }, 100); // 100ms delay before queuing the announcement (which has its own 250ms delay)
       }
+    }
+  };
+
+  /**
+   * Shows or hides history to fit a new width, and announces the change when
+   * history was on screen before or is now.
+   * @internal
+   */
+  private handleHistoryMeasured = ({
+    shouldRenderHistory,
+  }: {
+    shouldRenderHistory: boolean;
+  }): void => {
+    const wasMeasured = this.hasMeasuredHistory;
+    this.hasMeasuredHistory = this.showHistory;
+    if (this.shouldRenderHistory === shouldRenderHistory) {
+      return;
+    }
+    // Closed history has nothing to show. Turning it on measures again.
+    if (shouldRenderHistory && !this.showHistory) {
+      return;
+    }
+    this.shouldRenderHistory = shouldRenderHistory;
+    this.requestUpdate();
+
+    // Don't announce during initialization
+    if (!this.initializationManager?.isInitializationComplete()) {
+      return;
+    }
+    if (shouldRenderHistory) {
+      this.ariaAnnouncerManager?.announce(this.historyShownAnnouncement);
+    } else if (wasMeasured) {
+      this.ariaAnnouncerManager?.announce(this.historyHiddenAnnouncement);
     }
   };
 
@@ -773,27 +813,7 @@ class CDSAIChatShell extends LitElement {
     // Observe main content body width
     this.resizeObserverManager.observeMainContentBodyWidth(
       this.showHistory,
-      ({ shouldRenderHistory }) => {
-        if (this.shouldRenderHistory !== shouldRenderHistory) {
-          const wasVisible = this.shouldRenderHistory;
-          this.shouldRenderHistory = shouldRenderHistory;
-
-          // Announce history visibility changes (but not on initial load)
-          if (this.initializationManager?.isInitializationComplete()) {
-            if (shouldRenderHistory && !wasVisible) {
-              this.ariaAnnouncerManager?.announce(
-                this.historyShownAnnouncement
-              );
-            } else if (!shouldRenderHistory && wasVisible) {
-              this.ariaAnnouncerManager?.announce(
-                this.historyHiddenAnnouncement
-              );
-            }
-          }
-
-          this.requestUpdate();
-        }
-      },
+      this.handleHistoryMeasured,
       () => {
         // Initial measurement callback
         this.initializationManager?.markStateSet('shouldRenderHistory');
@@ -857,25 +877,7 @@ class CDSAIChatShell extends LitElement {
       // Re-observe main content body width with new showHistory value
       this.resizeObserverManager?.observeMainContentBodyWidth(
         this.showHistory,
-        ({ shouldRenderHistory }) => {
-          if (this.shouldRenderHistory !== shouldRenderHistory) {
-            const wasVisible = this.shouldRenderHistory;
-            this.shouldRenderHistory = shouldRenderHistory;
-
-            // Announce history visibility changes
-            if (shouldRenderHistory && !wasVisible) {
-              this.ariaAnnouncerManager?.announce(
-                this.historyShownAnnouncement
-              );
-            } else if (!shouldRenderHistory && wasVisible) {
-              this.ariaAnnouncerManager?.announce(
-                this.historyHiddenAnnouncement
-              );
-            }
-
-            this.requestUpdate();
-          }
-        }
+        this.handleHistoryMeasured
       );
     }
 
@@ -929,6 +931,8 @@ class CDSAIChatShell extends LitElement {
     this.workspaceManager?.disconnect();
     this.slotObserver?.disconnect();
     this.resizeObserverManager?.disconnect();
+    this.resizeObserverManager = undefined;
+    this.hasMeasuredHistory = false;
     this.ariaAnnouncerManager?.disconnect();
     this.cornerManager?.destroy();
     clearSelector(this._shellSelector);
