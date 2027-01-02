@@ -136,14 +136,6 @@ const viewPublicFields: readonly PublicStateFieldDefinition<AppState>[] = [
         additionalData,
       }),
   },
-  {
-    name: 'history',
-    sources: (state) => [
-      Boolean(state.view.historyPanelState.isOpen),
-      Boolean(state.view.historyPanelState.isMobile),
-    ],
-    project: ([isOpen, isMobile]) => freezeClone({ isOpen, isMobile }),
-  },
 ];
 
 export { viewPublicFields };
