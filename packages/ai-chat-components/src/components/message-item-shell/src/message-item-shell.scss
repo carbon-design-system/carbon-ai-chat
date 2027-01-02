@@ -169,7 +169,18 @@ $block-class: #{$prefix}-message-item-shell;
   }
 }
 
+// The label of such a byline has this space already. `@carbon/ai-chat` sets the
+// attribute, and `message-byline.scss` says why.
+:host(#{$block-class}[row-type='response'][hide-avatar])
+  .#{$block-class}__byline
+  ::slotted([data-aichat-padded-label]) {
+  margin-block-end: calc(-1 * #{layout.$spacing-03});
+}
+
 :host(#{$block-class}[row-type='response'][hide-avatar])
   .#{$block-class}__body {
-  padding-inline-start: layout.$spacing-05;
+  padding-inline-start: var(
+    --cds-aichat-message-item-shell-inset-start,
+    #{layout.$spacing-05}
+  );
 }

@@ -43,6 +43,13 @@ $block-class: #{$prefix}-message-byline;
   padding-inline-start: layout.$spacing-03;
 }
 
+// `@carbon/ai-chat` sets this attribute on the bylines of its replies, so the
+// label keeps its space when the avatar is hidden or a long name wraps. It
+// isn't part of this element's API, and other hosts shouldn't rely on it.
+:host(#{$block-class}[data-aichat-padded-label]) .#{$block-class}__label {
+  padding-block: layout.$spacing-03;
+}
+
 .#{$block-class}__reasoning {
   display: flex;
   align-items: center;

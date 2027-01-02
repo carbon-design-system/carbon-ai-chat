@@ -71,7 +71,8 @@ export interface MessageItemShellAnnounceDetail {
  * ### CSS custom properties
  *
  * - `--cds-aichat-message-item-shell-inset-start` sets the start padding of
- *   the row body. A response ignores it when `hide-avatar` is set.
+ *   the row body. The default is 48px, or 16px on a response with
+ *   `hide-avatar`.
  * - `--cds-aichat-message-item-shell-gap-block-start` sets the space between a
  *   response's byline and its content. It only applies with a byline present.
  * - `--cds-aichat-message-item-shell-byline-gap-before` sets the space above
