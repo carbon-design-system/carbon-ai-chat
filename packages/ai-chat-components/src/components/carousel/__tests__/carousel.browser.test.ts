@@ -44,6 +44,22 @@ describe('carousel', function async() {
     expect(indicator?.textContent).to.equal('1 / 3');
   });
 
+  for (const [dir, transform] of [
+    ['ltr', 'none'],
+    ['rtl', 'matrix(-1, 0, 0, 1, 0, 0)'],
+  ] as const) {
+    it(`carousel: the arrows follow the text direction, ${dir}`, async () => {
+      const wrapper = await fixture(html`<div dir=${dir}>${template}</div>`);
+      const el = wrapper.querySelector<Carousel>('cds-aichat-carousel')!;
+      await el.updateComplete;
+      const arrows = [...el.shadowRoot!.querySelectorAll('svg')];
+      expect(arrows).to.have.length(2);
+      for (const arrow of arrows) {
+        expect(getComputedStyle(arrow).transform).to.equal(transform);
+      }
+    });
+  }
+
   describe('current-index', () => {
     let changes: number[];
     const record = (event: Event) =>
