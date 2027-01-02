@@ -34,10 +34,13 @@ import {
   ViewType,
 } from '../../../aiChatEntry';
 import {
+  byRole,
   changeView,
   click,
   contractChat,
   contractSetup,
+  deepActiveElement,
+  focusHostButton,
   getByTestId,
   pause,
   shownText,
@@ -109,11 +112,11 @@ describe('launcher.mobile on a phone', () => {
   });
 });
 
-// @covers instance.requestFocus
+// @covers instance.requestFocus instance.customPanels.getPanel().open
 describe('focus on a phone', () => {
   contractSetup();
 
-  it('never moves focus: requestFocus returns false with the main window open', async () => {
+  it('leaves the input alone: requestFocus returns false with the main window open', async () => {
     const { instance } = await contractChat({
       messaging: { skipWelcome: true },
     });
@@ -123,5 +126,30 @@ describe('focus on a phone', () => {
       result = instance.requestFocus();
     });
     expect(result).toBe(false);
+  });
+
+  it('moves focus into an open panel, and requestFocus returns true there', async () => {
+    const { instance } = await contractChat({
+      messaging: { skipWelcome: true },
+    });
+    await changeView(instance, ViewType.MAIN_WINDOW);
+    const button = document.createElement('button');
+    button.textContent = 'Contract phone panel action';
+    instance.writeableElements.customPanelElement.append(button);
+    await act(async () => instance.customPanels.getPanel().open());
+    await waitFor(() =>
+      expect(deepActiveElement()).toBe(
+        byRole('button', 'Contract phone panel action')
+      )
+    );
+    focusHostButton();
+    let result: boolean | void;
+    await act(async () => {
+      result = instance.requestFocus();
+    });
+    expect(result).toBe(true);
+    expect(deepActiveElement()).toBe(
+      byRole('button', 'Contract phone panel action')
+    );
   });
 });

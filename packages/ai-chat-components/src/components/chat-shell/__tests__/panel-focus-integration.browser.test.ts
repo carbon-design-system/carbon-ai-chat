@@ -126,6 +126,54 @@ describe('Panel focus with Lit lifecycle events', () => {
     expect(getDeepActiveElement()).to.equal(fallback);
   });
 
+  it('requests fallback when the trigger is in a panel that has closed', async () => {
+    let fallbackCount = 0;
+    let triggerFocusCount = 0;
+    trigger.parentElement!.addEventListener(
+      'cds-aichat-shell-panel-focus-fallback',
+      () => fallbackCount++
+    );
+    lower.open = false;
+    await lower.updateComplete;
+    await settle();
+    // WebKit can report a hidden control as focused, then blur it, so the
+    // manager must not try it at all.
+    lowerAction.focus = () => triggerFocusCount++;
+    higher.open = false;
+    await higher.updateComplete;
+    await settle();
+    expect(triggerFocusCount).to.equal(0);
+    expect(fallbackCount).to.equal(1);
+  });
+
+  it('requests fallback when the trigger is in a panel that is still closing', async () => {
+    let fallbackCount = 0;
+    trigger.parentElement!.addEventListener(
+      'cds-aichat-shell-panel-focus-fallback',
+      () => {
+        fallbackCount++;
+        trigger.focus();
+      }
+    );
+    lower.animationOnClose = 'fade-out';
+    await lower.updateComplete;
+    const closed = new Promise((resolve) =>
+      lower.addEventListener('closeend', resolve, { once: true })
+    );
+    // Closing the higher panel reveals the lower one, which then closes before
+    // focus is given back.
+    higher.open = false;
+    await higher.updateComplete;
+    await lower.updateComplete;
+    lower.open = false;
+    await lower.updateComplete;
+    expect(lowerAction.getClientRects().length).to.equal(1);
+    await closed;
+    await settle();
+    expect(getDeepActiveElement()).to.equal(trigger);
+    expect(fallbackCount).to.equal(1);
+  });
+
   it('focuses the remaining dialog when its trigger was its only control', async () => {
     lowerAction.remove();
     higher.open = false;

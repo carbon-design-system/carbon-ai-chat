@@ -14,6 +14,7 @@ function capabilities() {
     hasCustomPromptLine: () => false,
     announceSending: vi.fn(),
     requestComposerFocus: () => false,
+    requestAutomaticFocus: vi.fn(),
     isHomeScreenOpen: () => false,
     closeHomeScreen: vi.fn(),
     isResponsePanelOpen: () => false,
