@@ -188,3 +188,28 @@ jobs:
           AWS_S3_ENDPOINT: https://${{ secrets.COMMON_COS_ENDPOINT }}
           SOURCE_DIR: 'packages/ai-chat-components/storybook-react-static'
           DEST_DIR: 'components/storybook/react/tag/alpha'
+
+      # The sync action knows no content type for `.md`, so it uploads those
+      # files without one. Upload them again with the type set.
+      - name: Set the content type of Markdown docs
+        if: ${{ !inputs.dry-run }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.COMMON_COS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.COMMON_COS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.COMMON_COS_REGION }}
+          COS_BUCKET: ${{ secrets.COMMON_COS_BUCKET }}
+          COS_ENDPOINT: ${{ secrets.COMMON_COS_ENDPOINT }}
+          # Newer AWS CLI releases add checksum headers to every upload, which some
+          # S3-compatible stores reject. Send them only when the API requires them.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          upload_markdown() {
+            aws --endpoint-url "https://$COS_ENDPOINT" s3 cp "$1" "s3://$COS_BUCKET/$2" \
+              --recursive --exclude '*' --include '*.md' \
+              --content-type 'text/markdown; charset=utf-8' \
+              --acl public-read --no-progress
+          }
+          upload_markdown packages/ai-chat/dist/docs/carbon-tsdocs tag/alpha/docs
+          upload_markdown packages/ai-chat-components/storybook-static components/storybook/tag/alpha
+          upload_markdown packages/ai-chat-components/storybook-react-static components/storybook/react/tag/alpha
