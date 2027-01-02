@@ -291,6 +291,21 @@ svg.cds-aichat--sent-file-icon {
   inline-size: 100%;
 }
 
+/* The footer is slotted next to the reply, so it can't inherit the reply's text
+   wrapping. Set it again after each reply that wraps, or a long word or URL in a
+   custom footer or the feedback panel gets cut off. */
+
+.cds-aichat--received--inline-error,
+.cds-aichat--received--text,
+.cds-aichat--received--options,
+.cds-aichat--received--width-reduced,
+.cds-aichat--received--width-fill {
+  + .cds-aichat--received--feedback {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+}
+
 .cds-aichat--message-footer {
   display: flex;
 }
