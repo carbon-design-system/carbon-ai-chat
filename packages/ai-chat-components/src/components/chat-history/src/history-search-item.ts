@@ -45,6 +45,15 @@ class CDSAIChatHistorySearchItem extends HostListenerMixin(
   @property({ type: String })
   id;
 
+  connectedCallback() {
+    super.connectedCallback();
+
+    // The parent menu slots this host straight into a <ul>.
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'listitem');
+    }
+  }
+
   @HostListener('click')
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
   private _handleClick() {

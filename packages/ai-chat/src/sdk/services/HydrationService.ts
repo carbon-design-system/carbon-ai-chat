@@ -71,6 +71,12 @@ class HydrationService {
   }
 
   /**
+   * How many loads have started. A restart loads the chat again; clearing the conversation doesn't, though it also
+   * turns `isHydrated` off and on.
+   */
+  loadCount = 0;
+
+  /**
    * Indicates if a restart is currently in progress.
    */
   private restarting = false;
@@ -118,6 +124,7 @@ class HydrationService {
     try {
       if (!this.hydrationPromise) {
         this.hydrating = true;
+        this.loadCount++;
         const generation =
           this.serviceManager.messageCoordinator.hydrationStarted();
         this.serviceManager.messageCoordinator.changeHydrationCounter(1);

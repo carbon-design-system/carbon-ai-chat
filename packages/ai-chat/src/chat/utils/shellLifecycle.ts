@@ -96,6 +96,7 @@ import {
 import { matchesShortcut } from './keyboardUtils';
 
 import { getDeepActiveElement, SCROLLBAR_WIDTH } from './domUtils';
+import { watchClearedFocus } from './clearedFocus';
 
 import {
   consoleError,
@@ -432,6 +433,9 @@ export class ShellLifecycle {
     }
     const manager = this.viewState.serviceManager;
     this.releases.push(this.window.subscribe(this.invalidate));
+    if (!manager.hydrationService.isHydrating) {
+      this.window.skipLoad(manager.hydrationService.loadCount);
+    }
     this.window.connect();
     const trackFocus = () => {
       this.hadComposerFocus = composerHasFocus(manager);
@@ -439,6 +443,13 @@ export class ShellLifecycle {
     document.addEventListener('focusin', trackFocus, true);
     this.releases.push(() =>
       document.removeEventListener('focusin', trackFocus, true)
+    );
+    this.releases.push(
+      watchClearedFocus(
+        manager,
+        () => this.targets?.container,
+        this.requestReadyFocus
+      )
     );
     // The custom prompt line's presence arrives from React through
     // `options.customPromptLinePresent`; only the header is observed here.
@@ -468,6 +479,7 @@ export class ShellLifecycle {
       viewStateMainWindow:
         state.view.persistedToBrowserStorage.viewState.mainWindow,
       isHydrated: state.isHydrated,
+      loadCount: this.viewState.serviceManager.hydrationService.loadCount,
       useCustomHostElement: Boolean(this.options?.hostElement),
       requestFocus: this.requestReadyFocus,
     };

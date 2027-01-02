@@ -145,4 +145,58 @@ describe('public host window lifecycle', () => {
       await act(async () => view.unmount());
     }
   });
+
+  it('keeps host focus when the chat restarts while a host Suspense boundary hides it', async () => {
+    const sibling = deferred<{ default: React.ComponentType }>();
+    const Sibling = React.lazy(() => sibling.promise);
+    let instance: ChatInstance | undefined;
+    let after = 0;
+    function Page({ suspended }: { suspended: boolean }) {
+      return (
+        <React.Suspense fallback={<p>Host page loading</p>}>
+          <ChatContainer
+            openChatByDefault
+            messaging={{ skipWelcome: true }}
+            onBeforeRender={(handed: ChatInstance) => {
+              instance = handed;
+            }}
+            onAfterRender={() => {
+              after += 1;
+            }}
+          />
+          {suspended ? <Sibling /> : null}
+        </React.Suspense>
+      );
+    }
+    let view: ReturnType<typeof render>;
+    await act(async () => {
+      view = render(<Page suspended={false} />);
+    });
+    try {
+      await waitFor(() => expect(after).toBe(1), BOOT);
+      // Positive control: the first open's own hydration focus.
+      await waitFor(() => expect(focusIsInInput()).toBe(true));
+      const button = focusHostButton();
+      await act(async () => {
+        view.rerender(<Page suspended />);
+      });
+      await waitFor(() =>
+        expect(document.body.textContent).toContain('Host page loading')
+      );
+      await act(() => instance.messaging.restartConversation());
+      button.focus();
+      await act(async () => {
+        sibling.resolve({ default: () => <p>Host page loaded</p> });
+      });
+      await waitFor(() =>
+        expect(document.body.textContent).toContain('Host page loaded')
+      );
+      await pause(REVEAL_SETTLED);
+      expect(deepActiveElement()).toBe(button);
+      expect(after).toBe(1);
+      expect(instance.getState().viewState.mainWindow).toBe(true);
+    } finally {
+      await act(async () => view.unmount());
+    }
+  });
 });
