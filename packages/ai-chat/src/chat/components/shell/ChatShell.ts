@@ -328,6 +328,10 @@ class ChatShell extends NativeChatView {
       this.targets.generation === generation
     ) {
       this.committedMessages = { target, generation };
+      const list = target.firstElementChild;
+      if (list instanceof HTMLElement) {
+        this.lifecycle?.connectMessageKeys(list);
+      }
       this.signal();
     }
   }

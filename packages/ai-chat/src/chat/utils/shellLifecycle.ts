@@ -256,6 +256,7 @@ export class ShellLifecycle {
   private releaseResize?: () => void;
   private releaseMobile?: () => void;
   private releaseKeyboard?: () => void;
+  private readonly handledKeys = new WeakSet<KeyboardEvent>();
   private mobileEnabled?: boolean;
   private transformIcon?: ShellLayoutInputs['header']['transformIcon'];
   private styleInputs?: unknown[];
@@ -1154,7 +1155,24 @@ export class ShellLifecycle {
     }
   }
 
+  /**
+   * Handles keys pressed in the message list before the list's own controls.
+   * React renders the list through a portal and handles its keys at the
+   * portal's target, inside the shell's container. A shortcut handled only at
+   * the container would come second. `list` is the element just inside that
+   * target, so anything in the list that isn't React's still goes first.
+   */
+  connectMessageKeys(list: HTMLElement) {
+    list.addEventListener('keydown', this.handleKeyDown);
+  }
+
   private readonly handleKeyDown = (event: KeyboardEvent) => {
+    // A key pressed in the message list gets here twice, from the list and
+    // from the container.
+    if (!this.releaseKeyboard || this.handledKeys.has(event)) {
+      return;
+    }
+    this.handledKeys.add(event);
     const manager = this.viewState.serviceManager;
     const shortcut =
       chatStore(manager).getState().view.derivedConfig.keyboardShortcuts
