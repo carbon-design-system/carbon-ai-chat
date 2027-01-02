@@ -58,6 +58,10 @@ import {
 } from '../../utils/resolvablePromise';
 import { ServiceManager } from '../ServiceManager';
 import {
+  outgoingMessageService,
+  type RequestEdit,
+} from '../messaging/outbound/OutgoingMessageService';
+import {
   HumanAgentsOnlineStatus,
   CreateHumanAgentServiceFunction,
   HumanAgentService,
@@ -76,6 +80,7 @@ import {
   ResponseUserProfile,
   ConnectToHumanAgentItem,
   Message,
+  MessageRequest,
   MessageResponse,
   MessageResponseTypes,
   TextItem,
@@ -213,6 +218,16 @@ class HumanAgentServiceImpl implements HumanAgentService {
    * be displayed.
    */
   waitingForHumanAgentJoinedTimer: ReturnType<typeof setTimeout>;
+
+  /** The messages the service desk is still handling, by message ID, so a host's edit reaches them. */
+  private outgoingMessages = new Map<
+    string,
+    {
+      message: MessageRequest;
+      textMessage: LocalMessageItem<TextItem>;
+      isCurrent: () => boolean;
+    }
+  >();
 
   /** The send warning and failure timers still waiting, so shutdown can stop them. */
   private sendTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -793,6 +808,12 @@ class HumanAgentServiceImpl implements HumanAgentService {
         this.setMessageErrorState(textMessage.fullMessageID, errorState);
       }
     };
+    const outgoing = {
+      message: originalMessage,
+      textMessage,
+      isCurrent: write.isCurrent,
+    };
+    this.outgoingMessages.set(originalMessage.id, outgoing);
     try {
       await addMessages(pairs, !this.isSuspended(), serviceManager);
 
@@ -872,8 +893,25 @@ class HumanAgentServiceImpl implements HumanAgentService {
         this.commitOutgoingEdits(originalMessage, textMessage, write.isCurrent);
       }
     } finally {
+      if (this.outgoingMessages.get(originalMessage.id) === outgoing) {
+        this.outgoingMessages.delete(originalMessage.id);
+      }
       write.release();
     }
+  }
+
+  public editOutgoingMessage(messageID: string, edit: RequestEdit) {
+    const outgoing = this.outgoingMessages.get(messageID);
+    if (!outgoing?.isCurrent()) {
+      return;
+    }
+    const { message, textMessage } = outgoing;
+    outgoingMessageService.applyRequestEdit(message, edit);
+    textMessage.item = outgoingMessageService.prepareEditedLocalItem(
+      textMessage,
+      message,
+      false
+    ).item as TextItem;
   }
 
   /**

@@ -14,6 +14,7 @@ import {
 import { FileUpload } from '../../../types/config/ServiceDeskConfig';
 import { LocalMessageItem } from '../../../types/messaging/LocalMessageItem';
 import { ServiceManager } from '../ServiceManager';
+import type { RequestEdit } from '../messaging/outbound/OutgoingMessageService';
 import {
   ConnectToHumanAgentItem,
   Message,
@@ -120,6 +121,12 @@ interface HumanAgentService {
     files: FileUpload[],
     displayContent?: JSONContent
   ): Promise<void>;
+
+  /**
+   * Applies a host's edit to a message the service desk is still handling, so storing the desk's
+   * result doesn't bring the old text back. Does nothing for any other message.
+   */
+  editOutgoingMessage(messageID: string, edit: RequestEdit): void;
 
   /**
    * Tells the service desk if a user has started or stopped typing.

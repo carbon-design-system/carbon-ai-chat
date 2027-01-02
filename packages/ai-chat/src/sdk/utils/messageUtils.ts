@@ -487,6 +487,14 @@ function createMessageRequestForFileUpload(upload: FileUpload): MessageRequest {
   });
 }
 
+/** Whether `message` stands for a file the user uploaded, made by {@link createMessageRequestForFileUpload}. */
+function isFileUploadRequest(message: MessageRequest) {
+  return (
+    (message.input.message_type as unknown as InternalMessageRequestType) ===
+    InternalMessageRequestType.FILE
+  );
+}
+
 function createMessageRequestForDate(
   inputString: string,
   userString: string,
@@ -895,6 +903,7 @@ export {
   renderAsUserDefinedMessage,
   hasServiceDesk,
   hasLiveHumanAgentMessage,
+  isFileUploadRequest,
   isLiveHumanAgentMessage,
   isItemSupportedInResponseBody,
   isCarouselResponseType,
